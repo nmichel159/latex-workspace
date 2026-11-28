@@ -717,11 +717,11 @@
 
   // ---------- two assets: efficient frontier and max Sharpe ----------
   widgets["w-front"] = () => mount("w-front", {
-    mu1: range([0, 15], 0.5, 4, "Výnos A (%)"),
-    s1: range([1, 40], 1, 8, "Volatilita A (%)"),
-    mu2: range([0, 15], 0.5, 9, "Výnos B (%)"),
-    s2: range([1, 40], 1, 20, "Volatilita B (%)"),
-    rho: range([-1, 1], 0.05, 0.1, "Korelácia ρ"),
+    mu1: range([0, 15], 0.5, 7, "Výnos A (%)"),
+    s1: range([1, 40], 1, 18, "Volatilita A (%)"),
+    mu2: range([0, 15], 0.5, 11, "Výnos B (%)"),
+    s2: range([1, 40], 1, 32, "Volatilita B (%)"),
+    rho: range([-1, 1], 0.05, 0.2, "Korelácia ρ"),
     rf: range([0, 6], 0.25, 2, "Bezriziková r_f (%)")
   }, ({mu1, s1, mu2, s2, rho, rf}) => {
     const front = d3.range(0, 1.0001, 0.01).map(w => ({
@@ -1228,7 +1228,7 @@
   widgets["w-build"] = () => mount("w-build", {
     method: Inputs.select(["1/N", "Minimálny rozptyl", "Max Sharpe", "Minimálny CVaR 95 %", "Averzia k riziku"], {label: "Metóda"}),
     lam: range([1, 100], 1, 10, "Averzia λ"),
-    cap: range([0.25, 1], 0.05, 1, "Max. váha aktíva"),
+    cap: range([0.25, 1], 0.05, 1, "Max. váha akcie"),
     rf: range([0, 5], 0.25, 2, "Bezriziková r_f (%)")
   }, ({method, lam, cap, rf}) => {
     const build = getBuild();

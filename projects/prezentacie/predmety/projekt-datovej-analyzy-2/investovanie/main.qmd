@@ -1,6 +1,6 @@
 ---
 title: "Investovanie"
-subtitle: "Od akcie cez metódy z grafu, portfólio a výkazy po simulácie trhu"
+subtitle: "Akcie a akciové portfóliá: výnos a riziko, metódy analýzy a poctivý test"
 author: "Norbert Micheľ"
 institute: "Projekt dátovej analýzy 2 · PF UPJŠ v Košiciach"
 lang: sk
@@ -38,13 +38,14 @@ execute:
 ## Upozornenie
 
 ::: {.box}
-Vzdelávací obsah o tom, **ako investičné nástroje a metódy fungujú**.
-Nie je to investičné odporúčanie ani rada, čo kúpiť.
+Vzdelávací obsah o tom, **ako fungujú akcie, akciové portfóliá a metódy ich analýzy**.
+Nie je to osobné investičné odporúčanie ani návod, ktoré akcie kúpiť.
 :::
 
-- Všetky ceny v grafoch sú **syntetické** (náhodná prechádzka s pevným seedom), nie dáta konkrétnej firmy.
+- Ceny v grafoch sú buď **syntetické** (náhodná prechádzka s pevným seedom), alebo **skutočné** denné ceny 18 veľkých amerických akcií (Yahoo Finance, 2006 – október 2026); snímka vždy uvádza, ktoré.
+- Akcie v príkladoch sú vybrané podľa dostupnosti dát, nie ako tip; historický výsledok nie je predpoveď.
 - Grafy sú interaktívne: posuvníkmi meníte parametre a výpočet beží priamo v prehliadači.
-- Pri metódach je vpravo dole tlačidlo **Kód v Pythone**: rozbalí kód (numpy, pandas, scipy) a dá sa skopírovať.
+- Pri metódach je vpravo dole tlačidlo **Kód v Pythone**: rozbalí kód (numpy, pandas, scipy) a dá sa skopírovať; výklad ho nepotrebuje.
 
 ::: {.notes}
 0:00. Vzdelávací obsah, nie rada. Ukázať tlačidlo Kód v Pythone a posuvníky.
@@ -52,22 +53,27 @@ Nie je to investičné odporúčanie ani rada, čo kúpiť.
 
 ## Obsah
 
-| # | Časť | Čo v nej je |
+| # | Časť | Otázka |
 |---|---|---|
-| **01** | Základy | akcia a IPO, výsledky, ukazovatele, ETF, deriváty, štatistika výnosov |
-| **02** | Metódy z grafu | trend: najmenšie štvorce, LP, kvadratický, medián; rozptyl, priemery |
-| **03** | Neurónové siete | konvolučná sieť na sviečkových grafoch: vzory a predpoveď smeru |
-| **04** | Portfólio: LP a QP | Markowitz, max Sharpe, averzia k riziku, Σ, robustné metódy (risk parity, HRP, PCA, prevzorkovanie), MAD, CVaR, backtest na 18 akciách |
-| **05** | Metódy z výkazov | DCF, dividendový model, násobky |
-| **06** | Simulácie trhu | Monte Carlo, scenáre „čo ak“, agentové populácie, stabilita, kalibrácia |
+| **01** | Investície a akcie | Do čoho sa dá investovať, čo je akcia a prečo jej cena kolíše? |
+| **02** | Výnos a riziko | Ako merať výnos, volatilitu, koreláciu a prepad akcie aj portfólia? |
+| **03** | Akciové portfólio | Ako zložiť portfólio z akcií: jednoduché pravidlo alebo optimalizácia? |
+| **04** | Metódy analýzy akcií | Čo hľadá fundamentálna analýza, štatistika, technické pravidlá a strojové učenie? |
+| **05** | Poctivé testovanie | Ako metódu otestovať, aby dobrá minulosť neklamala? |
+| **06** | Celý postup | Ako všetko spojiť do jedného postupu, prípadovej štúdie a projektu? |
+| **+** | Nadstavba | voliteľné: odvodenia, ďalšie modely rizika, simulácie trhu s agentmi, LLM agenti |
 
 : {tbl-colwidths="[7,25,68]"}
 
-::: {.notes}
-Päť častí; simulácie trhu a agentové populácie sú na konci a sú hlavnou časťou.
+::: {.muted}
+Na konci sa časti spoja do jedného postupu: cieľ a horizont → dáta → odhad rizika a výnosov → portfólio → test mimo vzorky → náklady → vyhodnotenie.
 :::
 
-## Portfólio krok za krokom: čo už poznáte {.smaller}
+::: {.notes}
+Šesť častí hlavnej línie, od jednej akcie po celý postup; nadstavba za záverečnou snímkou je voliteľná. Orientačne: úvod 5, časť 01 8, 02 15, 03 25, prestávka 10, 04 30, 05 20, 06 7 minút, otázky 10.
+:::
+
+## Čo k tomu už poznáte z predmetov {.smaller}
 
 | Krok | Čo robíme | Odkiaľ to poznáte (štítok na slajde) |
 |---|---|---|
@@ -89,14 +95,14 @@ Päť častí; simulácie trhu a agentové populácie sú na konci a sú hlavnou
 Ku každému kroku predmet, ktorý poznajú. Nové sú len financie a časové rady.
 :::
 
-# Základy {.dark background-gradient="linear-gradient(135deg, #002a4d 0%, #005596 60%, #0a78c2 100%)"}
+# Investície a akcie {.dark background-gradient="linear-gradient(135deg, #002a4d 0%, #005596 60%, #0a78c2 100%)"}
 
 [01]{.secnum}
 
-[Akcia a IPO · výsledky · ukazovatele · ETF · deriváty · štatistika výnosov]{.secline}
+[Druhy investícií · akcia · cesta na burzu · obchodovanie · prečo cena kolíše]{.secline}
 
 ::: {.notes}
-Časť 01, asi 25 minút vrátane štatistiky.
+Časť 01, orientačne 8 minút: z prehľadu investícií sa zúžime na akcie.
 :::
 
 ## Do čoho sa dá investovať
@@ -116,31 +122,36 @@ Ku každému kroku predmet, ktorý poznajú. Nové sú len financie a časové r
 | **Hotovosť, termínované vklady** | vklad v banke | úrok |
 
 ::: {.muted}
-Fondy, ETF a deriváty nie sú samostatné triedy, ale **obaly** na tieto aktíva.
+Fondy a ETF nie sú samostatné triedy, ale **obaly** na tieto aktíva; **deriváty** (opcie, futures) sú zmluvy odvodené od ceny iného aktíva, väčšinou s pákou.
+:::
+
+::: {.box}
+Ďalej sa venujeme len **akciám** a portfóliám zloženým z akcií; ostatné triedy majú iné zdroje výnosu a rizika a vlastné metódy.
 :::
 
 ::: {.notes}
-Triedy aktív; fondy a deriváty sú obaly, nie triedy.
+Prehľad tried aktív; fondy sú obaly, deriváty zmluvy, nie triedy. Odtiaľto ďalej len akcie.
 :::
 
 ## Akcia = podiel na firme
 
-- Firma je rozdelená na **akcie**; kto drží 1 % akcií, vlastní 1 % firmy.
+- Firma je rozdelená na **akcie**; kto drží 1 % akcií, vlastní 1 % firmy.
 - Akcionár má nárok na:
   - **dividendu**, ak ju firma vyplatí,
   - **hlas** na valnom zhromaždení,
   - **zvyšok** majetku po splatení dlhov (pri likvidácii je posledný v rade).
 - Trhová kapitalizácia = cena akcie × počet akcií.
+- **Výnos** akcionára za obdobie: dividenda $D$ a zmena ceny, $\;r = \dfrac{P_1 - P_0 + D}{P_0}$.
 
 ::: {.box}
 Cena akcie = to, koľko je dnes niekto ochotný zaplatiť za **budúce** zisky firmy.
 :::
 
 ::: {.notes}
-Akcionár je posledný v rade; cena = očakávanie budúcich ziskov.
+Akcionár je posledný v rade; výnos = dividendy + zmena ceny; cena = očakávanie budúcich ziskov.
 :::
 
-## Ako vznikne akcia na burze
+## Ako sa akcia dostane na burzu
 
 ::: {.flow}
 [**Založenie**<br>zakladatelia]{.step}
@@ -149,15 +160,6 @@ Akcionár je posledný v rade; cena = očakávanie budúcich ziskov.
 [**IPO**<br>prvá verejná ponuka]{.step .hl}
 [**Burza**<br>sekundárny trh]{.step}
 :::
-
-- Každé kolo financovania pridá nové akcie: podiel pôvodných akcionárov sa **riedi**, ale firma má peniaze na rast.
-- Pred IPO vlastnia firmu zakladatelia, zamestnanci a fondy; ich akcie sa nedajú ľahko predať.
-
-::: {.notes}
-Riedenie: nové akcie v každom kole; firma dostane peniaze, podiel zakladateľov klesá.
-:::
-
-## IPO: prečo a ako
 
 :::: {.columns}
 ::: {.column width="48%"}
@@ -181,11 +183,11 @@ Riedenie: nové akcie v každom kole; firma dostane peniaze, podiel zakladateľo
 ::::
 
 ::: {.muted}
-Alternatívy: priamy listing (bez nových akcií), SPAC (zlúčenie s už kótovanou „prázdnou“ firmou).
+Každé kolo financovania **riedi** podiel pôvodných akcionárov; alternatívy IPO: priamy listing, SPAC.
 :::
 
 ::: {.notes}
-IPO: kapitál pre firmu, výstup pre fondy; book building určí cenu, lock-up drží insiderov.
+Riedenie: nové akcie v každom kole; firma dostane peniaze, podiel zakladateľov klesá. Pred IPO sa akcie zakladateľov, zamestnancov a fondov nedajú ľahko predať. IPO: kapitál pre firmu, výstup pre fondy; book building určí cenu, lock-up drží insiderov. Priamy listing je bez nových akcií; SPAC je zlúčenie s už kótovanou „prázdnou“ firmou.
 :::
 
 ## Primárny a sekundárny trh
@@ -201,13 +203,13 @@ IPO: kapitál pre firmu, výstup pre fondy; book building určí cenu, lock-up d
 Na sekundárnom trhu firma nič nedostane; spread je skrytý poplatok.
 :::
 
-## Výsledková sezóna
+## Prečo cena akcie kolíše
 
-- Kótované firmy zverejňujú výsledky **štvrťročne**; väčšina v rovnakých týždňoch po skončení kvartálu, to je **výsledková sezóna**.
-- Sleduje sa najmä:
-  - **tržby** a **zisk na akciu** (EPS),
-  - **výhľad** vedenia (guidance) na ďalšie obdobie,
-  - porovnanie s **konsenzom** analytikov.
+Cena je dnešný odhad budúcich ziskov firmy; mení sa, keď sa zmení odhad alebo požadovaný výnos.
+
+- **Správy o firme**: výsledky sa zverejňujú **štvrťročne**, väčšina firiem v tých istých týždňoch (**výsledková sezóna**): tržby, zisk na akciu (EPS), **výhľad** vedenia (guidance), porovnanie s **konsenzom** analytikov.
+- **Spoločné vplyvy**: vyššia diskontná sadzba, napríklad pri vyšších úrokových sadzbách, zníži súčasnú hodnotu budúcich ziskov všetkých firiem naraz (DCF v časti 04).
+- **Obchodovanie samo**: v modeli agentových populácií (nadstavba) pohyby zosilňujú obchodníci, ktorí nasledujú trend.
 
 ::: {.box}
 Cena reaguje na **prekvapenie**, nie na samotný výsledok:
@@ -215,10 +217,817 @@ rekordný zisk, ktorý je nižší ako očakávania, môže cenu zraziť.
 :::
 
 ::: {.notes}
-Cena reaguje na rozdiel oproti konsenzu, nie na výsledok sám.
+Tri zdroje pohybu: správy o firme, spoločné vplyvy, obchodovanie samo. Cena reaguje na rozdiel oproti konsenzu, nie na výsledok sám.
 :::
 
-## Tri finančné výkazy
+# Výnos a riziko {.dark background-gradient="linear-gradient(135deg, #002a4d 0%, #005596 60%, #0a78c2 100%)"}
+
+[02]{.secnum}
+
+[Výnos · volatilita · korelácia · ťažké chvosty · prepad · skutočné dáta]{.secline}
+
+::: {.notes}
+Časť 02, orientačne 15 minút: miery pre jednu akciu a pre portfólio.
+:::
+
+## Výnos a volatilita
+
+::: {.tags}
+[TPP]{.tag .stat title="Teória pravdepodobnosti, ÚMV/TPP/19 (ADUIb, povinný)"} [MST]{.tag .stat title="Matematická štatistika, ÚMV/MST/19 (ADUIb, povinný)"}
+:::
+
+- **Výnos** sa meria v %: $r_t = \dfrac{P_t - P_{t-1}}{P_{t-1}}$ alebo logaritmicky $\ln(P_t / P_{t-1})$; $P_t$ je cena upravená o dividendy a splity.
+- **Volatilita** $\sigma$: smerodajná odchýlka výnosov, najčastejšia miera rizika.
+- **Ročné** hodnoty z denných: $\mu \cdot 252$, $\;\sigma \cdot \sqrt{252}$ (252 obchodných dní).
+- Vyšší očakávaný výnos sa spravidla platí vyšším rizikom.
+
+::: {.notes}
+Jednoduchý a logaritmický výnos; σ ako miera rizika, ktorú neskôr v tejto časti doplníme o chvosty a prepad.
+:::
+
+## Štatistika výnosov: korelácia a riziko portfólia
+
+::: {.tags}
+[MST]{.tag .stat title="Matematická štatistika, ÚMV/MST/19 (ADUIb, povinný)"} [ADA]{.tag .stat title="Analýza dát, ÚMV/ADA/19 (ADUIb, povinný)"} [UAD]{.tag .stat title="Úvod do analýzy dát, ÚMV/UAD/10 (ADUIb, povinný)"}
+:::
+
+Denné výnosy $r_{t,i}$ akcií $i = 1,\dots,n$ za $T$ dní:
+
+$$
+\hat\mu_i = \frac{1}{T}\sum_t r_{t,i}, \qquad
+\hat\Sigma_{ij} = \frac{1}{T-1}\sum_t (r_{t,i}-\hat\mu_i)(r_{t,j}-\hat\mu_j), \qquad
+\rho_{ij} = \frac{\Sigma_{ij}}{\sigma_i\,\sigma_j}
+$$
+
+$$
+\sigma_p^2 = w^\top \Sigma\, w, \qquad \text{pre dve akcie:}\quad
+\sigma_p^2 = w_1^2\sigma_1^2 + w_2^2\sigma_2^2 + 2\,w_1 w_2\,\rho\,\sigma_1\sigma_2
+$$
+
+- Pri $\rho < 1$ je volatilita portfólia menšia než vážený priemer volatilít akcií: základ diverzifikácie (časť 03).
+- Odhad $\mu$ je veľmi nepresný: smerodajná chyba $\sigma/\sqrt{T}$ je pri rokoch dát často väčšia než $\mu$ samo; $\Sigma$ (ročne $\Sigma \cdot 252$) sa odhadne oveľa presnejšie a je vstupom pre všetko ďalej.
+
+<details class="code-drawer"><summary>Kód v Pythone</summary>
+
+```{.python}
+# Dáta pre všetky príklady: jedna cena a denné výnosy 4 akcií A–D (syntetické).
+import numpy as np
+import pandas as pd
+
+rng = np.random.default_rng(7)
+r = rng.normal(0.0004, 0.015, 500)
+prices = pd.Series(100 * np.exp(np.cumsum(r)), name="cena")
+y = prices.to_numpy()
+t = np.arange(len(y))
+
+mu_d = np.array([0.0002, 0.0004, 0.0005, 0.0003])
+vol_d = np.array([0.008, 0.012, 0.018, 0.010])
+kor = np.array([[1.0, 0.3, 0.2, 0.1], [0.3, 1.0, 0.4, 0.2],
+                [0.2, 0.4, 1.0, 0.3], [0.1, 0.2, 0.3, 1.0]])
+R = rng.multivariate_normal(mu_d, kor * np.outer(vol_d, vol_d), size=756)   # 3 roky
+R = pd.DataFrame(R, columns=["A", "B", "C", "D"])
+
+# skutočné dáta namiesto syntetických (pip install yfinance):
+# import yfinance as yf
+# px = yf.download(["JNJ", "MSFT", "AMZN", "KO"], period="3y")["Close"]
+# R = px.pct_change().dropna(); prices = px["MSFT"]
+
+mu = R.mean() * 252                      # ročný očakávaný výnos
+sigma = R.std() * np.sqrt(252)           # ročná volatilita
+korelacia = R.corr()
+S = R.cov() * 252                        # ročná kovariančná matica Σ
+print(pd.DataFrame({"μ": mu, "σ": sigma}).round(3))
+print(korelacia.round(2))
+```
+
+</details>
+
+::: {.notes}
+Odhady μ a Σ z Matematickej štatistiky; vzorec pre dve akcie: pri nízkej korelácii riziko klesá. σ/√T: μ sa odhaduje veľmi zle, Σ oveľa lepšie.
+:::
+
+## Ťažké chvosty
+
+::: {.tags}
+[TPP]{.tag .stat title="Teória pravdepodobnosti, ÚMV/TPP/19 (ADUIb, povinný)"} [ADA]{.tag .stat title="Analýza dát, ÚMV/ADA/19 (ADUIb, povinný)"} [UAD]{.tag .stat title="Úvod do analýzy dát, ÚMV/UAD/10 (ADUIb, povinný)"}
+:::
+
+Normálne rozdelenie podceňuje extrémy. Studentovo $t$ s malým počtom stupňov voľnosti ich má viac (os $y$ je logaritmická).
+
+::: {#w-tails .widget}
+:::
+
+<details class="code-drawer"><summary>Kód v Pythone</summary>
+
+```{.python}
+# dáta (prices, y, t, R) sú v kóde slajdu Štatistika výnosov
+
+from scipy import stats
+
+r_c = R["C"].to_numpy()          # pri skutočných akciách vyjde špicatosť výrazne nad 0
+print("šikmosť:", stats.skew(r_c).round(3), " nadbytočná špicatosť:", stats.kurtosis(r_c).round(3))
+
+# porovnanie: normálne vs. Studentovo t s rovnakou volatilitou
+n, s = 100_000, 0.01
+normal = rng.normal(0, s, n)
+df_t = 3
+student = stats.t.rvs(df_t, size=n, random_state=1) * s / np.sqrt(df_t / (df_t - 2))
+for meno, x in [("normálne", normal), ("t (3 st. v.)", student)]:
+    print(f"{meno:12s} špicatosť {stats.kurtosis(x):6.2f}  P(|r| > 3σ) = {np.mean(np.abs(x) > 3 * s):.4f}")
+
+# odhad stupňov voľnosti t-rozdelenia z dát
+df_hat, loc, scale = stats.t.fit(r_c)
+```
+
+</details>
+
+::: {.notes}
+Posunúť stupne voľnosti z 30 na 4: pri 4 stupňoch je pohyb nad 3σ asi päťkrát častejší než pri normálnom rozdelení.
+:::
+
+## Volatilita nie je celé riziko
+
+::: {.tags}
+[TPP]{.tag .stat title="Teória pravdepodobnosti, ÚMV/TPP/19 (ADUIb, povinný)"}
+:::
+
+- **Prepad od maxima** (drawdown): $DD_t = P_t / \max_{s \le t} P_s - 1$; **maximálny prepad** je najhorší $DD_t$ za obdobie.
+- Stratu treba dohnať väčším rastom: po poklese o 20 % treba +25 %, po poklese o 50 % až +100 %.
+- **VaR**$_{95}$: denná strata, ktorú prekročíme len v 5 % dní; **CVaR**$_{95}$: priemerná strata v týchto 5 % dní, vidí aj veľkosť chvosta.
+- $\sigma$ nevidí poradie strát (dlhý pokles), ťažké chvosty ani udalosti mimo dát: bankrot firmy, zmenu režimu trhu, nízku likviditu, kurz meny pri akciách v dolároch.
+
+::: {.warn}
+Štatistický model zachytí len to, čo bolo v dátach a čo do neho vložíme; riziko, ktoré sa v histórii neukázalo, v ňom chýba.
+:::
+
+<details class="code-drawer"><summary>Kód v Pythone</summary>
+
+```{.python}
+# dáta (prices, y, t, R) sú v kóde slajdu Štatistika výnosov
+
+prepad = prices / prices.cummax() - 1                 # DD_t
+print(f"max. prepad {prepad.min():.1%}")
+
+r_c = R["C"].to_numpy()                               # denné výnosy akcie C
+var95 = -np.quantile(r_c, 0.05)                       # strata prekročená v 5 % dní
+cvar95 = -r_c[r_c <= -var95].mean()                   # priemerná strata v týchto dňoch
+print(f"VaR95 {var95:.2%}, CVaR95 {cvar95:.2%}")
+
+for d in (0.2, 0.3, 0.5):
+    print(f"pokles {d:.0%} dožene rast o {1 / (1 - d) - 1:.0%}")
+```
+
+</details>
+
+::: {.notes}
+Prepad a jeho dohnanie; VaR a CVaR ako miery chvosta, CVaR použijeme pri portfóliu. Model nevidí, čo v dátach nebolo.
+:::
+
+## Skutočné dáta: Apple (AAPL)
+
+::: {.tags}
+[ADA]{.tag .stat title="Analýza dát, ÚMV/ADA/19 (ADUIb, povinný)"} [TPP]{.tag .stat title="Teória pravdepodobnosti, ÚMV/TPP/19 (ADUIb, povinný)"}
+:::
+
+Denné ceny 2006 – október 2026, upravené o splity a dividendy (Yahoo Finance; stiahnuté pri builde prezentácie).
+
+::: {#w-real .widget}
+:::
+
+<details class="code-drawer"><summary>Kód v Pythone</summary>
+
+```{.python}
+import json
+import time
+import urllib.request
+from datetime import datetime, timezone
+
+import pandas as pd
+
+
+def stiahni(ticker, start="2006-01-01", end="2026-10-31"):
+    """Denné ceny z Yahoo Finance (chart API), upravené o splity a dividendy."""
+    p1, p2 = (int(datetime.fromisoformat(d).replace(tzinfo=timezone.utc).timestamp()) for d in (start, end))
+    url = (f"https://query1.finance.yahoo.com/v8/finance/chart/{ticker}"
+           f"?period1={p1}&period2={p2}&interval=1d&events=split%2Cdiv")
+    req = urllib.request.Request(url, headers={"User-Agent": "investovanie-prezentacia/1.0"})
+    r = json.load(urllib.request.urlopen(req, timeout=60))["chart"]["result"][0]
+    q, adj = r["indicators"]["quote"][0], r["indicators"]["adjclose"][0]["adjclose"]
+    df = pd.DataFrame({"open": q["open"], "high": q["high"], "low": q["low"], "close": q["close"], "adj": adj},
+                      index=pd.to_datetime(r["timestamp"], unit="s").normalize()).dropna()
+    k = df["adj"] / df["close"]                    # faktor dividend (splity sú už v cenách)
+    return pd.DataFrame({"open": df["open"] * k, "high": df["high"] * k,
+                         "low": df["low"] * k, "close": df["adj"]})
+
+import numpy as np
+import pandas as pd
+from scipy import stats
+
+df = stiahni("AAPL")                                   # funkcia stiahni z bloku vyššie
+r = np.log(df["close"]).diff().dropna()                # denné log-výnosy
+print(f"výnos p.a. {np.exp(r.mean() * 252) - 1:.1%}, volatilita p.a. {r.std() * np.sqrt(252):.1%}")
+print(f"špicatosť {stats.kurtosis(r):.1f} (normálne rozdelenie: 0)")
+print("najhoršie dni:", (np.exp(r.nsmallest(3)) - 1).round(3).to_dict())
+
+# štylizované fakty: výnosy takmer bez autokorelácie, |r| výrazne kladná (zhluky volatility)
+oneskorenia = [1, 5, 10, 20]
+print(pd.DataFrame({"r": [r.autocorr(k) for k in oneskorenia],
+                    "|r|": [r.abs().autocorr(k) for k in oneskorenia]}, index=oneskorenia).round(3))
+prepad = df["close"] / df["close"].cummax() - 1
+print(f"max. prepad {prepad.min():.1%} ({prepad.idxmin().date()})")
+```
+
+</details>
+
+::: {.notes}
+Ťažké chvosty a zhluky volatility na skutočnej akcii: histogram ďaleko od normálneho rozdelenia, |r| s kladnou autokoreláciou. Prepnúť obdobie 2020–2026. Max. prepad v poslednom poli: pojem z predchádzajúcej snímky.
+:::
+
+## Dlhé historické rady: príprava dát
+
+::: {.tags}
+[NUM]{.tag .lin title="Numerické metódy, ÚMV/NUM/19 (ADUIb, povinný)"} [UAD]{.tag .stat title="Úvod do analýzy dát, ÚMV/UAD/10 (ADUIb, povinný)"}
+:::
+
+- **Ceny akcií**: upravené o splity a dividendy; inak split vyzerá ako prepad a dividenda vo výnose chýba.
+- **Nominálne a reálne**: $x^{\text{reál}}_t = x_t \cdot \text{CPI}_T / \text{CPI}_t$ (v cenách roku $T$); dlhé obdobia porovnávať reálne.
+- **Chýbajúce roky**: lineárna interpolácia; pri stálom raste interpolovať logaritmus; doplnené hodnoty vždy označiť.
+- **Dva zdroje jedného radu**: spojiť cez spoločný rok $s$ (reťazenie indexov): starý rad vynásobiť pomerom $\text{nový}_s / \text{starý}_s$.
+- **Ročná a mesačná sadzba**: $(1+r)^{1/12} - 1$, nie $r/12$; pri 6 % je to 0,487 % oproti 0,5 %.
+- Pozor na zmeny metodiky, revízie dát a zmenu meny (prepočet pevným konverzným kurzom).
+
+<details class="code-drawer"><summary>Kód v Pythone</summary>
+
+```{.python}
+import numpy as np
+import pandas as pd
+
+# ročný rad s chýbajúcimi rokmi a index spotrebiteľských cien (vymyslené čísla na ukážku)
+roky = range(1950, 1961)
+cena = pd.Series([100, np.nan, 108, 113, np.nan, np.nan, 125, 131, 136, np.nan, 150], index=roky, dtype=float)
+cpi = pd.Series(np.cumprod([1.0] + [1.03] * 10), index=roky)
+
+doplnena = cena.interpolate(method="index")                          # lineárna interpolácia
+v_log = np.exp(np.log(cena).interpolate(method="index"))            # pri stálom raste: v logaritme
+realna = doplnena / cpi * cpi.iloc[-1]                               # v cenách roku 1960
+print(pd.DataFrame({"cena": cena, "doplnená": doplnena, "v log": v_log.round(1), "reálna": realna.round(1)}))
+
+# spojenie dvoch zdrojov cez spoločný rok (reťazenie indexov)
+stary = pd.Series([50.0, 52, 55, 57], index=[1950, 1951, 1952, 1953])
+novy = pd.Series([100.0, 104, 108], index=[1953, 1954, 1955])
+spojeny = pd.concat([stary * novy.loc[1953] / stary.loc[1953], novy.drop(1953)])
+print(spojeny.round(1).to_dict())
+
+# ročná sadzba -> mesačná pri zloženom úročení
+r_rok = 0.06
+print("mesačná sadzba:", round((1 + r_rok) ** (1 / 12) - 1, 6), "(nie 0,06 / 12 =", 0.005, ")")
+```
+
+</details>
+
+::: {.notes}
+Pri dátach od roku 1950 sa skoro vždy spájajú rady z viacerých zdrojov a dopĺňajú chýbajúce roky; treba to robiť priznane a rovnako pre všetky rady.
+:::
+
+# Akciové portfólio {.dark background-gradient="linear-gradient(135deg, #002a4d 0%, #005596 60%, #0a78c2 100%)"}
+
+[03]{.secnum}
+
+[Cieľ a horizont · diverzifikácia · index a ETF · optimalizácia · odhady a stabilita · robustné pravidlá]{.secline}
+
+::: {.notes}
+Časť 03, orientačne 25 minút; po nej prestávka 10 minút.
+:::
+
+## Cieľ, horizont a schopnosť zniesť stratu
+
+Pred výberom akcií a váh treba vedieť, na čo portfólio slúži:
+
+| Otázka | Prečo na nej záleží | Ako vstúpi do analýzy |
+|---|---|---|
+| **Cieľ**: na čo sú peniaze? | určí, čo je úspech: výnos, malý prepad, stabilita | účelová funkcia, referenčná stratégia |
+| **Horizont**: kedy budú potrebné? | prepad tesne pred týmto dátumom sa už nemusí stihnúť dohnať | dĺžka testu, horizont $H$ vyhodnotenia |
+| **Schopnosť zniesť stratu**: aký prepad unesiem finančne aj psychicky? | kto pri prepade predá, stratu zrealizuje | averzia $\lambda$, limit CVaR alebo prepadu, max. váha akcie |
+
+: {tbl-colwidths="[30,36,34]"}
+
+::: {.muted}
+Odpovede sú osobné; prednáška ukazuje, ako ich preložiť do modelu, nie aké majú byť.
+:::
+
+::: {.notes}
+Kontext rozhodovania; v modeloch sa objaví ako λ, ohraničenia a horizont testu. Neodbočovať k tomu, koľko dať do akcií a koľko inam.
+:::
+
+## Diverzifikácia: firmy, sektory, regióny
+
+::: {.tags}
+[MST]{.tag .stat title="Matematická štatistika, ÚMV/MST/19 (ADUIb, povinný)"}
+:::
+
+Portfólio $N$ akcií s váhami $1/N$; v tabuľke volatilita každej akcie 30 % a korelácia každej dvojice 0,3 (vymyslené čísla):
+
+$$
+\sigma_p^2 = \frac{1}{N}\,\overline{\sigma^2} + \Bigl(1 - \frac{1}{N}\Bigr)\,\overline{\sigma_{ij}}
+$$
+
+| Počet akcií $N$ | 1 | 2 | 5 | 10 | 20 | 50 | $\infty$ |
+|---|---|---|---|---|---|---|---|
+| **Volatilita portfólia** | 30,0 % | 24,2 % | 19,9 % | 18,2 % | 17,4 % | 16,8 % | 16,4 % |
+
+: {tbl-colwidths="[23,11,11,11,11,11,11,11]"}
+
+- Prvý člen (priemerný rozptyl: riziko jednotlivých firiem) s rastúcim $N$ mizne, druhý (priemerná kovariancia: spoločný pohyb akcií) zostáva.
+- Podobné firmy sa na našich dátach hýbu spolu (blok AAPL, MSFT, GOOGL, AMZN na snímke HRP): pomáha rozložiť portfólio medzi odvetvia a regióny.
+
+::: {.warn}
+Diverzifikácia zníži riziko jednej firmy; poklesy celého akciového trhu neodstráni a výnos nezaručí.
+:::
+
+<details class="code-drawer"><summary>Kód v Pythone</summary>
+
+```{.python}
+import numpy as np
+
+sigma, rho = 0.30, 0.3                       # každá akcia, každá dvojica (vymyslené čísla)
+for N in (1, 2, 5, 10, 20, 50):
+    sp = sigma * np.sqrt(1 / N + (1 - 1 / N) * rho)
+    print(f"N = {N:2d}: volatilita portfólia {sp:.1%}")
+print(f"N -> nekonečno: {sigma * np.sqrt(rho):.1%} (zostane spoločný pohyb trhu)")
+
+# kontrola cez w' Σ w pre N = 20
+N = 20
+S = sigma**2 * (rho * np.ones((N, N)) + (1 - rho) * np.eye(N))
+w = np.ones(N) / N
+print(f"w'Σw: {np.sqrt(w @ S @ w):.1%}")
+```
+
+</details>
+
+::: {.notes}
+Rovnaké váhy: riziko firiem sa rozloží, spoločný pohyb trhu zostane. Regióny náš súbor neukáže.
+:::
+
+## Súbor 18 akcií: čo nimi hýbe spolu (PCA)
+
+::: {.tags}
+[MAP]{.tag .lin title="Maticový počet, ÚMV/MAP/19 (ADUIb, povinný)"} [NUM]{.tag .lin title="Numerické metódy, ÚMV/NUM/19 (ADUIb, povinný)"}
+:::
+
+**Súbor 18 akcií** pre ďalšie príklady: dnešné veľké americké firmy z rôznych odvetví (tickery v grafe), denné ceny 2006 – október 2026, bez firiem, ktoré zanikli (skreslenie preživších). Prvý komponent korelačnej matice má všetky váhy kladné: je to „trh“.
+
+::: {#w-pca .widget}
+:::
+
+<details class="code-drawer"><summary>Kód v Pythone</summary>
+
+```{.python}
+# R: denné výnosy 18 akcií (kód slajdu Porovnanie metód na 18 akciách)
+
+import numpy as np
+
+# R: denné výnosy (riadky dni, stĺpce akcie), napr. R = pd.DataFrame(ceny).pct_change().dropna()
+vl_cisla, vl_vektory = np.linalg.eigh(R.corr().to_numpy())             # symetrická matica -> eigh
+vl_cisla, vl_vektory = vl_cisla[::-1], vl_vektory[:, ::-1]               # od najväčšieho
+print("podiel rozptylu prvých 3 komponentov:", (vl_cisla[:3] / vl_cisla.sum()).round(3))
+k1 = vl_vektory[:, 0] * np.sign(vl_vektory[:, 0].sum())                  # 1. komponent = „trh“
+print(dict(zip(R.columns, k1.round(2))))
+```
+
+</details>
+
+::: {.notes}
+Vlastné čísla a vektory z Maticového počtu; prvý komponent vysvetľuje veľkú časť rozptylu, preto diverzifikácia v rámci akcií má hranice. Predstaviť súbor 18 akcií a jeho skreslenie.
+:::
+
+## HRP: zhluky akcií podľa korelácie
+
+::: {.tags}
+[USU]{.tag .inf title="Úvod do strojového učenia, ÚINF/USU/19 (ADUIb, povinný)"} [MAP]{.tag .lin title="Maticový počet, ÚMV/MAP/19 (ADUIb, povinný)"}
+:::
+
+Súbor 18 akcií. Vzdialenosť $d_{ij} = \sqrt{(1-\rho_{ij})/2}$ → hierarchické zhlukovanie → akcie zoradené podľa stromu → váhy sa delia po vetvách nepriamo úmerne riziku zhlukov.
+
+::: {#w-hrp .widget}
+:::
+
+::: {.notes}
+Prepnúť poradie v mape na pôvodné a späť: zhluky (technológie, spotrebné tovary, banky a priemysel) sa ukážu ako bloky. Bloky sú akcie, ktoré sa hýbu spolu: dôvod rozložiť portfólio medzi odvetvia. Váhy HRP medzi robustnými metódami na konci časti.
+:::
+
+## Akciový index a ETF: diverzifikácia jedným nákupom
+
+- **Akciový index**: pravidlo, ako zostaviť košík akcií (napr. najväčšie firmy trhu, vážené kapitalizáciou): jednoduché pravidlo na váhy.
+- **Podielový fond**: spravovaný košík, podiely sa nakupujú od správcu raz denne.
+- **ETF** (exchange-traded fund): fond obchodovaný na burze **ako akcia**, väčšinou kopíruje index.
+  - **TER**: priebežný ročný náklad ako % majetku, znižuje čistý výnos,
+  - replikácia **fyzická** (drží akcie) alebo **syntetická** (swap),
+  - **akumulačné** (reinvestuje dividendy) alebo **distribučné** (vypláca).
+
+::: {.box}
+Jedna kúpa akciového ETF = podiel na stovkách firiem: lacná **diverzifikácia** medzi firmy; pokles celého trhu zostáva.
+:::
+
+::: {.notes}
+ETF = lacná diverzifikácia, nie ochrana pred poklesom trhu; TER, replikácia, akumulačné a distribučné. Index je jednoduché pravidlo na váhy.
+:::
+
+## Optimalizácia: Markowitz
+
+::: {.tags}
+[KOP]{.tag .opt title="Konvexné programovanie, ÚMV/KOP/10 (ADUIb, povinne voliteľný)"} [MAP]{.tag .lin title="Maticový počet, ÚMV/MAP/19 (ADUIb, povinný)"}
+:::
+
+Váhy $w_i$ akcií, očakávané výnosy $\mu$, kovariančná matica $\Sigma$:
+
+$$
+\begin{aligned}
+\min_{w}\ & w^\top \Sigma\, w && \text{(rozptyl portfólia)}\\
+\text{s.t. }\ & \mu^\top w \ge r_{\min}, \quad \textstyle\sum_i w_i = 1, \quad w \ge 0
+\end{aligned}
+$$
+
+- Účelová funkcia je **kvadratická** a konvexná: rieši sa rýchlo a presne.
+- Zmenou $r_{\min}$ vznikne **efektívna hranica**: najmenšie riziko pre každý cieľový výnos.
+- Citlivé na vstupy: malá chyba v $\mu$ dá úplne iné váhy.
+
+<details class="code-drawer"><summary>Kód v Pythone</summary>
+
+```{.python}
+# dáta (prices, y, t, R) sú v kóde slajdu Štatistika výnosov
+
+from scipy.optimize import minimize
+
+mu = R.mean().to_numpy() * 252
+S = R.cov().to_numpy() * 252
+
+def markowitz(mu, S, r_min):
+    """min w' S w  s.t.  mu' w >= r_min, sum w = 1, w >= 0"""
+    n = len(mu)
+    ohr = [{"type": "eq",   "fun": lambda w: w.sum() - 1},
+           {"type": "ineq", "fun": lambda w: mu @ w - r_min}]
+    res = minimize(lambda w: w @ S @ w, np.ones(n) / n,
+                   bounds=[(0, 1)] * n, constraints=ohr, method="SLSQP")
+    return res.x
+
+hranica = []
+for r_min in np.linspace(mu.min(), mu.max(), 20):
+    w = markowitz(mu, S, r_min)
+    hranica.append((np.sqrt(w @ S @ w), mu @ w))
+print(np.round(markowitz(mu, S, np.median(mu)), 3))
+```
+
+</details>
+
+::: {.notes}
+Konvexný QP; zmenou r_min vzniká efektívna hranica. Odvodenie bez w ≥ 0: nadstavba (Lagrange).
+:::
+
+## Averzia k riziku
+
+::: {.tags}
+[RPR]{.tag .opt title="Rozhodovacie procesy, ÚMV/RPR/22 (ADUIb, povinne voliteľný)"} [KOP]{.tag .opt title="Konvexné programovanie, ÚMV/KOP/10 (ADUIb, povinne voliteľný)"}
+:::
+
+$$
+\max_{w}\ \mu^\top w - \frac{\lambda}{2}\, w^\top \Sigma\, w
+\quad \text{s.t.}\ \ \mathbf{1}^\top w = 1,\ \ w \ge 0
+$$
+
+- $\lambda$: koľko výnosu je investor ochotný obetovať za nižšie riziko (funkcia úžitku z Rozhodovacích procesov); tak sa do modelu dostane schopnosť zniesť stratu.
+- Dve kritériá v jednom: zmenou $\lambda$ prejdeme celú efektívnu hranicu, teda Paretovu množinu (výnos, riziko).
+
+| $\lambda$ | A | B | C | D | Výnos | Volatilita |
+|---|---|---|---|---|---|---|
+| **1** | 0 | 0 | 0 | 1,00 | 14,9 % | 15,2 % |
+| **5** | 0,30 | 0 | 0 | 0,70 | 13,3 % | 11,5 % |
+| **20** | 0,52 | 0 | 0 | 0,48 | 12,2 % | 10,2 % |
+| **100** | 0,55 | 0,04 | 0 | 0,41 | 11,1 % | 10,0 % |
+
+::: {.muted}
+Štyri syntetické akcie A–D z kódu slajdu Štatistika výnosov; výstup kódu.
+:::
+
+<details class="code-drawer"><summary>Kód v Pythone</summary>
+
+```{.python}
+# dáta (prices, y, t, R) sú v kóde slajdu Štatistika výnosov
+# používa mu, S zo slajdu Markowitz
+
+def averzia(mu, S, lam):
+    """max mu'w - lam/2 w'Sw  s.t. sum w = 1, w >= 0"""
+    n = len(mu)
+    res = minimize(lambda w: -(mu @ w - lam / 2 * w @ S @ w), np.ones(n) / n,
+                   bounds=[(0, 1)] * n, constraints=[{"type": "eq", "fun": lambda w: w.sum() - 1}],
+                   method="SLSQP")
+    return res.x
+
+for lam in (1, 5, 20, 100):
+    w = averzia(mu, S, lam)
+    print(f"λ = {lam:3}: váhy {w.round(2)}  výnos {mu @ w:.3f}  σ {np.sqrt(w @ S @ w):.3f}")
+```
+
+</details>
+
+::: {.notes}
+λ ako váha medzi výnosom a rizikom; tabuľka: s rastúcim λ sa ide k minimálnemu rozptylu.
+:::
+
+## Dve akcie: efektívna hranica a max Sharpe
+
+::: {.tags}
+[MST]{.tag .stat title="Matematická štatistika, ÚMV/MST/19 (ADUIb, povinný)"}
+:::
+
+**Sharpeov pomer** $(\mu_p - r_f)/\sigma_p$: výnos nad bezrizikovou sadzbou na jednotku rizika. Modrý bod: min. rozptyl; červený: max Sharpe, dotyk priamky z $(0, r_f)$.
+
+::: {#w-front .widget}
+:::
+
+<details class="code-drawer"><summary>Kód v Pythone</summary>
+
+```{.python}
+import numpy as np
+
+def dve_akcie(mu1, s1, mu2, s2, rho, rf=0.02):
+    w = np.linspace(0, 1, 101)                            # váha akcie A, zvyšok v B
+    mu = w * mu1 + (1 - w) * mu2
+    sd = np.sqrt(w**2 * s1**2 + (1 - w)**2 * s2**2 + 2 * w * (1 - w) * rho * s1 * s2)
+    i_min = sd.argmin()                                   # minimálny rozptyl
+    i_tan = ((mu - rf) / sd).argmax()                     # max Sharpe (dotyk priamky z (0, rf))
+    return w, mu, sd, i_min, i_tan
+
+w, mu, sd, i_min, i_tan = dve_akcie(mu1=0.07, s1=0.18, mu2=0.11, s2=0.32, rho=0.2)
+print(f"min. rozptyl: {w[i_min]:.0%} A, σ {sd[i_min]:.3f}")
+print(f"max Sharpe:   {w[i_tan]:.0%} A, Sharpe {(mu[i_tan] - 0.02) / sd[i_tan]:.2f}")
+
+# to isté vzorcom (minimum kvadratickej funkcie jednej premennej)
+s1, s2, rho = 0.18, 0.32, 0.2
+w_vzorec = (s2**2 - rho * s1 * s2) / (s1**2 + s2**2 - 2 * rho * s1 * s2)
+print(f"vzorec: {w_vzorec:.3f}")
+```
+
+</details>
+
+::: {.notes}
+A a B sú dve syntetické akcie, pokojnejšia a rizikovejšia. Posunúť koreláciu na −1 a na 1; posunúť r_f a sledovať dotyk priamky.
+:::
+
+## Postav si portfólio
+
+::: {.tags}
+[KOP]{.tag .opt title="Konvexné programovanie, ÚMV/KOP/10 (ADUIb, povinne voliteľný)"} [LCO]{.tag .opt title="Lineárna a celočíselná optimalizácia, ÚMV/LCO/10 (ADUIb, povinný)"}
+:::
+
+Štyri syntetické akcie A–D (priemery rovné skutočným $\mu$); optimum tu hľadá prehľadanie 20 000 náhodných portfólií, v kóde presné riešiče.
+
+::: {#w-build .widget}
+:::
+
+<details class="code-drawer"><summary>Kód v Pythone</summary>
+
+```{.python}
+# dáta (prices, y, t, R) sú v kóde slajdu Štatistika výnosov
+# používa mu, S, markowitz zo slajdu Markowitz; max_sharpe, cvar_portfolio, mad_portfolio zo slajdov nadstavby
+
+# všetky metódy na tých istých dátach R (štyri akcie)
+metody = {
+    "1/N": np.ones(4) / 4,
+    "min. rozptyl": markowitz(mu, S, mu.min()),
+    "max Sharpe": max_sharpe(mu, S),
+    "min. CVaR": cvar_portfolio(R, R.mean().min())[0],
+    "MAD": mad_portfolio(R, R.mean().min()),
+}
+tab = pd.DataFrame(metody, index=R.columns).T
+tab["výnos"] = [mu @ w for w in metody.values()]
+tab["σ"] = [np.sqrt(w @ S @ w) for w in metody.values()]
+print(tab.round(3))
+```
+
+</details>
+
+::: {.notes}
+Prepínať metódy a znížiť max. váhu: porovnať body v oblaku a stĺpce váh. CVaR je zo snímky Volatilita nie je celé riziko; jeho LP je v nadstavbe.
+:::
+
+## Optimálne váhy stoja na odhadoch
+
+::: {.tags}
+[MST]{.tag .stat title="Matematická štatistika, ÚMV/MST/19 (ADUIb, povinný)"}
+:::
+
+Štyri syntetické akcie zo snímky Štatistika výnosov: skutočné parametre poznáme, odhad je z 3 rokov denných dát.
+
+|  | A | B | C | D |
+|---|---|---|---|---|
+| **Skutočné** $\mu$ | 5,0 % | 10,1 % | 12,6 % | 7,6 % |
+| **Odhad** $\hat\mu$ | 9,6 % | −8,7 % | 0,1 % | 14,9 % |
+| **Skutočná** $\sigma$ | 12,7 % | 19,0 % | 28,6 % | 15,9 % |
+| **Odhad** $\hat\sigma$ | 12,9 % | 18,8 % | 28,9 % | 15,2 % |
+
+: {tbl-colwidths="[28,18,18,18,18]"}
+
+- Smerodajná chyba ročného $\hat\mu$ je $\sigma/\sqrt{T}$ ($T$ v rokoch): tu 7,3 až 16,5 p. b., viac než $\mu$ samo; $\hat\sigma$ sa líši najviac o 0,7 p. b.
+- Optimalizácia verí $\hat\mu$: B má najvyšší skutočný pomer $\mu/\sigma$, no s odhadom −8,7 % dostane pri averzii $\lambda \le 20$ váhu 0 (snímka Averzia k riziku).
+
+<details class="code-drawer"><summary>Kód v Pythone</summary>
+
+```{.python}
+# dáta (prices, y, t, R, mu_d, vol_d) sú v kóde slajdu Štatistika výnosov
+
+T = len(R) / 252                                        # roky dát
+tab = pd.DataFrame({"skutočné μ": mu_d * 252, "odhad μ̂": R.mean() * 252,
+                    "skutočná σ": vol_d * np.sqrt(252), "odhad σ̂": R.std() * np.sqrt(252),
+                    "chyba μ̂ (σ/√T)": vol_d * np.sqrt(252) / np.sqrt(T)}, index=R.columns)
+print(tab.round(3))
+print("skutočný pomer μ/σ:", (mu_d * 252 / (vol_d * np.sqrt(252))).round(2))
+```
+
+</details>
+
+::: {.notes}
+Prečo optimalizované váhy skáču: chyba μ̂ je väčšia než μ, σ̂ je presná. Widget Postav si portfólio má priemery nastavené na skutočné μ; tabuľka λ a kód používajú odhad.
+:::
+
+## Prevzorkovanie: aké stabilné sú váhy?
+
+::: {.tags}
+[MST]{.tag .stat title="Matematická štatistika, ÚMV/MST/19 (ADUIb, povinný)"}
+:::
+
+Súbor 18 akcií: dni sa 60-krát náhodne vyberú s opakovaním (bootstrap) a na každom výbere sa spočíta max Sharpe; priemer váh je prevzorkované portfólio.
+
+::: {#w-resample .widget}
+:::
+
+<details class="code-drawer"><summary>Kód v Pythone</summary>
+
+```{.python}
+# používa R a max_sharpe zo slajdov Robustné portfóliá a Porovnanie metód
+
+import numpy as np
+
+
+def prevzorkuj(R, metoda, n=60, seed=5):
+    """bootstrap dní: váhy metódy na každom prevzorkovaní; priemer = prevzorkované portfólio"""
+    rng = np.random.default_rng(seed)
+    X = R.to_numpy()
+    vahy = []
+    for _ in range(n):
+        Xb = X[rng.integers(0, len(X), len(X))]
+        vahy.append(metoda(Xb.mean(0) * 252, np.cov(Xb, rowvar=False) * 252))
+    return np.array(vahy)
+
+
+V = prevzorkuj(R, max_sharpe)
+print("smerodajná odchýlka váh max Sharpe:", V.std(0).mean().round(3))
+print("priemerné (prevzorkované) váhy:", dict(zip(R.columns, V.mean(0).round(2))))
+```
+
+</details>
+
+::: {.notes}
+Červené body sú jedno optimum, sivé ukazujú, ako veľmi sa mení pri malej zmene dát. Priemer rozloží váhy na viac akcií.
+:::
+
+## Robustné portfóliá: bez odhadu μ
+
+::: {.tags}
+[KOP]{.tag .opt title="Konvexné programovanie, ÚMV/KOP/10 (ADUIb, povinne voliteľný)"} [NUM]{.tag .lin title="Numerické metódy, ÚMV/NUM/19 (ADUIb, povinný)"}
+:::
+
+Odhad $\mu$ je najväčší zdroj chýb (predchádzajúce dve snímky); tieto metódy ho nepotrebujú:
+
+| Metóda | Váhy | Myšlienka |
+|---|---|---|
+| **1/N** | $w_i = 1/n$ | žiadny odhad |
+| **Inverzná volatilita** | $w_i \propto 1/\sigma_i$ | pokojnejšie akcie dostanú viac |
+| **Risk parity** | $w_i\,(\Sigma w)_i$ rovnaké pre všetky $i$ | každá akcia prispieva k riziku rovnako |
+| **Min. rozptyl** (aj so zmrštením) | $\min_w w^\top \Sigma w$ | potrebuje len $\Sigma$ |
+| **HRP** | zhluky + delenie rizika | nepotrebuje ani inverziu $\Sigma$ |
+
+: {tbl-colwidths="[28,30,42]"}
+
+Risk parity je konvexná úloha $\min_{y > 0} \tfrac12 y^\top \Sigma y - \sum_i \ln y_i$ (podmienka optima $y_i(\Sigma y)_i = 1$), prakticky iterácia $w_i \leftarrow \sqrt{w_i / (\Sigma w)_i}$ s normovaním.
+
+<details class="code-drawer"><summary>Kód v Pythone</summary>
+
+```{.python}
+import numpy as np
+from scipy.optimize import minimize
+
+
+def inverzna_volatilita(S):
+    iv = 1 / np.sqrt(np.diag(S))
+    return iv / iv.sum()
+
+
+def risk_parity(S, kroky=500):
+    """rovnaké príspevky k riziku w_i (S w)_i; pevný bod w_i ∝ sqrt(w_i / (S w)_i)"""
+    w = inverzna_volatilita(S)
+    for _ in range(kroky):
+        w = np.sqrt(w / (S @ w))
+        w /= w.sum()
+    return w
+
+
+def hrp(S):
+    """HRP: korelačná vzdialenosť -> zhlukovanie (single linkage) -> poradie -> delenie rizika po polovičkách"""
+    sd = np.sqrt(np.diag(S))
+    D = np.sqrt(np.clip(0.5 * (1 - S / np.outer(sd, sd)), 0, None))
+    E = np.sqrt(((D[:, None, :] - D[None, :, :]) ** 2).sum(-1))       # vzdialenosť stĺpcov D
+    zhluky = [[i] for i in range(len(S))]
+    while len(zhluky) > 1:
+        a, b = min(((a, b) for a in range(len(zhluky)) for b in range(a + 1, len(zhluky))),
+                   key=lambda ab: E[np.ix_(zhluky[ab[0]], zhluky[ab[1]])].min())
+        novy = zhluky[a] + zhluky[b]
+        zhluky = [z for k, z in enumerate(zhluky) if k not in (a, b)] + [novy]
+    poradie, w = zhluky[0], np.ones(len(S))
+
+    def rozptyl(c):
+        iv = 1 / np.diag(S)[c]
+        cw = iv / iv.sum()
+        return cw @ S[np.ix_(c, c)] @ cw
+
+    zasobnik = [poradie]
+    while zasobnik:
+        c = zasobnik.pop()
+        if len(c) < 2:
+            continue
+        c1, c2 = c[:len(c) // 2], c[len(c) // 2:]
+        alfa = 1 - rozptyl(c1) / (rozptyl(c1) + rozptyl(c2))
+        w[c1] *= alfa
+        w[c2] *= 1 - alfa
+        zasobnik += [c1, c2]
+    return w
+
+
+def min_rozptyl(S):
+    n = len(S)
+    return minimize(lambda w: w @ S @ w, np.ones(n) / n, method="SLSQP", bounds=[(0, 1)] * n,
+                    constraints=[{"type": "eq", "fun": lambda w: w.sum() - 1}], options={"ftol": 1e-12}).x
+
+
+def max_sharpe(mu, S):
+    n = len(S)
+    if mu.max() <= 0:
+        return min_rozptyl(S)
+    return minimize(lambda w: -(mu @ w) / np.sqrt(w @ S @ w), np.ones(n) / n, method="SLSQP", bounds=[(0, 1)] * n,
+                    constraints=[{"type": "eq", "fun": lambda w: w.sum() - 1}], options={"ftol": 1e-12}).x
+
+
+def zmrstenie(S, delta=0.5):
+    return (1 - delta) * S + delta * np.eye(len(S)) * np.trace(S) / len(S)
+
+
+METODY = {
+    "1/N": lambda mu, S: np.ones(len(S)) / len(S),
+    "Min. rozptyl": lambda mu, S: min_rozptyl(S),
+    "Min. rozptyl + zmrštenie": lambda mu, S: min_rozptyl(zmrstenie(S)),
+    "Max Sharpe": max_sharpe,
+    "Inverzná volatilita": lambda mu, S: inverzna_volatilita(S),
+    "Risk parity": lambda mu, S: risk_parity(S),
+    "HRP": lambda mu, S: hrp(S),
+}
+```
+
+</details>
+
+::: {.notes}
+Odpoveď na chybu odhadu μ: metódy len so Σ, ktorá sa odhaduje oveľa lepšie. Ich porovnanie na 18 akciách v čase je v časti 05.
+:::
+
+# Metódy analýzy akcií {.dark background-gradient="linear-gradient(135deg, #002a4d 0%, #005596 60%, #0a78c2 100%)"}
+
+[04]{.secnum}
+
+[Fundamentálna analýza · štatistika · technické pravidlá · strojové učenie]{.secline}
+
+::: {.notes}
+Časť 04, orientačne 30 minút. Pri každej metóde oddeľovať signál od dôkazu.
+:::
+
+## Metódy: z čoho vychádzajú a čo treba overiť
+
+| Metóda | Vstup | Výstup | Čo treba overiť |
+|---|---|---|---|
+| **Fundamentálna analýza** | výkazy, odhady rastu a sadzby | vnútorná hodnota akcie | citlivosť na predpoklady |
+| **Štatistika** (trend + šum) | cena v čase | trend, pásmo | test na neskoršom období |
+| **Technické pravidlá** | cena v čase | signál kúp alebo predaj | porovnanie s kúp a drž, náklady |
+| **Strojové učenie** | obrázky grafov | pravdepodobnosť vzoru alebo smeru | preučenie, únik budúcnosti |
+| **Optimalizácia** (časť 03) | $\mu$, $\Sigma$, scenáre | váhy portfólia | chyba odhadu vstupov |
+
+: {tbl-colwidths="[24,22,24,30]"}
+
+::: {.box}
+Výstup metódy je **hypotéza**, nie dôkaz. Test mimo vzorky s nákladmi a s porovnaním s jednoduchou stratégiou ju môže vyvrátiť; že bude fungovať aj v budúcnosti, nedokáže.
+:::
+
+::: {.notes}
+Mapa časti 04 a jej spoločné pravidlo: signál nie je dôkaz. Optimalizácia bola v časti 03; trend metódou L1 je lineárny program aj tu.
+:::
+
+## Fundamentálna analýza: tri finančné výkazy
 
 | Výkaz | Otázka | Kľúčové položky |
 |---|---|---|
@@ -230,7 +1039,7 @@ Cena reaguje na rozdiel oproti konsenzu, nie na výsledok sám.
 - **Voľný peňažný tok** (FCF) = prevádzkový CF − CapEx: z toho sa platia dividendy, dlhy, spätné odkupy.
 
 ::: {.notes}
-Peňažný tok sa ťažšie prikrášľuje než zisk; FCF je vstup DCF v časti 04.
+Peňažný tok sa ťažšie prikrášľuje než zisk; FCF je vstup DCF.
 :::
 
 ## Ukazovatele ocenenia
@@ -294,305 +1103,124 @@ print(pd.Series(ukazovatele).round(3))
 Porovnávať v rámci odvetvia; strata a jednorazové položky skreslia ukazovatele.
 :::
 
-## Fondy, indexy a ETF
+## DCF: hodnota z budúcich peňažných tokov
 
-- **Index**: pravidlo, ako zostaviť košík (napr. najväčšie firmy trhu, vážené kapitalizáciou).
-- **Podielový fond**: spravovaný košík, podiely sa nakupujú od správcu raz denne.
-- **ETF** (exchange-traded fund): fond obchodovaný na burze **ako akcia**, väčšinou kopíruje index.
-  - **TER**: ročný poplatok ako % majetku,
-  - replikácia **fyzická** (drží akcie) alebo **syntetická** (swap),
-  - **akumulačné** (reinvestuje dividendy) alebo **distribučné** (vypláca).
-
-::: {.box}
-Jedna kúpa ETF = podiel na stovkách firiem: lacná **diverzifikácia**.
+::: {.tags}
+[FMT]{.tag .ext title="Finančná matematika, ÚMV/FMT/10 (iný program: ekonomická a finančná matematika (EFMb), povinný)"} [MSW]{.tag .sim title="Matematický softvér, ÚMV/MSW/10 (ADUIb, povinný)"}
 :::
+
+Euro o rok má menšiu hodnotu než euro dnes: súčasná hodnota toku $CF_t$ o $t$ rokov pri sadzbe $r$ je $PV = CF_t / (1+r)^t$.
+
+1. **Voľný peňažný tok** firmy $FCF_t$ na 5 až 10 rokov (z tržieb, marží, CapEx).
+2. **Diskontná sadzba** WACC: vážený priemer ceny vlastného kapitálu a dlhu.
+3. **Terminálna hodnota** po poslednom roku $T$ pri večnom raste $g$:
+$$
+TV = \frac{FCF_{T}\,(1+g)}{\text{WACC} - g}
+$$
+4. **Hodnota podniku** $EV = \sum_{t=1}^{T} \dfrac{FCF_t}{(1+\text{WACC})^t} + \dfrac{TV}{(1+\text{WACC})^T}$.
+5. **Hodnota akcie** $= (EV - \text{čistý dlh}) \,/\, \text{počet akcií}$; porovná sa s cenou na burze.
 
 ::: {.notes}
-ETF = lacná diverzifikácia; TER, replikácia, akumulačné a distribučné.
+Diskontovanie: euro dnes > euro o rok. Päť krokov DCF; terminálna hodnota tvorí väčšinu EV.
 :::
 
-## Deriváty: hodnota odvodená od iného aktíva
+## DCF: kalkulačka
+
+::: {.tags}
+[FMT]{.tag .ext title="Finančná matematika, ÚMV/FMT/10 (iný program: ekonomická a finančná matematika (EFMb), povinný)"} [MSW]{.tag .sim title="Matematický softvér, ÚMV/MSW/10 (ADUIb, povinný)"}
+:::
+
+Všetky vstupy sú predpoklady analytika; tabuľka ukazuje hodnotu akcie pri iných WACC a $g$.
+
+::: {#w-dcf .widget}
+:::
+
+<details class="code-drawer"><summary>Kód v Pythone</summary>
+
+```{.python}
+def dcf(fcf0, rast, wacc, g, cisty_dlh, akcie, roky=5):
+    t = np.arange(1, roky + 1)
+    fcf = fcf0 * (1 + rast) ** t
+    pv = fcf / (1 + wacc) ** t
+    tv = fcf[-1] * (1 + g) / (wacc - g)                 # terminálna hodnota
+    ev = pv.sum() + tv / (1 + wacc) ** roky
+    return (ev - cisty_dlh) / akcie
+
+print("hodnota akcie:", round(dcf(100, 0.08, 0.09, 0.02, 300, 100), 2))
+
+citlivost = pd.DataFrame(
+    {f"WACC {w:.0%}": [dcf(100, 0.08, w, g, 300, 100) for g in (0.0, 0.01, 0.02, 0.03)]
+     for w in (0.07, 0.08, 0.09, 0.10, 0.11)},
+    index=[f"g {g:.0%}" for g in (0.0, 0.01, 0.02, 0.03)]).round(2)
+print(citlivost)
+```
+
+</details>
+
+::: {.notes}
+Zmeniť WACC o 1 p. b. a sledovať hodnotu akcie; tabuľka citlivosti.
+:::
+
+## Dividendový model a násobky
 
 ::: {.tags}
 [FMT]{.tag .ext title="Finančná matematika, ÚMV/FMT/10 (iný program: ekonomická a finančná matematika (EFMb), povinný)"}
 :::
 
-| Derivát | Podstata |
+**Gordonov model** (dividenda $D_1$ budúci rok, rastie konštantne o $g$, požadovaný výnos $r > g$):
+
+$$
+P_0 = \frac{D_1}{r - g}
+$$
+
+- Hodí sa pre stabilné firmy s pravidelnou dividendou (utility, banky).
+
+**Relatívne oceňovanie (násobky)**
+
+- Zvoliť skupinu **porovnateľných firiem** (rovnaké odvetvie, veľkosť, rast).
+- Hodnota = násobok skupiny × ukazovateľ firmy, napr. medián P/E skupiny × EPS firmy.
+- Rýchle, ale ak je predražené celé odvetvie, je predražený aj výsledok.
+
+<details class="code-drawer"><summary>Kód v Pythone</summary>
+
+```{.python}
+def gordon(d1, r, g):
+    assert r > g, "požadovaný výnos musí byť vyšší ako rast"
+    return d1 / (r - g)
+
+print("Gordon:", gordon(d1=2.0, r=0.08, g=0.03))
+
+# relatívne ocenenie: medián P/E porovnateľných firiem × EPS firmy
+pe_skupiny = pd.Series({"A": 14.2, "B": 17.8, "C": 12.5, "D": 21.0})
+eps_firmy = 3.1
+print("hodnota podľa násobkov:", round(pe_skupiny.median() * eps_firmy, 2))
+```
+
+</details>
+
+::: {.notes}
+Gordonov model pre stabilné dividendy; násobky sú rýchle, ale relatívne.
+:::
+
+## Ďalšie metódy z výkazov a limity ocenenia
+
+| Metóda | Myšlienka |
 |---|---|
-| **Forward / futures** | záväzok kúpiť alebo predať v budúcnosti za dnes dohodnutú cenu |
-| **Opcia** | **právo** (nie povinnosť) kúpiť (call) alebo predať (put) za cenu $K$ |
-| **Swap** | výmena peňažných tokov, napr. pevný úrok za pohyblivý |
-| **CFD** | vyrovnanie rozdielu ceny bez vlastnenia aktíva |
-| **Warranty, certifikáty** | štruktúrované produkty vydané bankou |
+| **Reziduálny zisk** | hodnota = účtovný kapitál + PV ziskov nad požadovaný výnos |
+| **Súčet častí** (SOTP) | konglomerát: každú divíziu oceniť zvlášť a sčítať |
+| **Skórovanie kvality** | body za ziskovosť, nízke zadlženie, rastúcu maržu; výber najlepších |
+| **Bezpečnostná rezerva** | kúpiť len ak cena je výrazne pod odhadom hodnoty |
 
-- Použitie: **zaistenie** (hedging), **špekulácia**, **arbitráž**.
-- Väčšina má **páku**: malý pohyb podkladu = veľký zisk alebo strata.
+::: {.warn}
+DCF, dividendový model aj násobky stoja na predpokladoch: v kalkulačke tvorí terminálna hodnota 74 % EV a zmena WACC o 1 p. b. zmení hodnotu akcie o −15 až +20 %.
+Hodnota nad cenou znamená „podhodnotená **podľa modelu**“, nie záruku budúceho výnosu; výsledok je **rozpätie**, nie jedno číslo (Monte Carlo v DCF: časť 05).
+:::
 
 ::: {.notes}
-Páka a zaistenie; detail len pri opciách.
+Ocenenie je funkcia predpokladov; „podhodnotená“ len podľa modelu. Výsledok je rozpätie.
 :::
 
-## Opcie: výplata pri splatnosti
-
-::: {#w-opt .widget}
-:::
-
-<details class="code-drawer"><summary>Kód v Pythone</summary>
-
-```{.python}
-import numpy as np
-import pandas as pd
-
-def vyplata(S, K, premia, typ="call", pozicia="kúpená"):
-    """zisk alebo strata opcie pri splatnosti, na jednu akciu"""
-    hodnota = np.maximum(S - K, 0) if typ == "call" else np.maximum(K - S, 0)
-    zisk = hodnota - premia
-    return zisk if pozicia == "kúpená" else -zisk
-
-S = np.arange(0, 201)                                     # cena podkladu pri splatnosti
-tab = pd.DataFrame({f"{p} {t}": vyplata(S, K=100, premia=5, typ=t, pozicia=p)
-                    for p in ("kúpená", "predaná") for t in ("call", "put")}, index=S)
-print(tab.loc[[0, 50, 95, 100, 105, 150, 200]])
-# bod zvratu kúpenej call: S = K + prémia = 105;  graf: tab.plot(grid=True)  (potrebuje matplotlib)
-```
-
-</details>
-
-::: {.notes}
-Posunúť strike a prémiu; kúpená call: strata obmedzená prémiou, zisk neobmedzený.
-:::
-
-## Riziko, výnos, diverzifikácia
-
-::: {.tags}
-[TPP]{.tag .stat title="Teória pravdepodobnosti, ÚMV/TPP/19 (ADUIb, povinný)"} [MST]{.tag .stat title="Matematická štatistika, ÚMV/MST/19 (ADUIb, povinný)"}
-:::
-
-- **Výnos** sa meria v %: $r_t = \dfrac{P_t - P_{t-1}}{P_{t-1}}$ alebo logaritmicky $\ln(P_t / P_{t-1})$.
-- **Riziko** sa najčastejšie meria **volatilitou** $\sigma$: smerodajnou odchýlkou výnosov.
-- Vyšší očakávaný výnos sa spravidla platí vyšším rizikom.
-- **Diverzifikácia**: aktíva, ktoré sa nehýbu spolu (nízka korelácia $\rho$), znižujú riziko portfólia bez straty výnosu.
-
-$$
-\sigma_p^2 = w_1^2\sigma_1^2 + w_2^2\sigma_2^2 + 2\,w_1 w_2\,\rho\,\sigma_1\sigma_2
-$$
-
-::: {.notes}
-Vzorec rozptylu dvoch aktív: pri nízkej korelácii riziko klesá. Časť štatistika, asi 20 minút.
-:::
-
-## Štatistika výnosov: μ, σ, korelácia, Σ
-
-::: {.tags}
-[MST]{.tag .stat title="Matematická štatistika, ÚMV/MST/19 (ADUIb, povinný)"} [ADA]{.tag .stat title="Analýza dát, ÚMV/ADA/19 (ADUIb, povinný)"} [UAD]{.tag .stat title="Úvod do analýzy dát, ÚMV/UAD/10 (ADUIb, povinný)"}
-:::
-
-Denné výnosy $r_{t,i}$ aktív $i = 1,\dots,n$ za $T$ dní:
-
-$$
-\hat\mu_i = \frac{1}{T}\sum_t r_{t,i}, \qquad
-\hat\Sigma_{ij} = \frac{1}{T-1}\sum_t (r_{t,i}-\hat\mu_i)(r_{t,j}-\hat\mu_j), \qquad
-\rho_{ij} = \frac{\Sigma_{ij}}{\sigma_i\,\sigma_j}
-$$
-
-- **Ročné** hodnoty: $\mu \cdot 252$, $\;\sigma \cdot \sqrt{252}$, $\;\Sigma \cdot 252$ (252 obchodných dní).
-- $\Sigma$ je vstup pre všetko ďalej: riziko portfólia $w^\top \Sigma w$, Markowitz, simulácie.
-- Odhad $\mu$ je veľmi nepresný: smerodajná chyba $\sigma/\sqrt{T}$ je pri rokoch dát často väčšia než $\mu$ samo.
-
-<details class="code-drawer"><summary>Kód v Pythone</summary>
-
-```{.python}
-# Dáta pre všetky príklady: jedna cena a denné výnosy 4 aktív (syntetické).
-import numpy as np
-import pandas as pd
-
-rng = np.random.default_rng(7)
-r = rng.normal(0.0004, 0.015, 500)
-prices = pd.Series(100 * np.exp(np.cumsum(r)), name="cena")
-y = prices.to_numpy()
-t = np.arange(len(y))
-
-mu_d = np.array([0.0002, 0.0004, 0.0005, 0.0003])
-vol_d = np.array([0.008, 0.012, 0.018, 0.010])
-kor = np.array([[1.0, 0.3, 0.2, 0.1], [0.3, 1.0, 0.4, 0.2],
-                [0.2, 0.4, 1.0, 0.3], [0.1, 0.2, 0.3, 1.0]])
-R = rng.multivariate_normal(mu_d, kor * np.outer(vol_d, vol_d), size=756)   # 3 roky
-R = pd.DataFrame(R, columns=["A", "B", "C", "D"])
-
-# skutočné dáta namiesto syntetických (pip install yfinance):
-# import yfinance as yf
-# px = yf.download(["SPY", "TLT", "GLD", "EEM"], period="3y")["Close"]
-# R = px.pct_change().dropna(); prices = px["SPY"]
-
-mu = R.mean() * 252                      # ročný očakávaný výnos
-sigma = R.std() * np.sqrt(252)           # ročná volatilita
-korelacia = R.corr()
-S = R.cov() * 252                        # ročná kovariančná matica Σ
-print(pd.DataFrame({"μ": mu, "σ": sigma}).round(3))
-print(korelacia.round(2))
-```
-
-</details>
-
-::: {.notes}
-Odhady μ a Σ z Matematickej štatistiky; σ/√T: μ sa odhaduje veľmi zle, Σ oveľa lepšie.
-:::
-
-## Ťažké chvosty
-
-::: {.tags}
-[TPP]{.tag .stat title="Teória pravdepodobnosti, ÚMV/TPP/19 (ADUIb, povinný)"} [ADA]{.tag .stat title="Analýza dát, ÚMV/ADA/19 (ADUIb, povinný)"} [UAD]{.tag .stat title="Úvod do analýzy dát, ÚMV/UAD/10 (ADUIb, povinný)"}
-:::
-
-Normálne rozdelenie podceňuje extrémy. Studentovo $t$ s malým počtom stupňov voľnosti ich má viac (os $y$ je logaritmická).
-
-::: {#w-tails .widget}
-:::
-
-<details class="code-drawer"><summary>Kód v Pythone</summary>
-
-```{.python}
-# dáta (prices, y, t, R) sú v kóde slajdu Štatistika výnosov
-
-from scipy import stats
-
-r_c = R["C"].to_numpy()          # pri skutočných akciách vyjde špicatosť výrazne nad 0
-print("šikmosť:", stats.skew(r_c).round(3), " nadbytočná špicatosť:", stats.kurtosis(r_c).round(3))
-
-# porovnanie: normálne vs. Studentovo t s rovnakou volatilitou
-n, s = 100_000, 0.01
-normal = rng.normal(0, s, n)
-df_t = 3
-student = stats.t.rvs(df_t, size=n, random_state=1) * s / np.sqrt(df_t / (df_t - 2))
-for meno, x in [("normálne", normal), ("t (3 st. v.)", student)]:
-    print(f"{meno:12s} špicatosť {stats.kurtosis(x):6.2f}  P(|r| > 3σ) = {np.mean(np.abs(x) > 3 * s):.4f}")
-
-# odhad stupňov voľnosti t-rozdelenia z dát
-df_hat, loc, scale = stats.t.fit(r_c)
-```
-
-</details>
-
-::: {.notes}
-Posunúť stupne voľnosti z 30 na 4: pri 4 stupňoch je pohyb nad 3σ asi päťkrát častejší než pri normálnom rozdelení.
-:::
-
-## Skutočné dáta: Apple (AAPL)
-
-::: {.tags}
-[ADA]{.tag .stat title="Analýza dát, ÚMV/ADA/19 (ADUIb, povinný)"} [TPP]{.tag .stat title="Teória pravdepodobnosti, ÚMV/TPP/19 (ADUIb, povinný)"}
-:::
-
-Denné ceny 2006 – október 2026, upravené o splity a dividendy (Yahoo Finance; stiahnuté pri builde prezentácie).
-
-::: {#w-real .widget}
-:::
-
-<details class="code-drawer"><summary>Kód v Pythone</summary>
-
-```{.python}
-import json
-import time
-import urllib.request
-from datetime import datetime, timezone
-
-import pandas as pd
-
-
-def stiahni(ticker, start="2006-01-01", end="2026-10-31"):
-    """Denné ceny z Yahoo Finance (chart API), upravené o splity a dividendy."""
-    p1, p2 = (int(datetime.fromisoformat(d).replace(tzinfo=timezone.utc).timestamp()) for d in (start, end))
-    url = (f"https://query1.finance.yahoo.com/v8/finance/chart/{ticker}"
-           f"?period1={p1}&period2={p2}&interval=1d&events=split%2Cdiv")
-    req = urllib.request.Request(url, headers={"User-Agent": "investovanie-prezentacia/1.0"})
-    r = json.load(urllib.request.urlopen(req, timeout=60))["chart"]["result"][0]
-    q, adj = r["indicators"]["quote"][0], r["indicators"]["adjclose"][0]["adjclose"]
-    df = pd.DataFrame({"open": q["open"], "high": q["high"], "low": q["low"], "close": q["close"], "adj": adj},
-                      index=pd.to_datetime(r["timestamp"], unit="s").normalize()).dropna()
-    k = df["adj"] / df["close"]                    # faktor dividend (splity sú už v cenách)
-    return pd.DataFrame({"open": df["open"] * k, "high": df["high"] * k,
-                         "low": df["low"] * k, "close": df["adj"]})
-
-import numpy as np
-import pandas as pd
-from scipy import stats
-
-df = stiahni("AAPL")                                   # funkcia stiahni z bloku vyššie
-r = np.log(df["close"]).diff().dropna()                # denné log-výnosy
-print(f"výnos p.a. {np.exp(r.mean() * 252) - 1:.1%}, volatilita p.a. {r.std() * np.sqrt(252):.1%}")
-print(f"špicatosť {stats.kurtosis(r):.1f} (normálne rozdelenie: 0)")
-print("najhoršie dni:", (np.exp(r.nsmallest(3)) - 1).round(3).to_dict())
-
-# štylizované fakty: výnosy takmer bez autokorelácie, |r| výrazne kladná (zhluky volatility)
-oneskorenia = [1, 5, 10, 20]
-print(pd.DataFrame({"r": [r.autocorr(k) for k in oneskorenia],
-                    "|r|": [r.abs().autocorr(k) for k in oneskorenia]}, index=oneskorenia).round(3))
-prepad = df["close"] / df["close"].cummax() - 1
-print(f"max. prepad {prepad.min():.1%} ({prepad.idxmin().date()})")
-```
-
-</details>
-
-::: {.notes}
-Ťažké chvosty a zhluky volatility na skutočnej akcii: histogram ďaleko od normálneho rozdelenia, |r| s kladnou autokoreláciou. Prepnúť obdobie 2020–2026.
-:::
-
-## Dlhé historické rady: príprava dát
-
-::: {.tags}
-[NUM]{.tag .lin title="Numerické metódy, ÚMV/NUM/19 (ADUIb, povinný)"} [UAD]{.tag .stat title="Úvod do analýzy dát, ÚMV/UAD/10 (ADUIb, povinný)"}
-:::
-
-- **Nominálne a reálne**: $x^{\text{reál}}_t = x_t \cdot \text{CPI}_T / \text{CPI}_t$ (v cenách roku $T$); dlhé obdobia porovnávať reálne.
-- **Chýbajúce roky**: lineárna interpolácia; pri stálom raste interpolovať logaritmus; doplnené hodnoty vždy označiť.
-- **Dva zdroje jedného radu**: spojiť cez spoločný rok $s$ (reťazenie indexov): starý rad vynásobiť pomerom $\text{nový}_s / \text{starý}_s$.
-- **Ročná a mesačná sadzba**: $(1+r)^{1/12} - 1$, nie $r/12$; pri 6 % je to 0,487 % oproti 0,5 %.
-- Pozor na zmeny metodiky, revízie dát a zmenu meny (prepočet pevným konverzným kurzom).
-
-<details class="code-drawer"><summary>Kód v Pythone</summary>
-
-```{.python}
-import numpy as np
-import pandas as pd
-
-# ročný rad s chýbajúcimi rokmi a index spotrebiteľských cien (vymyslené čísla na ukážku)
-roky = range(1950, 1961)
-cena = pd.Series([100, np.nan, 108, 113, np.nan, np.nan, 125, 131, 136, np.nan, 150], index=roky, dtype=float)
-cpi = pd.Series(np.cumprod([1.0] + [1.03] * 10), index=roky)
-
-doplnena = cena.interpolate(method="index")                          # lineárna interpolácia
-v_log = np.exp(np.log(cena).interpolate(method="index"))            # pri stálom raste: v logaritme
-realna = doplnena / cpi * cpi.iloc[-1]                               # v cenách roku 1960
-print(pd.DataFrame({"cena": cena, "doplnená": doplnena, "v log": v_log.round(1), "reálna": realna.round(1)}))
-
-# spojenie dvoch zdrojov cez spoločný rok (reťazenie indexov)
-stary = pd.Series([50.0, 52, 55, 57], index=[1950, 1951, 1952, 1953])
-novy = pd.Series([100.0, 104, 108], index=[1953, 1954, 1955])
-spojeny = pd.concat([stary * novy.loc[1953] / stary.loc[1953], novy.drop(1953)])
-print(spojeny.round(1).to_dict())
-
-# ročná sadzba -> mesačná pri zloženom úročení
-r_rok = 0.06
-print("mesačná sadzba:", round((1 + r_rok) ** (1 / 12) - 1, 6), "(nie 0,06 / 12 =", 0.005, ")")
-```
-
-</details>
-
-::: {.notes}
-Pri dátach od roku 1950 sa skoro vždy spájajú rady z viacerých zdrojov a dopĺňajú chýbajúce roky; treba to robiť priznane a rovnako pre všetky rady.
-:::
-
-# Metódy z grafu {.dark background-gradient="linear-gradient(135deg, #002a4d 0%, #005596 60%, #0a78c2 100%)"}
-
-[02]{.secnum}
-
-[Trend: najmenšie štvorce · lineárne programovanie · kvadratický · medián · rozptyl · kĺzavé priemery]{.secline}
-
-::: {.notes}
-Časť 02, asi 15 minút: len história ceny.
-:::
-
-## Myšlienka: iba história ceny
+## Štatistika z grafu: trend + šum
 
 ::: {.tags}
 [ADA]{.tag .stat title="Analýza dát, ÚMV/ADA/19 (ADUIb, povinný)"}
@@ -606,19 +1234,19 @@ $$
 - Metódy sa líšia tým:
   - aký tvar má $f$ (priamka, parabola, kĺzavý priemer),
   - ako merajú chybu $\varepsilon_t$ (štvorce, absolútne hodnoty, medián).
-- Odhadnutý trend sa potom **predĺži** do budúcnosti alebo slúži ako signál.
+- Odhadnutý trend sa potom **predĺži** do budúcnosti alebo slúži ako signál: obe sú hypotézy, ktoré treba otestovať.
 
 ::: {.notes}
 Model trend + šum; metódy sa líšia tvarom f a mierou chyby.
 :::
 
-## Lineárny trend: metóda najmenších štvorcov
+## Trend metódou najmenších štvorcov: priamka a parabola
 
 ::: {.tags}
 [ADA]{.tag .stat title="Analýza dát, ÚMV/ADA/19 (ADUIb, povinný)"} [MST]{.tag .stat title="Matematická štatistika, ÚMV/MST/19 (ADUIb, povinný)"} [NUM]{.tag .lin title="Numerické metódy, ÚMV/NUM/19 (ADUIb, povinný)"}
 :::
 
-Hľadáme priamku $f(t) = a + b\,t$, ktorá minimalizuje **súčet štvorcov** odchýlok:
+Priamka $f(t) = a + b\,t$ minimalizuje **súčet štvorcov** odchýlok (kvadratická úloha bez ohraničení, riešenie vzorcom):
 
 $$
 \min_{a,b} \sum_{t=1}^{n} \bigl(y_t - a - b\,t\bigr)^2
@@ -626,8 +1254,13 @@ $$
 b = \frac{\sum (t-\bar t)(y_t-\bar y)}{\sum (t-\bar t)^2},\quad a = \bar y - b\,\bar t
 $$
 
-- Úloha je **kvadratická** a bez ohraničení, má riešenie vzorcom.
 - Štvorec trestá veľké odchýlky veľmi silno: jeden prudký skok priamku „vytiahne“.
+- **Parabola** $f(t) = a + b\,t + c\,t^2$ zachytí **zrýchľovanie** alebo **spomaľovanie** rastu; je lineárna v neznámych $a, b, c$, teda normálne rovnice $3 \times 3$.
+
+::: {.warn}
+Pri predĺžení do budúcnosti parabola **ujde**: člen $c\,t^2$ rastie rýchlejšie než čokoľvek v dátach.
+Viac parametrov = lepšie sedí na minulosti, často horšie predpovedá.
+:::
 
 <details class="code-drawer"><summary>Kód v Pythone</summary>
 
@@ -637,12 +1270,18 @@ $$
 b, a = np.polyfit(t, y, 1)              # sklon, posun
 trend = a + b * t
 print(f"y = {a:.2f} + {b:.4f} t")
+
+c2, c1, c0 = np.polyfit(t, y, 2)        # parabola
+kvad = np.polyval([c2, c1, c0], t)
+buduce = np.arange(len(y), len(y) + 60)            # 60 dní dopredu
+predpoved = np.polyval([c2, c1, c0], buduce)
+print("kvadratická predpoveď o 60 dní:", predpoved[-1].round(2))
 ```
 
 </details>
 
 ::: {.notes}
-Najmenšie štvorce: vzorec; citlivé na skoky.
+Najmenšie štvorce: vzorec; citlivé na skoky. Parabola mimo dát ujde: prvý príklad preučenia.
 :::
 
 ## Lineárne programovanie: súčet absolútnych odchýlok
@@ -701,42 +1340,6 @@ print(f"L1: y = {a1:.2f} + {b1:.4f} t;  kanál: ±{z:.2f}")
 
 ::: {.notes}
 L1 ako LP s pomocnými premennými; minimax dá kanál.
-:::
-
-## Kvadratický trend
-
-::: {.tags}
-[ADA]{.tag .stat title="Analýza dát, ÚMV/ADA/19 (ADUIb, povinný)"} [NUM]{.tag .lin title="Numerické metódy, ÚMV/NUM/19 (ADUIb, povinný)"}
-:::
-
-$$
-f(t) = a + b\,t + c\,t^2, \qquad \min_{a,b,c} \sum_{t} \bigl(y_t - f(t)\bigr)^2
-$$
-
-- Zachytí **zrýchľovanie** alebo **spomaľovanie** rastu (konvexný, konkávny tvar).
-- Stále lineárne v neznámych $a, b, c$, teda normálne rovnice $3 \times 3$.
-
-::: {.warn}
-Pri predĺžení do budúcnosti parabola **ujde**: člen $c\,t^2$ rastie rýchlejšie než čokoľvek v dátach.
-Viac parametrov = lepšie sedí na minulosti, horšie predpovedá.
-:::
-
-<details class="code-drawer"><summary>Kód v Pythone</summary>
-
-```{.python}
-# dáta (prices, y, t, R) sú v kóde slajdu Štatistika výnosov
-
-c2, c1, c0 = np.polyfit(t, y, 2)
-kvad = np.polyval([c2, c1, c0], t)
-buduce = np.arange(len(y), len(y) + 60)            # 60 dní dopredu
-predpoved = np.polyval([c2, c1, c0], buduce)
-print("kvadratická predpoveď o 60 dní:", predpoved[-1].round(2))
-```
-
-</details>
-
-::: {.notes}
-Parabola mimo dát ujde: prvý príklad preučenia.
 :::
 
 ## Mediánová metóda (Theil–Sen)
@@ -814,7 +1417,7 @@ print(porovnaj(t, y))
 </details>
 
 ::: {.notes}
-Posunúť podiel na učenie: kvadratická vyhrá na minulosti, prehrá v teste.
+Svetlá zóna je test, model ju pri odhade nevidel; chyba testu je priemerná absolútna odchýlka. Na syntetických dátach (seed 11) kvadratická v teste prehrá (chyba 27,4 oproti 15,3 lineárnej); na Apple od 2016 vyhrá, lebo rast sa zrýchľoval: aj test je len jedna história.
 :::
 
 ## Rozptyl: pásma okolo kĺzavého priemeru
@@ -846,16 +1449,16 @@ print("dní mimo pásma:", int(mimo.sum()))
 </details>
 
 ::: {.notes}
-Pásmo μ ± kσ; pri k = 2 a normálnom rozdelení by mimo bolo asi 5 % dní.
+Pásmo μ ± kσ; pri k = 2 a normálnom rozdelení by mimo bolo asi 5 % dní.
 :::
 
-## Kĺzavé priemery: signál a test
+## Technické pravidlá: kĺzavé priemery
 
 ::: {.tags}
 [STMG]{.tag .ext title="Štatistické metódy v geografii, ÚGE/STMG/21 (iný program: geografické bakalárske programy, povinný)"}
 :::
 
-Držím akciu, keď je rýchly priemer (SMA, EMA alebo kĺzavý medián) **nad** pomalým; signál zo dňa $t$ platí v dni $t+1$. Na INTC od 2020 pravidlo vyhrá, na AAPL prehrá.
+Pravidlo je hypotéza „trend pokračuje“: držím akciu, keď je rýchly priemer (SMA, EMA alebo kĺzavý medián) **nad** pomalým; signál zo dňa $t$ platí v dni $t+1$. Graf je bez poplatkov; na INTC od 2020 pravidlo vyhralo, na AAPL prehralo.
 
 ::: {#w-ma .widget}
 :::
@@ -898,11 +1501,11 @@ Signál až na druhý deň; bez toho je to pohľad do budúcnosti.
 | **Momentum 12–1** | trend | cena pred mesiacom vyššia než pred rokom; kontrola raz za mesiac |
 | **Bollinger: návrat** | návrat k priemeru | kúpiť pod SMA 20 − 2σ, predať nad SMA 20 |
 | **RSI 14: návrat** | návrat k priemeru | kúpiť pri RSI < 30, predať pri RSI > 55 |
-| **Cielená volatilita 15 %** | riadenie rizika | podiel v akcii $=\min\bigl(1,\ 15\,\% / \sigma_{20}\bigr)$ |
+| **Cielená volatilita 15 %** | riadenie rizika | podiel v akcii $=\min\bigl(1,\ 15\,\% / \sigma_{20}\bigr)$ |
 
 : {tbl-colwidths="[30,20,50]"}
 
-$\text{RSI} = 100 - \dfrac{100}{1 + \bar U / \bar D}$, kde $\bar U$, $\bar D$ sú kĺzavé priemery denných rastov a poklesov za 14 dní. Signál na konci dňa, obchod v ďalší deň, poplatok 0,1 % zo zmeny pozície, mimo akcie hotovosť bez úroku.
+$\text{RSI} = 100 - \dfrac{100}{1 + \bar U / \bar D}$, kde $\bar U$, $\bar D$ sú kĺzavé priemery denných rastov a poklesov za 14 dní. Signál na konci dňa, obchod v ďalší deň, poplatok 0,1 % zo zmeny pozície, mimo akcie hotovosť bez úroku.
 
 <details class="code-drawer"><summary>Kód v Pythone</summary>
 
@@ -990,48 +1593,49 @@ print(pd.DataFrame(tab).T.round(3))
 Tri typy pravidiel: trend, návrat k priemeru, riadenie rizika. Všetky sa dajú naprogramovať za pár riadkov.
 :::
 
-## Kde pravidlá fungujú: 18 akcií × 8 pravidiel
+## Kde pravidlá fungovali: 18 akcií × 8 pravidiel
 
 ::: {.tags}
 [MST]{.tag .stat title="Matematická štatistika, ÚMV/MST/19 (ADUIb, povinný)"}
 :::
 
-Zelená: pravidlo je lepšie ako „kúp a drž“ na tej istej akcii a v tom istom období; prepnúť obdobie a mieru.
+Súbor 18 akcií, poplatok 0,1 % zo zmeny pozície. Zelená: pravidlo bolo lepšie ako „kúp a drž“ na tej istej akcii a v tom istom období; prepnúť obdobie a mieru.
 
 ::: {#w-scan .widget}
 :::
 
 ::: {.notes}
-2007–2026: výnos skoro nikdy lepší, max. prepad takmer vždy menší; cielená volatilita zlepší Sharpe v 13 z 18. V období 2007–2012 vyhrá trend častejšie.
+2007–2026: výnos skoro nikdy lepší, max. prepad takmer vždy menší; cielená volatilita zlepšila Sharpe v 13 z 18. V období 2007–2012 vyhrával trend častejšie.
 :::
 
-## Príklady, kde pravidlo vyhrá
+## Príklady, kde pravidlo vyhralo
 
 ::: {#w-strat .widget}
 :::
 
 ::: {.notes}
-Prejsť príklady: kríza bánk (JPM), dlhý pokles (INTC 2020–2026), bočný trh (XOM 2013–2019); nakoniec AAPL, kde rovnaké pravidlo prehrá. Modrý podklad = dni v akcii.
+Prejsť príklady: kríza bánk (JPM), dlhý pokles (INTC 2020–2026), bočný trh (XOM 2013–2019); nakoniec AAPL, kde rovnaké pravidlo prehralo. Príklady sú vybrané až po fakte. Modrý podklad = dni v akcii.
 :::
 
-## Kedy a prečo pravidlá fungujú
+## Kedy pravidlá fungovali a prečo
 
-- **Trend** (SMA, cena nad SMA 200, prielom, momentum) chráni pred dlhým poklesom: CAT a CSCO 2007–2012, INTC a PFE 2020–2026. Za 2007–2026 zmenší max. prepad v 13 až 16 z 18 akcií, ale v rastúcej akcii stojí mimo trhu a výnos zlepší najviac v 2 z 18.
-- **Návrat k priemeru** (RSI, Bollinger) zarába v bočnom, rozkolísanom trhu: JPM a MSFT 2007–2012, XOM 2013–2019. Väčšinu času je mimo trhu, preto má menší prepad v 17 až 18 z 18 akcií.
-- **Cielená volatilita** je jediné pravidlo, ktoré za 2007–2026 zlepší Sharpeov pomer vo väčšine akcií (13 z 18).
+- **Trend** (SMA, cena nad SMA 200, prielom, momentum) chránil pred dlhým poklesom: CAT a CSCO 2007–2012, INTC a PFE 2020–2026. Za 2007–2026 zmenšil max. prepad v 13 až 16 z 18 akcií, ale v rastúcej akcii stál mimo trhu a výnos zlepšil najviac v 2 z 18.
+- **Návrat k priemeru** (RSI, Bollinger) zarábal v bočnom, rozkolísanom trhu: JPM a MSFT 2007–2012, XOM 2013–2019. Väčšinu času bol mimo trhu, preto mal menší prepad v 17 až 18 z 18 akcií.
+- **Cielená volatilita** je jediné pravidlo, ktoré za 2007–2026 zlepšilo Sharpeov pomer vo väčšine akcií (13 z 18).
 
 ::: {.warn}
 Výber akcie a obdobia po fakte je pohľad do budúcnosti: začiatkom roka 2020 nikto nevedel, že INTC bude padať.
 A 18 akcií sú dnešné veľké firmy; tie, ktoré medzitým zanikli, v dátach nie sú (skreslenie preživších).
+Signál z grafu zostáva hypotézou: je to jedna história 18 akcií, nie dôkaz pre budúcnosť.
 :::
 
 ::: {.notes}
-Pointa: pravidlá z grafu sú najmä riadenie rizika, nie stroj na výnos. Kde fungujú, vieme až dodatočne.
+Pointa: pravidlá z grafu sú najmä riadenie rizika, nie stroj na výnos. Kde fungovali, vieme až dodatočne.
 :::
 
 ## Momentum naprieč akciami
 
-Raz za mesiac kúpiť $k$ akcií s najvyšším výnosom za posledných 12 mesiacov (bez posledného mesiaca), v rovnakých váhach; porovnanie s 1/N všetkých 18.
+Súbor 18 akcií: raz za mesiac kúpiť $k$ akcií s najvyšším výnosom za 12 mesiacov (bez posledného), v rovnakých váhach, poplatok 0,1 %; porovnanie s 1/N všetkých 18.
 
 ::: {#w-xsmom .widget}
 :::
@@ -1072,50 +1676,10 @@ print(pd.DataFrame({"momentum k=5": vykon(rm), "1/N všetkých 18": vykon(rw)}).
 </details>
 
 ::: {.notes}
-Na 18 dnešných veľkých akciách od 2007 momentum s k = 5 prehrá s 1/N (13,6 % oproti 15,5 % p.a.); skúsiť iné k, obdobie a dĺžku merania. Aj tu platí skreslenie preživších.
+Na 18 dnešných veľkých akciách od 2007 momentum s k = 5 prehralo s 1/N (13,6 % oproti 15,5 % p.a.); skúsiť iné k, obdobie a dĺžku merania. Aj tu platí skreslenie preživších.
 :::
 
-## Limity metód z grafu
-
-::: {.warn}
-- **Preučenie**: zložitejší tvar trendu lepšie vysvetlí minulosť, ale horšie predpovedá.
-- **Nestacionarita**: režim trhu sa mení; parametre z minulosti nemusia platiť.
-- **Pohľad do budúcnosti** (look-ahead): v teste použiť len dáta známe v danom dni.
-- **Náklady**: poplatky, spread a dane zjedia časté obchody.
-:::
-
-- Správny postup: učiť na jednom období, testovať na **inom**, porovnať s „kúp a drž“.
-
-::: {.notes}
-Štyri limity; správny postup: test mimo vzorky a porovnanie s kúp a drž.
-:::
-
-# Neurónové siete na grafoch {.dark background-gradient="linear-gradient(135deg, #002a4d 0%, #005596 60%, #0a78c2 100%)"}
-
-[03]{.secnum}
-
-[Neurón · konvolučná sieť · sviečkové grafy ako obrázky · rozpoznanie vzoru · predpoveď smeru]{.secline}
-
-::: {.notes}
-Časť 03, asi 15 minút. Sieť sa trénuje pri builde prezentácie, nie na prednáške.
-:::
-
-## Neurónová sieť v skratke
-
-::: {.tags}
-[UNS1]{.tag .inf title="Úvod do neurónových sietí, ÚINF/UNS1/15 (ADUIb, povinný)"}
-:::
-
-- **Neurón**: $a = \sigma(w^\top x + b)$, kde $\sigma$ je nelineárna funkcia, napr. ReLU $\max(0, z)$.
-- **Sieť**: vrstvy neurónov za sebou; posledná vrstva dá pravdepodobnosti tried cez softmax $\;p_k = e^{z_k} / \textstyle\sum_j e^{z_j}$.
-- **Učenie**: minimalizácia krížovej entropie $-\frac{1}{N} \sum_i \log p_{y_i}$ gradientným zostupom; gradient počíta spätné šírenie chyby.
-- **Konvolúcia**: ten istý malý filter sa posúva po obrázku a hľadá lokálny tvar, napr. dlhý knôt pod malým telom.
-
-::: {.notes}
-Perceptrón a spätné šírenie poznajú z Úvodu do neurónových sietí; nové je len použitie na obrázky grafov.
-:::
-
-## Sviečkový graf ako obrázok
+## Strojové učenie: sviečkový graf ako obrázok
 
 ::: {.tags}
 [UNS1]{.tag .inf title="Úvod do neurónových sietí, ÚINF/UNS1/15 (ADUIb, povinný)"}
@@ -1175,7 +1739,7 @@ class SviecokCNN(nn.Module):
 </details>
 
 ::: {.notes}
-Ukázať, ako vznikne obrázok zo štyroch čísel O, H, L, C; architektúra je zámerne malá.
+Ukázať, ako vznikne obrázok zo štyroch čísel O, H, L, C; architektúra je zámerne malá. Rekapitulácia neurónovej siete (neurón, softmax, krížová entropia, konvolúcia): nadstavba.
 :::
 
 ## Dáta a učenie bez pohľadu do budúcnosti
@@ -1184,9 +1748,9 @@ Ukázať, ako vznikne obrázok zo štyroch čísel O, H, L, C; architektúra je 
 [USU]{.tag .inf title="Úvod do strojového učenia, ÚINF/USU/19 (ADUIb, povinný)"}
 :::
 
-- 18 veľkých amerických akcií, denné ceny 2006 – október 2026; okno každý druhý deň.
+- Súbor 18 akcií, denné ceny 2006 – október 2026; okno každý druhý deň.
 - Rozdelenie **v čase**: učenie do 2017, validácia 2018, test 2019–2026; náhodné rozdelenie by sieti ukázalo budúcnosť.
-- Dve úlohy s rovnakou sieťou: **vzor** posledných dvoch sviečok podľa pravidiel a **smer**: bude cena o 5 obchodných dní vyššia?
+- Dve úlohy s rovnakou sieťou: **vzor** posledných dvoch sviečok podľa pravidiel a **smer** o 5 obchodných dní, teda hypotéza, že tvar grafu predpovedá budúcnosť.
 
 ::: {#w-cnn-train .widget}
 :::
@@ -1292,7 +1856,7 @@ Chyby vznikajú hlavne pri malých sviečkach: pri výške 32 pixelov má telo l
 :::
 
 ::: {.notes}
-Pohltenia 95–97 %, doji 84 %, kladivo 75 %. Najčastejšia chyba: sieť vidí vzor, kde pravidlo žiadny nevidí; malá sviečka má pri výške 32 pixelov len pár pixelov.
+Pohltenia 95–97 %, doji 84 %, kladivo 75 %. Najčastejšia chyba: sieť vidí vzor, kde pravidlo žiadny nevidí; malá sviečka má pri výške 32 pixelov len pár pixelov.
 :::
 
 ## Úloha 2: predpovie sieť smer?
@@ -1307,11 +1871,11 @@ Rovnaká sieť, iný cieľ: rast ceny o 5 obchodných dní; porovnanie s tipom �
 :::
 
 ::: {.muted}
-Na učiacich dátach presnosť rástla až na 64 %, na validácii zostala okolo 51 %: sieť sa naučila šum (preučenie).
+Na učiacich dátach presnosť rástla až na 64 %, na validácii zostala okolo 51 %: sieť sa naučila šum (preučenie).
 :::
 
 ::: {.notes}
-Učenie stúpa na 64 %, validácia stojí okolo 51 %: preučenie. Test 51,3 %, AUC 0,50; tipovať vždy rast by dalo 54,8 %.
+Učenie stúpa na 64 %, validácia stojí okolo 51 %: preučenie. Test 51,3 %, AUC 0,50; tipovať vždy rast by dalo 54,8 %.
 :::
 
 ## Čo vidí sieť na grafe Apple
@@ -1325,756 +1889,46 @@ Testové dni 2019–2026; šedá zóna je 5 dní po rozhodnutí, sieť ich nevid
 Prejsť niekoľko dní so vzorom: sieť vzor nájde, ale smer o 5 dní je takmer náhodný.
 :::
 
-## Čo z toho plynie
+## Strojové učenie: čo z toho plynie
 
 ::: {.box}
-Konvolučná sieť sa **naučí rozpoznať** sviečkové vzory (pohltenia 95–97 %), ale z tých istých obrázkov **nepredpovie** smer ceny o 5 dní: presnosť 51,3 %, AUC 0,50, menej než tipovať vždy rast (54,8 %).
+Konvolučná sieť sa **naučila rozpoznať** sviečkové vzory (pohltenia 95–97 %), ale z tých istých obrázkov **nepredpovedala** smer ceny o 5 dní: v teste 2019–2026 presnosť 51,3 %, AUC 0,50, menej než tipovať vždy rast (54,8 %).
 :::
 
-- Vzor na grafe je skutočný tvar, no v tomto nastavení (18 akcií, denné dáta, 5 dní) nenesie informáciu o budúcom výnose.
-- Rozdiel učenie 64 % oproti validácii 51 % je preučenie; bez testu v čase by sme ho nevideli.
-- Do projektu: dlhší horizont, objem obchodov, viac akcií, porovnanie s logistickou regresiou na výnosoch; vždy test v čase a porovnanie s jednoduchým tipom.
+- V tomto nastavení (18 akcií, denné dáta, 5 dní) sieť v tvare grafu informáciu o budúcom výnose nenašla: vzor je skutočný tvar, no signálom tu nebol.
+- Rozdiel učenie 64 % oproti validácii 51 % je preučenie; bez testu v čase by sme ho nevideli.
+- Ďalšie pokusy: dlhší horizont, objem obchodov, viac akcií, porovnanie s logistickou regresiou na výnosoch; vždy test v čase, porovnanie s jednoduchým tipom a náklady obchodov.
 
 ::: {.notes}
-Spojiť s časťou Metódy z grafu: tvar grafu nesie málo informácie o budúcnosti; poctivý test v čase je dôležitejší než model.
+Spojiť s technickými pravidlami: tvar grafu niesol málo informácie o budúcnosti; poctivý test v čase je dôležitejší než model. Odtiaľ časť 05.
 :::
 
-# Portfólio: LP a QP {.dark background-gradient="linear-gradient(135deg, #002a4d 0%, #005596 60%, #0a78c2 100%)"}
+# Poctivé testovanie {.dark background-gradient="linear-gradient(135deg, #002a4d 0%, #005596 60%, #0a78c2 100%)"}
 
-[04]{.secnum}
+[05]{.secnum}
 
-[QP: Markowitz, averzia k riziku, max Sharpe · LP: MAD, CVaR, dualita · celé čísla · backtest]{.secline}
+[Test mimo vzorky · porovnanie metód · náklady · horizont · pasce · simulácia budúcnosti]{.secline}
 
 ::: {.notes}
-Časť 03, asi 35 minút: QP 20, LP 15. Po nej prestávka 10 minút.
+Časť 05, orientačne 20 minút: ako výsledky z častí 03 a 04 overiť a čo z nich nevyvodzovať.
 :::
 
-## QP: Markowitz
+## Ako poctivo testovať na historických dátach
 
-::: {.tags}
-[KOP]{.tag .opt title="Konvexné programovanie, ÚMV/KOP/10 (ADUIb, povinne voliteľný)"} [MAP]{.tag .lin title="Maticový počet, ÚMV/MAP/19 (ADUIb, povinný)"}
+::: {.flow}
+[**Okno odhadu**<br>len minulé dáta]{.step}
+[**Rozhodnutie**<br>váhy alebo signál]{.step}
+[**Obdobie naživo**<br>výsledok s nákladmi]{.step .hl}
+[**Posun okna**<br>a znova]{.step}
 :::
 
-Váhy $w_i$ aktív, očakávané výnosy $\mu$, kovariančná matica $\Sigma$:
-
-$$
-\begin{aligned}
-\min_{w}\ & w^\top \Sigma\, w && \text{(rozptyl portfólia)}\\
-\text{s.t. }\ & \mu^\top w \ge r_{\min}, \quad \textstyle\sum_i w_i = 1, \quad w \ge 0
-\end{aligned}
-$$
-
-- Účelová funkcia je **kvadratická** a konvexná: rieši sa rýchlo a presne.
-- Zmenou $r_{\min}$ vznikne **efektívna hranica**: najmenšie riziko pre každý cieľový výnos.
-- Citlivé na vstupy: malá chyba v $\mu$ dá úplne iné váhy.
-
-<details class="code-drawer"><summary>Kód v Pythone</summary>
-
-```{.python}
-# dáta (prices, y, t, R) sú v kóde slajdu Štatistika výnosov
-
-from scipy.optimize import minimize
-
-mu = R.mean().to_numpy() * 252
-S = R.cov().to_numpy() * 252
-
-def markowitz(mu, S, r_min):
-    """min w' S w  s.t.  mu' w >= r_min, sum w = 1, w >= 0"""
-    n = len(mu)
-    ohr = [{"type": "eq",   "fun": lambda w: w.sum() - 1},
-           {"type": "ineq", "fun": lambda w: mu @ w - r_min}]
-    res = minimize(lambda w: w @ S @ w, np.ones(n) / n,
-                   bounds=[(0, 1)] * n, constraints=ohr, method="SLSQP")
-    return res.x
-
-hranica = []
-for r_min in np.linspace(mu.min(), mu.max(), 20):
-    w = markowitz(mu, S, r_min)
-    hranica.append((np.sqrt(w @ S @ w), mu @ w))
-print(np.round(markowitz(mu, S, np.median(mu)), 3))
-```
-
-</details>
+- **Delenie v čase**: učiť na skoršom období, testovať na neskoršom; náhodné delenie by ukázalo budúcnosť.
+- **Len známe informácie**: signál zo dňa $t$ sa obchoduje v dni $t+1$; žiadne dáta z budúcnosti ani pri čistení dát a výbere akcií.
+- **Referenčná stratégia**: porovnať s kúp a drž alebo 1/N na tých istých dátach.
+- **Náklady a neistota**: započítať poplatky a spread; uviesť obdobie, súbor akcií a interval, nie jedno číslo.
 
 ::: {.notes}
-Konvexný QP; zmenou r_min vzniká efektívna hranica.
-:::
-
-## Minimálny rozptyl: Lagrangeove multiplikátory
-
-::: {.tags}
-[FRPb]{.tag .lin title="Funkcia reálnych premenných, ÚMV/FRPb/19 (ADUIb, povinný)"} [KOP]{.tag .opt title="Konvexné programovanie, ÚMV/KOP/10 (ADUIb, povinne voliteľný)"} [MAP]{.tag .lin title="Maticový počet, ÚMV/MAP/19 (ADUIb, povinný)"}
-:::
-
-Bez obmedzenia $w \ge 0$ (krátke pozície povolené) má úloha riešenie vzorcom:
-
-$$
-\min_w\ w^\top \Sigma\, w \ \ \text{s.t.}\ \ \mathbf{1}^\top w = 1,
-\qquad
-L(w,\gamma) = w^\top \Sigma\, w - \gamma\,(\mathbf{1}^\top w - 1)
-$$
-
-$$
-\nabla_w L = 2\Sigma w - \gamma\mathbf{1} = 0
-\quad\Rightarrow\quad
-w^\ast = \frac{\Sigma^{-1}\mathbf{1}}{\mathbf{1}^\top \Sigma^{-1}\mathbf{1}},
-\qquad
-\sigma^2_{\min} = \frac{1}{\mathbf{1}^\top \Sigma^{-1}\mathbf{1}}
-$$
-
-- $\Sigma$ kladne definitná ⇒ úloha je striktne konvexná a $w^\ast$ je jediné.
-- S $w \ge 0$ vzorec neplatí: treba QP a podmienky KKT (aktívne ohraničenia $w_i = 0$).
-- V kóde `np.linalg.solve(S, 1)`, nie inverzia matice: rýchlejšie a numericky stabilnejšie.
-
-<details class="code-drawer"><summary>Kód v Pythone</summary>
-
-```{.python}
-# dáta (prices, y, t, R) sú v kóde slajdu Štatistika výnosov
-# používa mu, S zo slajdu Markowitz
-
-# min w'Sw  s.t. 1'w = 1  (krátke pozície povolené):  L = w'Sw - g (1'w - 1)
-# dL/dw = 2 S w - g 1 = 0  =>  w = S^-1 1 / (1' S^-1 1),  rozptyl = 1 / (1' S^-1 1)
-jedna = np.ones(len(mu))
-x = np.linalg.solve(S, jedna)            # S^-1 1 bez počítania inverzie
-w_mv = x / x.sum()
-print("vzorec:", w_mv.round(4), " rozptyl:", round(1 / x.sum(), 6))
-
-# kontrola numerickým riešičom (bez obmedzenia w >= 0)
-res = minimize(lambda w: w @ S @ w, jedna / len(mu), method="SLSQP", options={"ftol": 1e-14},
-               constraints=[{"type": "eq", "fun": lambda w: w.sum() - 1}])
-print("SLSQP: ", res.x.round(4))
-```
-
-</details>
-
-::: {.notes}
-Lagrange z Konvexného programovania; bez w ≥ 0 vzorec, s ním KKT.
-:::
-
-## Averzia k riziku
-
-::: {.tags}
-[RPR]{.tag .opt title="Rozhodovacie procesy, ÚMV/RPR/22 (ADUIb, povinne voliteľný)"} [KOP]{.tag .opt title="Konvexné programovanie, ÚMV/KOP/10 (ADUIb, povinne voliteľný)"}
-:::
-
-$$
-\max_{w}\ \mu^\top w - \frac{\lambda}{2}\, w^\top \Sigma\, w
-\quad \text{s.t.}\ \ \mathbf{1}^\top w = 1,\ \ w \ge 0
-$$
-
-- $\lambda$: koľko výnosu je investor ochotný obetovať za nižšie riziko (funkcia úžitku z Rozhodovacích procesov).
-- Dve kritériá v jednom: zmenou $\lambda$ prejdeme celú efektívnu hranicu, teda Paretovu množinu (výnos, riziko).
-
-| $\lambda$ | A | B | C | D | Výnos | Volatilita |
-|---|---|---|---|---|---|---|
-| **1** | 0 | 0 | 0 | 1,00 | 14,9 % | 15,2 % |
-| **5** | 0,30 | 0 | 0 | 0,70 | 13,3 % | 11,5 % |
-| **20** | 0,52 | 0 | 0 | 0,48 | 12,2 % | 10,2 % |
-| **100** | 0,55 | 0,04 | 0 | 0,41 | 11,1 % | 10,0 % |
-
-::: {.muted}
-Štyri syntetické aktíva z kódu slajdu Štatistika výnosov; výstup kódu.
-:::
-
-<details class="code-drawer"><summary>Kód v Pythone</summary>
-
-```{.python}
-# dáta (prices, y, t, R) sú v kóde slajdu Štatistika výnosov
-# používa mu, S zo slajdu Markowitz
-
-def averzia(mu, S, lam):
-    """max mu'w - lam/2 w'Sw  s.t. sum w = 1, w >= 0"""
-    n = len(mu)
-    res = minimize(lambda w: -(mu @ w - lam / 2 * w @ S @ w), np.ones(n) / n,
-                   bounds=[(0, 1)] * n, constraints=[{"type": "eq", "fun": lambda w: w.sum() - 1}],
-                   method="SLSQP")
-    return res.x
-
-for lam in (1, 5, 20, 100):
-    w = averzia(mu, S, lam)
-    print(f"λ = {lam:3}: váhy {w.round(2)}  výnos {mu @ w:.3f}  σ {np.sqrt(w @ S @ w):.3f}")
-```
-
-</details>
-
-::: {.notes}
-λ ako váha medzi výnosom a rizikom; tabuľka: s rastúcim λ sa ide k minimálnemu rozptylu.
-:::
-
-## QP: maximálny Sharpeov pomer
-
-::: {.tags}
-[KOP]{.tag .opt title="Konvexné programovanie, ÚMV/KOP/10 (ADUIb, povinne voliteľný)"}
-:::
-
-**Sharpeov pomer**: výnos nad bezrizikovou sadzbou $r_f$ na jednotku rizika,
-
-$$
-\max_{w}\ \frac{\mu^\top w - r_f}{\sqrt{w^\top \Sigma\, w}}
-\quad\Longleftrightarrow\quad
-\min_{y \ge 0}\ y^\top \Sigma\, y \ \ \text{s.t.}\ \ (\mu - r_f)^\top y = 1, \qquad w = \frac{y}{\textstyle\sum_i y_i}
-$$
-
-- Zlomok nie je QP, ale substitúcia $y = w / (\mu^\top w - r_f)$ ho na QP prevedie.
-- Výsledok je **tangenciálne portfólio**: dotyk priamky z bodu $(0, r_f)$ s efektívnou hranicou.
-
-<details class="code-drawer"><summary>Kód v Pythone</summary>
-
-```{.python}
-# používa mu, S a markowitz zo slajdu Markowitz
-
-def max_sharpe(mu, S, rf=0.02):
-    """max (mu'w - rf) / sqrt(w'Sw) ako QP: min y'Sy  s.t. (mu - rf)'y = 1, y >= 0; w = y / sum y"""
-    n = len(mu)
-    ohr = [{"type": "eq", "fun": lambda y: (mu - rf) @ y - 1}]
-    res = minimize(lambda y: y @ S @ y, np.ones(n), bounds=[(0, None)] * n,
-                   constraints=ohr, method="SLSQP")
-    return res.x / res.x.sum()
-
-w_t = max_sharpe(mu, S)
-print("max Sharpe váhy:", w_t.round(3), " Sharpe:", ((mu @ w_t - 0.02) / np.sqrt(w_t @ S @ w_t)).round(2))
-```
-
-</details>
-
-::: {.notes}
-Zlomok na QP substitúciou; tangenciálne portfólio.
-:::
-
-## Dve aktíva: efektívna hranica a max Sharpe
-
-::: {.tags}
-[MST]{.tag .stat title="Matematická štatistika, ÚMV/MST/19 (ADUIb, povinný)"}
-:::
-
-::: {#w-front .widget}
-:::
-
-<details class="code-drawer"><summary>Kód v Pythone</summary>
-
-```{.python}
-import numpy as np
-
-def dve_aktiva(mu1, s1, mu2, s2, rho, rf=0.02):
-    w = np.linspace(0, 1, 101)                            # váha aktíva A, zvyšok v B
-    mu = w * mu1 + (1 - w) * mu2
-    sd = np.sqrt(w**2 * s1**2 + (1 - w)**2 * s2**2 + 2 * w * (1 - w) * rho * s1 * s2)
-    i_min = sd.argmin()                                   # minimálny rozptyl
-    i_tan = ((mu - rf) / sd).argmax()                     # max Sharpe (dotyk priamky z (0, rf))
-    return w, mu, sd, i_min, i_tan
-
-w, mu, sd, i_min, i_tan = dve_aktiva(mu1=0.04, s1=0.08, mu2=0.09, s2=0.20, rho=0.1)
-print(f"min. rozptyl: {w[i_min]:.0%} A, σ {sd[i_min]:.3f}")
-print(f"max Sharpe:   {w[i_tan]:.0%} A, Sharpe {(mu[i_tan] - 0.02) / sd[i_tan]:.2f}")
-
-# to isté vzorcom (minimum kvadratickej funkcie jednej premennej)
-s1, s2, rho = 0.08, 0.20, 0.1
-w_vzorec = (s2**2 - rho * s1 * s2) / (s1**2 + s2**2 - 2 * rho * s1 * s2)
-print(f"vzorec: {w_vzorec:.3f}")
-```
-
-</details>
-
-::: {.notes}
-Posunúť koreláciu na −1 a na 1; posunúť r_f a sledovať dotyk priamky.
-:::
-
-## Podmienenosť Σ a zmrštenie
-
-::: {.tags}
-[NUM]{.tag .lin title="Numerické metódy, ÚMV/NUM/19 (ADUIb, povinný)"} [MAP]{.tag .lin title="Maticový počet, ÚMV/MAP/19 (ADUIb, povinný)"}
-:::
-
-- Pri $n$ aktívach odhadujeme $n(n+1)/2$ čísel v $\hat\Sigma$; pri $T < n$ dňoch je $\hat\Sigma$ singulárna.
-- Číslo podmienenosti $\kappa(\hat\Sigma) = \lambda_{\max} / \lambda_{\min}$: pri veľkom $\kappa$ malá chyba v dátach výrazne zmení $\hat\Sigma^{-1}$, a tým aj váhy.
-- **Zmrštenie** k jednoduchému cieľu: $\hat\Sigma_\delta = (1-\delta)\,\hat\Sigma + \delta\,\bar s^{2} I$, kde $\bar s^{2} = \operatorname{tr}\hat\Sigma / n$.
-
-| 50 aktív, 120 dní | $\kappa(\hat\Sigma_\delta)$ | Najväčšia váha | Skutočná volatilita portfólia |
-|---|---|---|---|
-| $\delta = 0$ | 169 | 0,18 | 11,2 % |
-| $\delta = 0{,}2$ | 47 | 0,12 | 9,7 % |
-| $\delta = 0{,}5$ | 15 | 0,08 | 9,1 % |
-
-::: {.muted}
-Horšie sedí na dátach, lepšie funguje na skutočnej $\Sigma$: regularizácia z Numerických metód.
-:::
-
-<details class="code-drawer"><summary>Kód v Pythone</summary>
-
-```{.python}
-# samostatný príklad
-import numpy as np
-
-rng = np.random.default_rng(4)
-n_akt, T = 50, 120                                   # 50 aktív, pol roka dát
-skutocna = 0.3 * np.ones((n_akt, n_akt)) + 0.7 * np.eye(n_akt)    # korelácia 0,3
-X = rng.multivariate_normal(np.zeros(n_akt), skutocna * 0.01**2, size=T)
-S_hat = np.cov(X, rowvar=False)
-
-def zmrstenie(S_hat, delta):
-    """(1 - delta) S + delta * ciel; cieľ = priemerný rozptyl na diagonále"""
-    ciel = np.eye(len(S_hat)) * np.trace(S_hat) / len(S_hat)
-    return (1 - delta) * S_hat + delta * ciel
-
-def min_var(S):
-    x = np.linalg.solve(S, np.ones(len(S)))
-    return x / x.sum()
-
-for delta in (0.0, 0.2, 0.5):
-    Sd = zmrstenie(S_hat, delta)
-    w = min_var(Sd)
-    print(f"δ = {delta}: číslo podmienenosti {np.linalg.cond(Sd):8.0f}  "
-          f"najväčšia |váha| {np.abs(w).max():.2f}  skutočná σ {np.sqrt(w @ skutocna @ w) * 0.01 * np.sqrt(252):.3f}")
-```
-
-</details>
-
-::: {.notes}
-Číslo podmienenosti z Numerických metód; zmrštenie zníži skutočnú volatilitu.
-:::
-
-## Robustné portfóliá: bez odhadu μ
-
-::: {.tags}
-[KOP]{.tag .opt title="Konvexné programovanie, ÚMV/KOP/10 (ADUIb, povinne voliteľný)"} [NUM]{.tag .lin title="Numerické metódy, ÚMV/NUM/19 (ADUIb, povinný)"}
-:::
-
-Odhad $\mu$ je najväčší zdroj chýb (smerodajná chyba $\sigma/\sqrt{T}$); tieto metódy ho nepotrebujú:
-
-| Metóda | Váhy | Myšlienka |
-|---|---|---|
-| **1/N** | $w_i = 1/n$ | žiadny odhad |
-| **Inverzná volatilita** | $w_i \propto 1/\sigma_i$ | pokojnejšie akcie dostanú viac |
-| **Risk parity** | $w_i\,(\Sigma w)_i$ rovnaké pre všetky $i$ | každá akcia prispieva k riziku rovnako |
-| **Min. rozptyl** (aj so zmrštením) | $\min_w w^\top \Sigma w$ | potrebuje len $\Sigma$ |
-| **HRP** | zhluky + delenie rizika | nepotrebuje ani inverziu $\Sigma$ |
-
-: {tbl-colwidths="[28,30,42]"}
-
-Risk parity je konvexná úloha $\min_{y > 0} \tfrac12 y^\top \Sigma y - \sum_i \ln y_i$ (podmienka optima $y_i(\Sigma y)_i = 1$), prakticky iterácia $w_i \leftarrow \sqrt{w_i / (\Sigma w)_i}$ s normovaním.
-
-<details class="code-drawer"><summary>Kód v Pythone</summary>
-
-```{.python}
-import numpy as np
-from scipy.optimize import minimize
-
-
-def inverzna_volatilita(S):
-    iv = 1 / np.sqrt(np.diag(S))
-    return iv / iv.sum()
-
-
-def risk_parity(S, kroky=500):
-    """rovnaké príspevky k riziku w_i (S w)_i; pevný bod w_i ∝ sqrt(w_i / (S w)_i)"""
-    w = inverzna_volatilita(S)
-    for _ in range(kroky):
-        w = np.sqrt(w / (S @ w))
-        w /= w.sum()
-    return w
-
-
-def hrp(S):
-    """HRP: korelačná vzdialenosť -> zhlukovanie (single linkage) -> poradie -> delenie rizika po polovičkách"""
-    sd = np.sqrt(np.diag(S))
-    D = np.sqrt(np.clip(0.5 * (1 - S / np.outer(sd, sd)), 0, None))
-    E = np.sqrt(((D[:, None, :] - D[None, :, :]) ** 2).sum(-1))       # vzdialenosť stĺpcov D
-    zhluky = [[i] for i in range(len(S))]
-    while len(zhluky) > 1:
-        a, b = min(((a, b) for a in range(len(zhluky)) for b in range(a + 1, len(zhluky))),
-                   key=lambda ab: E[np.ix_(zhluky[ab[0]], zhluky[ab[1]])].min())
-        novy = zhluky[a] + zhluky[b]
-        zhluky = [z for k, z in enumerate(zhluky) if k not in (a, b)] + [novy]
-    poradie, w = zhluky[0], np.ones(len(S))
-
-    def rozptyl(c):
-        iv = 1 / np.diag(S)[c]
-        cw = iv / iv.sum()
-        return cw @ S[np.ix_(c, c)] @ cw
-
-    zasobnik = [poradie]
-    while zasobnik:
-        c = zasobnik.pop()
-        if len(c) < 2:
-            continue
-        c1, c2 = c[:len(c) // 2], c[len(c) // 2:]
-        alfa = 1 - rozptyl(c1) / (rozptyl(c1) + rozptyl(c2))
-        w[c1] *= alfa
-        w[c2] *= 1 - alfa
-        zasobnik += [c1, c2]
-    return w
-
-
-def min_rozptyl(S):
-    n = len(S)
-    return minimize(lambda w: w @ S @ w, np.ones(n) / n, method="SLSQP", bounds=[(0, 1)] * n,
-                    constraints=[{"type": "eq", "fun": lambda w: w.sum() - 1}], options={"ftol": 1e-12}).x
-
-
-def max_sharpe(mu, S):
-    n = len(S)
-    if mu.max() <= 0:
-        return min_rozptyl(S)
-    return minimize(lambda w: -(mu @ w) / np.sqrt(w @ S @ w), np.ones(n) / n, method="SLSQP", bounds=[(0, 1)] * n,
-                    constraints=[{"type": "eq", "fun": lambda w: w.sum() - 1}], options={"ftol": 1e-12}).x
-
-
-def zmrstenie(S, delta=0.5):
-    return (1 - delta) * S + delta * np.eye(len(S)) * np.trace(S) / len(S)
-
-
-METODY = {
-    "1/N": lambda mu, S: np.ones(len(S)) / len(S),
-    "Min. rozptyl": lambda mu, S: min_rozptyl(S),
-    "Min. rozptyl + zmrštenie": lambda mu, S: min_rozptyl(zmrstenie(S)),
-    "Max Sharpe": max_sharpe,
-    "Inverzná volatilita": lambda mu, S: inverzna_volatilita(S),
-    "Risk parity": lambda mu, S: risk_parity(S),
-    "HRP": lambda mu, S: hrp(S),
-}
-```
-
-</details>
-
-::: {.notes}
-Spojiť so slajdom o štatistike: μ sa odhaduje veľmi zle, Σ oveľa lepšie. Preto robustné metódy stavajú len na Σ.
-:::
-
-## HRP: zhluky akcií podľa korelácie
-
-::: {.tags}
-[USU]{.tag .inf title="Úvod do strojového učenia, ÚINF/USU/19 (ADUIb, povinný)"} [MAP]{.tag .lin title="Maticový počet, ÚMV/MAP/19 (ADUIb, povinný)"}
-:::
-
-Vzdialenosť $d_{ij} = \sqrt{(1-\rho_{ij})/2}$ → hierarchické zhlukovanie → akcie zoradené podľa stromu → váhy sa delia po vetvách nepriamo úmerne riziku zhlukov.
-
-::: {#w-hrp .widget}
-:::
-
-::: {.notes}
-Prepnúť poradie v mape na pôvodné a späť: zhluky (technológie, spotrebné tovary, banky a priemysel) sa ukážu ako bloky.
-:::
-
-## PCA: čo hýbe akciami spolu
-
-::: {.tags}
-[MAP]{.tag .lin title="Maticový počet, ÚMV/MAP/19 (ADUIb, povinný)"} [NUM]{.tag .lin title="Numerické metódy, ÚMV/NUM/19 (ADUIb, povinný)"}
-:::
-
-Vlastné čísla korelačnej matice: koľko spoločného pohybu vysvetľuje každý komponent; prvý komponent má všetky váhy kladné, je to „trh“.
-
-::: {#w-pca .widget}
-:::
-
-<details class="code-drawer"><summary>Kód v Pythone</summary>
-
-```{.python}
-# R: denné výnosy 18 akcií (kód slajdu Porovnanie metód na 18 akciách)
-
-import numpy as np
-
-# R: denné výnosy (riadky dni, stĺpce akcie), napr. R = pd.DataFrame(ceny).pct_change().dropna()
-vl_cisla, vl_vektory = np.linalg.eigh(R.corr().to_numpy())             # symetrická matica -> eigh
-vl_cisla, vl_vektory = vl_cisla[::-1], vl_vektory[:, ::-1]               # od najväčšieho
-print("podiel rozptylu prvých 3 komponentov:", (vl_cisla[:3] / vl_cisla.sum()).round(3))
-k1 = vl_vektory[:, 0] * np.sign(vl_vektory[:, 0].sum())                  # 1. komponent = „trh“
-print(dict(zip(R.columns, k1.round(2))))
-```
-
-</details>
-
-::: {.notes}
-Vlastné čísla a vektory z Maticového počtu; prvý komponent vysvetľuje veľkú časť rozptylu, preto diverzifikácia v rámci akcií má hranice.
-:::
-
-## Prevzorkovanie: aké stabilné sú váhy?
-
-::: {.tags}
-[MST]{.tag .stat title="Matematická štatistika, ÚMV/MST/19 (ADUIb, povinný)"}
-:::
-
-Dni sa 60-krát náhodne vyberú s opakovaním (bootstrap) a na každom výbere sa spočíta max Sharpe; priemer váh je prevzorkované portfólio.
-
-::: {#w-resample .widget}
-:::
-
-<details class="code-drawer"><summary>Kód v Pythone</summary>
-
-```{.python}
-# používa R a max_sharpe zo slajdov Robustné portfóliá a Porovnanie metód
-
-import numpy as np
-
-
-def prevzorkuj(R, metoda, n=60, seed=5):
-    """bootstrap dní: váhy metódy na každom prevzorkovaní; priemer = prevzorkované portfólio"""
-    rng = np.random.default_rng(seed)
-    X = R.to_numpy()
-    vahy = []
-    for _ in range(n):
-        Xb = X[rng.integers(0, len(X), len(X))]
-        vahy.append(metoda(Xb.mean(0) * 252, np.cov(Xb, rowvar=False) * 252))
-    return np.array(vahy)
-
-
-V = prevzorkuj(R, max_sharpe)
-print("smerodajná odchýlka váh max Sharpe:", V.std(0).mean().round(3))
-print("priemerné (prevzorkované) váhy:", dict(zip(R.columns, V.mean(0).round(2))))
-```
-
-</details>
-
-::: {.notes}
-Červené body sú jedno optimum, sivé ukazujú, ako veľmi sa mení pri malej zmene dát. Priemer rozloží váhy na viac akcií.
-:::
-
-## LP: priemerná absolútna odchýlka (MAD)
-
-::: {.tags}
-[LCO]{.tag .opt title="Lineárna a celočíselná optimalizácia, ÚMV/LCO/10 (ADUIb, povinný)"}
-:::
-
-Rozptyl nahradíme priemernou **absolútnou** odchýlkou výnosu portfólia v historických scenároch $t = 1,\dots,T$:
-
-$$
-\begin{aligned}
-\min_{w,d}\ & \frac{1}{T}\sum_{t=1}^{T} d_t \\
-\text{s.t. }\ & -d_t \le (r_t - \hat\mu)^\top w \le d_t, \quad \hat\mu^\top w \ge r_{\min}, \quad \textstyle\sum_i w_i = 1, \quad w \ge 0
-\end{aligned}
-$$
-
-- Rovnaký trik ako pri L1 trende: absolútna hodnota → dve lineárne nerovnice.
-- Netreba odhadovať $\Sigma$; pracuje priamo so scenármi a dobre škáluje na veľa aktív.
-
-<details class="code-drawer"><summary>Kód v Pythone</summary>
-
-```{.python}
-# dáta (prices, y, t, R) sú v kóde slajdu Štatistika výnosov
-
-def mad_portfolio(R, r_min):
-    """min 1/T sum d_t  s.t.  d_t >= |(R_t - mu) w|, mu w >= r_min, sum w = 1, w >= 0"""
-    R = np.asarray(R)
-    T, n = R.shape
-    mu = R.mean(axis=0)
-    D = R - mu
-    c = np.r_[np.zeros(n), np.ones(T) / T]
-    A_ub = np.vstack([np.c_[ D, -np.eye(T)],
-                      np.c_[-D, -np.eye(T)],
-                      np.r_[-mu, np.zeros(T)]])
-    b_ub = np.r_[np.zeros(2 * T), -r_min]
-    A_eq = np.r_[np.ones(n), np.zeros(T)][None, :]
-    res = linprog(c, A_ub=A_ub, b_ub=b_ub, A_eq=A_eq, b_eq=[1],
-                  bounds=[(0, None)] * (n + T), method="highs")
-    return res.x[:n]
-
-print("MAD váhy:", np.round(mad_portfolio(R, np.median(R.mean())), 3))
-```
-
-</details>
-
-::: {.notes}
-Absolútna hodnota → dve nerovnice, ako pri L1 trende; netreba Σ.
-:::
-
-## LP: CVaR (podmienená hodnota v riziku)
-
-::: {.tags}
-[LCO]{.tag .opt title="Lineárna a celočíselná optimalizácia, ÚMV/LCO/10 (ADUIb, povinný)"} [TPP]{.tag .stat title="Teória pravdepodobnosti, ÚMV/TPP/19 (ADUIb, povinný)"}
-:::
-
-- **VaR$_\alpha$**: strata, ktorú prekročíme len s pravdepodobnosťou $1-\alpha$ (napr. 5 %).
-- **CVaR$_\alpha$**: **priemerná** strata v tých najhorších $1-\alpha$ prípadoch; vidí aj veľkosť chvosta.
-
-Pre scenáre $r_t$ a stratu $-r_t^\top w$ je minimalizácia CVaR lineárny program:
-
-$$
-\begin{aligned}
-\min_{w,\zeta,u}\ & \zeta + \frac{1}{(1-\alpha)\,T}\sum_{t=1}^{T} u_t \\
-\text{s.t. }\ & u_t \ge -r_t^\top w - \zeta, \quad u_t \ge 0, \quad \hat\mu^\top w \ge r_{\min}, \quad \textstyle\sum_i w_i = 1, \quad w \ge 0
-\end{aligned}
-$$
-
-- V optime je $\zeta$ hodnota VaR a účelová funkcia hodnota CVaR.
-
-<details class="code-drawer"><summary>Kód v Pythone</summary>
-
-```{.python}
-# dáta (prices, y, t, R) sú v kóde slajdu Štatistika výnosov
-
-def cvar_portfolio(R, r_min, alfa=0.95):
-    """min zeta + 1/((1-alfa)T) sum u_t  s.t.  u_t >= -R_t w - zeta, u >= 0,
-       mu'w >= r_min, sum w = 1, w >= 0;  premenné [w (n), zeta, u (T)]"""
-    R = np.asarray(R)
-    T, n = R.shape
-    mu = R.mean(axis=0)
-    c = np.r_[np.zeros(n), 1.0, np.ones(T) / ((1 - alfa) * T)]
-    A_ub = np.vstack([np.c_[-R, -np.ones(T), -np.eye(T)],          # -R w - zeta - u <= 0
-                      np.r_[-mu, 0.0, np.zeros(T)]])               # mu' w >= r_min
-    b_ub = np.r_[np.zeros(T), -r_min]
-    A_eq = np.r_[np.ones(n), 0.0, np.zeros(T)][None, :]
-    bounds = [(0, None)] * n + [(None, None)] + [(0, None)] * T
-    res = linprog(c, A_ub=A_ub, b_ub=b_ub, A_eq=A_eq, b_eq=[1], bounds=bounds, method="highs")
-    return res.x[:n], res.x[n], res.fun          # váhy, VaR, CVaR (denná strata)
-
-w_c, var95, cvar95 = cvar_portfolio(R, np.median(R.mean()))
-print("CVaR váhy:", w_c.round(3), f" VaR95 {var95:.4f}  CVaR95 {cvar95:.4f}")
-```
-
-</details>
-
-::: {.notes}
-VaR vs CVaR: CVaR vidí veľkosť chvosta; ζ v optime = VaR.
-:::
-
-## Dualita: koľko stojí ďalší výnos
-
-::: {.tags}
-[LCO]{.tag .opt title="Lineárna a celočíselná optimalizácia, ÚMV/LCO/10 (ADUIb, povinný)"}
-:::
-
-- Každé ohraničenie LP má **duálnu (tieňovú) cenu**: o koľko sa zmení optimum, keď ohraničenie posunieme o jednotku.
-- V CVaR LP: cena ohraničenia $\hat\mu^\top w \ge r_{\min}$ = o koľko stúpne CVaR za ďalšiu jednotku požadovaného výnosu.
-
-| Cieľový denný výnos $r_{\min}$ | CVaR$_{95}$ (denná strata) | Duálna cena |
-|---|---|---|
-| 0,019 % | 1,21 % | 0 (ohraničenie neaktívne) |
-| 0,043 % | 1,21 % | 1,83 |
-| 0,053 % | 1,39 % | 58,86 |
-
-- Cena rastie, ako sa cieľ blíži k výnosu najlepšieho aktíva: posledné desatiny percenta výnosu sú najdrahšie.
-- `linprog` (HiGHS) vracia duálne ceny priamo.
-
-<details class="code-drawer"><summary>Kód v Pythone</summary>
-
-```{.python}
-# dáta (prices, y, t, R) sú v kóde slajdu Štatistika výnosov
-# používa R zo slajdu Štatistika výnosov a linprog zo slajdu o lineárnom programovaní
-
-# HiGHS vracia duálne ceny ohraničení (res.ineqlin.marginals)
-def cvar_s_dualom(R, r_min, alfa=0.95):
-    R = np.asarray(R)
-    T, n = R.shape
-    mu_d = R.mean(axis=0)
-    c = np.r_[np.zeros(n), 1.0, np.ones(T) / ((1 - alfa) * T)]
-    A_ub = np.vstack([np.c_[-R, -np.ones(T), -np.eye(T)], np.r_[-mu_d, 0.0, np.zeros(T)]])
-    b_ub = np.r_[np.zeros(T), -r_min]
-    A_eq = np.r_[np.ones(n), 0.0, np.zeros(T)][None, :]
-    bounds = [(0, None)] * n + [(None, None)] + [(0, None)] * T
-    res = linprog(c, A_ub=A_ub, b_ub=b_ub, A_eq=A_eq, b_eq=[1], bounds=bounds, method="highs")
-    return res.fun, -res.ineqlin.marginals[-1]      # CVaR, cena ohraničenia výnosu
-
-for q in (0.5, 0.75, 0.9):                            # cieľ: kvantil priemerných denných výnosov aktív
-    r0 = np.quantile(R.mean(), q)
-    cvar0, cena = cvar_s_dualom(R, r0)
-    cvar1, _ = cvar_s_dualom(R, r0 + 1e-7)            # kontrola: malá zmena cieľa
-    print(f"cieľ {r0:.5f}: CVaR {cvar0:.4f}, duálna cena {cena:.2f}, (ΔCVaR / Δcieľ) {(cvar1 - cvar0) / 1e-7:.2f}")
-# cena 0 = ohraničenie neaktívne; čím vyšší cieľ, tým drahšia je ďalšia jednotka výnosu
-```
-
-</details>
-
-::: {.notes}
-Tieňová cena z Lineárnej a celočíselnej optimalizácie (dualita s ekonomickou interpretáciou); posledné desatiny výnosu sú najdrahšie.
-:::
-
-## Celé čísla: najviac K aktív
-
-::: {.tags}
-[LCO]{.tag .opt title="Lineárna a celočíselná optimalizácia, ÚMV/LCO/10 (ADUIb, povinný)"} [UNS1]{.tag .inf title="Úvod do neurónových sietí, ÚINF/UNS1/15 (ADUIb, povinný)"}
-:::
-
-Binárna premenná $z_i = 1$, ak je aktívum $i$ v portfóliu; $\ell$ je minimálna váha:
-
-$$
-w_i \le z_i, \qquad w_i \ge \ell\, z_i, \qquad \textstyle\sum_i z_i \le K, \qquad z_i \in \{0, 1\}
-$$
-
-- S MAD účelovou funkciou je to **zmiešaný celočíselný LP**: vetvenie a hranice, rezy (Lineárna a celočíselná optimalizácia).
-- Pri stovkách aktív je úloha ťažká; heuristiky: genetické algoritmy, tabu search (Úvod do neurónových sietí).
-
-| $K$ | A | B | C | D |
-|---|---|---|---|---|
-| **4** | 0,54 | 0,10 | 0 | 0,36 |
-| **2** | 0,61 | 0 | 0 | 0,39 |
-| **1** | 1,00 | 0 | 0 | 0 |
-
-<details class="code-drawer"><summary>Kód v Pythone</summary>
-
-```{.python}
-# dáta (prices, y, t, R) sú v kóde slajdu Štatistika výnosov
-# používa R zo slajdu Štatistika výnosov
-
-from scipy.optimize import milp, LinearConstraint, Bounds
-
-def mad_najviac_K(R, r_min, K, l=0.05):
-    """MAD portfólio s najviac K aktívami a minimálnou váhou l; premenné [w (n), d (T), z (n) binárne]"""
-    R = np.asarray(R)
-    T, n = R.shape
-    mu_d = R.mean(axis=0)
-    D = R - mu_d
-    c = np.r_[np.zeros(n), np.ones(T) / T, np.zeros(n)]
-    I_n, I_T, Z = np.eye(n), np.eye(T), np.zeros
-    A = np.vstack([
-        np.c_[ D, -I_T, Z((T, n))],                  #  (R_t - mu) w <= d_t
-        np.c_[-D, -I_T, Z((T, n))],                  # -(R_t - mu) w <= d_t
-        np.c_[I_n, Z((n, T)), -I_n],                 #  w_i <= z_i
-        np.c_[-I_n, Z((n, T)), l * I_n],             #  w_i >= l z_i
-        np.r_[np.zeros(n + T), np.ones(n)][None, :], #  sum z <= K
-        np.r_[mu_d, np.zeros(T + n)][None, :],       #  mu' w >= r_min
-        np.r_[np.ones(n), np.zeros(T + n)][None, :], #  sum w = 1
-    ])
-    lo = np.r_[np.full(2 * T + 2 * n, -np.inf), -np.inf, r_min, 1]
-    hi = np.r_[np.zeros(2 * T + 2 * n), K, np.inf, 1]
-    integrality = np.r_[np.zeros(n + T), np.ones(n)]
-    res = milp(c, constraints=LinearConstraint(A, lo, hi), integrality=integrality,
-               bounds=Bounds(np.zeros(2 * n + T), np.r_[np.ones(n), np.full(T, np.inf), np.ones(n)]))
-    return res.x[:n]
-
-for K in (4, 2, 1):
-    print(f"K = {K}:", mad_najviac_K(R, np.median(R.mean()), K).round(3) + 0.0)
-```
-
-</details>
-
-::: {.notes}
-Binárne z_i; zmiešaný celočíselný LP; pri veľa aktívach heuristiky.
-:::
-
-## Postav si portfólio
-
-::: {.tags}
-[KOP]{.tag .opt title="Konvexné programovanie, ÚMV/KOP/10 (ADUIb, povinne voliteľný)"} [LCO]{.tag .opt title="Lineárna a celočíselná optimalizácia, ÚMV/LCO/10 (ADUIb, povinný)"}
-:::
-
-Štyri aktíva A–D s parametrami z kódu; optimum tu hľadá prehľadanie 20 000 náhodných portfólií, v kóde presné riešiče.
-
-::: {#w-build .widget}
-:::
-
-<details class="code-drawer"><summary>Kód v Pythone</summary>
-
-```{.python}
-# dáta (prices, y, t, R) sú v kóde slajdu Štatistika výnosov
-# používa mu, S, markowitz, max_sharpe, cvar_portfolio, mad_portfolio z predchádzajúcich slajdov
-
-# všetky metódy na tých istých dátach R (štyri aktíva)
-metody = {
-    "1/N": np.ones(4) / 4,
-    "min. rozptyl": markowitz(mu, S, mu.min()),
-    "max Sharpe": max_sharpe(mu, S),
-    "min. CVaR": cvar_portfolio(R, R.mean().min())[0],
-    "MAD": mad_portfolio(R, R.mean().min()),
-}
-tab = pd.DataFrame(metody, index=R.columns).T
-tab["výnos"] = [mu @ w for w in metody.values()]
-tab["σ"] = [np.sqrt(w @ S @ w) for w in metody.values()]
-print(tab.round(3))
-```
-
-</details>
-
-::: {.notes}
-Prepínať metódy a znížiť max. váhu: porovnať body v oblaku a stĺpce váh.
+Štyri pravidlá posuvného okna (walk-forward); použili sme ich pri trende, pravidlách aj sieti, teraz na portfóliá.
 :::
 
 ## Backtest: test portfólia v čase
@@ -2085,19 +1939,21 @@ Prepínať metódy a znížiť max. váhu: porovnať body v oblaku a stĺpce vá
 
 **Posuvné okno**: každý mesiac nové váhy z posledného roka dát, potom mesiac „naživo“; s poplatkami, oproti **1/N**.
 
-| Stratégia (syntetické dáta, 2 roky testu) | Výnos p.a. | Volatilita | Sharpe | Max. prepad |
-|---|---|---|---|---|
-| **1/N** | 5,6 % | 13,0 % | 0,58 | −11,4 % |
-| **Minimálny rozptyl** | 5,6 % | 10,1 % | 0,83 | −6,7 % |
-| **Max Sharpe** | 4,3 % | 13,0 % | 0,46 | −14,3 % |
+| Stratégia (syntetické akcie A–D, 2 roky testu) | Sharpe na dátach odhadu | Výnos p.a. | Volatilita | Sharpe v teste | Max. prepad |
+|---|---|---|---|---|---|
+| **1/N** | 0,45 | 5,6 % | 13,0 % | 0,58 | −11,4 % |
+| **Minimálny rozptyl** | 1,30 | 7,3 % | 10,1 % | 0,83 | −6,7 % |
+| **Max Sharpe** | 1,77 | 4,3 % | 13,0 % | 0,46 | −14,3 % |
 
-- Bootstrap blokov po 21 dňoch: 95 % interval rozdielu Sharpe (min. rozptyl − 1/N) je **−0,73 až 0,88**; obsahuje 0, dva roky testu rozdiel nepreukážu.
-- Max Sharpe je najlepší na dátach, z ktorých sa odhadol, ale v teste prehral: odhad $\mu$ z roka dát je skoro šum.
+: {tbl-colwidths="[31,17,12,12,13,15]"}
+
+- Max Sharpe mal na dátach, z ktorých sa odhadol, najvyšší Sharpe (1,77), v teste najnižší (0,46): odhad $\mu$ z roka dát je skoro šum.
+- Bootstrap blokov po 21 dňoch: 95 % interval rozdielu Sharpe (min. rozptyl − 1/N) je **−0,73 až 0,88**; obsahuje 0, dva roky testu rozdiel nepreukážu.
 
 <details class="code-drawer"><summary>Kód v Pythone</summary>
 
 ```{.python}
-# používa R zo slajdu Štatistika výnosov, markowitz a max_sharpe z predchádzajúcich slajdov
+# používa R zo slajdu Štatistika výnosov, markowitz zo slajdu Markowitz, max_sharpe zo slajdu Maximálny Sharpeov pomer (nadstavba)
 
 def backtest(R, strategia, okno=252, krok=21, naklad=0.001, cesta_von=False):
     """Každých `krok` dní nové váhy len z posledných `okno` dní (žiadny pohľad do budúcnosti)."""
@@ -2130,6 +1986,20 @@ strategie = {
 }
 print(pd.DataFrame({k: backtest(R, f) for k, f in strategie.items()}).round(3))
 
+
+def sharpe_na_odhade(R, strategia, okno=252, krok=21):
+    """priemerný Sharpe váh na tých istých dňoch, z ktorých sa odhadli (učenie)"""
+    R = np.asarray(R)
+    s = []
+    for t0 in range(okno, len(R), krok):
+        hist = R[t0 - okno:t0]
+        rp = hist @ strategia(hist.mean(0) * 252, np.cov(hist, rowvar=False) * 252)
+        s.append(rp.mean() / rp.std() * np.sqrt(252))
+    return np.mean(s)
+
+
+print({k: round(sharpe_na_odhade(R, f), 2) for k, f in strategie.items()})
+
 def sharpe(r):
     return r.mean() / r.std() * np.sqrt(252)
 
@@ -2152,12 +2022,12 @@ print(f"Sharpe min. rozptyl {sharpe(r_mv):.2f}, 1/N {sharpe(r_1n):.2f}; "
 </details>
 
 ::: {.notes}
-Max Sharpe v teste prehral; interval rozdielu obsahuje 0. Potom prestávka.
+Učenie verzus test: max Sharpe 1,77 na dátach odhadu, 0,46 v teste. Interval rozdielu obsahuje 0.
 :::
 
 ## Porovnanie metód na 18 akciách
 
-Každý mesiac nové váhy len z minulých dát (okno 1 alebo 3 roky), poplatok 0,1 % z obratu; január 2008 – október 2026.
+Súbor 18 akcií; každý mesiac nové váhy len z minulých dát (okno 1 alebo 3 roky), poplatok 0,1 % z obratu; január 2008 – október 2026.
 
 ::: {#w-pfcmp .widget}
 :::
@@ -2209,14 +2079,14 @@ print(porovnaj_metody(R).round(3))
 Prepnúť okno odhadu a metódu pre graf váh: max Sharpe skáče, 1/N a risk parity sú pokojné.
 :::
 
-## Čo je robustné
+## Čo bolo robustné
 
-Pri okne odhadu 3 roky (2008 – október 2026):
+Súbor 18 akcií, okno odhadu 3 roky, test 2008 – október 2026:
 
-- **1/N, inverzná volatilita a risk parity** majú najvyšší Sharpeov pomer (1,05–1,07) a najmenší obrat (asi 0,5× ročne).
-- **Minimálny rozptyl** má najnižšiu volatilitu (13,3 %), ale aj nižší výnos; **zmrštenie** mu zlepší Sharpe z 0,89 na 0,99 a zníži obrat.
-- **Max Sharpe** potrebuje odhad $\mu$: Sharpe 0,90 pri obrate 3,8× ročne (pri ročnom okne 6,9×).
-- **HRP** je medzi: nižšia volatilita než 1/N (14,6 % oproti 16,4 %), Sharpe 1,02.
+- **1/N, inverzná volatilita a risk parity** mali najvyšší Sharpeov pomer (1,05–1,07) a najmenší obrat (asi 0,5× ročne).
+- **Minimálny rozptyl** mal najnižšiu volatilitu (13,3 %), ale aj nižší výnos; **zmrštenie** mu zlepšilo Sharpe z 0,89 na 0,99 a znížilo obrat.
+- **Max Sharpe**, ktorý potrebuje odhad $\mu$: Sharpe 0,90 pri obrate 3,8× ročne (pri ročnom okne 6,9×).
+- **HRP** bol medzi: nižšia volatilita než 1/N (14,6 % oproti 16,4 %), Sharpe 1,02.
 
 ::: {.warn}
 18 dnešných veľkých firiem a jedno obdobie: poradie metód sa na iných dátach môže zmeniť. Robustné neznamená najvýnosnejšie, ale menej citlivé na chyby odhadu.
@@ -2224,6 +2094,25 @@ Pri okne odhadu 3 roky (2008 – október 2026):
 
 ::: {.notes}
 Hlavná pointa časti: čím viac metóda verí odhadu μ, tým horšie obstojí mimo vzorky.
+:::
+
+## Náklady znižujú čistý výnos
+
+| Náklad | Kedy vzniká | V modeli |
+|---|---|---|
+| **Poplatok za obchod** | pri každom nákupe a predaji | % z objemu alebo pevná suma za pokyn |
+| **Spread** (ask − bid) | kúpa za ask, predaj za bid | polovica spreadu na obchod, celý za nákup a predaj |
+| **Priebežné náklady fondu** (TER) | každý rok, kým fond držím | % z majetku ročne |
+| **Dane** | podľa krajiny a situácie investora | tu ich nemodelujeme |
+
+: {tbl-colwidths="[28,34,38]"}
+
+- Ročný náklad obchodovania ≈ obrat × náklad na obchod: max Sharpe s obratom 3,8× ročne a poplatkom 0,1 % stratil asi 0,4 % ročne, 1/N s obratom 0,5× asi 0,05 %.
+- Náklady sa zložia: 1 % ročne počas 20 rokov zníži konečnú hodnotu na $0\text{,}99^{20} \approx 0\text{,}82$ násobok, teda asi o 18 %.
+- Rebalansovanie stojí obrat: pravidlo „raz za mesiac“ alebo „keď sa váha odchýli o viac než hranicu“ je kompromis medzi presnými váhami a nákladmi.
+
+::: {.notes}
+Naše testy rátajú jeden náklad 0,1 % zo zmeny pozície (poplatok aj spread spolu), dane nie. Daňové pravidlá závisia od krajiny, tu ich neuvádzame.
 :::
 
 ## Rozhodnutie s horizontom H: vyhodnotenie v čase
@@ -2239,7 +2128,7 @@ Hlavná pointa časti: čím viac metóda verí odhadu μ, tým horšie obstojí
 :::
 
 - Pre každý štartovací rok porovnať radu so skutočne lepšou voľbou a uviesť podiel správnych rád.
-- Vždy porovnať s jednoduchým tipom (napr. „vždy akcie“); zložitejšie pravidlo ho často neprekoná.
+- Vždy porovnať s jednoduchým tipom (napr. „vždy 1/N“); v našich testoch ho max Sharpe ani momentum neprekonali.
 - Susedné štarty zdieľajú $H-1$ z $H$ rokov: pri 75 rokoch dát a $H = 10$ je nezávislých období len asi 6, podiel správnych rád je preto veľmi neistý.
 
 <details class="code-drawer"><summary>Kód v Pythone</summary>
@@ -2260,31 +2149,32 @@ def vyhodnot_rozhodnutia(vysledok, pravidlo, roky, H):
     return tab, (tab["skutočnosť"] == tab["rada"]).mean()
 
 
-# príklad: akcie alebo dlhopisy na H rokov (vymyslené ročné výnosy)
+# príklad: dve akciové stratégie na H rokov (vymyslené ročné výnosy so spoločným pohybom trhu)
 rng = np.random.default_rng(3)
 vsetky = np.arange(1950, 2026)
-akcie = pd.Series(rng.normal(0.07, 0.17, len(vsetky)), index=vsetky)
-dlhopisy = pd.Series(rng.normal(0.04, 0.05, len(vsetky)), index=vsetky)
+trh = rng.normal(0.07, 0.16, len(vsetky))
+rovnake = pd.Series(trh + rng.normal(0.01, 0.04, len(vsetky)), index=vsetky)          # 1/N
+pokojne = pd.Series(0.7 * trh + rng.normal(0.015, 0.03, len(vsetky)), index=vsetky)   # min. rozptyl
 H = 10
 starty = [r for r in vsetky if r + H <= vsetky[-1]]
 
 
 def vysledok(rok):
     obdobie = range(rok, rok + H)
-    return "akcie" if (1 + akcie[obdobie]).prod() > (1 + dlhopisy[obdobie]).prod() else "dlhopisy"
+    return "1/N" if (1 + rovnake[obdobie]).prod() > (1 + pokojne[obdobie]).prod() else "min. rozptyl"
 
 
-def vzdy_akcie(rok, zname):
-    return "akcie"
+def vzdy_1n(rok, zname):
+    return "1/N"
 
 
 def vacsina_znamych(rok, zname):
     if not zname:
-        return "akcie"
+        return "1/N"
     return pd.Series([vysledok(r) for r in zname]).mode()[0]
 
 
-for meno, pravidlo in [("vždy akcie", vzdy_akcie), ("väčšina známych výsledkov", vacsina_znamych)]:
+for meno, pravidlo in [("vždy 1/N", vzdy_1n), ("väčšina známych výsledkov", vacsina_znamych)]:
     tab, p = vyhodnot_rozhodnutia(vysledok, pravidlo, starty, H)
     print(f"{meno}: pravda v {p:.0%} z {len(tab)} štartov")
 print(f"nezávislých období je však len asi {len(starty) // H}: susedné štarty zdieľajú {H - 1} z {H} rokov")
@@ -2296,179 +2186,31 @@ print(f"nezávislých období je však len asi {len(starty) // H}: susedné šta
 Rovnaký princíp ako pri backteste a pri neurónovej sieti: rozdelenie v čase. Nové je, že výsledok rozhodnutia je známy až po H rokoch.
 :::
 
-# Metódy z výkazov {.dark background-gradient="linear-gradient(135deg, #002a4d 0%, #005596 60%, #0a78c2 100%)"}
-
-[05]{.secnum}
-
-[Časová hodnota peňazí · DCF · dividendový model · násobky]{.secline}
-
-::: {.notes}
-Časť 04, asi 10 minút: DCF a jeho citlivosť.
-:::
-
-## Hodnota = dnešná hodnota budúcich peňazí
-
-::: {.tags}
-[FMT]{.tag .ext title="Finančná matematika, ÚMV/FMT/10 (iný program: ekonomická a finančná matematika (EFMb), povinný)"} [MSW]{.tag .sim title="Matematický softvér, ÚMV/MSW/10 (ADUIb, povinný)"}
-:::
-
-- Euro o rok má menšiu hodnotu než euro dnes: mohol by som ho medzitým investovať.
-- Súčasná hodnota peňažného toku $CF_t$ o $t$ rokov pri diskontnej sadzbe $r$:
-
-$$
-PV = \frac{CF_t}{(1+r)^t}
-$$
-
-- **Fundamentálna analýza**: odhadnúť budúce peňažné toky firmy z jej výkazov, diskontovať, porovnať s cenou.
-- Ak je odhadnutá hodnota vyššia než cena, akcia je podľa modelu **podhodnotená**.
-
-::: {.notes}
-Diskontovanie: euro dnes > euro o rok.
-:::
-
-## DCF model krok za krokom
-
-::: {.tags}
-[FMT]{.tag .ext title="Finančná matematika, ÚMV/FMT/10 (iný program: ekonomická a finančná matematika (EFMb), povinný)"}
-:::
-
-1. **Voľný peňažný tok** firmy $FCF_t$ na 5 až 10 rokov (z tržieb, marží, CapEx).
-2. **Diskontná sadzba** WACC: vážený priemer ceny vlastného kapitálu a dlhu.
-3. **Terminálna hodnota** po poslednom roku $T$ pri večnom raste $g$:
-$$
-TV = \frac{FCF_{T}\,(1+g)}{\text{WACC} - g}
-$$
-4. **Hodnota podniku** $EV = \sum_{t=1}^{T} \dfrac{FCF_t}{(1+\text{WACC})^t} + \dfrac{TV}{(1+\text{WACC})^T}$.
-5. **Hodnota akcie** $= (EV - \text{čistý dlh}) \,/\, \text{počet akcií}$.
-
-::: {.notes}
-Päť krokov DCF; terminálna hodnota tvorí väčšinu EV.
-:::
-
-## DCF: kalkulačka
-
-::: {.tags}
-[FMT]{.tag .ext title="Finančná matematika, ÚMV/FMT/10 (iný program: ekonomická a finančná matematika (EFMb), povinný)"} [MSW]{.tag .sim title="Matematický softvér, ÚMV/MSW/10 (ADUIb, povinný)"}
-:::
-
-::: {#w-dcf .widget}
-:::
-
-<details class="code-drawer"><summary>Kód v Pythone</summary>
-
-```{.python}
-def dcf(fcf0, rast, wacc, g, cisty_dlh, akcie, roky=5):
-    t = np.arange(1, roky + 1)
-    fcf = fcf0 * (1 + rast) ** t
-    pv = fcf / (1 + wacc) ** t
-    tv = fcf[-1] * (1 + g) / (wacc - g)                 # terminálna hodnota
-    ev = pv.sum() + tv / (1 + wacc) ** roky
-    return (ev - cisty_dlh) / akcie
-
-print("hodnota akcie:", round(dcf(100, 0.08, 0.09, 0.02, 300, 100), 2))
-
-citlivost = pd.DataFrame(
-    {f"WACC {w:.0%}": [dcf(100, 0.08, w, g, 300, 100) for g in (0.0, 0.01, 0.02, 0.03)]
-     for w in (0.07, 0.08, 0.09, 0.10, 0.11)},
-    index=[f"g {g:.0%}" for g in (0.0, 0.01, 0.02, 0.03)]).round(2)
-print(citlivost)
-```
-
-</details>
-
-::: {.notes}
-Zmeniť WACC o 1 p. b. a sledovať hodnotu akcie; tabuľka citlivosti.
-:::
-
-## Dividendový model a násobky
-
-::: {.tags}
-[FMT]{.tag .ext title="Finančná matematika, ÚMV/FMT/10 (iný program: ekonomická a finančná matematika (EFMb), povinný)"}
-:::
-
-**Gordonov model** (dividenda $D_1$ budúci rok, rastie konštantne o $g$, požadovaný výnos $r > g$):
-
-$$
-P_0 = \frac{D_1}{r - g}
-$$
-
-- Hodí sa pre stabilné firmy s pravidelnou dividendou (utility, banky).
-
-**Relatívne oceňovanie (násobky)**
-
-- Zvoliť skupinu **porovnateľných firiem** (rovnaké odvetvie, veľkosť, rast).
-- Hodnota = násobok skupiny × ukazovateľ firmy, napr. medián P/E skupiny × EPS firmy.
-- Rýchle, ale ak je predražené celé odvetvie, je predražený aj výsledok.
-
-<details class="code-drawer"><summary>Kód v Pythone</summary>
-
-```{.python}
-def gordon(d1, r, g):
-    assert r > g, "požadovaný výnos musí byť vyšší ako rast"
-    return d1 / (r - g)
-
-print("Gordon:", gordon(d1=2.0, r=0.08, g=0.03))
-
-# relatívne ocenenie: medián P/E porovnateľných firiem × EPS firmy
-pe_skupiny = pd.Series({"A": 14.2, "B": 17.8, "C": 12.5, "D": 21.0})
-eps_firmy = 3.1
-print("hodnota podľa násobkov:", round(pe_skupiny.median() * eps_firmy, 2))
-```
-
-</details>
-
-::: {.notes}
-Gordonov model pre stabilné dividendy; násobky sú rýchle, ale relatívne.
-:::
-
-## Ďalšie metódy z výkazov
-
-| Metóda | Myšlienka |
-|---|---|
-| **Reziduálny zisk** | hodnota = účtovný kapitál + PV ziskov nad požadovaný výnos |
-| **Súčet častí** (SOTP) | konglomerát: každú divíziu oceniť zvlášť a sčítať |
-| **Skórovanie kvality** | body za ziskovosť, nízke zadlženie, rastúcu maržu; výber najlepších |
-| **Bezpečnostná rezerva** | kúpiť len ak cena je výrazne pod odhadom hodnoty |
+## Kedy historický výsledok klame
 
 ::: {.warn}
-DCF je citlivé: terminálna hodnota tvorí často väčšinu EV a zmena WACC o 1 p.b. posunie cenu o desiatky %.
-Výsledok je **rozpätie**, nie jedno číslo; preto simulácie.
+- **Preučenie**: zložitejší model lepšie vysvetlí minulosť, ale často horšie predpovedá (parabola; max Sharpe 1,77 → 0,46; sieť 64 % → 51 %).
+- **Mnoho pokusov**: z 8 pravidiel × 18 akcií × 4 období niektoré vyhrajú aj náhodou; vybrať víťaza až po fakte je pohľad do budúcnosti.
+- **Nestacionarita**: režim trhu sa mení; parametre z minulosti nemusia platiť.
+- **Skreslenie preživších**: súbor dnešných veľkých firiem vynecháva tie, ktoré zanikli.
+- **Malá vzorka**: dva roky testu rozdiel Sharpe nepreukážu; pri horizonte $H$ je nezávislých období málo.
+:::
+
+::: {.box}
+Dobrý historický výsledok je hypotéza o budúcnosti, nie predpoveď. Simulácia ukáže, aké výsledky sú možné za zvolených predpokladov.
 :::
 
 ::: {.notes}
-Výsledok DCF je rozpätie, preto simulácie.
+Päť dôvodov, prečo ani poctivý backtest nepredpovedá budúcnosť; most k simuláciám.
 :::
 
-# Simulácie trhu {.dark background-gradient="linear-gradient(135deg, #002a4d 0%, #005596 60%, #0a78c2 100%)"}
-
-[06]{.secnum}
-
-[Monte Carlo · scenáre „čo ak“ · agentové populácie · stabilita · kalibrácia na dáta]{.secline}
-
-::: {.notes}
-Časť 05, asi 35 minút: Monte Carlo 10, agentové populácie 15, kalibrácia 10.
-:::
-
-## Prečo simulovať
-
-- Budúcnosť nie je jedno číslo, ale **rozdelenie** možných výsledkov.
-- Simulácia odpovie na otázky, na ktoré vzorec nestačí:
-  - aká je pravdepodobnosť, že po 10 rokoch budem v strate?
-  - aký je „zlý, ale realistický“ scenár (5. percentil)?
-  - čo spraví krach, dvojnásobná volatilita, vyššia korelácia?
-- Dva prístupy:
-  - **Monte Carlo**: náhodné scenáre z **predpísaného** rozdelenia výnosov,
-  - **agentové populácie**: cena **vznikne** z rozhodnutí mnohých obchodníkov.
-
-::: {.notes}
-Rozdelenie výsledkov namiesto jedného čísla; dva prístupy.
-:::
-
-## Monte Carlo: model a algoritmus
+## Monte Carlo: budúcnosť ako rozdelenie
 
 ::: {.tags}
 [MSW]{.tag .sim title="Matematický softvér, ÚMV/MSW/10 (ADUIb, povinný)"} [TPP]{.tag .stat title="Teória pravdepodobnosti, ÚMV/TPP/19 (ADUIb, povinný)"}
 :::
+
+Spätný test ukáže jednu históriu; simulácia ukáže rozdelenie možných výsledkov akciového portfólia za zvolených predpokladov: pravdepodobnosť straty po 10 rokoch, „zlý, ale realistický“ scenár (5. percentil), vplyv krachu.
 
 Geometrický Brownov pohyb, krok $\Delta t$ (mesiac), $Z \sim N(0,1)$:
 
@@ -2476,13 +2218,13 @@ $$
 V_{t+\Delta t} = V_t \exp\!\Bigl(\bigl(\mu - \tfrac{\sigma^2}{2}\bigr)\Delta t + \sigma\sqrt{\Delta t}\,Z\Bigr) + \text{vklad}
 $$
 
-1. Zvoliť $\mu$, $\sigma$, horizont, počiatočnú sumu a vklady.
+1. Zvoliť $\mu$, $\sigma$, horizont, počiatočnú sumu a vklady: sú to **predpoklady**, nie predpoveď.
 2. Vygenerovať $N$ nezávislých ciest.
-3. V každom čase spočítať percentily (5, 25, 50, 75, 95 %).
+3. V každom čase spočítať percentily (5, 25, 50, 75, 95 %).
 4. Z konečných hodnôt odhadnúť pravdepodobnosti a rizikové miery.
 
 ::: {.notes}
-GBM po mesiacoch; algoritmus v štyroch krokoch.
+Rozdelenie výsledkov namiesto jedného čísla; dva prístupy. GBM po mesiacoch; algoritmus v štyroch krokoch. Druhý prístup, agentové populácie, je v nadstavbe.
 :::
 
 ## Monte Carlo: simulácia
@@ -2490,6 +2232,8 @@ GBM po mesiacoch; algoritmus v štyroch krokoch.
 ::: {.tags}
 [MSW]{.tag .sim title="Matematický softvér, ÚMV/MSW/10 (ADUIb, povinný)"}
 :::
+
+Akciové portfólio s počiatočným a mesačným vkladom; $\mu$ a $\sigma$ sú predpoklady, nie predpoveď.
 
 ::: {#w-mc .widget}
 :::
@@ -2526,7 +2270,7 @@ Posunúť volatilitu a krach na začiatku; sledovať 5. percentil a P(straty).
 - **Bootstrap**: namiesto normálneho rozdelenia náhodne ťahať **historické** mesačné výnosy (aj celé bloky mesiacov).
 - **Ťažké chvosty**: Studentovo $t$ namiesto normálneho rozdelenia.
 - **Monte Carlo v DCF**: rast, marža a WACC ako náhodné veličiny, výsledkom je rozdelenie hodnoty akcie.
-- **Portfólio**: korelované aktíva cez Choleského rozklad $\Sigma = LL^\top$, $\;r = \mu + L Z$.
+- **Portfólio**: korelované akcie cez Choleského rozklad $\Sigma = LL^\top$, $\;r = \mu + L Z$.
 
 ::: {.warn}
 Simulácia je len taká dobrá, aké sú predpoklady: $\mu$ a $\sigma$ odhadnuté z minulosti sú tiež neisté.
@@ -2549,7 +2293,7 @@ print("bootstrap medián:", np.median(konec_boot).round(0))
 </details>
 
 ::: {.notes}
-Bootstrap, ťažké chvosty, Cholesky pre korelované aktíva.
+Bootstrap, ťažké chvosty, Cholesky pre korelované akcie.
 :::
 
 ## Scenáre „čo ak“
@@ -2558,12 +2302,12 @@ Bootstrap, ťažké chvosty, Cholesky pre korelované aktíva.
 [MSW]{.tag .sim title="Matematický softvér, ÚMV/MSW/10 (ADUIb, povinný)"}
 :::
 
-Portfólio 1/N zo štyroch aktív, 5 rokov, korelované výnosy cez $\Sigma = LL^\top$; hodnota 1 € na konci:
+Portfólio 1/N zo štyroch syntetických akcií A–D, 5 rokov, korelované výnosy cez $\Sigma = LL^\top$; hodnota 1 € na konci:
 
 | Scenár | 5. percentil | Medián | 95. percentil |
 |---|---|---|---|
 | **Základ** | 0,72 | 1,17 | 1,87 |
-| **Krach −30 % na začiatku** | 0,51 | 0,82 | 1,31 |
+| **Krach −30 % na začiatku** | 0,51 | 0,82 | 1,31 |
 | **Dvojnásobná volatilita** | 0,39 | 1,03 | 2,63 |
 | **Korelácia všetkých 0,9** | 0,57 | 1,13 | 2,18 |
 | **Nulový očakávaný výnos** | 0,59 | 0,96 | 1,53 |
@@ -2604,11 +2348,472 @@ print(pd.DataFrame({k: portfolio_mc(w, m, C, sok=s) for k, (m, C, s) in scenare.
 Vyššia volatilita znižuje medián: zložený výnos μ − σ²/2.
 :::
 
+# Celý postup {.dark background-gradient="linear-gradient(135deg, #002a4d 0%, #005596 60%, #0a78c2 100%)"}
+
+[06]{.secnum}
+
+[Jeden postup pre akciové portfólio · prípadová štúdia · projekt]{.secline}
+
+::: {.notes}
+Časť 06, orientačne 7 minút: všetky časti ako jeden postup.
+:::
+
+## Jeden postup pre akciové portfólio
+
+::: {.flow}
+[**Cieľ a horizont**<br>čo je úspech]{.step}
+[**Dáta**<br>akcie, obdobie]{.step}
+[**Odhad**<br>riziko, výnosy]{.step}
+[**Portfólio**<br>pravidlo, optimum]{.step}
+[**Test**<br>mimo vzorky]{.step .hl}
+[**Náklady**<br>obrat, poplatky]{.step}
+[**Vyhodnotenie**<br>rebalansovanie]{.step}
+:::
+
+| Krok | Hlavná otázka | Pasca |
+|---|---|---|
+| **Cieľ a horizont** | aký prepad a kedy ešte unesiem? | cieľ zvolený až podľa výsledku |
+| **Výber dát** | ktoré akcie, aké obdobie, upravené ceny? | skreslenie preživších, výber po fakte |
+| **Odhad rizika a výnosov** | $\hat\mu$, $\hat\Sigma$, prepad, CVaR | $\hat\mu$ je skoro šum; $\sigma$ nie je celé riziko |
+| **Zostavenie portfólia** | jednoduché pravidlo alebo optimalizácia? | optimum verí chybným odhadom |
+| **Test mimo vzorky** | lepšie než referencia na neskoršom období? | pohľad do budúcnosti, preučenie |
+| **Započítanie nákladov** | čistý výnos po poplatkoch a spreade | časté obchody zjedia výnos |
+| **Vyhodnotenie a rebalansovanie** | interval, nie jedno číslo; kedy upraviť váhy? | dobrá minulosť nie je predpoveď |
+
+: {tbl-colwidths="[26,40,34]"}
+
+::: {.notes}
+Záver: všetky časti ako jeden postup, každý krok s otázkou a pascou. Diverzifikácia zníži riziko firmy, nie trhu; test mimo vzorky môže metódu vyvrátiť, nie dokázať.
+:::
+
+## Prípadová štúdia: 18 akcií, 2008 – október 2026
+
+| Krok | V tejto prednáške |
+|---|---|
+| **Cieľ a horizont** | porovnať metódy zostavenia portfólia, nie vybrať akcie; miery výnos, volatilita, Sharpe, max. prepad |
+| **Výber dát** | 18 dnešných veľkých amerických akcií, denné upravené ceny 2006 – október 2026 (Yahoo Finance); skreslenie preživších |
+| **Odhad** | $\hat\mu$ a $\hat\Sigma$ z posledných 3 rokov (alebo 1 roka) |
+| **Zostavenie** | 1/N, inverzná volatilita, risk parity, HRP, min. rozptyl (aj so zmrštením), max Sharpe |
+| **Test** | posuvné okno, január 2008 – október 2026; nové váhy (rebalansovanie) raz za mesiac |
+| **Náklady** | 0,1 % z obratu; obrat asi 0,5× ročne (1/N) až 3,8× (max Sharpe) |
+| **Vyhodnotenie** | Sharpe 1/N 1,07, risk parity 1,06, max Sharpe 0,90; jedno obdobie a jeden súbor, poradie sa môže zmeniť |
+
+: {tbl-colwidths="[22,78]"}
+
+::: {.notes}
+Celý postup na dátach prednášky; čísla zo snímok Porovnanie metód na 18 akciách a Čo bolo robustné (okno 3 roky).
+:::
+
+## Projekt: návrh zadania
+
+1. Vyberte 5 až 10 akcií z rôznych odvetví a obdobie aspoň 10 rokov; opíšte, ako výber skresľuje výsledky (preživšie firmy, výber po fakte).
+2. Spočítajte výnosy, volatilitu, korelácie, max. prepad a CVaR jednotlivých akcií aj portfólia 1/N.
+3. Porovnajte jednoduchú stratégiu (1/N alebo inverzná volatilita) s optimalizovanou (min. rozptyl alebo max Sharpe).
+4. Testujte posuvným oknom mimo vzorky, s nákladmi a s pravidlom rebalansovania; uveďte interval neistoty.
+5. Stručne opíšte obmedzenia: obdobie, súbor akcií, chyby odhadu, náklady, dane.
+
+::: {.box}
+Výstup je porovnanie metód na minulých dátach, nie odporúčanie, ktoré akcie kúpiť.
+:::
+
+::: {.notes}
+Návrh; zadanie predmetu môže byť iné. Kód zo zásuviek prednášky stačí ako základ.
+:::
+
+## Ďakujem za pozornosť {.dark .closing background-image="title-bg.svg" background-size="cover"}
+
+[Otázky?]{.secline}
+
+::: {.notes}
+Otázky, asi 10 minút.
+:::
+
+# Nadstavba {.dark background-gradient="linear-gradient(135deg, #002a4d 0%, #005596 60%, #0a78c2 100%)"}
+
+[+]{.secnum}
+
+[Voliteľné · odvodenia portfólia · LP modely rizika · neurónová sieť · agentové simulácie trhu · LLM agenti]{.secline}
+
+::: {.notes}
+Voliteľná časť podľa času a záujmu; hlavná línia ju nepotrebuje. Každá snímka má štítok nadstavba.
+:::
+
+## Minimálny rozptyl: Lagrangeove multiplikátory
+
+::: {.tags}
+[nadstavba]{.tag .extra title="Voliteľná časť: hlavný výklad ju nepotrebuje"} [FRPb]{.tag .lin title="Funkcia reálnych premenných, ÚMV/FRPb/19 (ADUIb, povinný)"} [KOP]{.tag .opt title="Konvexné programovanie, ÚMV/KOP/10 (ADUIb, povinne voliteľný)"} [MAP]{.tag .lin title="Maticový počet, ÚMV/MAP/19 (ADUIb, povinný)"}
+:::
+
+Bez obmedzenia $w \ge 0$ (krátke pozície povolené) má úloha riešenie vzorcom:
+
+$$
+\min_w\ w^\top \Sigma\, w \ \ \text{s.t.}\ \ \mathbf{1}^\top w = 1,
+\qquad
+L(w,\gamma) = w^\top \Sigma\, w - \gamma\,(\mathbf{1}^\top w - 1)
+$$
+
+$$
+\nabla_w L = 2\Sigma w - \gamma\mathbf{1} = 0
+\quad\Rightarrow\quad
+w^\ast = \frac{\Sigma^{-1}\mathbf{1}}{\mathbf{1}^\top \Sigma^{-1}\mathbf{1}},
+\qquad
+\sigma^2_{\min} = \frac{1}{\mathbf{1}^\top \Sigma^{-1}\mathbf{1}}
+$$
+
+- $\Sigma$ kladne definitná ⇒ úloha je striktne konvexná a $w^\ast$ je jediné.
+- S $w \ge 0$ vzorec neplatí: treba QP a podmienky KKT (aktívne ohraničenia $w_i = 0$).
+- V kóde `np.linalg.solve(S, 1)`, nie inverzia matice: rýchlejšie a numericky stabilnejšie.
+
+<details class="code-drawer"><summary>Kód v Pythone</summary>
+
+```{.python}
+# dáta (prices, y, t, R) sú v kóde slajdu Štatistika výnosov
+# používa mu, S zo slajdu Markowitz
+
+# min w'Sw  s.t. 1'w = 1  (krátke pozície povolené):  L = w'Sw - g (1'w - 1)
+# dL/dw = 2 S w - g 1 = 0  =>  w = S^-1 1 / (1' S^-1 1),  rozptyl = 1 / (1' S^-1 1)
+jedna = np.ones(len(mu))
+x = np.linalg.solve(S, jedna)            # S^-1 1 bez počítania inverzie
+w_mv = x / x.sum()
+print("vzorec:", w_mv.round(4), " rozptyl:", round(1 / x.sum(), 6))
+
+# kontrola numerickým riešičom (bez obmedzenia w >= 0)
+res = minimize(lambda w: w @ S @ w, jedna / len(mu), method="SLSQP", options={"ftol": 1e-14},
+               constraints=[{"type": "eq", "fun": lambda w: w.sum() - 1}])
+print("SLSQP: ", res.x.round(4))
+```
+
+</details>
+
+::: {.notes}
+Lagrange z Konvexného programovania; bez w ≥ 0 vzorec, s ním KKT.
+:::
+
+## Maximálny Sharpeov pomer ako QP
+
+::: {.tags}
+[nadstavba]{.tag .extra title="Voliteľná časť: hlavný výklad ju nepotrebuje"} [KOP]{.tag .opt title="Konvexné programovanie, ÚMV/KOP/10 (ADUIb, povinne voliteľný)"}
+:::
+
+**Sharpeov pomer**: výnos nad bezrizikovou sadzbou $r_f$ na jednotku rizika,
+
+$$
+\max_{w}\ \frac{\mu^\top w - r_f}{\sqrt{w^\top \Sigma\, w}}
+\quad\Longleftrightarrow\quad
+\min_{y \ge 0}\ y^\top \Sigma\, y \ \ \text{s.t.}\ \ (\mu - r_f)^\top y = 1, \qquad w = \frac{y}{\textstyle\sum_i y_i}
+$$
+
+- Zlomok nie je QP, ale substitúcia $y = w / (\mu^\top w - r_f)$ ho na QP prevedie.
+- Výsledok je **tangenciálne portfólio**: dotyk priamky z bodu $(0, r_f)$ s efektívnou hranicou.
+
+<details class="code-drawer"><summary>Kód v Pythone</summary>
+
+```{.python}
+# používa mu, S a markowitz zo slajdu Markowitz
+
+def max_sharpe(mu, S, rf=0.02):
+    """max (mu'w - rf) / sqrt(w'Sw) ako QP: min y'Sy  s.t. (mu - rf)'y = 1, y >= 0; w = y / sum y"""
+    n = len(mu)
+    ohr = [{"type": "eq", "fun": lambda y: (mu - rf) @ y - 1}]
+    res = minimize(lambda y: y @ S @ y, np.ones(n), bounds=[(0, None)] * n,
+                   constraints=ohr, method="SLSQP")
+    return res.x / res.x.sum()
+
+w_t = max_sharpe(mu, S)
+print("max Sharpe váhy:", w_t.round(3), " Sharpe:", ((mu @ w_t - 0.02) / np.sqrt(w_t @ S @ w_t)).round(2))
+```
+
+</details>
+
+::: {.notes}
+Zlomok na QP substitúciou; tangenciálne portfólio.
+:::
+
+## Podmienenosť Σ a zmrštenie
+
+::: {.tags}
+[nadstavba]{.tag .extra title="Voliteľná časť: hlavný výklad ju nepotrebuje"} [NUM]{.tag .lin title="Numerické metódy, ÚMV/NUM/19 (ADUIb, povinný)"} [MAP]{.tag .lin title="Maticový počet, ÚMV/MAP/19 (ADUIb, povinný)"}
+:::
+
+- Pri $n$ akciách odhadujeme $n(n+1)/2$ čísel v $\hat\Sigma$; pri $T < n$ dňoch je $\hat\Sigma$ singulárna.
+- Číslo podmienenosti $\kappa(\hat\Sigma) = \lambda_{\max} / \lambda_{\min}$: pri veľkom $\kappa$ malá chyba v dátach výrazne zmení $\hat\Sigma^{-1}$, a tým aj váhy.
+- **Zmrštenie** k jednoduchému cieľu: $\hat\Sigma_\delta = (1-\delta)\,\hat\Sigma + \delta\,\bar s^{2} I$, kde $\bar s^{2} = \operatorname{tr}\hat\Sigma / n$.
+
+| 50 akcií, 120 dní | $\kappa(\hat\Sigma_\delta)$ | Najväčšia váha | Skutočná volatilita portfólia |
+|---|---|---|---|
+| $\delta = 0$ | 169 | 0,18 | 11,2 % |
+| $\delta = 0\text{,}2$ | 47 | 0,12 | 9,7 % |
+| $\delta = 0\text{,}5$ | 15 | 0,08 | 9,1 % |
+
+::: {.muted}
+Horšie sedí na dátach, lepšie funguje na skutočnej $\Sigma$: regularizácia z Numerických metód.
+:::
+
+<details class="code-drawer"><summary>Kód v Pythone</summary>
+
+```{.python}
+# samostatný príklad
+import numpy as np
+
+rng = np.random.default_rng(4)
+n_akt, T = 50, 120                                   # 50 akcií, pol roka dát
+skutocna = 0.3 * np.ones((n_akt, n_akt)) + 0.7 * np.eye(n_akt)    # korelácia 0,3
+X = rng.multivariate_normal(np.zeros(n_akt), skutocna * 0.01**2, size=T)
+S_hat = np.cov(X, rowvar=False)
+
+def zmrstenie(S_hat, delta):
+    """(1 - delta) S + delta * ciel; cieľ = priemerný rozptyl na diagonále"""
+    ciel = np.eye(len(S_hat)) * np.trace(S_hat) / len(S_hat)
+    return (1 - delta) * S_hat + delta * ciel
+
+def min_var(S):
+    x = np.linalg.solve(S, np.ones(len(S)))
+    return x / x.sum()
+
+for delta in (0.0, 0.2, 0.5):
+    Sd = zmrstenie(S_hat, delta)
+    w = min_var(Sd)
+    print(f"δ = {delta}: číslo podmienenosti {np.linalg.cond(Sd):8.0f}  "
+          f"najväčšia |váha| {np.abs(w).max():.2f}  skutočná σ {np.sqrt(w @ skutocna @ w) * 0.01 * np.sqrt(252):.3f}")
+```
+
+</details>
+
+::: {.notes}
+Číslo podmienenosti z Numerických metód; zmrštenie zníži skutočnú volatilitu.
+:::
+
+## LP: priemerná absolútna odchýlka (MAD)
+
+::: {.tags}
+[nadstavba]{.tag .extra title="Voliteľná časť: hlavný výklad ju nepotrebuje"} [LCO]{.tag .opt title="Lineárna a celočíselná optimalizácia, ÚMV/LCO/10 (ADUIb, povinný)"}
+:::
+
+Rozptyl nahradíme priemernou **absolútnou** odchýlkou výnosu portfólia v historických scenároch $t = 1,\dots,T$:
+
+$$
+\begin{aligned}
+\min_{w,d}\ & \frac{1}{T}\sum_{t=1}^{T} d_t \\
+\text{s.t. }\ & -d_t \le (r_t - \hat\mu)^\top w \le d_t, \quad \hat\mu^\top w \ge r_{\min}, \quad \textstyle\sum_i w_i = 1, \quad w \ge 0
+\end{aligned}
+$$
+
+- Rovnaký trik ako pri L1 trende: absolútna hodnota → dve lineárne nerovnice.
+- Netreba odhadovať $\Sigma$; pracuje priamo so scenármi a dobre škáluje na veľa akcií.
+
+<details class="code-drawer"><summary>Kód v Pythone</summary>
+
+```{.python}
+# dáta (prices, y, t, R) sú v kóde slajdu Štatistika výnosov
+
+def mad_portfolio(R, r_min):
+    """min 1/T sum d_t  s.t.  d_t >= |(R_t - mu) w|, mu w >= r_min, sum w = 1, w >= 0"""
+    R = np.asarray(R)
+    T, n = R.shape
+    mu = R.mean(axis=0)
+    D = R - mu
+    c = np.r_[np.zeros(n), np.ones(T) / T]
+    A_ub = np.vstack([np.c_[ D, -np.eye(T)],
+                      np.c_[-D, -np.eye(T)],
+                      np.r_[-mu, np.zeros(T)]])
+    b_ub = np.r_[np.zeros(2 * T), -r_min]
+    A_eq = np.r_[np.ones(n), np.zeros(T)][None, :]
+    res = linprog(c, A_ub=A_ub, b_ub=b_ub, A_eq=A_eq, b_eq=[1],
+                  bounds=[(0, None)] * (n + T), method="highs")
+    return res.x[:n]
+
+print("MAD váhy:", np.round(mad_portfolio(R, np.median(R.mean())), 3))
+```
+
+</details>
+
+::: {.notes}
+Absolútna hodnota → dve nerovnice, ako pri L1 trende; netreba Σ.
+:::
+
+## LP: CVaR (podmienená hodnota v riziku)
+
+::: {.tags}
+[nadstavba]{.tag .extra title="Voliteľná časť: hlavný výklad ju nepotrebuje"} [LCO]{.tag .opt title="Lineárna a celočíselná optimalizácia, ÚMV/LCO/10 (ADUIb, povinný)"} [TPP]{.tag .stat title="Teória pravdepodobnosti, ÚMV/TPP/19 (ADUIb, povinný)"}
+:::
+
+**CVaR$_\alpha$** (snímka Volatilita nie je celé riziko): priemerná strata v $1-\alpha$ najhorších prípadoch. Pre scenáre $r_t$ a stratu $-r_t^\top w$ je jeho minimalizácia lineárny program:
+
+$$
+\begin{aligned}
+\min_{w,\zeta,u}\ & \zeta + \frac{1}{(1-\alpha)\,T}\sum_{t=1}^{T} u_t \\
+\text{s.t. }\ & u_t \ge -r_t^\top w - \zeta, \quad u_t \ge 0, \quad \hat\mu^\top w \ge r_{\min}, \quad \textstyle\sum_i w_i = 1, \quad w \ge 0
+\end{aligned}
+$$
+
+- V optime je $\zeta$ hodnota VaR a účelová funkcia hodnota CVaR.
+
+<details class="code-drawer"><summary>Kód v Pythone</summary>
+
+```{.python}
+# dáta (prices, y, t, R) sú v kóde slajdu Štatistika výnosov
+
+def cvar_portfolio(R, r_min, alfa=0.95):
+    """min zeta + 1/((1-alfa)T) sum u_t  s.t.  u_t >= -R_t w - zeta, u >= 0,
+       mu'w >= r_min, sum w = 1, w >= 0;  premenné [w (n), zeta, u (T)]"""
+    R = np.asarray(R)
+    T, n = R.shape
+    mu = R.mean(axis=0)
+    c = np.r_[np.zeros(n), 1.0, np.ones(T) / ((1 - alfa) * T)]
+    A_ub = np.vstack([np.c_[-R, -np.ones(T), -np.eye(T)],          # -R w - zeta - u <= 0
+                      np.r_[-mu, 0.0, np.zeros(T)]])               # mu' w >= r_min
+    b_ub = np.r_[np.zeros(T), -r_min]
+    A_eq = np.r_[np.ones(n), 0.0, np.zeros(T)][None, :]
+    bounds = [(0, None)] * n + [(None, None)] + [(0, None)] * T
+    res = linprog(c, A_ub=A_ub, b_ub=b_ub, A_eq=A_eq, b_eq=[1], bounds=bounds, method="highs")
+    return res.x[:n], res.x[n], res.fun          # váhy, VaR, CVaR (denná strata)
+
+w_c, var95, cvar95 = cvar_portfolio(R, np.median(R.mean()))
+print("CVaR váhy:", w_c.round(3), f" VaR95 {var95:.4f}  CVaR95 {cvar95:.4f}")
+```
+
+</details>
+
+::: {.notes}
+VaR vs CVaR: CVaR vidí veľkosť chvosta; ζ v optime = VaR.
+:::
+
+## Dualita: koľko stojí ďalší výnos
+
+::: {.tags}
+[nadstavba]{.tag .extra title="Voliteľná časť: hlavný výklad ju nepotrebuje"} [LCO]{.tag .opt title="Lineárna a celočíselná optimalizácia, ÚMV/LCO/10 (ADUIb, povinný)"}
+:::
+
+- Každé ohraničenie LP má **duálnu (tieňovú) cenu**: o koľko sa zmení optimum, keď ohraničenie posunieme o jednotku.
+- V CVaR LP: cena ohraničenia $\hat\mu^\top w \ge r_{\min}$ = o koľko stúpne CVaR za ďalšiu jednotku požadovaného výnosu.
+
+| Cieľový denný výnos $r_{\min}$ | CVaR$_{95}$ (denná strata) | Duálna cena |
+|---|---|---|
+| 0,019 % | 1,21 % | 0 (ohraničenie neaktívne) |
+| 0,043 % | 1,21 % | 1,83 |
+| 0,053 % | 1,39 % | 58,86 |
+
+- Cena rastie, ako sa cieľ blíži k výnosu najlepšej akcie: posledné desatiny percenta výnosu sú najdrahšie.
+- `linprog` (HiGHS) vracia duálne ceny priamo.
+
+<details class="code-drawer"><summary>Kód v Pythone</summary>
+
+```{.python}
+# dáta (prices, y, t, R) sú v kóde slajdu Štatistika výnosov
+# používa R zo slajdu Štatistika výnosov a linprog zo slajdu o lineárnom programovaní
+
+# HiGHS vracia duálne ceny ohraničení (res.ineqlin.marginals)
+def cvar_s_dualom(R, r_min, alfa=0.95):
+    R = np.asarray(R)
+    T, n = R.shape
+    mu_d = R.mean(axis=0)
+    c = np.r_[np.zeros(n), 1.0, np.ones(T) / ((1 - alfa) * T)]
+    A_ub = np.vstack([np.c_[-R, -np.ones(T), -np.eye(T)], np.r_[-mu_d, 0.0, np.zeros(T)]])
+    b_ub = np.r_[np.zeros(T), -r_min]
+    A_eq = np.r_[np.ones(n), 0.0, np.zeros(T)][None, :]
+    bounds = [(0, None)] * n + [(None, None)] + [(0, None)] * T
+    res = linprog(c, A_ub=A_ub, b_ub=b_ub, A_eq=A_eq, b_eq=[1], bounds=bounds, method="highs")
+    return res.fun, -res.ineqlin.marginals[-1]      # CVaR, cena ohraničenia výnosu
+
+for q in (0.5, 0.75, 0.9):                            # cieľ: kvantil priemerných denných výnosov aktív
+    r0 = np.quantile(R.mean(), q)
+    cvar0, cena = cvar_s_dualom(R, r0)
+    cvar1, _ = cvar_s_dualom(R, r0 + 1e-7)            # kontrola: malá zmena cieľa
+    print(f"cieľ {r0:.5f}: CVaR {cvar0:.4f}, duálna cena {cena:.2f}, (ΔCVaR / Δcieľ) {(cvar1 - cvar0) / 1e-7:.2f}")
+# cena 0 = ohraničenie neaktívne; čím vyšší cieľ, tým drahšia je ďalšia jednotka výnosu
+```
+
+</details>
+
+::: {.notes}
+Tieňová cena z Lineárnej a celočíselnej optimalizácie (dualita s ekonomickou interpretáciou); posledné desatiny výnosu sú najdrahšie.
+:::
+
+## Celé čísla: najviac K akcií
+
+::: {.tags}
+[nadstavba]{.tag .extra title="Voliteľná časť: hlavný výklad ju nepotrebuje"} [LCO]{.tag .opt title="Lineárna a celočíselná optimalizácia, ÚMV/LCO/10 (ADUIb, povinný)"} [UNS1]{.tag .inf title="Úvod do neurónových sietí, ÚINF/UNS1/15 (ADUIb, povinný)"}
+:::
+
+Binárna premenná $z_i = 1$, ak je akcia $i$ v portfóliu; $\ell$ je minimálna váha:
+
+$$
+w_i \le z_i, \qquad w_i \ge \ell\, z_i, \qquad \textstyle\sum_i z_i \le K, \qquad z_i \in \{0, 1\}
+$$
+
+- S MAD účelovou funkciou je to **zmiešaný celočíselný LP**: vetvenie a hranice, rezy (Lineárna a celočíselná optimalizácia).
+- Pri stovkách akcií je úloha ťažká; heuristiky: genetické algoritmy, tabu search (Úvod do neurónových sietí).
+
+| $K$ | A | B | C | D |
+|---|---|---|---|---|
+| **4** | 0,54 | 0,10 | 0 | 0,36 |
+| **2** | 0,61 | 0 | 0 | 0,39 |
+| **1** | 1,00 | 0 | 0 | 0 |
+
+<details class="code-drawer"><summary>Kód v Pythone</summary>
+
+```{.python}
+# dáta (prices, y, t, R) sú v kóde slajdu Štatistika výnosov
+# používa R zo slajdu Štatistika výnosov
+
+from scipy.optimize import milp, LinearConstraint, Bounds
+
+def mad_najviac_K(R, r_min, K, l=0.05):
+    """MAD portfólio s najviac K akciami a minimálnou váhou l; premenné [w (n), d (T), z (n) binárne]"""
+    R = np.asarray(R)
+    T, n = R.shape
+    mu_d = R.mean(axis=0)
+    D = R - mu_d
+    c = np.r_[np.zeros(n), np.ones(T) / T, np.zeros(n)]
+    I_n, I_T, Z = np.eye(n), np.eye(T), np.zeros
+    A = np.vstack([
+        np.c_[ D, -I_T, Z((T, n))],                  #  (R_t - mu) w <= d_t
+        np.c_[-D, -I_T, Z((T, n))],                  # -(R_t - mu) w <= d_t
+        np.c_[I_n, Z((n, T)), -I_n],                 #  w_i <= z_i
+        np.c_[-I_n, Z((n, T)), l * I_n],             #  w_i >= l z_i
+        np.r_[np.zeros(n + T), np.ones(n)][None, :], #  sum z <= K
+        np.r_[mu_d, np.zeros(T + n)][None, :],       #  mu' w >= r_min
+        np.r_[np.ones(n), np.zeros(T + n)][None, :], #  sum w = 1
+    ])
+    lo = np.r_[np.full(2 * T + 2 * n, -np.inf), -np.inf, r_min, 1]
+    hi = np.r_[np.zeros(2 * T + 2 * n), K, np.inf, 1]
+    integrality = np.r_[np.zeros(n + T), np.ones(n)]
+    res = milp(c, constraints=LinearConstraint(A, lo, hi), integrality=integrality,
+               bounds=Bounds(np.zeros(2 * n + T), np.r_[np.ones(n), np.full(T, np.inf), np.ones(n)]))
+    return res.x[:n]
+
+for K in (4, 2, 1):
+    print(f"K = {K}:", mad_najviac_K(R, np.median(R.mean()), K).round(3) + 0.0)
+```
+
+</details>
+
+::: {.notes}
+Binárne z_i; zmiešaný celočíselný LP; pri veľa akciách heuristiky.
+:::
+
+## Neurónová sieť v skratke
+
+::: {.tags}
+[nadstavba]{.tag .extra title="Voliteľná časť: hlavný výklad ju nepotrebuje"} [UNS1]{.tag .inf title="Úvod do neurónových sietí, ÚINF/UNS1/15 (ADUIb, povinný)"}
+:::
+
+- **Neurón**: $a = \sigma(w^\top x + b)$, kde $\sigma$ je nelineárna funkcia, napr. ReLU $\max(0, z)$.
+- **Sieť**: vrstvy neurónov za sebou; posledná vrstva dá pravdepodobnosti tried cez softmax $\;p_k = e^{z_k} / \textstyle\sum_j e^{z_j}$.
+- **Učenie**: minimalizácia krížovej entropie $-\frac{1}{N} \sum_i \log p_{y_i}$ gradientným zostupom; gradient počíta spätné šírenie chyby.
+- **Konvolúcia**: ten istý malý filter sa posúva po obrázku a hľadá lokálny tvar, napr. dlhý knôt pod malým telom.
+
+::: {.notes}
+Perceptrón a spätné šírenie poznajú z Úvodu do neurónových sietí; nové je len použitie na obrázky grafov.
+:::
+
 ## Agentové populácie: kto obchoduje
 
 ::: {.tags}
-[VADA]{.tag .sim title="Vybrané aplikácie dátovej analýzy, ÚFV/VADA/19 (ADUIb, povinne voliteľný)"}
+[nadstavba]{.tag .extra title="Voliteľná časť: hlavný výklad ju nepotrebuje"} [VADA]{.tag .sim title="Vybrané aplikácie dátovej analýzy, ÚFV/VADA/19 (ADUIb, povinne voliteľný)"}
 :::
+
+Monte Carlo rozdelenie výnosov predpíše; tu cena jednej akcie **vznikne** z rozhodnutí mnohých obchodníkov.
 
 :::: {.columns}
 ::: {.column width="50%"}
@@ -2641,7 +2846,7 @@ Dva typy obchodníkov a tvorca trhu; cena vzniká z dopytu.
 ## Ako sa mení zloženie populácie
 
 ::: {.tags}
-[VADA]{.tag .sim title="Vybrané aplikácie dátovej analýzy, ÚFV/VADA/19 (ADUIb, povinne voliteľný)"}
+[nadstavba]{.tag .extra title="Voliteľná časť: hlavný výklad ju nepotrebuje"} [VADA]{.tag .sim title="Vybrané aplikácie dátovej analýzy, ÚFV/VADA/19 (ADUIb, povinne voliteľný)"}
 :::
 
 Obchodníci **prechádzajú** medzi stratégiami. Príťažlivosť fundamentalizmu:
@@ -2667,7 +2872,7 @@ Logit prepínanie: stádovitosť a návrat k hodnote; režimy vytvárajú zhluky
 ## Stabilita: pohľad dynamických systémov
 
 ::: {.tags}
-[DYS]{.tag .sim title="Dynamické systémy, ÚMV/DYS/19 (ADUIb, povinne voliteľný)"}
+[nadstavba]{.tag .extra title="Voliteľná časť: hlavný výklad ju nepotrebuje"} [DYS]{.tag .sim title="Dynamické systémy, ÚMV/DYS/19 (ADUIb, povinne voliteľný)"}
 :::
 
 Bez šumu a pri pevných podieloch je odchýlka od hodnoty $x_t = p_t - v$ lineárna diferenčná rovnica 2. rádu:
@@ -2678,7 +2883,7 @@ $$
 
 - Stabilná (oba korene $|r| < 1$) práve vtedy, keď $n^f > 0$, $\;\lambda n^c \chi < 1\;$ a $\;\lambda n^f \phi < 2 + 2\lambda n^c \chi$.
 - Iba chartisti ($n^f = 0$): koreň $r = 1$, cena sa k hodnote nevracia, len blúdi.
-- V simulácii ($\lambda = 0{,}01$): najväčší $|r|$ je 0,998 pri $n^f = 1$ a 0,9998 pri $n^f = 0{,}1$. Návrat k hodnote je veľmi pomalý; krátkodobý pohyb tvorí šum a prepínanie populácií.
+- V simulácii ($\lambda = 0\text{,}01$): najväčší $|r|$ je 0,998 pri $n^f = 1$ a 0,9998 pri $n^f = 0\text{,}1$. Návrat k hodnote je veľmi pomalý; krátkodobý pohyb tvorí šum a prepínanie populácií.
 
 <details class="code-drawer"><summary>Kód v Pythone</summary>
 
@@ -2705,7 +2910,7 @@ Linearizácia z Dynamických systémov: podmienky stability; iba chartisti = jed
 ## Agentové populácie: simulácia
 
 ::: {.tags}
-[VADA]{.tag .sim title="Vybrané aplikácie dátovej analýzy, ÚFV/VADA/19 (ADUIb, povinne voliteľný)"} [DYS]{.tag .sim title="Dynamické systémy, ÚMV/DYS/19 (ADUIb, povinne voliteľný)"}
+[nadstavba]{.tag .extra title="Voliteľná časť: hlavný výklad ju nepotrebuje"} [VADA]{.tag .sim title="Vybrané aplikácie dátovej analýzy, ÚFV/VADA/19 (ADUIb, povinne voliteľný)"} [DYS]{.tag .sim title="Dynamické systémy, ÚMV/DYS/19 (ADUIb, povinne voliteľný)"}
 :::
 
 ::: {#w-abm .widget}
@@ -2756,7 +2961,7 @@ Posunúť stádovitosť na 0 a na 2,5: zmena špicatosti a autokorelácie |r|.
 ## Kalibrácia: metóda simulovaných momentov (MSM)
 
 ::: {.tags}
-[MST]{.tag .stat title="Matematická štatistika, ÚMV/MST/19 (ADUIb, povinný)"} [APS1]{.tag .ext title="Aplikovaná pravdepodobnosť a štatistika, ÚINF/APS1/15 (iný program: informatika (Ib), povinný)"} [NUM]{.tag .lin title="Numerické metódy, ÚMV/NUM/19 (ADUIb, povinný)"}
+[nadstavba]{.tag .extra title="Voliteľná časť: hlavný výklad ju nepotrebuje"} [MST]{.tag .stat title="Matematická štatistika, ÚMV/MST/19 (ADUIb, povinný)"} [APS1]{.tag .ext title="Aplikovaná pravdepodobnosť a štatistika, ÚINF/APS1/15 (iný program: informatika (Ib), povinný)"} [NUM]{.tag .lin title="Numerické metódy, ÚMV/NUM/19 (ADUIb, povinný)"}
 :::
 
 Model nemá vzorec pre vierohodnosť, ale vieme ho **simulovať**. Parametre $\theta$ (napr. $\alpha_n$, $\chi$) vyberieme tak, aby simulovaný trh mal **rovnaké štatistiky** ako skutočný.
@@ -2813,7 +3018,7 @@ Momenty, váhy W, spoločné náhodné čísla.
 ## Kalibrácia: nájde model skryté parametre?
 
 ::: {.tags}
-[MST]{.tag .stat title="Matematická štatistika, ÚMV/MST/19 (ADUIb, povinný)"}
+[nadstavba]{.tag .extra title="Voliteľná časť: hlavný výklad ju nepotrebuje"} [MST]{.tag .stat title="Matematická štatistika, ÚMV/MST/19 (ADUIb, povinný)"}
 :::
 
 „Dáta“ sú tu simulované so **skrytými** parametrami; mriežka ukazuje $J(\theta)$, najlepší bod je zakrúžkovaný.
@@ -2830,6 +3035,10 @@ Stádovitosť sa nájde, sila trendu nie: plochá J = parameter nie je identifik
 :::
 
 ## LLM agenti
+
+::: {.tags}
+[nadstavba]{.tag .extra title="Voliteľná časť: hlavný výklad ju nepotrebuje"}
+:::
 
 :::: {.columns}
 ::: {.column width="50%"}
@@ -2854,30 +3063,4 @@ Stádovitosť sa nájde, sila trendu nie: plochá J = parameter nie je identifik
 
 ::: {.notes}
 LLM ako agenti; hlavné riziko je únik budúcnosti z tréningových dát.
-:::
-
-## Zhrnutie
-
-| Časť | Vstup | Výstup | Hlavné riziko |
-|---|---|---|---|
-| **Z grafu** | cena v čase | trend, pásmo, signál | preučenie, náklady |
-| **Portfólio** | $\mu$, $\Sigma$, scenáre | váhy (QP, LP) | chyba odhadu $\mu$ |
-| **Z výkazov** | výsledovka, súvaha, CF | vnútorná hodnota akcie | citlivosť na WACC a $g$ |
-| **Monte Carlo** | predpísané rozdelenie | rozdelenie výsledkov | zlé predpoklady |
-| **Agentové populácie** | pravidlá obchodníkov, kalibrácia | trh so zhlukmi a chvostami | identifikovateľnosť parametrov |
-
-::: {.box}
-Optimalizácia (LP, QP) a simulácia sú nástroje; rozhoduje kvalita vstupov a poctivý test mimo vzorky.
-:::
-
-::: {.notes}
-Päť prístupov, ich vstupy a hlavné riziká.
-:::
-
-## Ďakujem za pozornosť {.dark .closing background-image="title-bg.svg" background-size="cover"}
-
-[Otázky?]{.secline}
-
-::: {.notes}
-Otázky, asi 10 minút.
 :::

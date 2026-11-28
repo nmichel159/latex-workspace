@@ -25,7 +25,7 @@ changing one talk never changes another, and the look of the template can evolve
 | Talk (path below `projects/prezentacie/`) | What | Status |
 |---|---|---|
 | `ostatne/phd/semester-3` | PhD progress report after the reports of January and June 2026; about 20 minutes, 22 frames | fourth version of 2026-11-03, after the owner's notes and email; to be given on 11 November 2026, 13:00, room LIDA and online, a slot of about 25 minutes (email of Pavol Sokol); no red `TODO(verify)` left |
-| `predmety/projekt-datovej-analyzy-2/investovanie` | Investing, lecture for the course Projekt dátovej analýzy 2 (Slovak, owner's request): basics with return statistics and fat tails; chart methods (LS, LP/L1, quadratic, Theil–Sen, bands, MA); portfolio LP/QP (Markowitz, max Sharpe, MAD, CVaR, backtest); statement methods (DCF, Gordon, multiples); market simulations last (Monte Carlo, what-if scenarios, agent populations, stability, MSM calibration, LLM agents); project assignment; 65 slides with speaker notes | version of 2026-11-26, Quarto + Reveal.js; not yet read by the owner |
+| `predmety/projekt-datovej-analyzy-2/investovanie` | Investing, lecture for the course Projekt dátovej analýzy 2 (Slovak, owner's request): one slide of asset classes, then stocks and stock portfolios only; main line in six parts (investments and stocks; return and risk; stock portfolio; methods: fundamental, statistics, technical rules, CNN; honest testing with costs and Monte Carlo; the whole process with a case study and a project proposal) and an optional appendix (derivations, LP risk models, NN recap, agent-based market simulation with MSM calibration, LLM agents); 90 slides, speaker notes on all but the title | restructured 2026-11-28 at the owner's request, Quarto + Reveal.js; not yet read by the owner |
 
 Samples in `ukazky/` (unpacked; original zips in `archives/prezentacie-ukazky/`): `phd-1-semester`, `phd-2-semester`,
 `csgt-26`. They build as copies in `tmp/`; never edited.
@@ -95,10 +95,12 @@ interactive charts are plain JavaScript in `widgets.js` (embedded in the HTML), 
 OJS runtime refuses to run from `file://` (owner's report of 2026-11-26, the file did not work after a double-click).
 Checked 2026-11-26 by opening the file from disk in headless Edge: all charts drawn, no console error.
 
-Output: one self-contained `main.html` of 2.3 MB that opens offline from disk in any browser; all prices are synthetic. Owner's rule (2026-11-26): no code slides in the talk; each method slide carries a
-collapsed drawer "Kód v Pythone" (HTML `<details class="code-drawer">`) with a copy button. The 29 drawers hold Python
+Output: one self-contained `main.html` that opens offline from disk in any browser (2.3 MB with synthetic prices only, 4.9 MB since the real prices and CNN results are embedded). Owner's rule (2026-11-26): no code slides in the talk; each method slide carries a
+collapsed drawer "Kód v Pythone" (HTML `<details class="code-drawer">`) with a copy button. The drawers (43 since 2026-11-28) hold Python
 (numpy, pandas, scipy) that was run end to end on 2026-11-26; the backtest and what-if tables on the slides are the
-outputs of that code. The agent-population model is a fundamentalist/chartist switching model with herding and
+outputs of that code. On 2026-11-28 the drawers behind the synthetic tables were rerun: the λ, cardinality, duality,
+what-if and shrinkage tables match; the backtest table had 5.6 % as the minimum-variance return, the code gives 7.3 %
+(corrected, the other columns matched). The agent-population model is a fundamentalist/chartist switching model with herding and
 misalignment terms; parameters were tuned here for fat tails and volatility clustering, not taken from a source, and
 the deck names no author for it. No citations: definitions and textbook formulas only.
 `build-project.ps1` and `package-project.ps1` do not apply. Preview: `.claude/launch.json` entry `outputs-static`
@@ -147,7 +149,43 @@ decimals (checked 2026-11-26). Results with the 3-year window, written on the sl
 year), minimum variance 0.89 (lowest volatility 13.3 %). A rebuild after new data changes these numbers.
 Time plan from the owner (2026-11-26), about 2 h 10 min: intro 10, statistics 20, agent model 20, calibration MSM 15,
 break 10, LP (CVaR, MAD) 15, QP (Markowitz, frontier, max Sharpe) 20, backtest and what-if 10, questions 10. The deck
-keeps simulations and agent populations last, as the owner asked; the plan's order puts the agent model earlier.
+kept simulations and agent populations last, as the owner asked; the plan's order puts the agent model earlier.
+Superseded by the restructure of 2026-11-28 (below): agent model, MSM and the MAD/CVaR LPs are in the optional appendix;
+orientation times per part are in the notes of the slide "Obsah" (130 minutes with the break and questions).
+
+Restructure of 2026-11-28 (owner's request: one coherent talk with a clear start, main line and end; other asset
+classes only in the opening overview, then stocks and stock portfolios only; no stock/bond/cash allocation; advanced
+topics optional). The state before is in git (commit e415284) and in
+`archives/removed-from-projects/prezentacie-predmety-projekt-datovej-analyzy-2-investovanie/2026-11-28-before-restructure/`.
+Original slides were moved verbatim (code drawers included) with checked replacements; widget ids are unchanged.
+
+- Parts: 01 Investície a akcie, 02 Výnos a riziko, 03 Akciové portfólio, 04 Metódy analýzy akcií, 05 Poctivé
+  testovanie, 06 Celý postup; then "Ďakujem" and the appendix "Nadstavba" (15 slides, grey tag `nadstavba`, class
+  `.tag.extra` in `custom.scss`): Lagrange, max Sharpe as QP, shrinkage, MAD, CVaR, duality, cardinality, NN recap,
+  five agent-population slides, LLM agents.
+- Retired (not about stocks): "Deriváty" and "Opcie: výplata pri splatnosti"; derivatives are one line of the opening
+  overview; the `w-opt` code stays unused in `widgets.js`. Merged: the two IPO slides; least squares and quadratic trend;
+  present value and DCF steps; "Prečo simulovať" and the Monte Carlo model; the old summary table is now the overview of
+  part 04; "Limity metód z grafu" became "Kedy historický výsledok klame".
+- New slides: Obsah (one question per part), Prečo cena akcie kolíše, Výnos a volatilita, Volatilita nie je celé riziko
+  (drawdown, VaR/CVaR, what a model misses), Cieľ, horizont a schopnosť zniesť stratu, Diverzifikácia (equal-weight
+  formula, table with invented σ 30 %, ρ 0.3), Optimálne váhy stoja na odhadoch (true vs estimated μ and σ of the
+  synthetic stocks: μ̂ 9.6 / −8.7 / 0.1 / 14.9 % for true 5.0 / 10.1 / 12.6 / 7.6 %), Metódy: z čoho vychádzajú,
+  Ako poctivo testovať, Náklady (fees, spread, TER; turnover × cost from the 18-stock results; 0.99^20), Jeden postup
+  (the conclusion: goal → data → estimates → portfolio → out-of-sample test → costs → evaluation and rebalancing),
+  Prípadová štúdia (the 18-stock comparison along that chain), Projekt: návrh zadania (proposal, see known problems).
+- Stock focus: the synthetic assets A–D are called stocks; the commented yfinance line downloads JNJ, MSFT, AMZN, KO
+  (was SPY, TLT, GLD, EEM); the two-stock widget starts at 7 %/18 % and 11 %/32 %, ρ 0.2 (was 4 %/8 %, 9 %/20 %, 0.1,
+  bond-like) and its drawer uses the same values; the horizon-H example compares two stock strategies with a common
+  market factor instead of stocks vs bonds (always 1/N right in 55 %, the majority rule in 36 % of 66 starts).
+- Backtest slide: new column "Sharpe na dátach odhadu" (mean Sharpe of the weights on their own estimation window:
+  1/N 0.45, minimum variance 1.30, max Sharpe 1.77 against 0.58, 0.83, 0.46 in the test); code in the drawer.
+- Historical results are written in the past tense; each real-data comparison names the 18-stock set, the period and
+  survivorship bias. DCF: in the calculator the terminal value is 74 % of EV and ±1 p. b. of WACC moves the value per
+  share by −15 to +20 % (default inputs, computed 2026-11-28).
+- Typography: `{,}` in math became `\text{,}` (MathML drew "0, 2"); a non-breaking space precedes % outside code.
+- Checked 2026-11-28 in the browser preview: no slide content below 742 of 760 px, all widgets drawn, no console error;
+  the changed and new drawers run and print the numbers on the slides.
 ## Known problems
 
 - `predmety/projekt-datovej-analyzy-2/investovanie`: the Code tab's file pane may still refuse the 2.3 MB file as too large; open it in a browser.
@@ -196,3 +234,9 @@ keeps simulations and agent populations last, as the owner asked; the plan's ord
   in `Documents/scheduling/backend/benchmarks/curtois/results.jsonl` (hard violations 989 classic, 540 cyclic).
 - `predmety/projekt-datovej-analyzy-2/investovanie`, slide "Kalibrácia: nájde model skryté parametre?": for some hidden values (e.g. α_n = 1.5, χ = 2.25, seed 9) the estimate misses (α_n = 2.5, χ = 1.5), because J is not monotone in α_n; the slide's text states only that χ is not identifiable.
 - `predmety/projekt-datovej-analyzy-2/investovanie`: prices come from Yahoo Finance's unofficial chart API; fine for teaching, but the HTML embeds the AAPL series, so it should not be redistributed as a data product.
+- `predmety/projekt-datovej-analyzy-2/investovanie`, slide "Projekt: návrh zadania" (2026-11-28): a proposal made at the owner's request of that day; an invented portfolio assignment had been removed on 2026-11-26, so the owner decides whether it stays.
+- `predmety/projekt-datovej-analyzy-2/investovanie`: since 2026-11-28 agent populations, MSM and the MAD/CVaR LPs are in the optional appendix, unlike the owner's time plan of 2026-11-26.
+- `predmety/projekt-datovej-analyzy-2/investovanie`, widget "Porovnanie: učenie na minulosti, test na budúcnosti": on Apple from 2016 the quadratic trend has the lowest test error (19.6 against 33.7 for the line); on synthetic data (seed 11) it has the highest (27.4 against 15.3). The warning on the least-squares slide says "často horšie predpovedá".
+- `predmety/projekt-datovej-analyzy-2/investovanie`: the drawers do not run top to bottom in slide order: "Postav si portfólio" and "Backtest" use `max_sharpe`, `cvar_portfolio`, `mad_portfolio` from appendix slides, and the two-stock drawer overwrites `mu`; the comments name the slides.
+- `predmety/projekt-datovej-analyzy-2/investovanie`: the 18 stocks are all US firms, so regional diversification is stated but not shown; timing rules hold cash without interest when out of the market (a rule assumption, not an allocation).
+- `predmety/projekt-datovej-analyzy-2/investovanie`: `check-text.ps1` reads `.tex`/`.txt` with an English phrase list and does not apply to this Slovak `.qmd`.

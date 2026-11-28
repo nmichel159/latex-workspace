@@ -379,6 +379,7 @@ $shadow: 0 6px 22px rgba(0, 40, 80, 0.10), 0 1px 3px rgba(0, 40, 80, 0.08);
 .reveal .tag.sim { background: #1f9e74; }
 .reveal .tag.inf { background: #d17a00; }
 .reveal .tag.ext { background: #ffffff; color: #00335c; box-shadow: inset 0 0 0 1.5px #00335c; }
+.reveal .tag.extra { background: $muted; }
 
 /* ---------- side card next to a chart ---------- */
 .reveal .sidecard {
