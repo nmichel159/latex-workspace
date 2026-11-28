@@ -1,0 +1,1 @@
+rk 420 s instances 68898 stats [('hyp_tf', 139), ('hyp_ties', 51), ('lo_through_A', 116), ('only_ii', 16208), ('only_ii_invalid', 2), ('only_iii', 10054), ('only_iii_invalid', 10051), ('only_iv', 53), ('only_iv_invalid', 53), ('path_elem_in_class', 33), ('up_through_B', 115), ('walks', 307984), ('walks_short', 211665)]

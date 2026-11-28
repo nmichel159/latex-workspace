@@ -1,0 +1,76 @@
+planted seed 11 rounds 248 time 1501 (end)
+== shortest walks
+SENS fact22 without upper end 968230
+SENS lemA without single violated 5306
+SENS lemB for the first element violated 6869
+SENS lemB without single violated 69280
+fact21 triples 45158
+fact21 triples with uncovered 15237
+fact22 classes checked 323396
+frames analysed 9512
+instances (design moves) 1007
+instances (design saturated) 248
+instances (instance moves) 622
+instances (instance saturated) 248
+instances A 18
+instances B 18
+instances all 18
+instances allstrict 18
+instances cross 18
+instances far2 18
+instances kappa 18
+instances local 18
+instances margin2 18
+instances mix 18
+instances small 17
+instances stair 17
+instances ties 17
+instances two 17
+lemA regular single checked 54050
+lemA: single with contacts on both sides 532
+lemB frames (r*-l*>=8) 6838
+lemB middle element checked 108398
+max K 1
+max k (ii) 9
+max |X| 24
+max |X| - w 1
+other shortest walks 5
+pairs checked (iii) 79088
+thmD branch (ii) row 388
+thmD branch (iii) column 6780
+thmD branch FR_l|FR_r (inf or l*>r*) 1656
+thmD branch small 688
+thresholds finite, l*<=r* 7168
+== FAILURES (shortest): 0
+== non-shortest valid walks (sensitivity)
+FAIL D' does not contain B_P 349
+FAIL FR_l/FR_r meet A_P 60
+FAIL fact21 orientation 186
+FAIL fact22 631
+FAIL lemA general 124
+FAIL lemA regular single inside (l(c), r(c)) 14
+FAIL lemB 812
+FAIL thmD (iii) 349
+FAIL thmD FR branch 20
+SENS fact22 without upper end 930564
+SENS lemA without single violated 4372
+SENS lemB for the first element violated 7288
+SENS lemB without single violated 66408
+fact21 triples 30968
+fact21 triples with uncovered 13596
+fact22 classes checked 310586
+frames analysed 6072
+lemA regular single checked 29050
+lemA: single with contacts on both sides 300
+lemB frames (r*-l*>=8) 4696
+lemB middle element checked 35780
+max K 3
+max k (ii) 9
+max |X| 24
+max |X| - w 1
+pairs checked (iii) 54360
+thmD branch (ii) row 132
+thmD branch (iii) column 4666
+thmD branch FR_l|FR_r (inf or l*>r*) 1018
+thmD branch small 256
+thresholds finite, l*<=r* 4798

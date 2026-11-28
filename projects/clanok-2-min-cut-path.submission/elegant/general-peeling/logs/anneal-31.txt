@@ -1,0 +1,12 @@
+0 s new best 3 (primal 3, dual 3, tiesA 2 tiesB 14, nA 37 nB 36)
+37 s [('accepted moves', 125), ('final obj 3', 2), ('starts kappa', 1), ('starts ties', 1)] best 3
+155 s [('accepted moves', 266), ('final obj 2', 1), ('final obj 3', 3), ('starts B', 1), ('starts cross', 1), ('starts kappa', 1), ('starts ties', 1)] best 3
+204 s [('accepted moves', 406), ('final obj 2', 2), ('final obj 3', 4), ('starts B', 1), ('starts cross', 1), ('starts kappa', 2), ('starts stair', 1), ('starts ties', 1)] best 3
+238 s [('accepted moves', 542), ('final obj 2', 3), ('final obj 3', 5), ('starts A', 1), ('starts B', 1), ('starts cross', 1), ('starts kappa', 2), ('starts stair', 2), ('starts ties', 1)] best 3
+317 s [('accepted moves', 682), ('final obj 2', 5), ('final obj 3', 5), ('starts A', 2), ('starts B', 1), ('starts cross', 1), ('starts kappa', 2), ('starts mix', 1), ('starts stair', 2), ('starts ties', 1)] best 3
+359 s [('accepted moves', 799), ('final obj 2', 6), ('final obj 3', 6), ('starts A', 2), ('starts B', 2), ('starts cross', 1), ('starts kappa', 3), ('starts mix', 1), ('starts stair', 2), ('starts ties', 1)] best 3
+414 s [('accepted moves', 859), ('final obj 2', 7), ('final obj 3', 6), ('starts A', 2), ('starts B', 2), ('starts cross', 1), ('starts kappa', 3), ('starts mix', 2), ('starts stair', 2), ('starts ties', 1)] best 3
+457 s [('accepted moves', 1001), ('final obj 2', 8), ('final obj 3', 7), ('starts A', 3), ('starts B', 2), ('starts cross', 1), ('starts kappa', 3), ('starts mix', 2), ('starts stair', 3), ('starts ties', 1)] best 3
+545 s [('accepted moves', 1125), ('final obj 2', 9), ('final obj 3', 8), ('starts A', 3), ('starts B', 3), ('starts cross', 1), ('starts kappa', 3), ('starts mix', 2), ('starts stair', 4), ('starts ties', 1)] best 3
+585 s [('accepted moves', 1261), ('final obj 2', 9), ('final obj 3', 10), ('starts A', 3), ('starts B', 3), ('starts cross', 1), ('starts kappa', 4), ('starts mix', 2), ('starts stair', 4), ('starts ties', 2)] best 3
+END 601 s [('accepted moves', 1270), ('final obj 2', 9), ('final obj 3', 11), ('starts A', 3), ('starts B', 3), ('starts cross', 2), ('starts kappa', 4), ('starts mix', 2), ('starts stair', 4), ('starts ties', 2)] best 3

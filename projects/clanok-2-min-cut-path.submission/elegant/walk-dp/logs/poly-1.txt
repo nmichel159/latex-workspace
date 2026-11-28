@@ -1,0 +1,1 @@
+time 60 {'inst': 204767, 'inst |S|>=2': 77258, 'fail inter': 2380, 'fail union': 2343, 'fail maj': 392}

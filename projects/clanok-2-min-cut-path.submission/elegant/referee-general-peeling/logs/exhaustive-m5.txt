@@ -1,0 +1,8 @@
+exhaustive m = 5
+== shortest walks
+frames analysed 29656
+instances 11660
+no valid walk 4246
+thmD branch small 29656
+== FAILURES (shortest): 0
+== non-shortest valid walks (sensitivity)

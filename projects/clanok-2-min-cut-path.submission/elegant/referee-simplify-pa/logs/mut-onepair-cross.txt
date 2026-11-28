@@ -1,0 +1,26 @@
+base cross seed 402 mut ['onepair'] time 151.3
+(star) quadruples 9705728
+C0 class with positions on both sides of t* 1642
+C_1 max 17
+N1 tested 15040
+base instances 8
+case 1 112
+case 2 112
+exit C0 empty 14
+exit R0 empty 14
+exit Shape A 112
+exit Shape B 57
+max elements E 17
+max elements F 14
+walks 252
+FAILURES 110
+   ('base', 'id', 'Shape B: D meets A_P')
+   ('base', 'rev', 'Shape B: D meets A_P')
+   ('dmove', 'id', 'Shape B: D meets A_P')
+   ('dmove', 'rev', 'Shape B: D meets A_P')
+   ('dmove', 'id', 'Shape B: D meets A_P')
+   ('dmove', 'rev', 'Shape B: D meets A_P')
+   ('dmove', 'id', 'Shape B: D meets A_P')
+   ('dmove', 'rev', 'Shape B: D meets A_P')
+   ('dsat', 'id', 'Shape B: D meets A_P')
+   ('dsat', 'rev', 'Shape B: D meets A_P')

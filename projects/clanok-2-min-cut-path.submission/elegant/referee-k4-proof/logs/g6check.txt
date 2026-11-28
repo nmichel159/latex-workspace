@@ -1,0 +1,4 @@
+m 87 q 27 valid True  P2 True distinct True
+pure True tie_free True block True |B_P| 6 |A_P| 6
+shorter walk: None
+least guaranteed cover: 6 number of sets: 2 example: [['F0', 'F1', 'F2', 'F3', 'F4', 'F5'], ['E6', 'E7', 'E8', 'E9', 'E10', 'E11']]

@@ -1,0 +1,15 @@
+instance 0 A m 165 alive lows 62 alive highs 80 shortest alive path length 41
+  conflicts on it (dist, pos high, high, pos low, low): [(3, 17, 33, 20, 33)] ... total 1
+  min conflict distance on sampled alive paths: [(3, 580)]
+instance 1 A m 165 alive lows 60 alive highs 75 shortest alive path length 41
+  conflicts on it (dist, pos high, high, pos low, low): [(3, 17, 36, 20, 36)] ... total 1
+  min conflict distance on sampled alive paths: [(3, 384)]
+instance 17 kappa m 186 alive lows 75 alive highs 104 shortest alive path length 41
+  conflicts on it (dist, pos high, high, pos low, low): [(3, 17, 33, 20, 33)] ... total 1
+  min conflict distance on sampled alive paths: [(3, 838)]
+instance 5 stair m 197 alive lows 93 alive highs 124 shortest alive path length 41
+  conflicts on it (dist, pos high, high, pos low, low): [(3, 17, 32, 20, 32)] ... total 1
+  min conflict distance on sampled alive paths: [(3, 1084)]
+instance 4 B m 222 alive lows 85 alive highs 114 shortest alive path length 41
+  conflicts on it (dist, pos high, high, pos low, low): [(3, 17, 38, 20, 38)] ... total 1
+  min conflict distance on sampled alive paths: [(3, 974)]

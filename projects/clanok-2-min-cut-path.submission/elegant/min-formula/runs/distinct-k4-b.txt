@@ -1,0 +1,3 @@
+﻿k 1 none None cache 43 capped 0 t 0.0
+k 2 none None cache 298 capped 0 t 0.0
+k 3 none None cache 674 capped 0 t 0.6

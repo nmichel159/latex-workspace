@@ -1,0 +1,6 @@
+0 A simple zigzag path, length 41 steps 42 conflicts (dist, i, high, j, low): [(3, 17, 33, 20, 35)] total 1
+1 A simple zigzag path, length 41 steps 42 conflicts (dist, i, high, j, low): [(3, 17, 36, 20, 38)] total 1
+17 kappa simple zigzag path, length 41 steps 42 conflicts (dist, i, high, j, low): [(3, 17, 33, 20, 35)] total 1
+5 stair simple zigzag path, length 41 steps 42 conflicts (dist, i, high, j, low): [(3, 17, 32, 20, 34)] total 1
+4 B simple zigzag path, length 41 steps 42 conflicts (dist, i, high, j, low): [(3, 17, 38, 20, 40)] total 1
+7 stair simple zigzag path, length 41 steps 42 conflicts (dist, i, high, j, low): [(3, 17, 32, 20, 34)] total 1

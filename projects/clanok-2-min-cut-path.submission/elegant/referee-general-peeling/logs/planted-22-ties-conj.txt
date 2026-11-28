@@ -1,0 +1,75 @@
+planted seed 22 rounds 59 time 601 (end)
+== shortest walks
+SENS fact22 without upper end 367806
+SENS lemA without single violated 1610
+SENS lemB for the first element violated 1926
+SENS lemB without single violated 27298
+conjF frames 1608
+conjF max best of three modes 4
+fact21 triples 10520
+fact21 triples with uncovered 4901
+fact22 classes checked 123561
+frames analysed 2144
+instances (design moves) 207
+instances (design saturated) 59
+instances (instance moves) 152
+instances (instance saturated) 59
+instances all 9
+instances cross 10
+instances kappa 10
+instances mix 10
+instances ties 10
+instances two 10
+lemA regular single checked 6984
+lemA: single with contacts on both sides 98
+lemB frames (r*-l*>=8) 1636
+lemB middle element checked 452
+max K 2
+max k (ii) 7
+max min(w_A, w_B) 15
+max w in branch (iii) 21
+max w_A 21
+max |X| 20
+max |X| - w 1
+pairs checked (iii) 18620
+thmD branch (ii) row 78
+thmD branch (iii) column 1608
+thmD branch FR_l|FR_r (inf or l*>r*) 458
+thresholds finite, l*<=r* 1686
+== FAILURES (shortest): 0
+== non-shortest valid walks (sensitivity)
+FAIL D' does not contain B_P 50
+FAIL FR_l/FR_r meet A_P 9
+FAIL extended row mode meets A_P 2155
+FAIL fact21 orientation 57
+FAIL fact22 118
+FAIL lemA general 18
+FAIL lemB 118
+FAIL thmD (iii) 50
+FAIL thmD FR branch 5
+SENS fact22 without upper end 317228
+SENS lemA without single violated 1284
+SENS lemB for the first element violated 1604
+SENS lemB without single violated 24034
+conjF frames 1260
+conjF max best of three modes 4
+fact21 triples 8268
+fact21 triples with uncovered 4163
+fact22 classes checked 105939
+frames analysed 1572
+lemA regular single checked 5412
+lemA: single with contacts on both sides 66
+lemB frames (r*-l*>=8) 1270
+lemB middle element checked 520
+max K 3
+max k (ii) 5
+max min(w_A, w_B) 15
+max w in branch (iii) 21
+max w_A 21
+max |X| 20
+max |X| - w 2
+pairs checked (iii) 14654
+thmD branch (ii) row 32
+thmD branch (iii) column 1260
+thmD branch FR_l|FR_r (inf or l*>r*) 280
+thresholds finite, l*<=r* 1292

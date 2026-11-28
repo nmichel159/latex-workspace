@@ -1,0 +1,14 @@
+base far2 seed 604 mut ['none'] time 75.5
+C_1 max 0
+N1 tested 7772
+base instances 7
+case 1 148
+case 2 148
+exit C0 empty 8
+exit R0 empty 8
+exit Shape A 254
+exit few classes 42
+max elements E 19
+max elements F 17
+walks 312
+FAILURES 0

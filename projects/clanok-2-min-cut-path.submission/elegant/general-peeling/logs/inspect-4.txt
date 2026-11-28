@@ -1,0 +1,67 @@
+=== base B dual k 14 (primal k 2, dual k 14)
+q 133  l* 21 r* 51  nA 32 nB 35
+A classes: [[64, 66], [68, 70], [72, 74], [76, 78], [80, 82], [84, 86], [88, 90], [92, 94], [96, 98], [100, 102], [104, 106], [108, 110], [118, 120, 122, 124, 126, 128]]
+B classes: [[3, 5, 7, 9, 11, 13, 65, 69, 73, 77, 81, 85, 89, 93, 97, 101, 105, 109]]
+middle pair positions 23 29; Pos[t] [23] Pos[t'] [29]
+  uncovered class: 64R(l=15,r=65,Ct=1,Ct'=1) 66R(l=15,r=65,Ct=1,Ct'=1)
+  uncovered class: 68R(l=15,r=69,Ct=1,Ct'=1) 70R(l=15,r=69,Ct=1,Ct'=1)
+  uncovered class: 72R(l=15,r=73,Ct=1,Ct'=1) 74R(l=15,r=73,Ct=1,Ct'=1)
+  uncovered class: 76R(l=15,r=77,Ct=1,Ct'=1) 78R(l=15,r=77,Ct=1,Ct'=1)
+  uncovered class: 80R(l=15,r=81,Ct=1,Ct'=1) 82R(l=15,r=81,Ct=1,Ct'=1)
+  uncovered class: 84R(l=15,r=85,Ct=1,Ct'=1) 86R(l=15,r=85,Ct=1,Ct'=1)
+  uncovered class: 88R(l=15,r=89,Ct=1,Ct'=1) 90R(l=15,r=89,Ct=1,Ct'=1)
+  uncovered class: 92R(l=15,r=93,Ct=1,Ct'=1) 94R(l=15,r=93,Ct=1,Ct'=1)
+  uncovered class: 96R(l=15,r=97,Ct=1,Ct'=1) 98R(l=15,r=97,Ct=1,Ct'=1)
+  uncovered class: 100R(l=15,r=101,Ct=1,Ct'=1) 102R(l=15,r=101,Ct=1,Ct'=1)
+  uncovered class: 104R(l=15,r=105,Ct=1,Ct'=1) 106R(l=15,r=105,Ct=1,Ct'=1)
+  uncovered class: 108R(l=15,r=109,Ct=1,Ct'=1) 110R(l=15,r=109,Ct=1,Ct'=1)
+=== base B dual k 14 (primal k 2, dual k 14)
+q 133  l* 21 r* 51  nA 32 nB 34
+A classes: [[64, 66], [68, 70], [72, 74], [76, 78], [80, 82], [84, 86], [88, 90], [92, 94], [96, 98], [100, 102], [104, 106], [108, 110], [118, 120, 122, 124, 126, 128]]
+B classes: [[3, 5, 7, 9, 11, 13, 65, 69, 73, 77, 81, 85, 89, 93, 97, 101, 105, 109]]
+middle pair positions 23 31; Pos[t] [23] Pos[t'] [31]
+  uncovered class: 64R(l=15,r=65,Ct=1,Ct'=1) 66R(l=15,r=65,Ct=1,Ct'=1)
+  uncovered class: 68R(l=15,r=69,Ct=1,Ct'=1) 70R(l=15,r=69,Ct=1,Ct'=1)
+  uncovered class: 72R(l=15,r=73,Ct=1,Ct'=1) 74R(l=15,r=73,Ct=1,Ct'=1)
+  uncovered class: 76R(l=15,r=77,Ct=1,Ct'=1) 78R(l=15,r=77,Ct=1,Ct'=1)
+  uncovered class: 80R(l=15,r=81,Ct=1,Ct'=1) 82R(l=15,r=81,Ct=1,Ct'=1)
+  uncovered class: 84R(l=15,r=85,Ct=1,Ct'=1) 86R(l=15,r=85,Ct=1,Ct'=1)
+  uncovered class: 88R(l=15,r=89,Ct=1,Ct'=1) 90R(l=15,r=89,Ct=1,Ct'=1)
+  uncovered class: 92R(l=15,r=93,Ct=1,Ct'=1) 94R(l=15,r=93,Ct=1,Ct'=1)
+  uncovered class: 96R(l=15,r=97,Ct=1,Ct'=1) 98R(l=15,r=97,Ct=1,Ct'=1)
+  uncovered class: 100R(l=15,r=101,Ct=1,Ct'=1) 102R(l=15,r=101,Ct=1,Ct'=1)
+  uncovered class: 104R(l=15,r=105,Ct=1,Ct'=1) 106R(l=15,r=105,Ct=1,Ct'=1)
+  uncovered class: 108R(l=15,r=109,Ct=1,Ct'=1) 110R(l=15,r=109,Ct=1,Ct'=1)
+=== base B dual k 13 (primal k 2, dual k 13)
+q 133  l* 21 r* 51  nA 30 nB 35
+A classes: [[64, 66], [68, 70], [72, 74], [76, 78], [80, 82], [84, 86], [92, 94], [96, 98], [100, 102], [104, 106], [108, 110], [118, 120, 122, 124, 126, 128]]
+B classes: [[3, 5, 7, 9, 11, 13, 65, 69, 73, 77, 81, 85, 89, 93, 97, 101, 105, 109]]
+middle pair positions 23 29; Pos[t] [23] Pos[t'] [29]
+  uncovered class: 64R(l=15,r=65,Ct=1,Ct'=1) 66R(l=15,r=65,Ct=1,Ct'=1)
+  uncovered class: 68R(l=15,r=69,Ct=1,Ct'=1) 70R(l=15,r=69,Ct=1,Ct'=1)
+  uncovered class: 72R(l=15,r=73,Ct=1,Ct'=1) 74R(l=15,r=73,Ct=1,Ct'=1)
+  uncovered class: 76R(l=15,r=77,Ct=1,Ct'=1) 78R(l=15,r=77,Ct=1,Ct'=1)
+  uncovered class: 80R(l=15,r=81,Ct=1,Ct'=1) 82R(l=15,r=81,Ct=1,Ct'=1)
+  uncovered class: 84R(l=15,r=85,Ct=1,Ct'=1) 86R(l=15,r=85,Ct=1,Ct'=1)
+  uncovered class: 92R(l=15,r=93,Ct=1,Ct'=1) 94R(l=15,r=93,Ct=1,Ct'=1)
+  uncovered class: 96R(l=15,r=97,Ct=1,Ct'=1) 98R(l=15,r=97,Ct=1,Ct'=1)
+  uncovered class: 100R(l=15,r=101,Ct=1,Ct'=1) 102R(l=15,r=101,Ct=1,Ct'=1)
+  uncovered class: 104R(l=15,r=105,Ct=1,Ct'=1) 106R(l=15,r=105,Ct=1,Ct'=1)
+  uncovered class: 108R(l=13,r=109,Ct=1,Ct'=1) 110R(l=15,r=109,Ct=1,Ct'=1)
+=== base B dual k 13 (primal k 2, dual k 13)
+q 133  l* 21 r* 51  nA 32 nB 35
+A classes: [[64, 66], [68, 70], [72, 74], [76, 78], [80, 82], [84, 86], [88, 90], [92, 94], [96, 98], [100, 102], [104, 106, 108, 110], [118, 120, 122, 124, 126, 128]]
+B classes: [[3, 5, 7, 9, 11, 13, 65, 69, 73, 77, 81, 85, 89, 93, 97, 101, 105, 109]]
+middle pair positions 23 29; Pos[t] [23] Pos[t'] [29]
+  uncovered class: 64R(l=15,r=65,Ct=1,Ct'=1) 66R(l=15,r=65,Ct=1,Ct'=1)
+  uncovered class: 68R(l=15,r=69,Ct=1,Ct'=1) 70R(l=15,r=69,Ct=1,Ct'=1)
+  uncovered class: 72R(l=15,r=73,Ct=1,Ct'=1) 74R(l=15,r=73,Ct=1,Ct'=1)
+  uncovered class: 76R(l=15,r=77,Ct=1,Ct'=1) 78R(l=15,r=77,Ct=1,Ct'=1)
+  uncovered class: 80R(l=15,r=81,Ct=1,Ct'=1) 82R(l=15,r=81,Ct=1,Ct'=1)
+  uncovered class: 84R(l=15,r=85,Ct=1,Ct'=1) 86R(l=15,r=85,Ct=1,Ct'=1)
+  uncovered class: 88R(l=15,r=89,Ct=1,Ct'=1) 90R(l=15,r=89,Ct=1,Ct'=1)
+  uncovered class: 92R(l=15,r=93,Ct=1,Ct'=1) 94R(l=15,r=93,Ct=1,Ct'=1)
+  uncovered class: 96R(l=15,r=97,Ct=1,Ct'=1) 98R(l=15,r=97,Ct=1,Ct'=1)
+  uncovered class: 100R(l=15,r=101,Ct=1,Ct'=1) 102R(l=15,r=101,Ct=1,Ct'=1)
+  uncovered class: 104R(l=15,r=105,Ct=1,Ct'=1) 106R(l=15,r=105,Ct=1,Ct'=1) 108R(l=13,r=109,Ct=1,Ct'=1) 110R(l=15,r=109,Ct=1,Ct'=1)
+END 145 s found 4

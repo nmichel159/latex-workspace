@@ -1,0 +1,1 @@
+END [('branch |A_P|<=3', 69534), ('instances', 7726), ('instances P2', 11660), ('k=01', 69534), ('preorders', 29)]

@@ -1,0 +1,1 @@
+gen 420 s instances 7760 stats [('hyp_tf', 8848), ('hyp_ties', 6953), ('ineq_checked', 402), ('lo_through_A', 9503), ('only_ii', 32381), ('only_iii', 172631), ('only_iii_invalid', 172247), ('only_iv', 1374), ('only_iv_invalid', 1374), ('path_elem_in_class', 3194), ('up_through_B', 8699), ('walks', 11527), ('walks_short', 7760)]

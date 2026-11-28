@@ -1,0 +1,15 @@
+seed 2 secs 15 source design
+L4:configs 8
+L4:on_shortest 8
+L4:skipped_ties 2
+L5A:configs 104
+L5A:on_shortest 104
+L5B:configs 134
+L5B:on_shortest 134
+PA2:configs 2
+PA2:on_shortest 2
+design:cross 1
+design:two 1
+shortest_walks 4
+walks 4
+failures 0

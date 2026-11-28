@@ -1,0 +1,14 @@
+0 A m 165 e 445 cl3 pass {'sweeps': 5, 'probes': 400, 'conflicts': 584, 'kills': 2, 'pair probes': 19350, 'pair conflicts': 6} t=3.5
+1 A m 165 e 699 cl3 pass {'sweeps': 3, 'probes': 98, 'conflicts': 55, 'pair probes': 8970} t=2.6
+17 kappa m 186 e 587 cl3 pass {'sweeps': 3, 'probes': 256, 'conflicts': 322, 'kills': 2, 'pair probes': 15733} t=6.4
+13 kappa m 186 e 624 cl3 pass {'sweeps': 3, 'probes': 273, 'conflicts': 354, 'kills': 2, 'pair probes': 16440} t=7.1
+15 kappa m 186 e 1135 cl3 pass {'sweeps': 3, 'probes': 272, 'kills': 3, 'conflicts': 170, 'pair probes': 16617} t=8.0
+16 kappa m 186 e 1135 cl3 pass {'sweeps': 3, 'probes': 272, 'kills': 3, 'conflicts': 170, 'pair probes': 16617} t=8.0
+14 kappa m 186 e 1143 cl3 pass {'sweeps': 3, 'probes': 288, 'kills': 3, 'conflicts': 181, 'pair probes': 17157} t=8.4
+5 stair m 197 e 615 cl3 pass {'sweeps': 6, 'probes': 739, 'conflicts': 372, 'kills': 2, 'pair probes': 69123, 'pair conflicts': 20} t=34.2
+7 stair m 197 e 681 cl3 pass {'sweeps': 3, 'probes': 354, 'conflicts': 409, 'kills': 2, 'pair probes': 23435} t=12.3
+9 stair m 197 e 681 cl3 pass {'sweeps': 3, 'probes': 360, 'conflicts': 424, 'kills': 2, 'pair probes': 23404} t=12.4
+8 stair m 197 e 1219 cl3 REF {} t=0.0
+6 stair m 197 e 1348 cl3 pass {'sweeps': 4, 'probes': 465, 'conflicts': 275, 'pair probes': 43780, 'pair conflicts': 143} t=23.0
+4 B m 222 e 1004 cl3 pass {'sweeps': 3, 'probes': 276, 'conflicts': 898, 'kills': 2, 'pair probes': 19482} t=10.6
+2 B m 222 e 1010 cl3 pass {'sweeps': 3, 'probes': 292, 'conflicts': 906, 'kills': 2, 'pair probes': 20070} t=11.6

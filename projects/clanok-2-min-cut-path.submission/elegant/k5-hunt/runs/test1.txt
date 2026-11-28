@@ -1,0 +1,8 @@
+start {'k': 4, 'cnt': 39, 'nb': 6, 'na': 6, 'm': 79, 'q': 23, 'nf': 1, 'reps': 14, 's': 3961.6}
+t 0 it 7 best {'k': 4, 'cnt': 29, 'nb': 6, 'na': 6, 'm': 78, 'q': 23, 'nf': 1, 'reps': 14, 's': 3971.6} word FFFFFEEEEEEF classes 12
+t 0 it 15 best {'k': 4, 'cnt': 25, 'nb': 6, 'na': 6, 'm': 79, 'q': 23, 'nf': 1, 'reps': 14, 's': 3975.6} word FFFFFEEEEEEF classes 12
+t 0 it 18 best {'k': 4, 'cnt': 23, 'nb': 6, 'na': 6, 'm': 81, 'q': 25, 'nf': 1, 'reps': 14, 's': 3977.6} word FFFFFEEEEEEF classes 12
+t 1 it 73 best {'k': 4, 'cnt': 20, 'nb': 6, 'na': 6, 'm': 82, 'q': 25, 'nf': 1, 'reps': 14, 's': 3980.6} word FFFFFEEEEEEF classes 12
+t 1 it 75 best {'k': 4, 'cnt': 11, 'nb': 6, 'na': 5, 'm': 79, 'q': 23, 'nf': 1, 'reps': 13, 's': 3989.5} word FFFFFEEEEEEF classes 11
+t 25 restart it 935 valid 884 hist [(1, 162), (2, 134), (3, 319), (4, 269)] best {'k': 4, 'cnt': 11, 'nb': 6, 'na': 5, 'm': 79, 'q': 23, 'nf': 1, 'reps': 13, 's': 3989.5}
+end it 935 valid 884 hist [(1, 162), (2, 134), (3, 319), (4, 269)] best {'k': 4, 'cnt': 11, 'nb': 6, 'na': 5, 'm': 79, 'q': 23, 'nf': 1, 'reps': 13, 's': 3989.5}

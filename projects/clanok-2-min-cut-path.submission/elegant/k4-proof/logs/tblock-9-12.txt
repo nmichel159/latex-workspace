@@ -1,0 +1,1 @@
+151 s stats [('cols/t1/size6', 4), ('cols/t1/size7', 1), ('rows/t1/size10', 1), ('rows/t1/size5', 2), ('rows/t1/size6', 19), ('rows/t1/size7', 12), ('rows/t1/size8', 3), ('rows/t1/size9', 7)]

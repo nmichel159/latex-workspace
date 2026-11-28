@@ -1,0 +1,30 @@
+seed 11 rounds 165 time 900.5
+accepted {'D addS': 199, 'D addScore': 242, 'D addT': 229, 'D addTcore': 244, 'D attack': 441, 'D near contS': 198, 'D near contT': 163, 'D near un': 249, 'D near2S': 54, 'D near2T': 71, 'D tieH': 13, 'D unstrict': 25, 'D wit': 266, 'I edge': 368, 'I lift': 496, 'I lower': 498, 'I off': 32, 'I rel': 175, 'I relH': 467, 'I relL': 444, 'I rmedge': 324, 'I unrel': 222}
+rejected {'D addS': 53, 'D addScore': 13, 'D addT': 37, 'D addTcore': 16, 'D attack': 55, 'D far2S': 496, 'D far2T': 500, 'D near contS': 96, 'D near contT': 114, 'D near tieA (ties, notie mode)': 291, 'D near tieB (ties, notie mode)': 269, 'D near un': 305, 'D near2S': 211, 'D near2T': 235, 'D tieA (ties, notie mode)': 238, 'D tieH (ties, notie mode)': 239, 'D unstrict': 233, 'I edge': 523, 'I off': 326, 'I rmedge': 80, 'I unrel': 168, 'I xg': 171}
+L3.1b A_P has a far pair 22356
+L3.1b A_P no far pair, |A_P| = 1 4
+L3.1b A_P no far pair, |A_P| = 2 4
+L3.1b B_P has a far pair 22356
+L3.1b B_P no far pair, |B_P| = 1 4
+L3.1b B_P no far pair, |B_P| = 2 4
+L3.3 C'(b) one-sided, nonempty 335082
+L3.3 C'(b) two-sided (hypothesis holds) 5062
+L3.3 C'(b) two-sided span = 2 2072
+L3.3 C'(b) two-sided span = 4 2990
+L3.3 C'(b) two-sided |C| = 2 4390
+L3.3 C'(b) two-sided |C| = 3 672
+L3.3 C(a) one-sided, nonempty 335082
+L3.3 C(a) two-sided (hypothesis holds) 5062
+L3.3 C(a) two-sided span = 2 2072
+L3.3 C(a) two-sided span = 4 2990
+L3.3 C(a) two-sided |C| = 2 4390
+L3.3 C(a) two-sided |C| = 3 672
+P tie-free (A_P, B_P) 22364
+base verified allstrict 42
+base verified far2 41
+base verified local 41
+base verified two 41
+other shortest walks 6
+walks checked 22364
+examples (hypothesis fails): []
+FAILURES: none

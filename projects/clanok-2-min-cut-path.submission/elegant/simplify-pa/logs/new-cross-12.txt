@@ -1,0 +1,45 @@
+base cross seed 12 rounds 19 time 605.1
+accepted {'D addScore': 59, 'D tieH': 86, 'D wit': 87, 'D tieA': 86, 'D unstrict': 18, 'D addS': 59, 'I relH': 44, 'I lift': 49, 'I lower': 56, 'I rmedge': 63, 'I unrel': 8, 'I rel': 41, 'I relL': 39, 'I edge': 47, 'D addTcore': 25, 'I off': 3, 'D addT': 13}
+rejected {'D attack': 151, 'D addT': 58, 'D addTcore': 62, 'D unstrict': 50, 'D addS': 4, 'I xg (invalid)': 46, 'I off (invalid)': 87, 'I star': 40, 'I edge': 68, 'I relH (invalid)': 17, 'I star (invalid)': 36, 'I unrel (invalid)': 27, 'I off': 5, 'I rel (invalid)': 26, 'I edge (invalid)': 6, 'I rmedge': 9, 'I relL (invalid)': 7, 'I unrel': 17, 'D attack (budget)': 1, 'I off (budget)': 1}
+(star) pairs tested 283880
+(star) quadruples 14424744
+(star) quadruples without slack (sample) 2492503
+C_1 max 18
+atoms(a) tested 77769
+atoms(b) tested 77801
+atoms(c) tested 37148
+base instances verified 19
+exit id R0 empty 41
+exit id Shape A 2
+exit id Shape B 127
+exit op C0 empty 41
+exit op Shape A 127
+exit op few classes 2
+exit oprev C0 empty 41
+exit oprev Shape A 127
+exit oprev few classes 2
+exit rev R0 empty 41
+exit rev Shape A 2
+exit rev Shape B 127
+final: C_0 empty 82
+final: R_0 empty 82
+final: R_0 has at most 4 classes 4
+final: Shape A (C_1 empty) 186
+final: Shape A (C_1 nonempty) 72
+final: Shape B 254
+one(a) max span 4
+one(a) tested 84594
+one(a) walks built 20505
+one(b) max span 4
+one(b) tested 84594
+one(b) walks built 20295
+one(c) A max size 1 40362
+one(c) A max size 2 20718
+one(c) A max size 3 21292
+one(c) A tested 82372
+one(c) B tested 82372
+orientation: direct 258
+orientation: reversed 258
+tail p* < tau* 254
+walks 680
+FAILURES: none

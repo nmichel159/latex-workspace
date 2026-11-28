@@ -1,0 +1,20 @@
+n=9 a=E5 contacts F2,F8 tie with E9: P2 True, |P| = 11, shortest walk length 11, P shortest True, ties, fails-without-hyp 1
+   example: {'tag': '', 'side': 'C(a)', 'a': 6, 'posa': 5, 'C': [(3, 2), (9, 8)], 'tied': [(10, 9)]}
+   walk: ['u', 'E1', 'F2', 'E3', 'F4', 'E5', 'F6', 'E7', 'F8', 'E9', 't11', 'v']
+n=9 a=E5 contacts F2,F8 tie with none: P2 True, |P| = 11, shortest walk length 9, P shortest False, , fails-without-hyp 0
+n=9 a=E5 contacts F2,F8 tie with E1: P2 True, |P| = 11, shortest walk length 11, P shortest True, ties, fails-without-hyp 1
+   example: {'tag': '', 'side': 'C(a)', 'a': 6, 'posa': 5, 'C': [(3, 2), (9, 8)], 'tied': [(2, 1)]}
+   walk: ['u', 'E1', 'F2', 'E3', 'F4', 'E5', 'F6', 'E7', 'F8', 'E9', 't11', 'v']
+n=9 a=E5 contacts F2,F8 tie with none: P2 True, |P| = 11, shortest walk length 9, P shortest False, , fails-without-hyp 0
+n=11 a=E5 contacts F2,F8 tie with E11: P2 True, |P| = 13, shortest walk length 13, P shortest True, ties, fails-without-hyp 1
+   example: {'tag': '', 'side': 'C(a)', 'a': 6, 'posa': 5, 'C': [(3, 2), (9, 8)], 'tied': [(12, 11)]}
+   walk: ['u', 'E1', 'F2', 'E3', 'F4', 'E5', 'F6', 'E7', 'F8', 'E9', 'F10', 'E11', 't13', 'v']
+n=11 a=E5 contacts F2,F8 tie with none: P2 True, |P| = 13, shortest walk length 11, P shortest False, , fails-without-hyp 0
+n=11 a=E7 contacts F2,F10 tie with E1: P2 True, |P| = 13, shortest walk length 13, P shortest True, ties, fails-without-hyp 1
+   example: {'tag': '', 'side': 'C(a)', 'a': 8, 'posa': 7, 'C': [(3, 2), (11, 10)], 'tied': [(2, 1)]}
+   walk: ['u', 'E1', 'F2', 'E3', 'F4', 'E5', 'F6', 'E7', 'F8', 'E9', 'F10', 'E11', 't13', 'v']
+n=11 a=E7 contacts F2,F10 tie with none: P2 True, |P| = 13, shortest walk length 9, P shortest False, , fails-without-hyp 0
+n=13 a=E7 contacts F2,F12 tie with E13: P2 True, |P| = 15, shortest walk length 15, P shortest True, ties, fails-without-hyp 1
+   example: {'tag': '', 'side': 'C(a)', 'a': 8, 'posa': 7, 'C': [(3, 2), (13, 12)], 'tied': [(14, 13)]}
+   walk: ['u', 'E1', 'F2', 'E3', 'F4', 'E5', 'F6', 'E7', 'F8', 'E9', 'F10', 'E11', 'F12', 'E13', 't15', 'v']
+n=13 a=E7 contacts F2,F12 tie with none: P2 True, |P| = 15, shortest walk length 9, P shortest False, , fails-without-hyp 0

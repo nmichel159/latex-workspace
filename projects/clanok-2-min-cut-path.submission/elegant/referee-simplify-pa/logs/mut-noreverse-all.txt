@@ -1,0 +1,29 @@
+base all seed 401 mut ['noreverse'] time 150.5
+(star) quadruples 1628548
+C0 class with positions on both sides of t* 546
+C_1 max 14
+N1 tested 38598
+base instances 27
+case 1 374
+case 2 374
+exit C0 empty 122
+exit R0 empty 122
+exit Shape A 216
+exit Shape B 268
+exit few classes 91
+exit |A_P|<=3 4
+exit |B_P|<=3 4
+max elements E 21
+max elements F 21
+walks 1000
+FAILURES 374
+   ('base', 'rev', 'N2(iv): class of C_0 without a position > t*')
+   ('base', 'op', 'N2(iv): class of C_0 without a position > t*')
+   ('dmove', 'rev', 'N2(iv): class of C_0 without a position > t*')
+   ('dmove', 'op', 'N2(iv): class of C_0 without a position > t*')
+   ('dmove', 'rev', 'N2(iv): class of C_0 without a position > t*')
+   ('dmove', 'op', 'N2(iv): class of C_0 without a position > t*')
+   ('dmove', 'rev', 'N2(iv): class of C_0 without a position > t*')
+   ('dmove', 'op', 'N2(iv): class of C_0 without a position > t*')
+   ('dmove', 'rev', 'N2(iv): class of C_0 without a position > t*')
+   ('dmove', 'op', 'N2(iv): class of C_0 without a position > t*')

@@ -1,0 +1,21 @@
+0 A m 165 e 445 p2 True exact_yes False cl2 pass {'sweeps': 3, 'probes': 222, 'conflicts': 575, 'kills': 2} t=0.1
+1 A m 165 e 699 p2 True exact_yes False cl2 pass {'sweeps': 3, 'probes': 98, 'conflicts': 55} t=0.0
+17 kappa m 186 e 587 p2 True exact_yes False cl2 pass {'sweeps': 3, 'probes': 256, 'conflicts': 322, 'kills': 2} t=0.1
+13 kappa m 186 e 624 p2 True exact_yes False cl2 pass {'sweeps': 3, 'probes': 273, 'conflicts': 354, 'kills': 2} t=0.1
+15 kappa m 186 e 1135 p2 True exact_yes False cl2 pass {'sweeps': 3, 'probes': 272, 'kills': 3, 'conflicts': 170} t=0.1
+16 kappa m 186 e 1135 p2 True exact_yes False cl2 pass {'sweeps': 3, 'probes': 272, 'kills': 3, 'conflicts': 170} t=0.1
+14 kappa m 186 e 1143 p2 True exact_yes False cl2 pass {'sweeps': 3, 'probes': 288, 'kills': 3, 'conflicts': 181} t=0.1
+5 stair m 197 e 615 p2 True exact_yes False cl2 pass {'sweeps': 3, 'probes': 336, 'conflicts': 348, 'kills': 2} t=0.1
+7 stair m 197 e 681 p2 True exact_yes False cl2 pass {'sweeps': 3, 'probes': 354, 'conflicts': 409, 'kills': 2} t=0.1
+9 stair m 197 e 681 p2 True exact_yes False cl2 pass {'sweeps': 3, 'probes': 360, 'conflicts': 424, 'kills': 2} t=0.1
+8 stair m 197 e 1219 p2 True exact_yes False cl2 REF {'sweeps': 1, 'probes': 4, 'conflicts': 2, 'kills': 2} t=0.0
+6 stair m 197 e 1348 p2 True exact_yes False cl2 pass {'sweeps': 3, 'probes': 338, 'conflicts': 275} t=0.2
+4 B m 222 e 1004 p2 True exact_yes False cl2 pass {'sweeps': 3, 'probes': 276, 'conflicts': 898, 'kills': 2} t=0.1
+2 B m 222 e 1010 p2 True exact_yes False cl2 pass {'sweeps': 3, 'probes': 292, 'conflicts': 906, 'kills': 2} t=0.1
+3 B m 222 e 1654 p2 True exact_yes False cl2 pass {'sweeps': 3, 'probes': 276, 'conflicts': 181} t=0.1
+18 A m 263 e 594 p2 True exact_yes False cl2 pass {'sweeps': 3, 'probes': 383, 'conflicts': 335, 'kills': 2} t=0.2
+19 A m 263 e 2358 p2 True exact_yes False cl2 pass {'sweeps': 3, 'probes': 154, 'conflicts': 104} t=0.1
+10 mix m 287 e 1514 p2 True exact_yes False cl2 pass {'sweeps': 3, 'probes': 516, 'conflicts': 1309, 'kills': 2} t=0.4
+11 mix m 287 e 2245 p2 True exact_yes False cl2 pass {'sweeps': 3, 'probes': 557, 'conflicts': 846} t=0.4
+12 cross m 425 e 5033 p2 True exact_yes False cl2 pass {'sweeps': 3, 'probes': 650, 'conflicts': 1123} t=2.0
+TOTAL {'pass': 19, 'REF': 1, 'TIME': 0}

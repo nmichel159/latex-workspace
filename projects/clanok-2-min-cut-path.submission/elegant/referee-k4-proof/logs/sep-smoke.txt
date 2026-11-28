@@ -1,0 +1,13 @@
+seed 1 secs 30 kmax 2
+1.1:families 68496
+1.1:no 40584
+1.1:yes 27912
+1.2:frontier_equal 11416
+1.3:least_equal_1 11262
+1.3:least_equal_2 154
+1.3:sets 643700
+L3:families 68496
+instances 11416
+no_instance 31059
+skip 2471
+failures 0

@@ -1,0 +1,72 @@
+planted seed 1 rounds 18 time 60 (end)
+== shortest walks
+SENS fact22 without upper end 46320
+SENS lemA without single violated 240
+SENS lemB for the first element violated 243
+SENS lemB without single violated 2872
+fact21 triples 2064
+fact21 triples with uncovered 713
+fact22 classes checked 15521
+frames analysed 416
+instances (design moves) 33
+instances (design saturated) 18
+instances (instance moves) 16
+instances (instance saturated) 18
+instances A 2
+instances B 2
+instances all 2
+instances allstrict 2
+instances cross 1
+instances far2 1
+instances kappa 1
+instances local 1
+instances margin2 1
+instances mix 1
+instances small 1
+instances stair 1
+instances ties 1
+instances two 1
+lemA regular single checked 2874
+lemA: single with contacts on both sides 28
+lemB frames (r*-l*>=8) 322
+lemB middle element checked 5266
+max K 2
+max k (ii) 7
+max |X| 18
+max |X| - w 1
+other shortest walks 1
+pairs checked (iii) 3668
+thmD branch (ii) row 20
+thmD branch (iii) column 316
+thmD branch FR_l|FR_r (inf or l*>r*) 56
+thmD branch small 24
+thresholds finite, l*<=r* 336
+== FAILURES (shortest): 0
+== non-shortest valid walks (sensitivity)
+FAIL D' does not contain B_P 20
+FAIL FR_l/FR_r meet A_P 3
+FAIL fact22 16
+FAIL lemB 38
+FAIL thmD (iii) 20
+SENS fact22 without upper end 35400
+SENS lemA without single violated 178
+SENS lemB for the first element violated 221
+SENS lemB without single violated 2144
+fact21 triples 1470
+fact21 triples with uncovered 569
+fact22 classes checked 11800
+frames analysed 252
+lemA regular single checked 1976
+lemA: single with contacts on both sides 4
+lemB frames (r*-l*>=8) 228
+lemB middle element checked 3644
+max K 2
+max k (ii) 7
+max |X| 17
+max |X| - w 1
+pairs checked (iii) 2606
+thmD branch (ii) row 4
+thmD branch (iii) column 224
+thmD branch FR_l|FR_r (inf or l*>r*) 20
+thmD branch small 4
+thresholds finite, l*<=r* 228

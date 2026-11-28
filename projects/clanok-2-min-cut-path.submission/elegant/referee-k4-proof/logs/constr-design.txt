@@ -1,0 +1,17 @@
+seed 12 secs 300 source design
+L4:skipped_ties 18
+L5A:configs 476
+L5A:on_shortest 476
+L5B:configs 842
+L5B:on_shortest 842
+design:A 1
+design:B 2
+design:all 1
+design:cross 2
+design:local 2
+design:mix 1
+design:small 1
+design:stair 1
+shortest_walks 22
+walks 22
+failures 0

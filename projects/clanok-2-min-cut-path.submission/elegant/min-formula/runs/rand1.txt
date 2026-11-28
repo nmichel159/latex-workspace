@@ -1,0 +1,13 @@
+trial 0 n 5 cost 4 exact True tree (nup(E7) & (nup(E9) & (FR(E8,E8) | dn(F2)))) | allwalk: cost 4 connecting (dn(2) | (dn(4) | FR(9,10))) tested 852 t 0.0 | C:\Users\norom\Documents\latex\projects\clanok-2-min-cut-path.submission\elegant\min-formula\runs\rand-s1-t0.json
+trial 1 n 6 invalid
+trial 2 n 5 invalid
+trial 3 n 5 invalid
+trial 4 n 6 invalid
+trial 5 n 7 invalid
+trial 6 n 7 invalid
+trial 7 n 7 invalid
+trial 8 n 7 invalid
+trial 9 n 6 invalid
+trial 10 n 7 invalid
+trial 11 n 5 invalid
+hist [(4, 1)]

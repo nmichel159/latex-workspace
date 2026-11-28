@@ -1,0 +1,16 @@
+start {'k': 4, 'cnt': 39, 'nb': 6, 'na': 6, 'm': 79, 'q': 23, 'nf': 1, 'reps': 14, 's': 3961.638961038961}
+t 0 it 40 best {'k': 4, 'cnt': 28, 'nb': 6, 'na': 6, 'm': 79, 'q': 23, 'nf': 1, 'reps': 14, 's': 3972.6279720279717} word FFFFFEEEEEEF classes 12
+t 0 it 48 best {'k': 4, 'cnt': 26, 'nb': 6, 'na': 6, 'm': 79, 'q': 23, 'nf': 1, 'reps': 14, 's': 3974.625974025974} word FFFFFEEEEEEF classes 12
+t 1 it 55 best {'k': 4, 'cnt': 20, 'nb': 6, 'na': 6, 'm': 79, 'q': 23, 'nf': 1, 'reps': 14, 's': 3980.6199800199797} word FFFFFEEEEEEF classes 12
+t 1 it 167 best {'k': 4, 'cnt': 16, 'nb': 6, 'na': 5, 'm': 83, 'q': 25, 'nf': 1, 'reps': 14, 's': 3984.515984015984} word FFFFFEEEEEEF classes 11
+t 13 it 619 best {'k': 4, 'cnt': 10, 'nb': 5, 'na': 5, 'm': 80, 'q': 23, 'nf': 1, 'reps': 13, 's': 3986.513986013986} word FFFFFEEEEEEF classes 10
+t 17 it 705 best {'k': 4, 'cnt': 11, 'nb': 7, 'na': 5, 'm': 92, 'q': 25, 'nf': 1, 'reps': 14, 's': 3989.510989010989} word FFFFFFEEEEEEF classes 12
+t 135 restart it 3815 valid 3654 hist [(1, 389), (2, 590), (3, 1388), (4, 1287)] best {'k': 4, 'cnt': 11, 'nb': 7, 'na': 5, 'm': 92, 'q': 25, 'nf': 1, 'reps': 14, 's': 3989.510989010989}
+t 221 restart it 6954 valid 6654 hist [(1, 581), (2, 1273), (3, 2532), (4, 2268)] best {'k': 4, 'cnt': 11, 'nb': 7, 'na': 5, 'm': 92, 'q': 25, 'nf': 1, 'reps': 14, 's': 3989.510989010989}
+t 247 it 8603 best {'k': 4, 'cnt': 16, 'nb': 7, 'na': 5, 'm': 110, 'q': 29, 'nf': 1, 'reps': 16, 's': 3991.7087912087914} word EFFFFFEFEEEEEF classes 12
+t 287 it 10880 best {'k': 4, 'cnt': 14, 'nb': 5, 'na': 7, 'm': 106, 'q': 27, 'nf': 1, 'reps': 16, 's': 3992.8076923076924} word EFFFFFFEEEEEEE classes 12
+t 288 it 10922 best {'k': 4, 'cnt': 12, 'nb': 5, 'na': 7, 'm': 106, 'q': 27, 'nf': 1, 'reps': 16, 's': 3993.9065934065934} word EFFFFFFEEEEEEE classes 12
+t 318 it 12730 best {'k': 5, 'cnt': 0, 'nb': 5, 'na': 6, 'm': 81, 'q': 25, 'nf': 0, 'reps': 14, 's': 5000.5} word EFFFFFFEEEEE classes 11
+t 414 restart it 15771 valid 15223 hist [(1, 1544), (2, 2121), (3, 4449), (4, 4135), (5, 2974)] best {'k': 5, 'cnt': 0, 'nb': 5, 'na': 6, 'm': 81, 'q': 25, 'nf': 0, 'reps': 14, 's': 5000.5}
+t 414 it 15778 best {'k': 5, 'cnt': 0, 'nb': 6, 'na': 6, 'm': 92, 'q': 27, 'nf': 0, 'reps': 15, 's': 5000.6} word EFFFFFFFEEEEE classes 12
+note: 3206 lines 'K5 FOUND' removed (false positives: P invalid, empty frontier; bug of untie, fixed 11:02)

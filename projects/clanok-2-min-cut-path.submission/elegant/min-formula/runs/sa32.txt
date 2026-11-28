@@ -1,0 +1,24 @@
+t 0 it 1 best {'score': 102, 'cost': 1, 'pf': 1, 'pe': 1, 'exact': True, 'tree': 'S(E3)', 'nb': 4, 'na': 14, 'm': 129, 'q': 35} word EEEEEEEEEEEEEEFFFF classes 18
+t 1 it 2018 best {'score': 205, 'cost': 2, 'pf': 2, 'pe': 3, 'exact': True, 'tree': '(dn(F4) | dn(F9))', 'nb': 5, 'na': 6, 'm': 73, 'q': 27} word EEEEFEFFEFF classes 5
+t 2 it 2701 best {'score': 206, 'cost': 2, 'pf': 2, 'pe': 4, 'exact': True, 'tree': '(S(E1) | dn(F4))', 'nb': 2, 'na': 4, 'm': 28, 'q': 15} word EEEFFE classes 6
+t 4 restart it 5752 hist [(1, 2726), (2, 2656)]
+t 11 restart it 8767 hist [(1, 5636), (2, 2656)]
+t 15 restart it 11793 hist [(1, 7076), (2, 3964)]
+t 26 restart it 14798 hist [(1, 9951), (2, 3964)]
+t 34 restart it 17816 hist [(1, 11481), (2, 5305)]
+t 37 restart it 20858 hist [(1, 14221), (2, 5439)]
+t 44 restart it 23870 hist [(1, 17078), (2, 5439)]
+t 53 restart it 26888 hist [(1, 18770), (2, 6514)]
+t 60 restart it 29901 hist [(1, 21635), (2, 6514)]
+t 71 it 31984 best {'score': 306, 'cost': 3, 'pf': 3, 'pe': 3, 'exact': True, 'tree': '(nup(E0) & (dn(F7) | FR(E3,E3)))', 'nb': 4, 'na': 5, 'm': 51, 'q': 21} word EFEEEEFFF classes 6
+t 71 it 32504 best {'score': 307, 'cost': 3, 'pf': 4, 'pe': 3, 'exact': True, 'tree': '(nup(E0) & (nup(E1) & nup(E2)))', 'nb': 4, 'na': 3, 'm': 34, 'q': 15} word EEEFFFF classes 7
+t 72 it 34235 best {'score': 308, 'cost': 3, 'pf': 3, 'pe': 5, 'exact': True, 'tree': '(dn(F8) | (S(E0) | S(E1)))', 'nb': 3, 'na': 7, 'm': 59, 'q': 21} word EEEEEEEFFF classes 9
+t 75 restart it 37263 hist [(1, 22371), (2, 9819), (3, 2898)]
+t 92 restart it 40274 hist [(1, 25024), (2, 10066), (3, 2898)]
+t 96 restart it 43288 hist [(1, 27875), (2, 10066), (3, 2898)]
+t 111 restart it 46294 hist [(1, 30822), (2, 10066), (3, 2898)]
+t 116 restart it 49308 hist [(1, 33737), (2, 10066), (3, 2898)]
+t 122 restart it 52317 hist [(1, 35734), (2, 10936), (3, 2898)]
+t 136 restart it 55330 hist [(1, 37505), (2, 11919), (3, 2898)]
+t 143 restart it 58332 hist [(1, 40433), (2, 11919), (3, 2898)]
+t 148 restart it 61372 hist [(1, 43283), (2, 11919), (3, 2898)]

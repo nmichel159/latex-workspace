@@ -1,0 +1,147 @@
+\section{NP-Completeness on Graphs of Diameter Three}
+\label{sec:dt-diameter-three}
+
+By \cref{prop:open-pairs}, $\cp(u, v) = c(u, v)$ if and only if some minimum $u$--$v$ cut contains a $u$--$v$ path.
+The problem \PathInMinCut{} has as input a connected graph $G$ and two distinct vertices $u$ and $v$, and it asks whether some minimum $u$--$v$ cut of $G$ contains a $u$--$v$ path.
+We prove that \PathInMinCut{} is NP-complete on graphs of diameter three, already for pairs at distance two (\cref{thm:dt-hardness}), and we draw the consequences for \MinCutPath{} (\cref{cor:dt-consequences}).
+
+\subsection{The Reduction from 3-SAT}
+\label{sec:dt-construction}
+
+The minimum sides of the graph $G_\varphi$ defined below correspond to the truth assignments of $\varphi$ (\cref{lem:dt-cuts}), and the cut of an assignment contains a $u$--$v$ path if and only if the assignment satisfies $\varphi$ (\cref{lem:dt-cut-graphs}).
+
+\begin{definition}[The graph $G_\varphi$]
+\label{def:dt-graph}
+Let $\varphi$ be a formula in conjunctive normal form with the clauses $C_1, \dots, C_m$, where $m \geq 1$, over the variables $x_1, \dots, x_p$.
+A clause is a nonempty list of literals that may contain repetitions, a literal is a variable or a negated variable, and every variable occurs in some clause.
+If every clause has three literals, then $\varphi$ is an instance of 3-SAT.
+A \emph{truth assignment} $\tau$ sets every variable to true or to false, and $\tau$ \emph{satisfies} $\varphi$ if every clause contains a literal that is true under $\tau$.
+Let $L$ be the total number of literals in the $m$ clauses, counted with repetitions, and let $c_0 = (m + 1) + 2L$ and $N = c_0 + 2$.
+
+The vertex set of $G_\varphi$ consists of two disjoint cliques $K^u$ and $K^v$ with $N > m + 3$ vertices each and of the \emph{occurrence vertices} $o_{k,j}$, one for the $j$-th literal of $C_k$, for all $k$ and $j$.
+The clique $K^u$ contains distinct vertices $u = u_0, u_1, \dots, u_m$ and two \emph{anchors} $w_1, w_2$, and the clique $K^v$ contains distinct vertices $v_0, v_1, \dots, v_m = v$ and two anchors $z_1, z_2$.
+The \emph{rungs} $u_k v_k$, for $0 \leq k \leq m$, are the only edges between $K^u$ and $K^v$.
+If the $j$-th literal of $C_k$ is a variable, then $o_{k,j}$ is a \emph{positive} occurrence vertex, adjacent to $v_{k-1}$, $v_k$, $w_1$ and $w_2$.
+If this literal is a negated variable, then $o_{k,j}$ is a \emph{negative} occurrence vertex, adjacent to $u_{k-1}$, $u_k$, $z_1$ and $z_2$.
+For every variable $x_i$, let $O_i$ be the set of the occurrence vertices of the literals $x_i$ and $\neg x_i$.
+The vertices of $O_i$ are joined, in an arbitrary order, into a path by $|O_i| - 1$ \emph{synchronization edges}.
+The graph $G_\varphi$ has no further edges.
+For a truth assignment $\tau$, let $A_\tau$ be the union of $K^u$ and of all sets $O_i$ such that $\tau$ sets $x_i$ to true.
+\end{definition}
+
+\Cref{fig:dt-construction} shows $G_\varphi$ for $\varphi = (x_1 \vee \neg x_2) \wedge x_2$.
+
+\begin{figure}[tb]
+    \centering
+    \includegraphics{hardness-construction.pdf}
+    \caption{The graph $G_\varphi$ for $\varphi = (x_1 \vee \neg x_2) \wedge x_2$ without the clique edges and with a $u$--$v$ path in $\delta(A_\tau)$ for $\tau(x_1) = \tau(x_2) = \text{true}$ in red}
+    \label{fig:dt-construction}
+\end{figure}
+
+Every occurrence vertex has exactly two neighbors in $K^u$ and two neighbors in $K^v$.
+Hence $G_\varphi$ is connected, and it has $2N + L$ vertices, so it is computed in time polynomial in the length of $\varphi$.
+
+\subsection{Minimum Cuts}
+\label{sec:dt-correctness}
+
+\begin{lemma}[Minimum cuts]
+\label{lem:dt-cuts}
+Let $G$ be the graph $G_\varphi$ of a formula $\varphi$.
+Then $c(u, v) = c_0$, and the minimum sides are the sets $A_\tau$, which are distinct for distinct truth assignments $\tau$.
+The cut $\delta(A_\tau)$ consists of the rungs and, for every occurrence vertex $o$, of the two edges from $o$ to $K^v$ if $o \in A_\tau$ and from $o$ to $K^u$ otherwise.
+\end{lemma}
+
+\begin{proof}
+Let $A$ be a set with $K^u \subseteq A \subseteq V \setminus K^v$, and let $k(A)$ be the number of synchronization edges in $\delta(A)$.
+No clique edge belongs to $\delta(A)$, every rung does, and every occurrence vertex $o$ contributes its two edges to $K^v$ if $o \in A$ and its two edges to $K^u$ otherwise.
+Hence $|\delta(A)| = c_0 + k(A)$, and in particular $c(u, v) \leq |\delta(K^u)| = c_0$.
+Two vertices of a clique are joined by $N - 1 = c_0 + 1$ edge-disjoint paths inside the clique, so a set $A$ with $|\delta(A)| \leq c_0$ contains both of them or neither.
+Since a minimum side contains $u$ and not $v$, every minimum side $A$ satisfies $K^u \subseteq A \subseteq V \setminus K^v$.
+So $c(u, v) = c_0$, and the minimum sides are the sets $A$ with $K^u \subseteq A \subseteq V \setminus K^v$ and $k(A) = 0$.
+Since the synchronization edges join the vertices of each $O_i$ into a path, these are the sets that contain or avoid each $O_i$, that is, the sets $A_\tau$.
+Distinct assignments give distinct sets, because every $O_i$ is nonempty.
+\end{proof}
+
+\begin{lemma}[Paths in the cuts]
+\label{lem:dt-cut-graphs}
+Let $G$ be the graph $G_\varphi$ of a formula $\varphi$ and let $\tau$ be a truth assignment.
+Then $\delta(A_\tau)$ contains a $u$--$v$ path if and only if $\tau$ satisfies $\varphi$.
+\end{lemma}
+
+\begin{proof}
+Let $H_\tau$ be the graph $(V, \delta(A_\tau))$, and call an occurrence vertex \emph{true} if its literal is true under $\tau$.
+An occurrence vertex of $x_i$ lies in $A_\tau$ if and only if $\tau$ sets $x_i$ to true.
+Hence, by \cref{lem:dt-cuts}, the edges of $H_\tau$ are the rungs, two edges from every true occurrence vertex of a clause $C_k$ to $v_{k-1}, v_k$ if it is positive and to $u_{k-1}, u_k$ if it is negative, and two edges from every other occurrence vertex to anchors.
+Let $T_k = \{u_k, v_k\}$ for $0 \leq k \leq m$.
+In $H_\tau$, the two vertices of $T_k$ are adjacent to each other and to true occurrence vertices of $C_k$ and $C_{k+1}$ only, and a true occurrence vertex of $C_k$ is adjacent to a vertex of $T_{k-1}$ and to a vertex of $T_k$ only.
+
+If $\tau$ satisfies $\varphi$, then every clause $C_k$ has a true occurrence vertex, which joins $T_{k-1}$ to $T_k$ in $H_\tau$, so $u \in T_0$ and $v \in T_m$ are connected in $H_\tau$.
+Otherwise, let $C_k$ have no true occurrence vertex, and let $W$ be the union of $T_0, \dots, T_{k-1}$ and of the true occurrence vertices of $C_1, \dots, C_{k-1}$.
+Since $C_k$ has no true occurrence vertex, no edge of $H_\tau$ leaves $W$, and $W$ contains $u$ and not $v$, because $k \leq m$.
+\end{proof}
+
+\subsection{Hardness Results}
+\label{sec:dt-results}
+
+\begin{theorem}
+\label{thm:dt-hardness}
+\PathInMinCut{} is NP-complete.
+It remains NP-complete for pairs $u, v$ with $d(u, v) = 2$ in graphs of diameter three.
+\end{theorem}
+
+\begin{proof}
+A certificate for an instance $(G, u, v)$ is a set $S \subseteq E$.
+A maximum flow gives $c(u, v)$ in polynomial time, and graph searches check that $|S| = c(u, v)$, that $G \setminus S$ contains no $u$--$v$ path and that $S$ contains a $u$--$v$ path.
+So the problem is in NP.
+
+For hardness, we reduce 3-SAT, which is NP-complete~\cite{Cook1971Complexity,Karp1972Reducibility}, to \PathInMinCut{}.
+For an instance $\varphi$ of 3-SAT, the triple $(G_\varphi, u, v)$ is computed in polynomial time, and by \cref{lem:dt-cuts,lem:dt-cut-graphs}, some minimum $u$--$v$ cut of $G_\varphi$ contains a $u$--$v$ path if and only if $\varphi$ is satisfiable.
+
+It remains to determine the distances in $G_\varphi$.
+The vertices $u = u_0$ and $v = v_m$ are not adjacent, because the only rung at $u_0$ ends at $v_0$ and $m \geq 1$, and $u, u_m, v$ is a path, so $d(u, v) = 2$.
+Every vertex outside $K^v$ lies in $K^u$ or has a neighbor in $K^u$, so any two such vertices are joined by a path with at most three edges, and the same holds with $K^u$ and $K^v$ exchanged.
+For $x \in K^u$ and $y \in K^v$, the walk $x, u_m, v_m, y$ has at most three edges.
+Hence the diameter of $G_\varphi$ is at most three.
+The neighbors of the anchor $w_1$ lie in $K^u$ or are positive occurrence vertices, and those of the anchor $z_1$ lie in $K^v$ or are negative occurrence vertices.
+So $w_1$ and $z_1$ are not adjacent and have no common neighbor, $d(w_1, z_1) = 3$, and the diameter of $G_\varphi$ is exactly three.
+\end{proof}
+
+\begin{corollary}
+\label{cor:dt-consequences}
+(a) Deciding whether $\cp(u, v) = c(u, v)$ is NP-complete, also for pairs with $d(u, v) = 2$ in graphs of diameter three.
+
+(b) The decision version of \MinCutPath{}, which asks for a connected graph $G$, two distinct vertices $u, v$ and an integer $b$ whether $\cp(u, v) \leq b$, is NP-complete on graphs of diameter three, already for pairs with $d(u, v) = 2$ and the threshold $b = c(u, v)$.
+Computing $\cp(u, v)$ is NP-hard for pairs with $d(u, v) = 2$.
+
+(c) Deciding whether $\cp(u, v) = c(u, v) + d(u, v) - 1$ is coNP-complete, also for pairs with $d(u, v) = 2$ in graphs of diameter three.
+\end{corollary}
+
+\begin{proof}
+(a) By \cref{prop:open-pairs}, the question whether $\cp(u, v) = c(u, v)$ is \PathInMinCut{}, so (a) is \cref{thm:dt-hardness}.
+
+(b) By \cref{lem:basic-bounds}, $\cp(u, v) \geq c(u, v)$, so $\cp(u, v) \leq c(u, v)$ if and only if $\cp(u, v) = c(u, v)$.
+Since $c(u, v)$ is computed by a maximum flow, (a) reduces to the decision version with $b = c(u, v)$ and to the computation of $\cp(u, v)$, which are therefore NP-hard under the stated restrictions.
+The decision version is in NP, because a cut-path with at most $b$ edges is a certificate, and two graph searches check that it contains a $u$--$v$ path and that its removal leaves no $u$--$v$ path.
+
+(c) By \cref{lem:basic-bounds}, $\cp(u, v) \leq c(u, v) + d(u, v) - 1$, so the equality fails if and only if some cut-path has at most $c(u, v) + d(u, v) - 2$ edges.
+Such a cut-path is a certificate as in (b), so the problem is in coNP.
+If $d(u, v) = 2$, then $\cp(u, v) \in \{c(u, v), c(u, v) + 1\}$ by \cref{prop:easy-pairs}(iv), so the equality holds if and only if $\cp(u, v) \neq c(u, v)$, and (a) gives coNP-hardness.
+\end{proof}
+
+\begin{remark}
+\label{rem:dt-not-in-dc}
+The graph $G_\varphi$ does not belong to $\DC$.
+The anchors $w_1$ and $z_1$ are at distance three, and $c(w_1, z_1) = c_0 \geq 4$, because the proof of \cref{lem:dt-cuts} applies to $w_1$ and $z_1$ in place of $u$ and $v$.
+\end{remark}
+
+\begin{remark}
+\label{rem:dt-bounded-cut-value}
+The cut-value $c(u, v) = c_0$ of the instances in \cref{thm:dt-hardness} grows with $\varphi$.
+For every constant $k$, whether $\cp(u, v) = c(u, v)$ is decided in polynomial time for pairs with $c(u, v) \leq k$, because $\cp(u, v) \leq c(u, v)$ is the decision version of \MinCutPath{} with the threshold $b = c(u, v)$, which is fixed-parameter tractable in $b$~\cite[Theorem~8.4]{Michel2026MinCutPath}.
+\end{remark}
+
+\begin{remark}
+\label{rem:dt-shifted-class}
+All distances in a graph of diameter three are at most three.
+Hence \cref{thm:dt-hardness,cor:dt-consequences} hold in the class of the connected graphs in which every pair satisfies $d(x, y) \leq 3$ or $c(x, y) \leq 2$, which is obtained from $\DC$ by raising the bound on the distance from two to three.
+\end{remark}

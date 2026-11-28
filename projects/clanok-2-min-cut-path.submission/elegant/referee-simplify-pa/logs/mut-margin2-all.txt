@@ -1,0 +1,17 @@
+base all seed 302 mut ['margin2'] time 151.2
+(star) quadruples 7249624
+C0 class with positions on both sides of t* 815
+C_1 max 18
+N1 tested 32884
+base instances 25
+case 1 356
+case 2 358
+exit C0 empty 86
+exit R0 empty 80
+exit Shape A 447
+exit Shape B 664
+exit few classes 101
+max elements E 18
+max elements F 17
+walks 880
+FAILURES 0

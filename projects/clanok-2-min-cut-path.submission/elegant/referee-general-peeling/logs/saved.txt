@@ -1,0 +1,21 @@
+saved inspect-6 instances
+== shortest walks
+SENS fact22 without upper end 19740
+SENS lemA without single violated 80
+SENS lemB without single violated 550
+fact21 triples 560
+fact21 triples with uncovered 280
+fact22 classes checked 6580
+frames analysed 80
+lemA regular single checked 670
+lemB frames (r*-l*>=8) 80
+max K 0
+max |X| 12
+max |X| - w 0
+pairs checked (iii) 960
+saved: P2 True 4
+saved: shortest True 4
+thmD branch (iii) column 80
+thresholds finite, l*<=r* 80
+== FAILURES (shortest): 0
+== non-shortest valid walks (sensitivity)

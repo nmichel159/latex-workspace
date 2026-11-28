@@ -1,0 +1,17 @@
+base all seed 303 mut ['stagefour'] time 150.6
+(star) quadruples 1428704
+C0 class with positions on both sides of t* 641
+C_1 max 19
+N1 tested 33096
+base instances 24
+case 1 306
+case 2 306
+exit C0 empty 116
+exit R0 empty 116
+exit Shape A 366
+exit Shape B 584
+exit few classes 100
+max elements E 21
+max elements F 20
+walks 844
+FAILURES 0

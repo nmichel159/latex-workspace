@@ -1,0 +1,21 @@
+seed 1 secs 60 n 7..9
+designs 11919
+lemma6_quads 48212
+not_shortest 7090
+peel:ok 4829
+peel:steps_1 1505
+peel:steps_2 1432
+peel:steps_3 1066
+peel:steps_4 631
+peel:steps_5 195
+shortest 4829
+shortest_min7 4829
+shortest_min9 411
+thm7:least_rest_0 124
+thm7:least_rest_1 594
+thm7:least_rest_2 1624
+thm7:least_rest_3 2343
+thm7:least_rest_4 143
+thm7:least_rest_5 1
+thm7:ok 4829
+failures 0

@@ -1,0 +1,14 @@
+base far2 seed 502 mut ['stagefour'] time 150.0
+C_1 max 0
+N1 tested 16502
+base instances 16
+case 1 301
+case 2 302
+exit C0 empty 48
+exit R0 empty 41
+exit Shape A 523
+exit few classes 80
+max elements E 18
+max elements F 16
+walks 692
+FAILURES 0

@@ -1,0 +1,1 @@
+saved 28 s instances 10 stats [('hyp_tf', 63), ('ineq_checked', 63), ('lo_through_A', 46), ('only_ii', 397), ('only_iii', 35363), ('only_iii_invalid', 35363), ('only_iv', 70), ('only_iv_invalid', 70), ('up_through_B', 38), ('walks', 10), ('walks_short', 10)]

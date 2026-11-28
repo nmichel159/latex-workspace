@@ -1,0 +1,1 @@
+target 7..10 40 s stats [('chainpairs', 13959), ('cover_ok_cols', 19), ('cover_ok_rows', 251), ('max_t', 1), ('maxk', 9), ('nonpure', 270), ('notshort', 2), ('short', 270), ('t0', 23), ('t1', 247)]

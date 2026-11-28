@@ -1,0 +1,1 @@
+71 s stats [('cols/t0/size8', 12), ('cols/t1/size6', 12), ('cols/t1/size7', 9), ('cols/t1/size8', 1), ('cols/t1/size9', 2), ('notshort', 1), ('rows/t0/size8', 6), ('rows/t1/size10', 5), ('rows/t1/size5', 30), ('rows/t1/size6', 90), ('rows/t1/size7', 96), ('rows/t1/size8', 61), ('rows/t1/size9', 33)]

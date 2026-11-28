@@ -1,0 +1,6 @@
+start {'k': 4, 'cnt': 9, 'nb': 4, 'na': 4, 'm': 42, 'q': 19, 's': 2504}
+t 0 it 4 best {'k': 3, 'cnt': 2, 'nb': 4, 'na': 4, 'm': 42, 'q': 19, 's': 3704} word FFFFEEEE classes 8
+t 0 it 5 best {'k': 3, 'cnt': 1, 'nb': 4, 'na': 4, 'm': 42, 'q': 19, 's': 3804} word FFFFEEEE classes 8
+t 39 it 979 best {'k': 3, 'cnt': 1, 'nb': 6, 'na': 5, 'm': 69, 'q': 23, 's': 3805} word FFFFFEFEEEE classes 11
+t 68 it 1244 best {'k': 3, 'cnt': 1, 'nb': 6, 'na': 6, 'm': 78, 'q': 23, 's': 3806} word FFFFFEEEEEEF classes 12
+t 83 it 1312 best {'k': 4, 'cnt': 9, 'nb': 6, 'na': 6, 'm': 79, 'q': 23, 's': 4006} word FFFFFEEEEEEF classes 12

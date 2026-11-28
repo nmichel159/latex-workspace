@@ -1,0 +1,1 @@
+match 9..12 360 s stats [('chainpairs', 529), ('cover_ok_cols', 270), ('cover_ok_rows', 444), ('max_t', 2), ('maxk', 10), ('nonpure', 714), ('norepair', 24), ('notshort', 10), ('short', 714), ('t0', 610), ('t1', 103), ('t2', 1)]

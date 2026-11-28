@@ -1,0 +1,16 @@
+base all seed 702 mut ['near'] time 100.9
+(star) quadruples 42944
+C0 class with positions on both sides of t* 39
+C_1 max 6
+N1 tested 26634
+base instances 20
+case 1 4
+case 2 4
+exit C0 empty 347
+exit R0 empty 341
+exit Shape A 4
+exit Shape B 16
+max elements E 21
+max elements F 16
+walks 696
+FAILURES 0

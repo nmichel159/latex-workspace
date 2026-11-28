@@ -1,0 +1,38 @@
+% Proposed lemma: any number of detours at once.
+% Place after the proof of lem:pa-two (or replace lem:pa-one(a), (b) and lem:pa-two by it and the two remarks below).
+
+\begin{lemma}[Several detours]
+\label{lem:pa-detours}
+Let $H \subseteq B_P$ and $A \subseteq A_P$ be such that $h \not\leq a$ for all $h \in H$ and $a \in A$.
+Let $[p_1, p_1'], \dots, [p_k, p_k']$ be intervals of positions with pairwise disjoint interiors.
+Suppose that for each $i$, the elements at $p_i$ and $p_i'$ lie in $A_P \cap \MB(h_i)$ for some $h_i \in H$, or they lie in $B_P \cap \MA(a_i)$ for some $a_i \in A$.
+If every position in $\Pos[h]$ for $h \in H$ and in $\Pos[a]$ for $a \in A$ lies in some interval $(p_i, p_i')$, then $\sum_{i=1}^{k} (p_i' - p_i - 4) \leq 0$.
+\end{lemma}
+
+\begin{proof}
+We call an interval of the first kind \emph{lower} and an interval of the second kind \emph{upper}.
+For a lower interval, let $z_i$ and $z_i'$ be common lower neighbors of $h_i$ with the elements at $p_i$ and at $p_i'$, and replace $x_{p_i}, \dots, x_{p_i'}$ by $x_{p_i}, z_i, h_i, z_i', x_{p_i'}$, in which $z_i$ and $z_i'$ are low and $h_i$ is high.
+For an upper interval, let $w_i$ and $w_i'$ be common upper neighbors of $a_i$ with the elements at $p_i$ and at $p_i'$, and replace $x_{p_i}, \dots, x_{p_i'}$ by $x_{p_i}, w_i, a_i, w_i', x_{p_i'}$, in which $w_i$ and $w_i'$ are high and $a_i$ is low.
+The other elements, which we call kept, keep their labels, so the labels alternate.
+The resulting walk has length $q - \sum_{i=1}^{k} (p_i' - p_i - 4)$, and no kept element has its position in $\Pos[h]$ for $h \in H$ or in $\Pos[a]$ for $a \in A$.
+
+We show that the walk is valid.
+Let $e$ be a kept high and $f$ a kept low, let $h, h' \in H$ and $a, a' \in A$ be used by the walk, let $z$ be a new low with $z < h'$ and $z < y$ for a kept $y \in A_P$, and let $w$ be a new high with $a < w$ and $y' < w$ for a kept $y' \in B_P$.
+(1) We have $e \not\leq f$, as $P$ is valid.
+(2) If $e \leq a'$ or $h \leq f$, then the position of $e$ or of $f$ lies in $\Pos[a']$ or in $\Pos[h]$ by \cref{lem:pa-basic}(b), so it is not kept.
+(3) If $e \leq z$, then $e < y$, against $y \in A_P$.
+(4) If $w \leq f$, then $y' < f$, against $y' \in B_P$.
+(5) We have $h \not\leq a'$ by hypothesis.
+(6) If $h \leq z$, then $h < h'$, against $h \in B_P$.
+(7) If $w \leq a'$, then $a < a'$, against $a' \in A_P$.
+(8) If $w \leq z$, then $y' < w \leq z < h'$, so the low $h'$ is strictly above $y' \in B_P$, which is impossible.
+
+As $P$ is shortest, the length of the walk is at least $q$, which is the claim.
+\end{proof}
+
+% Remarks for the text:
+% lem:pa-one(a) is the case of one lower interval with H = {x} (where x need not lie in B_P, see its proof),
+% and lem:pa-two is the case of one lower and one upper interval.
+% Use against tied columns: if t is a row and every position of the class of a column c with t not<= c lies strictly
+% between two elements of C'(t) outside an upper interval of c around Pos[t] of length more than four, the lemma gives a
+% contradiction; so such a class has a position at or beyond an end of these elements.

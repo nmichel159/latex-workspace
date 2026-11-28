@@ -1,0 +1,14 @@
+base allstrict seed 601 mut ['none'] time 75.6
+C_1 max 0
+N1 tested 9754
+base instances 9
+case 1 192
+case 2 192
+exit C0 empty 12
+exit R0 empty 12
+exit Shape A 375
+exit few classes 9
+max elements E 17
+max elements F 18
+walks 408
+FAILURES 0

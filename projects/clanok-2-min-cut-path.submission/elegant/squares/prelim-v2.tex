@@ -1,0 +1,23 @@
+A \emph{minimum side} is a set $A \subseteq V$ with $u \in A$, $v \notin A$ and $|\delta(A)| = c(u, v)$.
+By \cref{lem:minimum-cuts}, the minimum $u$--$v$ cuts are exactly the sets $\delta(A)$ for the minimum sides $A$, and distinct minimum sides give distinct cuts.
+
+\begin{lemma}[Minimum sides]
+\label{lem:zz-sides}
+(a) If $A$ and $B$ are minimum sides, then $A \cap B$ and $A \cup B$ are minimum sides, and no edge of $G$ joins $A \setminus B$ and $B \setminus A$.
+(b) Let $A$ be a minimum side, let $Y \subseteq V \setminus \{u, v\}$ with $|\delta(Y)| \leq 2$, and let $k$ be the number of edges of $\delta(A)$ with an end in $Y$.
+Then $k \leq 1$.
+If $k = 1$, then $A \setminus Y$ and $A \cup Y$ are minimum sides.
+\end{lemma}
+
+\begin{proof}
+Let $c = c(u, v)$.
+(a) The sets $A \cap B$ and $A \cup B$ contain $u$ and not $v$, so each of their boundaries has at least $c$ edges.
+By \cref{lem:uncrossing}, the two boundaries have $2c - 2m(A, B)$ edges together, which forces $m(A, B) = 0$ and two minimum sides.
+
+(b) An edge with no end in $Y$ lies in $\delta(A \setminus Y)$ if and only if it lies in $\delta(A)$, and the same holds for $\delta(A \cup Y)$.
+An edge with both ends in $Y$ lies in neither set.
+An edge of $\delta(Y)$ whose end outside $Y$ is $y$ lies in $\delta(A \setminus Y)$ if $y \in A$ and in $\delta(A \cup Y)$ if $y \notin A$.
+Hence $|\delta(A \setminus Y)| + |\delta(A \cup Y)| = 2(c - k) + |\delta(Y)| \leq 2c - 2k + 2$.
+The sets $A \setminus Y$ and $A \cup Y$ contain $u$ and not $v$, so the left-hand side is at least $2c$.
+This gives $k \leq 1$, and for $k = 1$ it forces $|\delta(A \setminus Y)| = |\delta(A \cup Y)| = c$.
+\end{proof}

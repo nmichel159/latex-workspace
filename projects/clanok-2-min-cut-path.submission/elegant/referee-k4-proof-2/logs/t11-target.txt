@@ -1,0 +1,1 @@
+target 9..12 302 s stats [('chainpairs', 15006), ('cover_ok_cols', 13), ('cover_ok_rows', 109), ('max_t', 1), ('maxk', 9), ('nonpure', 122), ('short', 122), ('t1', 122)]

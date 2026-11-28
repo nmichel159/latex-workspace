@@ -1,0 +1,22 @@
+base margin2 seed 501 mut ['margin2'] time 150.4
+N1 tested 89298
+base instances 256
+exit C0 empty 7161
+exit R0 empty 1024
+exit |A_P|<=3 1050
+exit |B_P|<=3 774
+max elements E 10
+max elements F 11
+other shortest walks 11
+walks 10920
+FAILURES 911
+   ('base', 'id', 'N2(i): class of C_0 inside [s*, t*]')
+   ('base', 'op', 'N2(i): class of C_0 inside [s*, t*]')
+   ('dmove', 'id', 'N2(i): class of C_0 inside [s*, t*]')
+   ('dmove', 'oprev', 'N2(i): class of C_0 inside [s*, t*]')
+   ('base', 'id', 'N2(i): class of C_0 inside [s*, t*]')
+   ('base', 'rev', 'N2(i): class of C_0 inside [s*, t*]')
+   ('base', 'id', 'N2(i): class of C_0 inside [s*, t*]')
+   ('base', 'rev', 'N2(i): class of C_0 inside [s*, t*]')
+   ('base', 'rev', 'N2(i): class of C_0 inside [s*, t*]')
+   ('base', 'op', 'N2(i): class of C_0 inside [s*, t*]')

@@ -1,0 +1,5 @@
+m 2121 spoilers 56 validate True p2 True
+P shortest True
+other elements with no cell from single atoms: 2049
+k 1 separating sets over core+spoilers: 0 [] t 0
+k 2 separating sets over core+spoilers: 96 ['zF0_F1 zF2_F3', 'zF0_F1 zF2_F4', 'zF0_F1 zF3_F2', 'zF0_F1 zF3_F4', 'zF0_F1 zF4_F2', 'zF0_F1 zF4_F3', 'zF0_F2 zF1_F3', 'zF0_F2 zF1_F4', 'zF0_F2 zF3_F1', 'zF0_F2 zF3_F4', 'zF0_F2 zF4_F1', 'zF0_F2 zF4_F3', 'zF0_F3 zF1_F2', 'zF0_F3 zF1_F4', 'zF0_F3 zF2_F1'] t 0

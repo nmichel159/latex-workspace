@@ -1,0 +1,40 @@
+done, time 0.2
+m=3 L3.1b A_P no far pair, |A_P| = 1 16
+m=3 L3.1b B_P no far pair, |B_P| = 1 16
+m=3 P tie-free (A_P, B_P) 16
+m=3 instances with P2 16
+m=3 preorders (up to iso) 3
+m=3 walks checked 16
+m=3 yes-instances 8
+m=4 L3.1b A_P no far pair, |A_P| = 1 218
+m=4 L3.1b A_P no far pair, |A_P| = 2 6
+m=4 L3.1b B_P no far pair, |B_P| = 1 218
+m=4 L3.1b B_P no far pair, |B_P| = 2 6
+m=4 L3.3 C'(b) one-sided, nonempty 6
+m=4 L3.3 C(a) one-sided, nonempty 6
+m=4 P tie-free (A_P, B_P) 214
+m=4 P with ties in A_P or B_P 10
+m=4 instances with P2 206
+m=4 preorders (up to iso) 8
+m=4 walks checked 224
+m=4 yes-instances 112
+m=5 L3.1b A_P no far pair, |A_P| = 1 6704
+m=5 L3.1b A_P no far pair, |A_P| = 2 372
+m=5 L3.1b B_P no far pair, |B_P| = 1 6704
+m=5 L3.1b B_P no far pair, |B_P| = 2 372
+m=5 L3.3 C'(b) one-sided, nonempty 682
+m=5 L3.3 C'(b) two-sided (hypothesis holds) 18
+m=5 L3.3 C'(b) two-sided span = 2 18
+m=5 L3.3 C'(b) two-sided |C| = 2 18
+m=5 L3.3 C'(b) two-sided, element tie-free but P has ties 18
+m=5 L3.3 C(a) one-sided, nonempty 682
+m=5 L3.3 C(a) two-sided (hypothesis holds) 18
+m=5 L3.3 C(a) two-sided span = 2 18
+m=5 L3.3 C(a) two-sided |C| = 2 18
+m=5 L3.3 C(a) two-sided, element tie-free but P has ties 18
+m=5 P tie-free (A_P, B_P) 6396
+m=5 P with ties in A_P or B_P 680
+m=5 instances with P2 5404
+m=5 preorders (up to iso) 22
+m=5 walks checked 7076
+m=5 yes-instances 3403

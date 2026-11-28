@@ -1,0 +1,18 @@
+base far2 seed 701 mut ['near'] time 100.7
+C_1 max 0
+N1 tested 10188
+base instances 10
+case 1 8
+case 2 8
+exit C0 empty 386
+exit R0 empty 22
+exit Shape A 4
+exit few classes 12
+max elements E 17
+max elements F 16
+walks 428
+FAILURES 4
+   ('imove', 'id', 'FR_l / FR_r meets U_P')
+   ('imove', 'rev', 'FR_l / FR_r meets U_P')
+   ('imove', 'op', 'ER_s / ER_t misses L_P')
+   ('imove', 'oprev', 'ER_s / ER_t misses L_P')

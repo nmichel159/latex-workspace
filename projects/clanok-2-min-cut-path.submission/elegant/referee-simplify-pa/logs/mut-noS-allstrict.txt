@@ -1,0 +1,24 @@
+base allstrict seed 301 mut ['noS'] time 151.0
+C_1 max 0
+N1 tested 15232
+base instances 15
+case 1 307
+case 2 307
+exit C0 empty 20
+exit R0 empty 18
+exit Shape A 112
+exit few classes 82
+max elements E 19
+max elements F 16
+walks 652
+FAILURES 420
+   ('base', 'id', 'eq:pa-not-below fails')
+   ('base', 'rev', 'eq:pa-not-below fails')
+   ('dmove', 'id', 'eq:pa-not-below fails')
+   ('dmove', 'rev', 'eq:pa-not-below fails')
+   ('dmove', 'id', 'eq:pa-not-below fails')
+   ('dmove', 'rev', 'eq:pa-not-below fails')
+   ('dmove', 'id', 'eq:pa-not-below fails')
+   ('dmove', 'rev', 'eq:pa-not-below fails')
+   ('dmove', 'op', 'eq:pa-not-below fails')
+   ('dmove', 'oprev', 'eq:pa-not-below fails')

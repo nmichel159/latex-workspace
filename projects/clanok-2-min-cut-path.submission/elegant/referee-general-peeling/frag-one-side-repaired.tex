@@ -1,0 +1,86 @@
+% Fragment: a formula over at most 12 + k elements, k the number of tie classes of minimal highs with two or more elements.
+% Place after the proof of thm:pa-formulas, before the subsection on the algorithm.
+\subsection{Walks with Few Tied Minimal Highs}
+\label{sec:pa-one-side}
+
+In this subsection, $P$ is a shortest valid walk.
+If $|A_P| \geq 4$, then for $a \in A_P$, let $\ell(a)$ and $r(a)$ be the least and the greatest position of an element of $C(a)$, with $\ell(a) = +\infty$ and $r(a) = -\infty$ if $C(a) = \emptyset$.
+Order $A_P$ by non-increasing $\ell$, breaking ties arbitrarily, let $\ell^*$ be the value of $\ell$ at the fourth element, and let $\FR_\ell = \FR(a^\ell_1, a^\ell_2)$, where $a^\ell_1$ and $a^\ell_2$ are the first and the last by position among the first four elements.
+Order $A_P$ by non-decreasing $r$, and define $r^*$ and $\FR_r$ in the same way.
+As in Stage~0 of the proof of \cref{thm:pa-formulas}, $\FR_\ell$ and $\FR_r$ miss $U_P$, $\FR_\ell$ contains every $b \in B_P$ with $\pos(b) < \ell^*$, and $\FR_r$ contains every $b \in B_P$ with $\pos(b) > r^*$.
+We call $c \in A_P$ \emph{regular} if $\ell(c) \leq \ell^*$ and $r(c) \geq r^*$; all elements of $A_P$ but the first three in each order are regular.
+We call $c \in A_P$ \emph{single} if no other element of $A_P$ is tied with $c$.
+For $x \in Q$, the set $T(x) = Q \setminus (\upp x \setminus [x])$ is a down-set.
+
+\begin{lemma}[Middle rows]
+\label{lem:pa-middle}
+Suppose that $|A_P| \geq 4$ and that $\ell^*$ and $r^*$ are positions with $r^* - \ell^* \geq 8$.
+Let $t \in B_P$ with $\Pos[t] \subseteq (\ell^*, r^*)$, and let $c_1, c_2, c_3 \in C'(t)$ be regular and single with $\pos(c_1) < \pos(c_2) < \pos(c_3)$.
+Then $t < c_2$.
+\end{lemma}
+
+\begin{proof}
+We first show that every regular single $c$ satisfies $\pos(c) < \ell(c)$ or $\pos(c) > r(c)$.
+The elements at the positions $\ell(c)$ and $r(c)$ lie in $B_P \cap \MA(c)$, and $r(c) - \ell(c) \geq r^* - \ell^* > 4$.
+By \cref{lem:pa-basic}(b) and since $c$ is single, $c$ is the only high $\leq c$.
+So \cref{lem:pa-one}(b), applied to $y = c$, excludes $\pos(c) \in (\ell(c), r(c))$, and $\pos(c)$ differs from $\ell(c)$ and $r(c)$ by parity.
+We call $c$ \emph{left} in the first case and \emph{right} in the second.
+A left $c$ has $\pos(c) < \ell^*$, and a right $c$ has $\pos(c) > r^*$.
+
+Suppose that $t \not< c_2$.
+Then $t \not\leq c_2$, as a low is not tied with a high.
+The reversal of $P$ exchanges $\ell$ and $r$ and exchanges left and right, so we may assume that $c_2$ is left.
+Put $\ell = \ell(c_2)$ and $r = r(c_2)$, so that $r - \ell \geq 8$ and $\Pos[t] \subseteq (\ell, r)$.
+\emph{Case $c_3$ right.}
+Then $\pos(c_1) < \pos(c_2) < \ell^*$ and $\pos(c_3) > r^*$, so $\Pos[t] \subseteq (\pos(c_1), \pos(c_3))$.
+By \cref{lem:pa-basic}(b), every low $\geq t$ has its position in $\Pos[t]$, and \cref{lem:pa-one}(a) with $x = t$ gives $\pos(c_3) - \pos(c_1) \leq 4$, against $\pos(c_3) - \pos(c_1) > r^* - \ell^*$.
+\emph{Case $c_3$ left and $\pos(c_3) < \ell$.}
+We apply \cref{lem:pa-two} to $a = c_2$, $h = t$ and the positions $\pos(c_1) < \pos(c_3) < \ell < r$.
+The elements at the first two positions lie in $A_P \cap \MB(t)$, those at the last two lie in $B_P \cap \MA(c_2)$, and $\Pos[c_2] \cup \Pos[t] \subseteq (\pos(c_1), \pos(c_3)) \cup (\ell, r)$, since $\Pos[c_2] = \{\pos(c_2)\}$.
+So $(\pos(c_3) - \pos(c_1)) + (r - \ell) \leq 8$, against $\pos(c_3) > \pos(c_1)$ and $r - \ell \geq 8$.
+\emph{Case $c_3$ left and $\pos(c_3) > \ell$.}
+Then $\ell < \pos(c_3) < \ell^*$.
+We apply \cref{lem:pa-two} to $a = c_2$, $h = t$ and the positions $\pos(c_1) < \ell < \pos(c_3) < r$.
+The elements at the first and the third position lie in $A_P \cap \MB(t)$, those at the second and the fourth lie in $B_P \cap \MA(c_2)$, $\Pos[c_2] = \{\pos(c_2)\} \subseteq (\pos(c_1), \ell)$ and $\Pos[t] \subseteq (\pos(c_3), r)$.
+So $(\ell - \pos(c_1)) + (r - \pos(c_3)) \leq 8$, against $r - \pos(c_3) > r^* - \ell^* \geq 8$.
+\end{proof}
+
+\begin{proposition}[Few tied minimal highs]
+\label{prop:pa-one-side}
+Let $k$ be the number of classes of $A_P$ with at least two elements.
+Then $L_P \subseteq D \subseteq Q \setminus U_P$ holds for one of the following down-sets~$D$:
+$Q \setminus \upp X$ or $\dn X$ with $|X| \leq 3$;
+$\FR_\ell \cup \FR_r \cup \dn Y$ with $|Y| \leq 5$;
+$\bigl(\ER(t, t') \cap T(t) \cap T(t')\bigr) \setminus \upp X$ with $t, t' \in B_P$ and $|X| \leq 10 + k$.
+Each is built from at most $12 + k$ elements.
+\end{proposition}
+
+\begin{proof}
+By \cref{lem:pa-basic}(a), it suffices that $D$ contains $B_P$ and misses $A_P$.
+If $A_P$ or $B_P$ has at most three classes, then $Q \setminus \upp A_P$ or $\dn B_P$ is as required, with one element per class.
+Otherwise $|A_P| \geq 4$.
+If $\ell^* = +\infty$, then $C(a^\ell_1) = C(a^\ell_2) = \emptyset$ and $\FR_\ell$ contains $B_P$ by \cref{lem:pa-atoms}(a); the same holds for $\FR_r$ if $r^* = -\infty$.
+If $\ell^* > r^*$, then every $b \in B_P$ satisfies $\pos(b) < \ell^*$ or $\pos(b) > r^*$, so $\FR_\ell \cup \FR_r$ contains $B_P$.
+From now on, $\ell^* \leq r^*$ are positions.
+The down-set $\FR_\ell \cup \FR_r$ contains the class of every $b \in B_P$ with a position outside $[\ell^*, r^*]$.
+Let $M$ be the set of the $t \in B_P$ with $\Pos[t] \subseteq (\ell^*, r^*)$.
+
+If no two elements of $M$ have positions at distance at least six, these positions lie in an interval of length four, so $M$ meets at most three classes.
+At most two further classes of $B_P$ have all positions in $[\ell^*, r^*]$ and a position in $\{\ell^*, r^*\}$.
+Let $Y$ consist of one element of each of these at most five classes.
+Then $\FR_\ell \cup \FR_r \cup \dn Y$ contains $B_P$, and it misses $U_P$ because $\dn Y \subseteq L_P$.
+
+Otherwise, let $t, t' \in M$ have positions at distance at least six, so that $r^* - \ell^* \geq 8$.
+The set $\ER(t, t')$ contains $L_P$ and misses $A_P \setminus (C'(t) \cup C'(t'))$ by \cref{lem:pa-atoms}(b).
+For $s \in \{t, t'\}$, the set $T(s)$ misses every $a > s$, and it contains $L_P$, because $s < x \leq b$ with $b \in B_P$ is impossible for a maximal low $s$.
+So the down-set $D' = \ER(t, t') \cap T(t) \cap T(t')$ contains $L_P$, and every element of $A_P$ in $D'$ lies in $K(t) \cup K(t')$, where $K(s)$ is the set of the $a \in C'(s)$ with $s \not< a$.
+By \cref{lem:pa-middle}, $K(s)$ contains at most two regular single elements, since three would give $s < c_2$ for the middle one.
+A class of $A_P$ with one element inside $D'$ is one of these at most four elements or one of the at most six elements of $A_P$ that are not regular.
+At most $k$ classes of $A_P$ have two or more elements.
+Let $X$ consist of one element of each class of $A_P$ inside $D'$, so $|X| \leq 10 + k$.
+The set $Q \setminus \upp X$ contains $L_P$, because $\upp X \subseteq U_P$, and it misses every class of $A_P$ inside $D'$.
+So $D = D' \setminus \upp X$ contains $L_P$ and misses $A_P$.
+\end{proof}
+
+The reversed instance gives the dual statement, with $k$ the number of classes of $B_P$ with at least two elements.
+Its down-sets are $Q \setminus \upp X$ or $\dn X$ with $|X| \leq 3$, $(\ER_\sigma \cap \ER_\tau) \setminus \upp Y$ with $|Y| \leq 5$, and $\FR(a, a') \cup S(a) \cup S(a') \cup \dn X$ with $a, a' \in A_P$ and $|X| \leq 10 + k$, where $S(x) = \dn x \setminus [x]$ and $\ER_\sigma$, $\ER_\tau$ are defined in Stage~0 of the proof of \cref{thm:pa-formulas}.

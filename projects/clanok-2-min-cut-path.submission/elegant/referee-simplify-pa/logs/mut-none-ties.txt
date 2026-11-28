@@ -1,0 +1,16 @@
+base ties seed 602 mut ['none'] time 75.4
+(star) quadruples 118752
+C_1 max 15
+N1 tested 18872
+base instances 13
+case 1 162
+case 2 162
+exit C0 empty 78
+exit R0 empty 78
+exit Shape A 204
+exit Shape B 136
+exit few classes 86
+max elements E 21
+max elements F 21
+walks 480
+FAILURES 0

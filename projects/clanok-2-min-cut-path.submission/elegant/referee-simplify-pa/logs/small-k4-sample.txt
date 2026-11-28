@@ -1,0 +1,9 @@
+K 4 sample 1500 seed 2 preorders on the middle 355
+N1 tested 824116
+P2 instances 249392
+exit |A_P|<=3 821112
+instances 532500
+max elements E 2
+walks 821112
+yes-instances 180646
+FAILURES 0

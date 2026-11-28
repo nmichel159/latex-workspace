@@ -1,0 +1,9 @@
+start {'k': 3, 'cnt': 9, 'nb': 5, 'na': 5, 'm': 63, 'q': 23, 's': 3005}
+t 0 it 2 best {'k': 3, 'cnt': 8, 'nb': 5, 'na': 5, 'm': 62, 'q': 23, 's': 3105} word FFFFFEEEEE classes 10
+t 3 it 39 best {'k': 3, 'cnt': 4, 'nb': 5, 'na': 4, 'm': 54, 'q': 21, 's': 3504} word FFFFFEEEE classes 9
+t 3 it 41 best {'k': 3, 'cnt': 2, 'nb': 4, 'na': 4, 'm': 44, 'q': 19, 's': 3704} word FFFFEEEE classes 8
+t 18 it 1190 best {'k': 3, 'cnt': 1, 'nb': 4, 'na': 4, 'm': 43, 'q': 19, 's': 3804} word FFFFEEEE classes 8
+t 26 it 1535 best {'k': 3, 'cnt': 1, 'nb': 5, 'na': 5, 'm': 61, 'q': 23, 's': 3805} word FFFFFEEEEE classes 10
+t 58 restart it 3035 hist [(1, 18), (2, 722), (3, 1883), (4, 5)]
+t 83 restart it 4535 hist [(1, 83), (2, 1470), (3, 2257), (4, 5)]
+t 136 restart it 6035 hist [(1, 88), (2, 1801), (3, 3274), (4, 19)]

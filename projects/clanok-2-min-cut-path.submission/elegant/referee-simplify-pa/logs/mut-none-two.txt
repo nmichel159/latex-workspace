@@ -1,0 +1,7 @@
+base two seed 603 mut ['none'] time 75.4
+N1 tested 77730
+base instances 62
+exit C0 empty 2356
+max elements F 7
+walks 2356
+FAILURES 0

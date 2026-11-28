@@ -1,0 +1,1 @@
+181 s stats [('cols', 22), ('notshort', 4), ('ok', 183), ('rows', 161), ('ties1', 38), ('ties2', 36), ('ties3', 50), ('ties4', 59)]

@@ -1,0 +1,56 @@
+start {'score': 410, 'cost': 4, 'pf': 5, 'pe': 5, 'exact': True, 'tree': '(T(F1) & (nup(E6) & (EP(F3) | FR(E7,E7))))', 'nb': 5, 'na': 5, 'm': 63, 'q': 23, 's2': 4060}
+t 2 restart it 2000 hist [(1, 3), (2, 157), (3, 877), (4, 721)]
+t 4 restart it 4000 hist [(1, 7), (2, 290), (3, 1802), (4, 1432)]
+t 7 it 5471 best {'score': 409, 'cost': 4, 'pf': 4, 'pe': 5, 'exact': True, 'tree': '(S(E11) | (EP(F0) & (FR(E7,E7) | dn(F3))))', 'nb': 6, 'na': 6, 'm': 80, 'q': 27, 's2': 4069} word FFFFFFEEEEEE classes 11
+t 13 it 7350 best {'score': 410, 'cost': 4, 'pf': 5, 'pe': 5, 'exact': True, 'tree': '(nup(E9) & (FR(F3,F3) | (EP(F0) & nup(E8))))', 'nb': 7, 'na': 6, 'm': 94, 'q': 29, 's2': 4070} word FFFFFFFEEEEEE classes 12
+t 14 it 7789 best {'score': 408, 'cost': 4, 'pf': 4, 'pe': 4, 'exact': True, 'tree': '(S(E6) | (EP(E10) & (EP(F0) | dn(F1))))', 'nb': 7, 'na': 7, 'm': 108, 'q': 29, 's2': 4078} word FFFFFFEFEEEEEE classes 13
+t 27 restart it 9789 hist [(1, 15), (2, 682), (3, 4092), (4, 3445)]
+t 31 restart it 11789 hist [(1, 20), (2, 824), (3, 4975), (4, 4130)]
+t 36 restart it 13789 hist [(1, 22), (2, 970), (3, 5796), (4, 4818)]
+t 36 it 13841 best {'score': 409, 'cost': 4, 'pf': 4, 'pe': 5, 'exact': True, 'tree': '(S(E6) | (EP(E10) & (EP(E13) | dn(F1))))', 'nb': 7, 'na': 8, 'm': 123, 'q': 31, 's2': 4079} word FFFFFFEFEEEEEEE classes 14
+t 42 restart it 15841 hist [(1, 25), (2, 1106), (3, 6596), (4, 5553)]
+t 48 restart it 17841 hist [(1, 28), (2, 1238), (3, 7457), (4, 6237)]
+t 53 restart it 19841 hist [(1, 31), (2, 1396), (3, 8322), (4, 6889)]
+t 60 restart it 21841 hist [(1, 33), (2, 1501), (3, 9019), (4, 7652)]
+t 60 it 21878 best {'score': 410, 'cost': 4, 'pf': 5, 'pe': 5, 'exact': True, 'tree': '(EP(E14) | (S(E8) | (EP(F3) & FR(E10,E10))))', 'nb': 7, 'na': 8, 'm': 122, 'q': 31, 's2': 4080} word FFFFFFEFEEEEEEE classes 14
+t 66 restart it 23878 hist [(1, 42), (2, 1637), (3, 9797), (4, 8405)]
+t 73 restart it 25878 hist [(1, 43), (2, 1735), (3, 10612), (4, 9104)]
+t 77 restart it 27878 hist [(1, 46), (2, 1880), (3, 11392), (4, 9678)]
+t 85 restart it 29878 hist [(1, 47), (2, 1997), (3, 12145), (4, 10376)]
+t 95 restart it 31878 hist [(1, 47), (2, 2072), (3, 12833), (4, 11081)]
+t 99 restart it 33878 hist [(1, 48), (2, 2208), (3, 13695), (4, 11763)]
+t 103 restart it 35878 hist [(1, 52), (2, 2351), (3, 14538), (4, 12490)]
+t 108 restart it 37878 hist [(1, 52), (2, 2483), (3, 15362), (4, 13176)]
+t 114 restart it 39878 hist [(1, 54), (2, 2583), (3, 16152), (4, 13932)]
+t 116 it 41274 best {'score': 510, 'cost': 5, 'pf': 5, 'pe': 5, 'exact': True, 'tree': '(T(F3) & (T(F0) & (nup(E7) & (nup(E10) & T(F5)))))', 'nb': 6, 'na': 5, 'm': 71, 'q': 23, 's2': 5060} word FFFFFFEEEEE classes 11
+t 122 restart it 43274 hist [(1, 57), (2, 2691), (3, 16908), (4, 15226), (5, 457)]
+t 124 it 43738 best {'score': 511, 'cost': 5, 'pf': 6, 'pe': 5, 'exact': True, 'tree': '(nup(E7) & (nup(E8) & (nup(E9) & (nup(E10) & T(F5)))))', 'nb': 6, 'na': 5, 'm': 72, 'q': 23, 's2': 5061} word FFFFFFEEEEE classes 11
+t 130 restart it 45738 hist [(1, 58), (2, 2727), (3, 17144), (4, 16201), (5, 1032)]
+t 136 restart it 47738 hist [(1, 59), (2, 2758), (3, 17360), (4, 17023), (5, 1473)]
+t 137 it 48065 best {'score': 510, 'cost': 5, 'pf': 5, 'pe': 5, 'exact': True, 'tree': '(S(E8) | (EP(F0) & (FR(E7,E7) | (dn(F3) | dn(F4)))))', 'nb': 6, 'na': 6, 'm': 87, 'q': 27, 's2': 5070} word FFFFFFEEEEEE classes 12
+t 143 restart it 50065 hist [(1, 60), (2, 2798), (3, 17594), (4, 17935), (5, 2060)]
+t 149 restart it 52065 hist [(1, 60), (2, 2815), (3, 17795), (4, 18716), (5, 2487)]
+t 150 it 52334 best {'score': 511, 'cost': 5, 'pf': 5, 'pe': 6, 'exact': True, 'tree': '(S(E8) | (EP(E10) & (FR(F4,F4) | (EP(E8) & nup(E9)))))', 'nb': 6, 'na': 6, 'm': 88, 'q': 27, 's2': 5071} word FFFFFFEEEEEE classes 12
+t 156 restart it 54334 hist [(1, 60), (2, 2839), (3, 18030), (4, 19611), (5, 3033)]
+t 165 it 56024 best {'score': 512, 'cost': 5, 'pf': 6, 'pe': 6, 'exact': True, 'tree': '(dn(F0) | (dn(F1) | (EP(F0) & (nup(E7) & EP(E8)))))', 'nb': 6, 'na': 6, 'm': 84, 'q': 25, 's2': 5072} word FFFFFFEEEEEE classes 12
+t 174 restart it 58024 hist [(1, 60), (2, 2880), (3, 18340), (4, 20879), (5, 3975)]
+t 182 restart it 60024 hist [(1, 60), (2, 2893), (3, 18550), (4, 21693), (5, 4437)]
+t 189 restart it 62024 hist [(1, 61), (2, 2917), (3, 18738), (4, 22471), (5, 4892)]
+t 198 restart it 64024 hist [(1, 61), (2, 2939), (3, 18917), (4, 23146), (5, 5418)]
+t 204 restart it 66024 hist [(1, 61), (2, 2971), (3, 19119), (4, 23932), (5, 5870)]
+t 210 restart it 68024 hist [(1, 62), (2, 2997), (3, 19371), (4, 24824), (5, 6304)]
+t 216 restart it 70024 hist [(1, 63), (2, 3026), (3, 19577), (4, 25650), (5, 6743)]
+t 223 restart it 72024 hist [(1, 64), (2, 3043), (3, 19809), (4, 26519), (5, 7175)]
+t 231 restart it 74024 hist [(1, 66), (2, 3069), (3, 20013), (4, 27222), (5, 7678)]
+t 238 restart it 76024 hist [(1, 66), (2, 3100), (3, 20204), (4, 27972), (5, 8122)]
+t 246 restart it 78024 hist [(1, 68), (2, 3121), (3, 20395), (4, 28738), (5, 8610)]
+t 253 restart it 80024 hist [(1, 68), (2, 3141), (3, 20576), (4, 29492), (5, 9064)]
+t 259 restart it 82024 hist [(1, 68), (2, 3172), (3, 20808), (4, 30315), (5, 9538)]
+t 268 restart it 84024 hist [(1, 68), (2, 3189), (3, 21006), (4, 31063), (5, 10021)]
+t 276 restart it 86024 hist [(1, 68), (2, 3208), (3, 21191), (4, 31833), (5, 10491)]
+t 285 restart it 88024 hist [(1, 69), (2, 3223), (3, 21406), (4, 32559), (5, 10972)]
+t 291 restart it 90024 hist [(1, 69), (2, 3256), (3, 21616), (4, 33381), (5, 11421)]
+t 297 restart it 92024 hist [(1, 70), (2, 3292), (3, 21833), (4, 34182), (5, 11879)]
+t 303 restart it 94024 hist [(1, 71), (2, 3321), (3, 22038), (4, 34994), (5, 12333)]
+t 310 restart it 96024 hist [(1, 72), (2, 3355), (3, 22269), (4, 35784), (5, 12801)]
+t 317 restart it 98024 hist [(1, 74), (2, 3372), (3, 22474), (4, 36556), (5, 13243)]

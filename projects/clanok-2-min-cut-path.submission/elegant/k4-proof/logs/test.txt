@@ -1,0 +1,10 @@
+0.0 it 4 best k 6 sets 5
+0.1 it 28 best k 6 sets 3
+0.1 it 39 best k 6 sets 2
+done it 4108 hist [(4, 3), (5, 306), (6, 2648)] best k 6 sets 2
+ B  B  B  A AB  A
+AB  A  A  A  A  A
+ A  A  A AB  A  B
+ A  A  A  A  B  B
+ A  B  A  B  B  B
+ B  A  B  B  B  B

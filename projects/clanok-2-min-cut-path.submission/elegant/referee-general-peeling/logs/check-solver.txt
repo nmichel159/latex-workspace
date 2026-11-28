@@ -1,0 +1,7 @@
+﻿P2 False 17995
+P2 True 2005
+length 1 4890
+length 3 1400
+length 5 69
+length 7 1
+length None 13640

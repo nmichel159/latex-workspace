@@ -1,0 +1,16 @@
+start {'k': 4, 'cnt': 22, 'nb': 5, 'na': 5, 'm': 60, 'q': 23, 'nf': 1, 'reps': 12, 's': 3978.5}
+t 0 it 1 best {'k': 4, 'cnt': 20, 'nb': 5, 'na': 5, 'm': 60, 'q': 23, 'nf': 1, 'reps': 12, 's': 3980.5} word FFFFFEEEEE classes 10
+t 0 it 4 best {'k': 4, 'cnt': 19, 'nb': 5, 'na': 5, 'm': 60, 'q': 23, 'nf': 1, 'reps': 12, 's': 3981.5} word FFFFFEEEEE classes 10
+t 1 it 150 best {'k': 4, 'cnt': 17, 'nb': 5, 'na': 5, 'm': 60, 'q': 23, 'nf': 1, 'reps': 12, 's': 3983.5} word FFFFFEEEEE classes 10
+t 1 it 237 best {'k': 4, 'cnt': 16, 'nb': 5, 'na': 5, 'm': 60, 'q': 23, 'nf': 1, 'reps': 12, 's': 3984.5} word FFFFFEEEEE classes 10
+t 4 it 708 best {'k': 4, 'cnt': 14, 'nb': 5, 'na': 5, 'm': 62, 'q': 23, 'nf': 1, 'reps': 12, 's': 3986.5} word FFFFFEEEEE classes 10
+t 47 it 2799 best {'k': 4, 'cnt': 10, 'nb': 5, 'na': 5, 'm': 65, 'q': 25, 'nf': 1, 'reps': 12, 's': 3990.5} word FEFFFFEEEE classes 10
+t 54 it 3144 best {'k': 4, 'cnt': 8, 'nb': 5, 'na': 5, 'm': 65, 'q': 25, 'nf': 1, 'reps': 12, 's': 3992.5} word FEFFFFEEEE classes 10
+t 115 restart it 6312 valid 5996 hist [(1, 837), (2, 1028), (3, 2391), (4, 1740)] best {'k': 4, 'cnt': 8, 'nb': 5, 'na': 5, 'm': 65, 'q': 25, 'nf': 1, 'reps': 12, 's': 3992.5}
+t 162 it 8805 best {'k': 4, 'cnt': 7, 'nb': 5, 'na': 5, 'm': 60, 'q': 23, 'nf': 1, 'reps': 12, 's': 3993.5} word FFFFFEEEEE classes 10
+t 215 it 11308 best {'k': 4, 'cnt': 6, 'nb': 5, 'na': 5, 'm': 62, 'q': 23, 'nf': 1, 'reps': 11, 's': 3994.5} word FFFFFEEEEE classes 10
+t 260 restart it 14471 valid 13734 hist [(1, 1237), (2, 2400), (3, 5814), (4, 4283)] best {'k': 4, 'cnt': 6, 'nb': 5, 'na': 5, 'm': 62, 'q': 23, 'nf': 1, 'reps': 11, 's': 3994.5}
+t 314 restart it 17635 valid 16734 hist [(1, 1327), (2, 2987), (3, 7236), (4, 5184)] best {'k': 4, 'cnt': 6, 'nb': 5, 'na': 5, 'm': 62, 'q': 23, 'nf': 1, 'reps': 11, 's': 3994.5}
+t 380 restart it 20790 valid 19734 hist [(1, 1414), (2, 3554), (3, 8578), (4, 6188)] best {'k': 4, 'cnt': 6, 'nb': 5, 'na': 5, 'm': 62, 'q': 23, 'nf': 1, 'reps': 11, 's': 3994.5}
+t 444 restart it 23963 valid 22734 hist [(1, 1498), (2, 4105), (3, 10004), (4, 7127)] best {'k': 4, 'cnt': 6, 'nb': 5, 'na': 5, 'm': 62, 'q': 23, 'nf': 1, 'reps': 11, 's': 3994.5}
+t 503 restart it 27101 valid 25734 hist [(1, 1594), (2, 4711), (3, 11354), (4, 8075)] best {'k': 4, 'cnt': 6, 'nb': 5, 'na': 5, 'm': 62, 'q': 23, 'nf': 1, 'reps': 11, 's': 3994.5}

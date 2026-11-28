@@ -1,0 +1,11 @@
+seed 13 secs 240 source general
+L4:configs 40
+L4:skipped_ties 10586
+L5A:configs 101646
+L5A:on_shortest 9295
+L5B:configs 92593
+L5B:on_shortest 9546
+PA2:configs 17
+shortest_walks 46087
+walks 230428
+failures 0

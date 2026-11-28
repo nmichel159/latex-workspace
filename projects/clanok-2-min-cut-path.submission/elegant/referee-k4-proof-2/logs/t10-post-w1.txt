@@ -1,0 +1,1 @@
+post W=1 11..13 361 s stats [('cover_ok', 196), ('maxk_10', 0), ('notshort', 2), ('peel_cols', 21), ('peel_rows', 175), ('peel_trivial', 64), ('short_w1', 196), ('short_w2', 60), ('short_w3', 4), ('subblocks', 21141)]

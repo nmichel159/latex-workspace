@@ -1,0 +1,1 @@
+design 420 s instances 671 stats [('only_ii', 4543), ('only_iii', 2211), ('only_iii_invalid', 2211), ('only_iv', 62), ('only_iv_invalid', 62), ('walks', 671), ('walks_short', 671)]

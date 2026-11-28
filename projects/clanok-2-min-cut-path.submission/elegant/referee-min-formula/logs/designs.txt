@@ -1,0 +1,34 @@
+cost4-a.json: ok, 1 shortest walks, |A_P| = 4, |B_P| = 5, tie-free True, two-sided C: 0, one-sided nonempty C: 18
+cost4-b.json: ok, 1 shortest walks, |A_P| = 5, |B_P| = 5, tie-free True, two-sided C: 0, one-sided nonempty C: 20
+cost5-a.json: ok, 1 shortest walks, |A_P| = 6, |B_P| = 6, tie-free True, two-sided C: 0, one-sided nonempty C: 24
+k4-a.json: ok, 1 shortest walks, |A_P| = 4, |B_P| = 4, tie-free True, two-sided C: 0, one-sided nonempty C: 16
+k4-b.json: ok, 1 shortest walks, |A_P| = 5, |B_P| = 5, tie-free True, two-sided C: 0, one-sided nonempty C: 20
+k4-c.json: ok, 1 shortest walks, |A_P| = 6, |B_P| = 6, tie-free True, two-sided C: 0, one-sided nonempty C: 24
+rand-s1-t0.json: ok, 1 shortest walks, |A_P| = 5, |B_P| = 5, tie-free True, two-sided C: 0, one-sided nonempty C: 20
+sa11.txt.best.json: ok, 1 shortest walks, |A_P| = 6, |B_P| = 4, tie-free False, two-sided C: 0, one-sided nonempty C: 20
+sa12.txt.best.json: ok, 1 shortest walks, |A_P| = 4, |B_P| = 4, tie-free True, two-sided C: 0, one-sided nonempty C: 16
+sa21.txt.best.json: ok, 1 shortest walks, |A_P| = 4, |B_P| = 4, tie-free True, two-sided C: 0, one-sided nonempty C: 16
+sa22.txt.best.json: ok, 1 shortest walks, |A_P| = 4, |B_P| = 3, tie-free True, two-sided C: 0, one-sided nonempty C: 14
+sa31.txt.best.json: ok, 1 shortest walks, |A_P| = 4, |B_P| = 6, tie-free False, two-sided C: 0, one-sided nonempty C: 20
+sa32.txt.best.json: ok, 1 shortest walks, |A_P| = 3, |B_P| = 7, tie-free False, two-sided C: 0, one-sided nonempty C: 20
+sa33.txt.best.json: ok, 1 shortest walks, |A_P| = 5, |B_P| = 5, tie-free True, two-sided C: 0, one-sided nonempty C: 20
+sa34.txt.best.json: ok, 1 shortest walks, |A_P| = 6, |B_P| = 5, tie-free True, two-sided C: 0, one-sided nonempty C: 22
+sa35.txt.best.json: ok, 1 shortest walks, |A_P| = 6, |B_P| = 6, tie-free True, two-sided C: 0, one-sided nonempty C: 24
+sa35.txt.cost5.json: ok, 1 shortest walks, |A_P| = 6, |B_P| = 6, tie-free True, two-sided C: 0, one-sided nonempty C: 24
+sa41.txt.best.json: ok, 1 shortest walks, |A_P| = 4, |B_P| = 4, tie-free True, two-sided C: 0, one-sided nonempty C: 16
+sa42.txt.best.json: ok, 1 shortest walks, |A_P| = 4, |B_P| = 4, tie-free True, two-sided C: 0, one-sided nonempty C: 16
+sa42.txt.k4.json: ok, 1 shortest walks, |A_P| = 4, |B_P| = 4, tie-free True, two-sided C: 0, one-sided nonempty C: 16
+sa43.txt.best.json: ok, 1 shortest walks, |A_P| = 5, |B_P| = 5, tie-free True, two-sided C: 0, one-sided nonempty C: 20
+sa43.txt.k4.json: ok, 1 shortest walks, |A_P| = 5, |B_P| = 5, tie-free True, two-sided C: 0, one-sided nonempty C: 20
+sa44.txt.best.json: ok, 1 shortest walks, |A_P| = 5, |B_P| = 5, tie-free True, two-sided C: 0, one-sided nonempty C: 20
+sa45.txt.best.json: ok, 1 shortest walks, |A_P| = 6, |B_P| = 6, tie-free True, two-sided C: 0, one-sided nonempty C: 24
+sa45.txt.k4.json: ok, 1 shortest walks, |A_P| = 6, |B_P| = 6, tie-free True, two-sided C: 0, one-sided nonempty C: 24
+L3.1b A_P has a far pair 96
+L3.1b A_P no far pair, |A_P| = 3 4
+L3.1b B_P has a far pair 96
+L3.1b B_P no far pair, |B_P| = 3 4
+L3.3 C'(b) one-sided, nonempty 494
+L3.3 C(a) one-sided, nonempty 494
+P tie-free (A_P, B_P) 88
+P with ties in A_P or B_P 12
+walks checked 100

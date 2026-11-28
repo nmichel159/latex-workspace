@@ -1,0 +1,16 @@
+base cross seed 102 mut [] time 60101.6
+(star) quadruples 10934720
+C0 class with positions on both sides of t* 1728
+C_1 max 18
+N1 tested 18010
+base instances 9
+case 1 116
+case 2 116
+exit C0 empty 38
+exit R0 empty 38
+exit Shape A 116
+exit Shape B 464
+max elements E 19
+max elements F 14
+walks 308
+FAILURES 0

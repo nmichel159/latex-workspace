@@ -1,0 +1,5 @@
+﻿no cost 1; distinct atoms 38 pair atoms 45
+no cost 2; distinct cost-2 values 133 t 0.0
+no cost 3; tested 160 t 0.0
+distinct cost-3 values 162
+cost 4 connecting (dn(2) | (dn(3) | (dn(4) | dn(5)))) tested 161 t 0.0

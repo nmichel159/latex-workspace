@@ -1,0 +1,10 @@
+base local seed 606 mut ['none'] time 75.7
+N1 tested 83940
+base instances 108
+exit C0 empty 4144
+exit |A_P|<=3 4
+exit |B_P|<=3 4
+max elements E 3
+max elements F 13
+walks 4152
+FAILURES 0

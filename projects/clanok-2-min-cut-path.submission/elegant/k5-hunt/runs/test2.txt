@@ -1,0 +1,7 @@
+start {'k': 1, 'cnt': 2, 'nb': 7, 'na': 7, 'm': 133, 'q': 35, 'nf': 15, 'reps': 18, 's': 998.7}
+t 0 it 3 best {'k': 1, 'cnt': 1, 'nb': 7, 'na': 7, 'm': 134, 'q': 35, 'nf': 16, 'reps': 18, 's': 999.7} word FFFFFFFFEEEEEEEE classes 14
+t 0 it 4 best {'k': 2, 'cnt': 21, 'nb': 6, 'na': 7, 'm': 134, 'q': 35, 'nf': 6, 'reps': 18, 's': 1979.6} word FFFFFFFFEEEEEEEE classes 13
+t 0 it 6 best {'k': 2, 'cnt': 13, 'nb': 6, 'na': 7, 'm': 134, 'q': 35, 'nf': 4, 'reps': 18, 's': 1987.6} word FFFFFFFFEEEEEEEE classes 13
+t 0 it 17 best {'k': 2, 'cnt': 12, 'nb': 6, 'na': 7, 'm': 134, 'q': 35, 'nf': 4, 'reps': 18, 's': 1988.6} word FFFFFFFFEEEEEEEE classes 13
+t 25 restart it 381 valid 362 hist [(1, 130), (2, 232)] best {'k': 2, 'cnt': 12, 'nb': 6, 'na': 7, 'm': 134, 'q': 35, 'nf': 4, 'reps': 18, 's': 1988.6}
+end it 381 valid 362 hist [(1, 130), (2, 232)] best {'k': 2, 'cnt': 12, 'nb': 6, 'na': 7, 'm': 134, 'q': 35, 'nf': 4, 'reps': 18, 's': 1988.6}

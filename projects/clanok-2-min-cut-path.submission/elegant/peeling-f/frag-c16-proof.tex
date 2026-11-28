@@ -1,0 +1,125 @@
+\begin{proof}
+Far pairs at the extreme contacts handle all elements outside two crossing ranges of positions, where \cref{lem:pa-two} gives a separation property $(\star)$ and at most two more far pairs finish the proof.
+By \cref{lem:pa-basic}(a), it suffices to find a formula whose value contains $B_P$ and misses $A_P$.
+For all $a \in A_P$ and $b \in B_P$, the sets $\dn b \subseteq L_P$ and $\upp a \subseteq U_P$ are disjoint, so $\dn b$ misses $U_P$ and $Q \setminus \upp a$ contains $L_P$.
+We call this fact $(\dagger)$.
+If $|A_P| \leq 3$, then $Q \setminus \upp A_P = Q \setminus U_P$ is an E-formula as required, and if $|B_P| \leq 3$, then $\dn B_P = L_P$ is an F-formula as required.
+From now on, $|A_P|, |B_P| \geq 4$.
+
+\emph{Thresholds.}
+For $a \in A_P$, let $\ell(a)$ and $r(a)$ be the least and the greatest position of an element of $C(a)$.
+For $b \in B_P$, let $\sigma(b)$ and $\tau(b)$ be the least and the greatest position of an element of $C'(b)$.
+We put $\min \emptyset = +\infty$ and $\max \emptyset = -\infty$.
+Order $A_P$ by non-increasing $\ell$, breaking ties arbitrarily, let $\ell^*$ be the value of $\ell$ at the fourth element, and let $a^\ell_1$ and $a^\ell_2$ be the first and the last by position among the first four elements.
+These four elements have distinct positions of the same parity, so $a^\ell_1, a^\ell_2$ is a far pair, and the positions in $C(a^\ell_1) \cup C(a^\ell_2)$ are at least $\ell^*$.
+By \cref{lem:pa-atoms}(a), the set $\FR_\ell = \FR(a^\ell_1, a^\ell_2)$ misses $U_P$ and contains every $b \in B_P$ with $\pos(b) < \ell^*$.
+The same construction for the reversal of $P$, whose positions are $q - \pos(x)$, orders $A_P$ by non-decreasing $r$ and gives $r^*$ and a set $\FR_r = \FR(a^r_1, a^r_2)$ that misses $U_P$ and contains every $b \in B_P$ with $\pos(b) > r^*$.
+Dually, the orders of $B_P$ by non-increasing $\sigma$ and by non-decreasing $\tau$ give $\sigma^*$ and $\tau^*$ and sets $\ER_\sigma = \ER(b^\sigma_1, b^\sigma_2)$ and $\ER_\tau = \ER(b^\tau_1, b^\tau_2)$ that contain $L_P$ and miss every $a \in A_P$ with $\pos(a) < \sigma^*$ and with $\pos(a) > \tau^*$, respectively.
+If a threshold is infinite, then one of these four atoms is a formula as required; for instance, $\ell^* = +\infty$ puts every $b \in B_P$ into $\FR_\ell$.
+From now on, the thresholds are positions, so $\sigma^* \neq \ell^*$ and $\tau^* \neq r^*$ by parity.
+The reversal of $P$, with the order by $r$ taken as the order by $\ell$ and so on, replaces $(\ell^*, r^*, \sigma^*, \tau^*)$ by $(q - r^*, q - \ell^*, q - \tau^*, q - \sigma^*)$, so we may assume that $\sigma^* < \ell^*$ or $\tau^* < r^*$.
+
+\emph{Ranges.}
+Let $E_0$ consist of the first three elements in the order by $r$ and the element of $A_P$ at the position $\sigma^*$, if there is one.
+Let $H_0$ consist of the first three elements in the order by $\sigma$ and the element of $B_P$ at the position $r^*$, if there is one, so $|E_0|, |H_0| \leq 4$.
+Let
+\[
+F^* = \FR_\ell \cup \FR_r \cup \dn H_0 \quad\text{and}\quad E^* = (\ER_\sigma \cap \ER_\tau) \setminus \upp E_0.
+\]
+By $(\dagger)$, the down-set $F^*$ misses $U_P$ and the down-set $E^*$ contains $L_P$.
+Let $R_0 = A_P \cap E^*$ and $C_0 = B_P \setminus F^*$.
+As $E^*$ and $F^*$ are down-sets, \cref{lem:pa-basic}(b) shows that the highs tied with an element $a \in R_0$ lie in $R_0$ and the lows tied with an element $h \in C_0$ lie in $C_0$.
+They form the \emph{classes} of $a$ and $h$, with the position sets $\Pos[a]$ and $\Pos[h]$.
+If $R_0$ has at most four classes and $A'$ is a set of one representative per class, then $E^* \setminus \upp A'$ is an E-formula with $S = E_0 \cup A'$ as required.
+It contains $L_P$ by $(\dagger)$, and it misses $A_P$, because every element of $R_0$ is tied with an element of $A'$.
+Dually, if $C_0$ has at most four classes and $H'$ is a set of one representative per class, then $F^* \cup \dn H'$ is an F-formula with $S = H_0 \cup H'$ as required.
+From now on, $R_0$ and $C_0$ have at least five classes each.
+For $a \in R_0$ and $h \in C_0$, we have
+\begin{align}
+\label{eq:pa-ranges-r}
+\Pos[a] &\subseteq [\sigma^* + 2, \tau^*], & r(a) &\geq r^*,\\
+\label{eq:pa-ranges-c}
+\Pos[h] &\subseteq [\ell^*, r^* - 2], & \sigma(h) &\leq \sigma^*.
+\end{align}
+Indeed, an element $a \in R_0$ lies in $\ER_\sigma \cap \ER_\tau$, so $\sigma^* \leq \pos(a) \leq \tau^*$, and this holds for every element of the class of $a$.
+The class of $a$ misses the position $\sigma^*$, because the element at $\sigma^*$ lies in $E_0$, and $r(a) \geq r^*$, because $a$ is not among the first three elements in the order by $r$.
+The argument for $h$ is the same.
+The at least five classes of $R_0$ have disjoint sets of positions of the same parity in $[\sigma^* + 2, \tau^*]$, so $\tau^* - \sigma^* \geq 10$, and likewise $r^* - \ell^* \geq 10$.
+In particular, the values $r(a)$ and $\sigma(h)$ are positions.
+
+\emph{Crossing ranges.}
+Let $h \in C_0$ with $\tau(h) \geq \tau^*$.
+The elements of $A_P$ at the positions $\sigma(h)$ and $\tau(h)$ lie in $\MB(h)$, $\tau(h) - \sigma(h) \geq \tau^* - \sigma^* \geq 10$ by~\eqref{eq:pa-ranges-c}, and a low $\geq h$ has its position in $\Pos[h]$ by \cref{lem:pa-basic}(b).
+So \cref{lem:pa-one}(a) gives a position in $\Pos[h]$ outside $(\sigma(h), \tau(h))$, and as a position of a low, it lies outside $[\sigma^*, \tau^*]$.
+A class of $C_0$ without such an element $h$ consists of elements among the first three in the order by $\tau$, so all but at most three classes of $C_0$ have a position outside $[\sigma^*, \tau^*]$.
+In the same way, \cref{lem:pa-one}(b) shows that a class of $R_0$ with an element $a$ such that $\ell(a) \leq \ell^*$ has a position outside $[\ell^*, r^*]$, so all but at most three classes of $R_0$ have such a position.
+As $R_0$ and $C_0$ have at least five classes each, by~\eqref{eq:pa-ranges-r} and~\eqref{eq:pa-ranges-c}, neither of the intervals $[\sigma^*, \tau^*]$ and $[\ell^*, r^*]$ contains the other, so either $\sigma^* < \ell^*$ and $\tau^* < r^*$, or $\ell^* < \sigma^*$ and $r^* < \tau^*$.
+By our assumption, $\sigma^* < \ell^*$ and $\tau^* < r^*$ (\cref{fig:positions}).
+Then the position found above for $h$ is greater than $\tau^*$, because it is at least $\ell^* > \sigma^*$.
+
+\begin{figure}[tb]
+    \centering
+    \includegraphics{positions.pdf}
+    \caption{The positions in the case $\sigma^* < \ell^*$ and $\tau^* < r^*$: the ranges of $R_0$ and $C_0$, and in the dark part all but at most three classes of $C_0$ have a position}
+    \label{fig:positions}
+\end{figure}
+
+\emph{Property $(\star)$.}
+Let $a \in R_0$ and $h \in C_0$ with $h \not\leq a$, let $\alpha$ be the position of an element of $R_0 \cap C'(h)$, let $\beta$ be the position of an element of $C_0 \cap C(a)$, and suppose that $\alpha, \beta > \sigma^* + 8$.
+Then the closed interval between $\alpha$ and $\beta$ contains an element of $Z = \Pos[a] \cup \Pos[h]$.
+Indeed, put $p_1 = \sigma(h)$, $p_2 = \min\{\alpha, \beta\}$, $p_3 = \max\{\alpha, \beta\}$ and $p_4 = r(a)$, where $\alpha \neq \beta$ because $\alpha$ is the position of a high and $\beta$ of a low.
+By~\eqref{eq:pa-ranges-r}, by~\eqref{eq:pa-ranges-c} and by the case, the positions $\alpha$ and $\beta$ and all elements of $Z$ lie in $(\sigma^*, r^*)$, while $p_1 \leq \sigma^*$ and $p_4 \geq r^*$.
+If $[p_2, p_3]$ missed $Z$, then $Z \subseteq (p_1, p_2) \cup (p_3, p_4)$, and \cref{lem:pa-two} would give $(p_2 - p_1) + (p_4 - p_3) \leq 8$, although $p_2 - p_1 \geq 9$.
+
+\emph{One more far pair.}
+Distinct classes of $R_0$ have disjoint position sets, hence distinct last positions.
+Let $\kappa_1, \dots, \kappa_4$ be the first four classes of $R_0$ by last position, let $A_\kappa$ be a set of one representative per class $\kappa_i$, let $p^*$ be the last position of $\kappa_4$, and call the positions greater than $p^*$ the \emph{tail}.
+The classes $\kappa_i$ have no position in the tail, and every other class of $R_0$ has its last position in the tail.
+The last positions of $\kappa_1, \dots, \kappa_4$ are distinct, have the same parity and are at least $\sigma^* + 2$, so $\sigma^* + 8 \leq p^* \leq \tau^*$ by~\eqref{eq:pa-ranges-r}, and all but at most three classes of $C_0$ have a position in the tail.
+The elements $a_1$ and $a_2$ of $\kappa_1$ and $\kappa_4$ at their last positions form a far pair.
+By \cref{lem:pa-atoms}(a) and~(c), the down-set
+\[
+F^1 = F^* \cup \FR(a_1, a_2) \cup (\dn a_1 \setminus [a_1]) \cup (\dn a_2 \setminus [a_2])
+\]
+misses $U_P$.
+Let $\mathcal{C}_1$ be the set of the classes of $C_0$ not contained in the down-set $F^1$, whose elements all lie outside $F^1$.
+By the same lemma, every element $h$ of a class of $\mathcal{C}_1$ lies in $C(a_1) \cup C(a_2)$, and $h \not< a_1$ and $h \not< a_2$, so
+\begin{equation}
+\label{eq:pa-not-below}
+h \not\leq a_1 \quad\text{and}\quad h \not\leq a_2,
+\end{equation}
+because $h \in L_P$ is not tied with $a_i \in U_P$.
+
+\emph{Shape A: $|\mathcal{C}_1| \leq 4$.}
+Let $H_1$ be a set of one representative per class of $\mathcal{C}_1$.
+Then $D = F^1 \cup \dn H_1$ is an F-formula with $x_1, \dots, x_6$ equal to $a^\ell_1, a^\ell_2, a^r_1, a^r_2, a_1, a_2$ and with $S = H_0 \cup H_1$.
+It misses $U_P$ by $(\dagger)$, and it contains $B_P$, because an element of $B_P$ outside $F^1$ is tied with an element of $H_1$.
+
+\emph{Shape B: $|\mathcal{C}_1| \geq 5$.}
+Choose five classes of $\mathcal{C}_1$ and one element of each, and call these elements $h_1, h_3, h_0, h_2, h_4$ in the order of their positions.
+These positions have the same parity, so $h_1, h_2$ and $h_3, h_4$ are two far pairs, and $h_1, h_2, h_3, h_4$ lie in four distinct classes.
+Let
+\[
+D = \bigl(E^* \cap \ER(h_1, h_2) \cap \ER(h_3, h_4)\bigr) \setminus \upp A_\kappa,
+\]
+which is an E-formula with $x_1, \dots, x_8$ equal to $b^\sigma_1, b^\sigma_2, b^\tau_1, b^\tau_2, h_1, h_2, h_3, h_4$ and with $S = E_0 \cup A_\kappa$.
+It contains $L_P$ by \cref{lem:pa-atoms}(b) and $(\dagger)$.
+We show that $D$ misses $A_P$.
+
+Suppose that $a \in A_P \cap D$.
+Then $a \in R_0$, and the class of $a$ is not among the classes $\kappa_i$.
+So this class has a position in the tail, and it lies inside the down-set $D$.
+Let $\Lambda$ be the set of the positions in the tail of the classes of $R_0$ inside $D$ and of the classes of $\mathcal{C}_1$.
+It contains positions of highs, as just shown, and positions of lows, because at most three of the at least five classes of $\mathcal{C}_1$ have no position in the tail.
+So $\Lambda$ contains two consecutive elements $\alpha$ and $\beta$, where $\alpha$ is the position of an element $a''$ in a class of $R_0$ inside $D$, and $\beta$ is the position of an element $g$ in a class of $\mathcal{C}_1$.
+
+At most one of the four classes of $h_1, h_2, h_3, h_4$ contains $g$, so one of the two pairs has both classes not containing $g$, and we may assume that this pair is $h_1, h_2$.
+As $a'' \in D \subseteq \ER(h_1, h_2)$, \cref{lem:pa-atoms}(b) gives $h \in \{h_1, h_2\}$ with $a'' \in C'(h)$.
+As $g \in C(a_1) \cup C(a_2)$, there is $a' \in \{a_1, a_2\}$ with $g \in C(a')$.
+We have $a' \in R_0$, $h \in C_0$, $h \not\leq a'$ by~\eqref{eq:pa-not-below}, and $\alpha, \beta > p^* \geq \sigma^* + 8$, so $(\star)$ applies to $a'$, $h$, $\alpha$ and $\beta$.
+
+The closed interval between $\alpha$ and $\beta$ lies in the tail, so it misses $\Pos[a']$.
+Its interior contains no element of $\Lambda$, and the class of $h$ belongs to $\mathcal{C}_1$, so its interior misses $\Pos[h]$.
+Also $\alpha \notin \Pos[h]$, because $\alpha$ is the position of a high, and $\beta \notin \Pos[h]$, because the class of $h$ does not contain $g$.
+This contradicts $(\star)$, so $D$ misses $A_P$.
+\end{proof}

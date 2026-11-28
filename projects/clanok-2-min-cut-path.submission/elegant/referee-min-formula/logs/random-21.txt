@@ -1,0 +1,39 @@
+seed 21 instances 25582 time 600.0
+L3.1b A_P has a far pair 145
+L3.1b A_P no far pair, |A_P| = 1 57902
+L3.1b A_P no far pair, |A_P| = 2 65302
+L3.1b A_P no far pair, |A_P| = 3 16841
+L3.1b B_P has a far pair 145
+L3.1b B_P no far pair, |B_P| = 1 57902
+L3.1b B_P no far pair, |B_P| = 2 65302
+L3.1b B_P no far pair, |B_P| = 3 16841
+L3.3 C'(b) one-sided, nonempty 91888
+L3.3 C'(b) two-sided (hypothesis holds) 785
+L3.3 C'(b) two-sided span = 2 209
+L3.3 C'(b) two-sided span = 4 576
+L3.3 C'(b) two-sided |C| = 2 740
+L3.3 C'(b) two-sided |C| = 3 45
+L3.3 C'(b) two-sided, element tie-free but P has ties 19
+L3.3 C'(b) two-sided, hypothesis fails 10
+L3.3 C(a) one-sided, nonempty 91888
+L3.3 C(a) two-sided (hypothesis holds) 785
+L3.3 C(a) two-sided span = 2 209
+L3.3 C(a) two-sided span = 4 576
+L3.3 C(a) two-sided |C| = 2 740
+L3.3 C(a) two-sided |C| = 3 45
+L3.3 C(a) two-sided, element tie-free but P has ties 19
+L3.3 C(a) two-sided, hypothesis fails 10
+P tie-free (A_P, B_P) 139198
+P with ties in A_P or B_P 992
+generation failed 5016
+planted walk is shortest 42
+shortest length 1 655
+shortest length 11 3
+shortest length 13 1
+shortest length 3 2038
+shortest length 5 17610
+shortest length 7 5187
+shortest length 9 88
+walks checked 140190
+examples (hypothesis fails): []
+FAILURES: none

@@ -1,0 +1,1 @@
+RMAX=3 360 s stats [('configs_tf', 7704), ('configs_through', 16068), ('configs_ties', 9880), ('walk_len_11', 23465), ('walk_len_13', 10325), ('walk_len_15', 4160), ('walk_len_5', 15266), ('walk_len_7', 37762), ('walk_len_9', 40425), ('walks', 131403), ('walks_built', 19396), ('walks_short', 40679)]

@@ -1,0 +1,4 @@
+0 s new best 2 (primal 3, dual 2, tiesA 1 tiesB 20, nA 42 nB 48)
+3 s new best 3 (primal 3, dual 4, tiesA 0 tiesB 18, nA 15 nB 42)
+40 s [('accepted moves', 86), ('final obj 3', 1), ('starts kappa', 1)] best 3
+END 40 s [('accepted moves', 86), ('final obj 3', 1), ('starts kappa', 1)] best 3

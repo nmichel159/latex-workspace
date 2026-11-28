@@ -1,0 +1,20 @@
+{
+ "seed": 22,
+ "secs": 300,
+ "done": true,
+ "stats": {
+  "min sides": 562511,
+  "squares": 490705,
+  "terminal pairs": 379312,
+  "criterion paths": 2340266,
+  "characterization cp=d": 4114,
+  "ex:worked G1: d=5 cp=5 layers=[['u'], ['1', '2', '3'], ['4'], ['5'], ['6', '7'], ['8'], ['v']] squares=[['u'], ['1', '2', '3'], ['6', '7'], ['v']]": 1,
+  "characterization cp=d+1": 155156,
+  "ex:worked G1': d=5 cp=6 layers=[['u'], ['1', '2', '3'], ['4'], ['5'], ['6', '7', '9'], ['8'], ['v']] squares=[['u'], ['1', '2', '3'], ['6', '7', '9'], ['v']]": 1,
+  "graphs": 159268,
+  "DC graphs, algorithm checked": 147319,
+  "layers max": 13,
+  "Algorithm 1 pair (not DC)": 474
+ },
+ "fails": []
+}

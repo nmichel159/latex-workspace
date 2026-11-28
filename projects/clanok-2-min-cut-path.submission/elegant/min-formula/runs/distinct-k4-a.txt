@@ -1,0 +1,4 @@
+﻿k 1 none None cache 36 capped 0 t 0.0
+k 2 none None cache 174 capped 0 t 0.0
+k 3 none None cache 255 capped 0 t 0.2
+k 4 found ['F0', 'F1', 'F2', 'F3'] cache 256 capped 0 t 0.6

@@ -1,18 +1,19 @@
 # Article 2 - Min Cut-Path: NP-Complete on Diameter Three, Polynomial for Distance or Cut-Value Two
 
 There are two articles on Min Cut-Path: article 1, and this one. On 2026-11-02 the author decided that the former projects `clanok-2` and `clanok-3` are one article, and they were merged here.
-Status: **37 pages, 13,200 words, 12 figures, 1 table.** Reviewed by AI agents, not read by the author. `main.tex` is the source.
+Status: **31 pages, 10 figures, no table** (2026-11-08; 37 pages, 12 figures, 1 table before). Reviewed by AI agents, not read by the author. `main.tex` is the source.
+On 2026-11-08, at the author's request ("use the improvements"), three refereed rewrites from `elegant/` replaced Sections 3 and 4 (`squares/sec3-v2.tex`, `sec4-v2.tex`, `prelim-v2.tex` with the referee's repairs R1, R2 of `referee-squares/repairs.tex`) and Section 6 from "Atoms and Formulas" to the Conclusion (`referee-simplify-pa/pa-new-repaired.tex`); script `tmp/integrate/integrate.py`. Time for the open case `O(n^26)` (was `O(n^30)`). The version before is `archives/removed-from-projects/clanok-2-min-cut-path/2026-11-08-before-elegant/` with the two retired figures `square-decomposition.pdf`, `decomposition-example.pdf`. The typo `s(A_\tau)` of the old Section 3 is gone with it.
 The manuscript of 2026-10-12 with its notes and change history is in `archives/removed-from-projects/clanok-2-min-cut-path/2026-11-02-before-merge/`.
 Only there, and left out on the author's request of 2026-10-31: Theorem 17 `thm:hardness` (NP-completeness for pairs with cut-value two), Proposition 12 `prop:lengths`.
 
-Sections: 1 Introduction (with `thm:main`), 2 Preliminaries, 3 NP-completeness on diameter three (`thm:dt-hardness`), 4 Pairs with cut-value at most two (squares, `thm:linear-time`), 5 Zigzag problem (`thm:zz-reduction`, `lem:zz-valid`), 6 Polynomial algorithm (`thm:pa-formulas`, `thm:pa-open-case`: `O(n^30)`), 7 Conclusion.
+Sections: 1 Introduction (with `thm:main`), 2 Preliminaries, 3 NP-completeness on diameter three (`thm:dt-hardness`), 4 Pairs with cut-value at most two (squares, `thm:linear-time`), 5 Zigzag problem (`thm:zz-reduction`, `lem:zz-valid`), 6 Polynomial algorithm (`thm:pa-formulas`: 24 elements, `thm:pa-open-case`: `O(n^26)`), 7 Conclusion.
 Results of article 1 are only cited, on the author's request. Sections 5 and 6 are written directly on the preorder (no bridge-free graph, no multigraph with ears, no switch form).
 
 Checks: build clean, no undefined reference, no overfull line. Package check `-Template sn-jnl -Flat -KeepComments -CheckOnly`: `Verdict: PASS`, 1 finding (`[ai-declaration]`). `check-text.ps1`: 3 findings kept (the logged "to the best of our knowledge"; "Vital" in a problem name; the sample's "Acknowledgements"). `check-bib.ps1`: 1 recommended (no issue number for `LeLe2019MatchingCut`).
 
 ## Files
 
-`projects/clanok-2-min-cut-path/` is what is sent: `main.tex`, `references.bib`, `sn-jnl.cls`, `sn-mathphys-num.bst`, 12 figure PDFs. Beside it, in `projects/clanok-2-min-cut-path.submission/`, never sent:
+`projects/clanok-2-min-cut-path/` is what is sent: `main.tex`, `references.bib`, `sn-jnl.cls`, `sn-mathphys-num.bst`, 10 figure PDFs. Beside it, in `projects/clanok-2-min-cut-path.submission/`, never sent:
 
 | Path | Contents |
 |---|---|
@@ -28,11 +29,57 @@ Checks: build clean, no undefined reference, no overfull line. Package check `-T
 - Sections 1 to 4: `review/referee-article.md`: no gap, 3 easily repaired errors and 8 minor points, all applied.
 - Sections 5 and 6: `review/referee-direct.md` with programs in `checks/`: **holds, no gap and no error, 5 minor remarks, applied** (M3 needed nothing). Limits are in its Section 5: the enumeration itself is not run, and Stage 1 was reached only from planted layouts, so the verdict rests on the hand check.
 - After the verdict, two changes to what the referee read: Shape B now uses five classes (the referee's own suggestion, so 28 elements instead of 31), and the time is stated as `O(n^30)` with `O(n^5)` for the reduction, counted by hand. `checks/run_final.py` runs exactly these constants: 600 runs, Shape A 300, Shape B 150, `FAILURES: none`. A second referee has not read these two changes.
+- Rewrites of 2026-11-08: Sections 3 and 4 by `elegant/referee-squares.md` (every proof holds, repairs R1, R2 applied; own exhaustive, random and planted tests, mutants caught), Section 6 by `elegant/referee-simplify-pa.md` (N1, N2 and the fragment hold, worst case `O(n^26)`; 867,592 walks; the deep part tested only on planted families). The programs in `checks/` test the old proofs (`zz_proof.py` with 28 elements, `check_*.py` with pieces); the new proofs are tested by `elegant/squares/`, `elegant/simplify-pa/new_proof.py` and the referees' folders. No referee has yet read the integrated text as a whole.
 
 ## Next steps
 
 1. The author reads the article.
 2. The search for more elegant proofs and a smaller exponent is stopped on the author's request and resumes when the author says so: `elegant/brief.md`, reports `walk-dp.md`, `min-formula.md`, `frames.md`, programs beside them, nothing yet from `squares`. Nothing in them is reviewed, and they do not change the article.
+   Resumed 2026-11-06 at the author's "pokracuj" (workflow `wf_a45c649c-4e2`): solvers `min-formula` (a formula with a
+   bounded number of elements, hence a small exponent) and `walk-dp` (a propagation rule complete under P2), each
+   followed by an independent referee (`elegant/referee-<name>.md`) when it claims a proof; `frames`, `squares` paused.
+   Outcome (both partial, no process left, exponent still 30): `min-formula` found yes-instances with P2 (block
+   designs 4x4, 5x5, 6x6, no ties) that need **4 distinct elements** in any formula over the atoms, so this method
+   gives at best exponent 6, and only if `k <= 4` with bounded tree size is proved; no instance needing 5 was found.
+   Its Lemmas 3.1 and 3.3 hold (`elegant/referee-min-formula.md`; 3.3 sharpens to `|C(a)| <= 3`) but bound nothing.
+   `walk-dp`: propagation with learned conflicts (singleton and pair probes) does not decide ZZ + P2 (passes 19 of 20
+   and 14 of 15 saved no-instances); good down-sets are not closed under union, intersection or majority; the blocking
+   conflict is always a tied class left as a high and re-entered as a low three steps later.
+   2026-11-06, at the author's "skus to" (workflow `wf_9535b3cd-1bf`): `k4-proof` tries to prove `k <= 4` with bounded
+   formula size (exponent 6), block designs first; `k5-hunt` searches for an instance needing 5 elements; referees
+   `elegant/referee-k4-proof.md`, `referee-k5-hunt.md` for anything claimed.
+   **Stopped by the author about 11:20 ("we will resume later")**, before any referee started; no process left.
+   State, nothing refereed: `k4-proof.md` proves the mirrored two-detour lemma (`lem:pa-two` holds in both orders),
+   the two-chain Lemma 4, Lemma 5, the separation criterion (a formula is a cover of `B_P x A_P` by rectangles), and
+   **Theorem 7: for pure tie-free block walks 8 elements suffice (exponent 10 for this subclass)**; it shows by the
+   realised design `g6-a` that the article's lemmas alone cannot give `k <= 4` (guaranteed rectangles need 6), so a
+   proof of `k <= 4` needs new lemmas on the atoms `EP`, `ER`, `FR`. `k5-hunt.md`: exact fast test (Lemmas 1.1-1.3)
+   and Remark 1.4 (a bound on distinct elements bounds the formula size); no instance needing 5 elements; record
+   `runs/best-desc21-cnt5.json` (5 x 5 block, 5 working 4-sets). Resume order: referee `k4-proof.md` §1, §7 and
+   `k5-hunt.md` §1, then continue `k4-proof` (ties, mixed words, new atom lemmas).
+   Resumed 2026-11-06 afternoon (workflow `wf_8ea1fe55-d41`, two agents): `referee-k4-proof.md` (sections 1-7 of
+   `k4-proof.md`, section 1 of `k5-hunt.md`) and `k4-proof` (sections 11 onward: non-pure block walks, mixed words,
+   ties), with `referee-k4-proof-2.md` for its new proofs.
+   Outcome (finished about 17:15, no process left): both referees say everything holds. Theorem 7 holds; Lemma 8 (two
+   paths, also with ties), Theorem 10 (pure block walks with tie span `w`: 8, resp. `5w+5` elements) and Theorem 11
+   (tie-free block walks with strict cells: `8+nu` elements, sharpened by the referee from `8+2nu`) are proved and
+   refereed. All are promise statements for classes defined by the unknown shortest walk, so the worst case stays
+   `O(n^30)`. Open: mixed words, tie classes of unbounded span, `k <= 4` (no new atom lemma). Theorem 11 uses the
+   atoms `S`, `T`, which are not in `def:pa-atoms`.
+   2026-11-07, at the author's request for more elegant and simplified proofs (workflow `wf_ad6a4da4-33d`, three
+   solvers, each with an adversarial referee and one repair round): `general-peeling` (a worst-case exponent below 30
+   from the refereed lemmas), `simplify-pa` (a much shorter proof of Section 6, fragment `simplify-pa/pa-new.tex`),
+   `squares` (the paused proposals for Sections 3 and 4, 27,000 characters against 56,500, new versions
+   `sec3-v2.tex`, `sec4-v2.tex`). Reports `elegant/<name>.md`, `elegant/referee-<name>.md`.
+   Outcome: `squares` and `simplify-pa` hold and were installed on 2026-11-08 (see Status). `general-peeling`: exponent
+   14 only as a promise (no tied minimal highs, or no tied maximal lows; `12 + w` elements), Conjecture F (12 elements
+   always) unproved; fragment `frag-one-side.tex` adds pages and was not installed.
+   2026-11-08, at the author's "continue improving" (workflow `wf_7d075697-edc`): `peeling-f` (prove Conjecture F,
+   hence exponent 14 and a shorter Section 6), `f-hunt` (counterexamples to F; `verify-f-hunt` checks any), and a
+   fresh referee of the integrated text, `review/referee-2026-11-08.md`. Cut after a few minutes by the weekly usage
+   limit; `referee-general-peeling.md` had finished its verdicts (all hold, gp-F22 and the fragment with small repairs;
+   promise only; keep the fragment out unless F is proved). Resumed 2026-11-11 at the author's "continue improving"
+   (workflow `wf_4be04dea-4fc`, same three agents, from their saved reports).
 3. Optional, from `referee-direct.md` Section 6: margin 4 instead of 6 would give 26 elements with one more case in `(star)`; one flow gives the whole preorder. Not applied, because neither makes the proof simpler.
 
 ## Intent
@@ -79,7 +126,7 @@ Everything is in `main.tex` at the places the sample provides; no layout overrid
 | `\cp`, `\DC`, `\MinCutPath`, `\SSP` | after them | notation (`\CP` is not used and not defined) |
 | `\hypersetup{pdftitle=..., pdfauthor=...}` | after them | the class leaves both empty; `pdfinfo`: title and "Norbert Micheľ" |
 
-Also `\newcommand` lines for `\PathInMinCut`, `\dn`, `\upp`, `\pos`, `\MB`, `\MA`, `\Pos`, `\win`, `\FR`, `\ER`, `\EP`.
+Also `\newcommand` lines for `\PathInMinCut`, `\dn`, `\upp`, `\pos`, `\MB`, `\MA`, `\Pos`, `\FR`, `\ER` (`\win`, `\EP` removed 2026-11-08, unused).
 
 ## Build and checks
 

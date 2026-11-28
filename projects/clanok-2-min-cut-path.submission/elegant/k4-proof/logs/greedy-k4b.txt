@@ -1,0 +1,22 @@
+﻿g E5 E6 kept
+g E5 E7 kept
+g E5 E8 kept
+g E5 E9 rejected
+g E6 E5 kept
+g E6 E7 kept
+g E6 E8 kept
+g E6 E9 rejected
+g E7 E5 kept
+g E7 E6 kept
+g E7 E8 kept
+g E7 E9 rejected
+g E8 E5 kept
+g E8 E6 kept
+g E8 E7 kept
+g E8 E9 rejected
+g E9 E5 kept
+g E9 E6 kept
+g E9 E7 kept
+g E9 E8 kept
+final m 1031 spoilers 36 p2 True shortest True
+core elements: least k 4 sets 5 ['F0 F2 E6 E7', 'F1 F2 E6 E7', 'F2 F3 F4 E7', 'F2 F3 E6 E7', 'F3 E5 E6 E7']

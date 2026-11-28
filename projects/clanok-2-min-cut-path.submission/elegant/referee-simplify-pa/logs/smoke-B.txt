@@ -1,0 +1,15 @@
+base B seed 1 mut [] time 40.9
+C_1 max 17
+N1 tested 5984
+base instances 6
+case 1 64
+case 2 64
+exit C0 empty 12
+exit R0 empty 12
+exit Shape A 64
+exit Shape B 192
+exit few classes 16
+max elements E 21
+max elements F 15
+walks 152
+FAILURES 0

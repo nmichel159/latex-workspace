@@ -98,6 +98,19 @@ Both graphs have the six vertices `t, a, v, u, b, s` and the edges `ta, tv, au, 
 
 The statement numbers of this section are those of the manuscript of 2026-10-12, archived in `archives/removed-from-projects/clanok-2-min-cut-path/2026-11-02-before-merge/`. The current text keeps the labels, except that Theorem 17 `thm:hardness` and Proposition 12 `prop:lengths` are left out, and it adds NP-completeness on diameter three (`thm:dt-hardness`) and the polynomial algorithm for the open pairs (`thm:pa-open-case`).
 
+**Since 2026-11-08 (refereed rewrites from `projects/clanok-2-min-cut-path.submission/elegant/squares.md` and `simplify-pa.md`):**
+Section 4 defines the squares without `F`, pieces, links or general paths. A flow `H` of value two is fixed; its
+residual digraph `D` has the strong components `X_0, …, X_t` (*layers*, topologically ordered), `A_j = X_0 ∪ … ∪ X_j`;
+`lem:residual` (Lemma 13): `A` is a minimum side iff no arc of `D` leaves `A`; `lem:layers` (Lemma 14): `A_0, …, A_{t-1}`
+are minimum sides, each `G[X_j]` is connected and no minimum side splits a layer; `def:squares` (Definition 4): `X_j`
+is a *square* if `δ(A_{j-1})` and `δ(A_j)` are disjoint, with *entries* (heads of `δ(A_{j-1})`) and *exits* (tails of
+`δ(A_j)`); `lem:terminals` (Lemma 17): entry and exit vertices `x ≠ y` of a square have `c(x,y) ≥ 3`. Removed:
+`lem:orientation`, `def:pieces`, `lem:pieces`, `lem:degrees`, `def:decomposition`, `thm:structure`, `lem:dt-forcing`.
+The minimum sides and `lem:zz-sides` (Lemma 5) moved to Section 2. Current numbers: `lem:criterion` 15,
+`thm:characterization` 16, `cor:two-edges` 18, `thm:linear-time` 19, `thm:dt-hardness` 11, `thm:pa-formulas` 29,
+`thm:pa-open-case` 31. Section 6: strict down-sets `↓x − [x]` replace the atom `EP`, one paragraph on crossing ranges
+replaces the four-case orientation analysis; formulas over at most 24 elements, time `O(n^26)`.
+
 Subject: Section 3.3 of MT with canonical definitions and complete proofs. Class `DC_2` (macro `\DC`): connected
 graphs in which every two distinct vertices satisfy `d(x,y) ≤ 2` or `c(x,y) ≤ 2` (MT: *diam or cut 2*, Def. 37).
 Statements are numbered on one counter (theorem, lemma, proposition, corollary); numbers as compiled 2026-10-12.
@@ -148,7 +161,7 @@ where edges are meant, and Theorem 23 assumes the decomposition as given.
 holds the working files of AI agents (rounds 1-5, 2026-10-12 to 2026-10-22); current state and the list of what is
 reviewed: `open-cases/status.md`. Not read by the author. In short: the open case is equivalent to the
 zigzag problem ZZ + P2 (reviewed, `verify/rv-r6-chain.md`), and ZZ + P2 is in P, time `m^71 · poly` with `m <= n − 2`
-switches (`open-cases/r7-desc.md` Theorem B, reviewed `verify/rv-r7-desc.md`). A2 rewrites this proof directly on the preorder, time `O(n^30)`, reviewed (`projects/clanok-2-min-cut-path.submission/review/referee-direct.md`). So every pair of `DC_2` is solved in
+switches (`open-cases/r7-desc.md` Theorem B, reviewed `verify/rv-r7-desc.md`). A2 rewrites this proof directly on the preorder, time `O(n^30)`, reviewed (`projects/clanok-2-min-cut-path.submission/review/referee-direct.md`); since 2026-11-08 `O(n^26)` (`elegant/referee-simplify-pa.md`). So every pair of `DC_2` is solved in
 polynomial time, as reviewed by AI agents. Deciding `cp = c` is NP-complete on graphs of diameter three with
 `d(u,v) = 2` (reviewed, `open-cases/theory-hardness.md` Thm 2.5) and FPT in `c`.
 
@@ -160,7 +173,7 @@ polynomial time, as reviewed by AI agents. Deciding `cp = c` is NP-complete on g
 - chapter 4.5: almost polynomial average-case algorithm for sparse random graphs;
 - chapter 5: symmetric case `c = d = cp`, algorithms Filter-BFS and Local-Cut.
 
-**Only in A2:** the canonical square decomposition from the minimum cuts, the 3-edge-connectivity of the terminals,
+**Only in A2:** the canonical squares (since 2026-11-08 from the strong components of the residual digraph of a flow of value two), the 3-edge-connectivity of the terminals,
 the separation criterion and the characterization for every graph with `c(u,v) = 2`, linear time including the
 decomposition, the certificate for graphs outside the class, NP-completeness for `c(u,v) = 2`.
 

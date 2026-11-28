@@ -1,0 +1,14 @@
+% Techniques, replaces the two sentences on far pairs and on formulas.
+Two far-apart members of $A_P$ determine a down-set that contains no high of $P$ and every element of $B_P$ that meets neither member above, because an element that lies above a high and meets both members below would give a shorter walk (\cref{lem:pa-one,lem:pa-atoms}).
+The dual statement holds for $B_P$.
+A formula over at most $24$ elements, built from such down-sets by unions, intersections and differences, then gives a down-set that contains the lows of $P$ and none of its highs (\cref{thm:pa-formulas}), and the algorithm tries all such formulas.
+
+% Preliminaries, replaces the sentence on H minus M; the sentence on d_H and c_H is deleted.
+For a subgraph $G'$ of $G$ and a set $M \subseteq E$, the graph $G' \setminus M$ is obtained from $G'$ by removing the edges of $M$.
+
+% Proof of the separation criterion, first two sentences.
+Let $R'$ be a $u$--$v$ path of $G \setminus R$ and let $X_j$ be a square.
+By~\eqref{eq:crossing}, $R'$ contains $s_{j-1}$ if $j \geq 1$ and $s_j$ if $j < t$, and its vertices in $X_j$ form a path of $G[X_j] \setminus R$ from $\alpha_j$ to $\beta_j$.
+
+% Proof of the bounded formulas, first sentence.
+Far pairs at the extreme contacts handle all elements outside two crossing ranges of positions, where \cref{lem:pa-two} gives a separation property $(\star)$, and one more far pair in $A_P$ and two in $B_P$ finish the proof.

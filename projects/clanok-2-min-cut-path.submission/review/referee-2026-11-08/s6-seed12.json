@@ -1,0 +1,32 @@
+{
+ "seed": 12,
+ "secs": 422,
+ "done": true,
+ "stats": {
+  "instances allstrict": 7,
+  "far pairs A checked": 1538646,
+  "far pairs B checked": 1538646,
+  "first case": 802,
+  "result F Shape A": 1015,
+  "max elements F": 22,
+  "proof runs": 2184,
+  "second case (reversed)": 802,
+  "result E R_0 empty": 203,
+  "max elements E": 24,
+  "result F C_0 empty": 377,
+  "instances stair": 9,
+  "star instances": 8397772,
+  "Shape B: |C_1|": 17,
+  "result E Shape B": 720,
+  "result E R_0 <= 4 classes": 349,
+  "instances A": 4,
+  "instances two": 4,
+  "instances small": 6,
+  "instances kappa": 6,
+  "instances ties": 5,
+  "instances cross": 3,
+  "instances mix": 6,
+  "instances B": 3
+ },
+ "fails": []
+}

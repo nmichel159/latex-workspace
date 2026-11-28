@@ -1,0 +1,23 @@
+% Repair R1: replaces the lemma lem:terminals with its proof in the proposed Section 4.
+\begin{lemma}
+\label{lem:terminals}
+Let $c(u, v) = 2$, and let $(x, \alpha)$ be an entry and $(y, \beta)$ an exit of a square $X_j$.
+If $x \neq y$, then $c(x, y) \geq 3$.
+\end{lemma}
+
+\begin{proof}
+Suppose that $c(x, y) \leq 2$.
+By \cref{lem:minimum-cuts}, applied to $x$ and $y$, there is a set $B$ with $x \in B$, $y \notin B$ and $|\delta(B)| \leq 2$.
+If $B$ contains exactly one of $u$ and $v$, then $B$ or $V \setminus B$ is a minimum side that contains exactly one of $x$ and $y$, against \cref{lem:layers}(ii).
+Otherwise, let $Y$ be the one of the sets $B$ and $V \setminus B$ that contains neither $u$ nor $v$.
+If $x \in Y$, then $x \neq u$, so $j \geq 1$, and $x$ is the head of an edge of $\delta(A_{j-1})$.
+Hence $k = 1$ in \cref{lem:zz-sides}(b) for $A_{j-1}$ and $Y$, so $A_{j-1} \cup Y$ is a minimum side, and it contains $x$ and not $y$, against \cref{lem:layers}(ii).
+If $y \in Y$, then $y \neq v$, so $j < t$, and $y$ is the tail of an edge of $\delta(A_j)$.
+Hence $k = 1$ in \cref{lem:zz-sides}(b) for $A_j$ and $Y$, so $A_j \setminus Y$ is a minimum side, and it contains $x$ and not $y$, again against \cref{lem:layers}(ii).
+\end{proof}
+% End of repair R1.
+
+% Repair R2: replaces the first two sentences of part (c) of the proof of cor:dt-consequences in the proposed Section 3.
+(c) By \cref{lem:basic-bounds}, $\cp(u, v) \leq c(u, v) + d(u, v) - 1$, so the equality fails if and only if some cut-path has at most $c(u, v) + d(u, v) - 2$ edges.
+The values $c(u, v)$ and $d(u, v)$ are computed in polynomial time, and such a cut-path is a certificate as in (b), so the problem is in coNP.
+% End of repair R2.

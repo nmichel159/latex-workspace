@@ -1,0 +1,87 @@
+planted seed 21 rounds 74 time 600 (end)
+== shortest walks
+SENS fact22 without upper end 270084
+SENS lemA without single violated 1594
+SENS lemB for the first element violated 2126
+SENS lemB without single violated 20290
+conjF frames 2018
+conjF max best of three modes 4
+fact21 triples 13294
+fact21 triples with uncovered 4292
+fact22 classes checked 90104
+frames analysed 2792
+instances (design moves) 298
+instances (design saturated) 74
+instances (instance moves) 176
+instances (instance saturated) 74
+instances A 6
+instances B 6
+instances all 6
+instances allstrict 6
+instances cross 5
+instances far2 5
+instances kappa 5
+instances local 5
+instances margin2 5
+instances mix 5
+instances small 5
+instances stair 5
+instances ties 5
+instances two 5
+lemA regular single checked 16126
+lemA: single with contacts on both sides 148
+lemB frames (r*-l*>=8) 2026
+lemB middle element checked 31434
+max K 1
+max k (ii) 7
+max min(w_A, w_B) 15
+max w in branch (iii) 25
+max w_A 25
+max |X| 24
+max |X| - w 1
+other shortest walks 2
+pairs checked (iii) 23304
+thmD branch (ii) row 90
+thmD branch (iii) column 2018
+thmD branch FR_l|FR_r (inf or l*>r*) 504
+thmD branch small 180
+thresholds finite, l*<=r* 2108
+== FAILURES (shortest): 0
+== non-shortest valid walks (sensitivity)
+FAIL D' does not contain B_P 109
+FAIL FR_l/FR_r meet A_P 22
+FAIL extended row mode meets A_P 4445
+FAIL fact21 orientation 105
+FAIL fact22 142
+FAIL lemA general 38
+FAIL lemA regular single inside (l(c), r(c)) 16
+FAIL lemB 156
+FAIL thmD (iii) 109
+FAIL thmD FR branch 6
+SENS fact22 without upper end 276348
+SENS lemA without single violated 1342
+SENS lemB for the first element violated 1802
+SENS lemB without single violated 18668
+conjF frames 1462
+conjF max best of three modes 4
+fact21 triples 9600
+fact21 triples with uncovered 3847
+fact22 classes checked 92138
+frames analysed 1832
+lemA regular single checked 9354
+lemA: single with contacts on both sides 70
+lemB frames (r*-l*>=8) 1466
+lemB middle element checked 11944
+max K 2
+max k (ii) 7
+max min(w_A, w_B) 15
+max w in branch (iii) 25
+max w_A 25
+max |X| 24
+max |X| - w 1
+pairs checked (iii) 16870
+thmD branch (ii) row 32
+thmD branch (iii) column 1462
+thmD branch FR_l|FR_r (inf or l*>r*) 274
+thmD branch small 64
+thresholds finite, l*<=r* 1494

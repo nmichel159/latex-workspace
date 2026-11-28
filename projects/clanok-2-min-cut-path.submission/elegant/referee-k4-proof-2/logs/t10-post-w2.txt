@@ -1,0 +1,1 @@
+post W=2 14..16 302 s stats [('cover_ok', 5), ('maxk_10', 0), ('norepair', 26), ('peel_cols', 1), ('peel_rows', 4), ('peel_trivial', 17), ('short_w1', 5), ('short_w2', 13), ('short_w3', 4), ('subblocks', 2249)]

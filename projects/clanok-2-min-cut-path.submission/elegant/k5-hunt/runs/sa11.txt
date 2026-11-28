@@ -1,0 +1,20 @@
+start {'k': 4, 'cnt': 39, 'nb': 6, 'na': 6, 'm': 79, 'q': 23, 'nf': 1, 'reps': 14, 's': 3961.6}
+t 1 it 66 best {'k': 4, 'cnt': 37, 'nb': 6, 'na': 6, 'm': 78, 'q': 23, 'nf': 1, 'reps': 14, 's': 3963.6} word FFFFFEEEEEEF classes 12
+t 7 it 416 best {'k': 4, 'cnt': 32, 'nb': 6, 'na': 6, 'm': 82, 'q': 25, 'nf': 1, 'reps': 14, 's': 3968.6} word FFFFFEEEEEEF classes 12
+t 7 it 426 best {'k': 4, 'cnt': 31, 'nb': 6, 'na': 6, 'm': 82, 'q': 25, 'nf': 1, 'reps': 14, 's': 3969.6} word FFFFFEEEEEEF classes 12
+t 7 it 431 best {'k': 4, 'cnt': 30, 'nb': 6, 'na': 6, 'm': 82, 'q': 25, 'nf': 1, 'reps': 14, 's': 3970.6} word FFFFFEEEEEEF classes 12
+t 21 it 792 best {'k': 4, 'cnt': 28, 'nb': 6, 'na': 5, 'm': 82, 'q': 25, 'nf': 1, 'reps': 14, 's': 3972.5} word FFFFFEEEEEEF classes 11
+t 21 it 805 best {'k': 4, 'cnt': 26, 'nb': 6, 'na': 6, 'm': 83, 'q': 25, 'nf': 1, 'reps': 14, 's': 3974.6} word FFFFFEEEEEEF classes 12
+t 22 it 819 best {'k': 4, 'cnt': 24, 'nb': 6, 'na': 6, 'm': 83, 'q': 25, 'nf': 1, 'reps': 14, 's': 3976.6} word FFFFFEEEEEEF classes 12
+t 43 it 1505 best {'k': 4, 'cnt': 15, 'nb': 6, 'na': 5, 'm': 84, 'q': 23, 'nf': 1, 'reps': 13, 's': 3985.5} word FFFFFEEEEEEF classes 11
+t 43 it 1518 best {'k': 4, 'cnt': 13, 'nb': 6, 'na': 5, 'm': 84, 'q': 23, 'nf': 1, 'reps': 13, 's': 3987.5} word FFFFFEEEEEEF classes 11
+t 46 it 1685 best {'k': 4, 'cnt': 13, 'nb': 6, 'na': 6, 'm': 82, 'q': 23, 'nf': 1, 'reps': 13, 's': 3987.6} word FFFFFEEEEEEF classes 12
+t 63 it 2166 best {'k': 4, 'cnt': 11, 'nb': 5, 'na': 5, 'm': 79, 'q': 23, 'nf': 1, 'reps': 13, 's': 3989.5} word FFFFFEEEEEEF classes 10
+t 66 it 2358 best {'k': 4, 'cnt': 11, 'nb': 6, 'na': 6, 'm': 81, 'q': 23, 'nf': 1, 'reps': 13, 's': 3989.6} word FFFFFEEEEEEF classes 12
+t 118 it 3854 best {'k': 4, 'cnt': 10, 'nb': 6, 'na': 6, 'm': 89, 'q': 29, 'nf': 1, 'reps': 13, 's': 3990.6} word FFFFFEEEEEFE classes 12
+t 118 it 3862 best {'k': 4, 'cnt': 8, 'nb': 6, 'na': 6, 'm': 89, 'q': 29, 'nf': 1, 'reps': 13, 's': 3992.6} word FFFFFEEEEEFE classes 12
+t 134 it 4292 best {'k': 4, 'cnt': 6, 'nb': 5, 'na': 6, 'm': 88, 'q': 29, 'nf': 2, 'reps': 13, 's': 3994.5} word FFFFFEEEEEFE classes 11
+t 136 it 4341 best {'k': 4, 'cnt': 6, 'nb': 6, 'na': 6, 'm': 89, 'q': 29, 'nf': 2, 'reps': 13, 's': 3994.6} word FFFFFEEEEEFE classes 12
+t 240 restart it 7504 valid 7137 hist [(1, 1112), (2, 1215), (3, 2470), (4, 2340)] best {'k': 4, 'cnt': 6, 'nb': 6, 'na': 6, 'm': 89, 'q': 29, 'nf': 2, 'reps': 13, 's': 3994.6}
+t 333 restart it 10673 valid 10137 hist [(1, 1784), (2, 1615), (3, 3449), (4, 3289)] best {'k': 4, 'cnt': 6, 'nb': 6, 'na': 6, 'm': 89, 'q': 29, 'nf': 2, 'reps': 13, 's': 3994.6}
+t 451 restart it 13821 valid 13137 hist [(1, 2268), (2, 2100), (3, 4478), (4, 4291)] best {'k': 4, 'cnt': 6, 'nb': 6, 'na': 6, 'm': 89, 'q': 29, 'nf': 2, 'reps': 13, 's': 3994.6}

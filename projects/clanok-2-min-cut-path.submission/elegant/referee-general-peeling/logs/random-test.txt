@@ -1,0 +1,41 @@
+random seed 4 n 2355 time 40 (end)
+== shortest walks
+SENS lemA without single violated 18
+frames analysed 9420
+instances 2355
+lemA: single with contacts on both sides 2
+max k (ii) 5
+shortest length <10 218
+shortest length <30 2105
+shortest length >=30 32
+thmD branch (ii) row 12
+thmD branch FR_l|FR_r (inf or l*>r*) 56
+thmD branch small 9352
+thresholds finite, l*<=r* 12
+== FAILURES (shortest): 0
+== non-shortest valid walks (sensitivity)
+FAIL fact21 orientation 334
+FAIL lemA general 17950
+FAIL lemA regular single inside (l(c), r(c)) 7292
+FAIL lemB 374
+FAIL more than 4 single regular classes in D' 2
+SENS lemA without single violated 3782
+SENS lemB for the first element violated 447
+SENS lemB without single violated 358
+fact21 triples 3532
+fact21 triples with uncovered 192
+frames analysed 4708
+lemA regular single checked 9560
+lemA: single with contacts on both sides 18036
+lemB frames (r*-l*>=8) 1262
+lemB middle element checked 716
+max K 6
+max k (ii) 8
+max |X| 5
+max |X| - w 5
+pairs checked (iii) 6636
+thmD branch (ii) row 894
+thmD branch (iii) column 882
+thmD branch FR_l|FR_r (inf or l*>r*) 2788
+thmD branch small 144
+thresholds finite, l*<=r* 1776

@@ -1,0 +1,36 @@
+L3.1b A_P has a far pair 36012
+L3.1b A_P no far pair, |A_P| = 2 68
+L3.1b A_P no far pair, |A_P| = 3 304
+L3.1b B_P has a far pair 36012
+L3.1b B_P no far pair, |B_P| = 2 68
+L3.1b B_P no far pair, |B_P| = 3 304
+L3.3 C'(b) conclusion fails without hypothesis 4288
+L3.3 C'(b) conclusion fails without hypothesis, largest span 12
+L3.3 C'(b) one-sided, nonempty 12446
+L3.3 C'(b) two-sided (hypothesis holds) 192
+L3.3 C'(b) two-sided span = 2 48
+L3.3 C'(b) two-sided span = 4 144
+L3.3 C'(b) two-sided |C| = 2 120
+L3.3 C'(b) two-sided |C| = 3 72
+L3.3 C'(b) two-sided, hypothesis fails 5216
+L3.3 C(a) conclusion fails without hypothesis 4288
+L3.3 C(a) conclusion fails without hypothesis, largest span 12
+L3.3 C(a) one-sided, nonempty 12446
+L3.3 C(a) two-sided (hypothesis holds) 192
+L3.3 C(a) two-sided span = 2 48
+L3.3 C(a) two-sided span = 4 144
+L3.3 C(a) two-sided |C| = 2 120
+L3.3 C(a) two-sided |C| = 3 72
+L3.3 C(a) two-sided, hypothesis fails 5216
+P not shortest 14292
+P shortest with two-sided far contacts, tie yes 4288
+P tie-free (A_P, B_P) 4224
+P with ties in A_P or B_P 32160
+n=11 designs with P shortest 1788
+n=13 designs with P shortest 4500
+n=15 designs with P shortest 10924
+n=5 designs with P shortest 68
+n=7 designs with P shortest 236
+n=9 designs with P shortest 676
+walks checked 36384
+FAILURES: none (a failure raises)

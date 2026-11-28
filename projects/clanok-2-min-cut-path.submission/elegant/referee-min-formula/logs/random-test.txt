@@ -1,0 +1,33 @@
+seed 5 instances 1504 time 30.0
+L3.1b A_P has a far pair 13
+L3.1b A_P no far pair, |A_P| = 1 3333
+L3.1b A_P no far pair, |A_P| = 2 3944
+L3.1b A_P no far pair, |A_P| = 3 968
+L3.1b B_P has a far pair 13
+L3.1b B_P no far pair, |B_P| = 1 3333
+L3.1b B_P no far pair, |B_P| = 2 3944
+L3.1b B_P no far pair, |B_P| = 3 968
+L3.3 C'(b) one-sided, nonempty 5482
+L3.3 C'(b) two-sided (hypothesis holds) 44
+L3.3 C'(b) two-sided span = 2 14
+L3.3 C'(b) two-sided span = 4 30
+L3.3 C'(b) two-sided |C| = 2 41
+L3.3 C'(b) two-sided |C| = 3 3
+L3.3 C(a) one-sided, nonempty 5482
+L3.3 C(a) two-sided (hypothesis holds) 44
+L3.3 C(a) two-sided span = 2 14
+L3.3 C(a) two-sided span = 4 30
+L3.3 C(a) two-sided |C| = 2 41
+L3.3 C(a) two-sided |C| = 3 3
+P tie-free (A_P, B_P) 8258
+generation failed 287
+planted walk is shortest 3
+shortest length 1 36
+shortest length 11 1
+shortest length 3 102
+shortest length 5 1053
+shortest length 7 306
+shortest length 9 6
+walks checked 8258
+examples (hypothesis fails): []
+FAILURES: none
