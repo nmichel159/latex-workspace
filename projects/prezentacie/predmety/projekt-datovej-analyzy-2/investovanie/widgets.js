@@ -521,12 +521,19 @@
   const sk = d3.formatLocale({decimal: ",", thousands: "\u00a0", grouping: [3], currency: ["", "\u00a0€"]});
   const skNum = v => String(v).replace(/(\d),(?=\d{3}\b)/g, "$1\u00a0").replace(/(\d)\.(\d)/g, "$1,$2");
   const stat = (label, value) => html`<span class="stat">${label} <b>${skNum(value)}</b></span>`;
+  const logLabel = d => {                                               // label 1, 2, 3, 5 × 10^k only; the other ticks stay unlabelled
+    const m = d / 10 ** Math.floor(Math.log10(d) + 1e-9);
+    return [1, 2, 3, 5].some(x => Math.abs(m - x) < 1e-6) ? sk.format("~g")(d) : "";
+  };
+  const dateLabel = d => d.getUTCDate() !== 1 ? `${d.getUTCDate()}. ${d.getUTCMonth() + 1}. ${d.getUTCFullYear()}`
+    : d.getUTCMonth() === 0 ? String(d.getUTCFullYear()) : `${d.getUTCMonth() + 1}/${d.getUTCFullYear()}`;
   function plot(o) {
+    o.style = {fontSize: "13px", ...(o.style || {})};                     // Plot's default 10 px is too small on a projector
     for (const a of ["x", "y"]) {
       o[a] = o[a] || {};
       if (o[a].axis === null || o[a].type === "band" || o[a].tickFormat) continue;
-      const f = o[a].type === "log" ? sk.format("~g") : sk.format(",~f");
-      o[a].tickFormat = d => typeof d === "number" ? f(d) : d;
+      const f = o[a].type === "log" ? logLabel : sk.format(",~f");
+      o[a].tickFormat = d => typeof d === "number" ? f(d) : d instanceof Date ? dateLabel(d) : d;
     }
     return Plot.plot(o);
   }
@@ -596,7 +603,7 @@
     const p3 = arr => arr.filter(v => Math.abs(v) > 3).length / N;
     return [
       plot({
-        width: 1100, height: 330, grid: true,
+        width: 1100, height: 330, grid: true, marginLeft: 56,
         x: {label: "Výnos v násobkoch σ"},
         y: {label: "Hustota", type: "log", tickFormat: d => Number.isInteger(Math.log10(d)) ? sk.format("~g")(d) : ""},
         color: {legend: true, domain: ["normálne", "Studentovo t"], range: [blue, red]},
@@ -704,7 +711,7 @@
     }
     return [
       plot({
-        width: 1150, height: 290, grid: true, x: {label: real ? "Dátum" : "Deň"}, y: {label: "Hodnota 100 vložených", type: "log"},
+        width: 1150, height: 250, grid: true, x: {label: real ? "Dátum" : "Deň"}, y: {label: "Hodnota 100 vložených", type: "log"},
         color: {legend: true, domain: ["Kúp a drž", `Pravidlo (${typ})`], range: ["#333", red]},
         marks: [
           Plot.line(rows, {x: "x", y: "kup", stroke: () => "Kúp a drž"}),
@@ -732,7 +739,7 @@
     const pTan = front.reduce((a, b) => (b.mu - rf) / b.sd > (a.mu - rf) / a.sd ? b : a);
     return [
       plot({
-        width: 1100, height: 330, grid: true,
+        width: 1100, height: 290, grid: true,
         x: {label: "Volatilita (%)", domain: [0, 42]}, y: {label: "Výnos (%)"},
         marks: [
           Plot.line([{sd: 0, mu: rf}, {sd: 42, mu: rf + (pTan.mu - rf) / pTan.sd * 42}],
@@ -793,15 +800,22 @@
     years: range([1, 30], 1, 15, "Roky"),
     start: range([0, 50000], 1000, 10000, "Vklad na začiatku (€)"),
     monthly: range([0, 1000], 25, 100, "Mesačný vklad (€)"),
-    shock: range([-50, 0], 5, 0, "Krach na začiatku (%)")
-  }, ({mu, sig, years, start, monthly, shock}) => {
+    shock: range([-50, 0], 5, 0, "Krach na začiatku (%)"),
+    dist: Inputs.select(["normálne", "ťažké chvosty (t, 4 st. v.)"], {label: "Rozdelenie"})
+  }, ({mu, sig, years, start, monthly, shock, dist}) => {
     const r = mulberry32(2026), dt = 1 / 12, steps = years * 12, N = 1500;
-    const m = mu / 100, s = sig / 100;
+    const m = mu / 100, s = sig / 100, heavy = dist !== "normálne";
+    const shockZ = () => {                       // Student t with 4 degrees of freedom, scaled to unit variance
+      if (!heavy) return randn(r);
+      let c = 0;
+      for (let k = 0; k < 4; k++) { const g = randn(r); c += g * g; }
+      return randn(r) / Math.sqrt(c / 4) * Math.SQRT1_2;
+    };
     const paths = Array.from({length: N}, () => new Float64Array(steps + 1));
     for (const p of paths) {
       p[0] = start * (1 + shock / 100);
       for (let k = 1; k <= steps; k++)
-        p[k] = p[k - 1] * Math.exp((m - s * s / 2) * dt + s * Math.sqrt(dt) * randn(r)) + monthly;
+        p[k] = p[k - 1] * Math.exp((m - s * s / 2) * dt + s * Math.sqrt(dt) * shockZ()) + monthly;
     }
     const qs = [];
     for (let k = 0; k <= steps; k++) {
@@ -815,7 +829,8 @@
     const last = qs.at(-1), eur = v => d3.format(",.0f")(v) + " €";
     return [
       plot({
-        width: 1150, height: 300, grid: true, x: {label: "Roky"}, y: {label: "Hodnota (€)"},
+        width: 1150, height: 260, grid: true, marginLeft: 60, x: {label: "Roky"},
+        y: {label: "Hodnota (€)", tickFormat: v => v >= 1e6 ? sk.format(",.1~f")(v / 1e6) + " mil." : v >= 1e4 ? sk.format(",~f")(v / 1e3) + " tis." : sk.format(",~f")(v)},
         marks: [
           Plot.areaY(qs, {x: "y", y1: "q05", y2: "q95", fill: blue, fillOpacity: 0.12}),
           Plot.areaY(qs, {x: "y", y1: "q25", y2: "q75", fill: blue, fillOpacity: 0.22}),
@@ -885,7 +900,7 @@
     const pct = v => sk.format(".1f")(100 * v) + " %", day = i => bars[i + 1].x.toISOString().slice(0, 10);
     return [
       html`<div class="row">${plot({
-        width: 560, height: 250, grid: true, x: {label: "Denný výnos v násobkoch σ", domain: [-8, 8]},
+        width: 560, height: 250, grid: true, marginLeft: 56, x: {label: "Denný výnos v násobkoch σ", domain: [-8, 8]},
         y: {label: "Hustota", type: "log", domain: [1e-4, 1], tickFormat: d => Number.isInteger(Math.log10(d)) ? sk.format("~g")(d) : ""},
         marks: [Plot.rectY(hist, {x1: d => d.x - w / 2, x2: d => d.x + w / 2, y1: 1e-4, y2: "d", fill: blue, fillOpacity: 0.55}),
                 Plot.line(norm, {x: "x", y: "d", stroke: red, strokeWidth: 2})]
@@ -995,7 +1010,7 @@
     const short = r => r.replace(": návrat k priemeru", "").replace(": návrat", "").replace("Cielená volatilita", "Cielená vol.");
     return [
       plot({
-        width: 1150, height: 345, padding: 0.03, marginLeft: 60, marginBottom: 30, style: {fontSize: "11px"},
+        width: 1150, height: 320, padding: 0.03, marginLeft: 60, marginBottom: 30, style: {fontSize: "11px"},
         x: {label: null, type: "band", domain: RULES, tickFormat: short}, y: {label: null, type: "band", domain: ticks},
         color: {type: "diverging", scheme: "RdYlGn", domain: [-lim, lim], legend: true, label: met, tickFormat: sk.format(".1f")},
         marks: [Plot.cell(cells, {x: "r", y: "t", fill: "v"}),
@@ -1034,18 +1049,18 @@
     const pct = v => sk.format("+.1f")(100 * v) + " %";
     return [
       plot({
-        width: 1150, height: 210, grid: true, x: {axis: null}, y: {label: "Hodnota 100 vložených", type: "log"},
+        width: 1150, height: 185, grid: true, marginLeft: 52, marginRight: 20, x: {axis: null}, y: {label: "Hodnota 100 vložených", type: "log"},
         color: {legend: true, domain: ["Kúp a drž", r], range: ["#333", red]},
         marks: [Plot.line(rows, {x: "x", y: "h", stroke: () => "Kúp a drž"}),
                 Plot.line(rows, {x: "x", y: "e", stroke: () => r, strokeWidth: 2})]
       }),
       plot({
-        width: 1150, height: 34, x: {axis: null}, y: {axis: null}, marginTop: 4, marginBottom: 4,
+        width: 1150, height: 34, x: {axis: null}, y: {axis: null}, marginTop: 4, marginBottom: 4, marginLeft: 52, marginRight: 20,
         marks: [Plot.tickX(rows.filter(d => d.p > 0), {x: "x", stroke: blue, strokeOpacity: 0.35}),
                 Plot.text([rows[0]], {x: "x", text: () => "dni v akcii", textAnchor: "start", dx: 4, fill: "#677487"})]
       }),
       plot({
-        width: 1150, height: 110, grid: true, x: {label: null, ticks: 8}, y: {label: "Prepad", tickFormat: v => sk.format(".0f")(100 * v) + " %"},
+        width: 1150, height: 95, grid: true, marginLeft: 52, marginRight: 20, x: {label: null, ticks: 8}, y: {label: "Prepad", tickFormat: v => sk.format(".0f")(100 * v) + " %"},
         marks: [Plot.areaY(rows, {x: "x", y: "dh", fill: "#333", fillOpacity: 0.15}), Plot.line(rows, {x: "x", y: "de", stroke: red, strokeWidth: 1.5}), Plot.ruleY([0])]
       }),
       html`<div>${stat(`${t}, ${y0}–${y1}:`, r)}${stat("Výnos p.a.:", `${pct(ps.cagr)} vs ${pct(pb.cagr)}`)}${stat("Sharpe:", `${ps.sharpe.toFixed(2)} vs ${pb.sharpe.toFixed(2)}`)}${stat("Max. prepad:", `${pct(ps.mdd)} vs ${pct(pb.mdd)}`)}${stat("V trhu:", sk.format(".0f")(100 * bt.expo) + " % dní")}</div>`
@@ -1082,7 +1097,7 @@
     const top = d3.sort(Object.entries(picks), d => -d[1]).slice(0, 5).map(d => d[0]).join(", ");
     return [
       plot({
-        width: 1150, height: 290, grid: true, x: {label: "Dátum"}, y: {label: "Hodnota 100 vložených", type: "log"},
+        width: 1150, height: 265, grid: true, x: {label: "Dátum"}, y: {label: "Hodnota 100 vložených", type: "log"},
         color: {legend: true, domain: [`${k} najlepších (momentum)`, "1/N všetkých 18"], range: [red, "#333"]},
         marks: [Plot.line(rows, {x: "x", y: "w", stroke: () => "1/N všetkých 18"}),
                 Plot.line(rows, {x: "x", y: "m", stroke: () => `${k} najlepších (momentum)`, strokeWidth: 2})]
@@ -1114,11 +1129,11 @@
     const top = d3.sort(names.map((n, i) => ({n, w: W.w["HRP"][i]})), d => -d.w).slice(0, 4);
     return [
       html`<div class="row">${plot({
-        width: 470, height: 340, marginLeft: 10, marginBottom: 50, x: {domain: [-0.5, names.length - 0.5], ticks: d3.range(names.length), tickFormat: k => names[W.order[k]], tickRotate: -60, label: null},
+        width: 470, height: 280, marginLeft: 44, marginBottom: 50, x: {domain: [-0.5, names.length - 0.5], ticks: d3.range(names.length), tickFormat: k => names[W.order[k]], tickRotate: -60, label: null},
         y: {label: "Vzdialenosť zhlukov", grid: true},
         marks: [Plot.link(segs, {x1: "x1", y1: "y1", x2: "x2", y2: "y2", stroke: blue, strokeWidth: 1.6})]
       })}${plot({
-        width: 600, height: 340, padding: 0, marginLeft: 50, marginBottom: 50, style: {fontSize: "11px"},
+        width: 600, height: 280, padding: 0, marginLeft: 50, marginBottom: 50, style: {fontSize: "11px"},
         x: {domain: lab, type: "band", tickRotate: -60, label: null}, y: {domain: lab, type: "band", label: null},
         color: {scheme: "RdBu", domain: [-1, 1], reverse: true, legend: true, label: "korelácia", tickFormat: sk.format(".1f")},
         marks: [Plot.cell(cells, {x: "b", y: "a", fill: "v"})]
@@ -1140,7 +1155,7 @@
     const nBig = d3.mean(S, x => x.filter(v => v > 0.05).length);
     return [
       plot({
-        width: 1150, height: 300, grid: true, y: {label: "Váha", domain: [0, 1]},
+        width: 1150, height: 280, grid: true, y: {label: "Váha", domain: [0, 1]},
         x: {label: null, domain: [-0.6, names.length - 0.4], ticks: d3.range(names.length), tickFormat: k => names[ordIdx[k]]},
         color: {legend: true, domain: ["60 prevzorkovaní", "max Sharpe z pôvodných dát", "priemer prevzorkovaní"], range: ["#9aa5b4", red, "#111"]},
         marks: [Plot.dot(dots, {x: "k", y: "v", r: 2, fill: () => "60 prevzorkovaní", fillOpacity: 0.5}),
@@ -1160,21 +1175,49 @@
     const rows = Object.entries(P).flatMap(([k, v]) => v.curve.map(([d, e]) => ({x: new Date(d), e: 100 * e, k})));
     const wrows = P[m].wh.flatMap(({d, w}) => w.map((v, i) => ({x: new Date(d), v, n: names[i] || i})));
     const pct = v => sk.format(".1f")(100 * v);
+    const effN = v => d3.mean(v.wh.map(x => x.w).filter(w => w.every(x => x !== null)), w => {
+      const s = d3.sum(w); return 1 / d3.sum(w, x => (x / s) ** 2);         // weights are rounded: renormalise
+    });
     return [
       html`<div class="row">${plot({
-        width: 680, height: 250, grid: true, x: {label: null}, y: {label: "Hodnota 100 vložených", type: "log"},
+        width: 640, height: 250, grid: true, x: {label: null}, y: {label: "Hodnota 100 vložených", type: "log"},
         color: {domain: Object.keys(PF_COLORS), range: Object.values(PF_COLORS)},
         marks: [Plot.line(rows, {x: "x", y: "e", stroke: "k", strokeWidth: d => d.k === m ? 2.6 : 1.2})]
-      })}<table class="pftab"><thead><tr><th>Metóda</th><th>Výnos</th><th>Volat.</th><th>Sharpe</th><th>Prepad</th><th>Obrat</th></tr></thead><tbody>
-        ${Object.entries(P).map(([k, v]) => html`<tr class=${k === m ? "sel" : ""}><td><span class="sw" style=${`background:${PF_COLORS[k]}`}></span>${k}</td><td>${pct(v.perf[0])}</td><td>${pct(v.perf[1])}</td><td>${sk.format(".2f")(v.perf[2])}</td><td>${pct(v.perf[3])}</td><td>${sk.format(".1f")(v.turnover)}×</td></tr>`)}
+      })}<table class="pftab"><thead><tr><th>Metóda</th><th>Výnos</th><th>Volat.</th><th>Sharpe</th><th>Prepad</th><th>Obrat</th><th>Ef. počet</th></tr></thead><tbody>
+        ${Object.entries(P).map(([k, v]) => html`<tr class=${k === m ? "sel" : ""}><td><span class="sw" style=${`background:${PF_COLORS[k]}`}></span>${k}</td><td>${pct(v.perf[0])}</td><td>${pct(v.perf[1])}</td><td>${sk.format(".2f")(v.perf[2])}</td><td>${pct(v.perf[3])}</td><td>${sk.format(".2f")(v.turnover)}×</td><td>${sk.format(".1f")(effN(v))}</td></tr>`)}
       </tbody></table></div>`,
       plot({
-        width: 1150, height: 120, x: {label: null}, y: {label: `Váhy: ${m}`, domain: [0, 1]},
+        width: 1150, height: 120, marginRight: 100, x: {label: null}, y: {label: `Váhy: ${m}`, domain: [0, 1]},
         color: {scheme: "tableau10"},
         marks: [Plot.areaY(wrows, {x: "x", y: "v", fill: "n", curve: "step-after", order: "appearance"})]
       })
     ];
   });
+
+  // Labels of a scatter (x "a", y "b", with rules at 0): greedy choice among eight places around the point, so that
+  // no label covers another label or a point; positions are estimated with Plot's default margins plus inset 20.
+  const LABEL_POS = [{pos: "n", dx: 0, dy: -12, anchor: "middle"}, {pos: "s", dx: 0, dy: 13, anchor: "middle"},
+                     {pos: "e", dx: 8, dy: 0, anchor: "start"}, {pos: "w", dx: -8, dy: 0, anchor: "end"},
+                     {pos: "ne", dx: 5, dy: -11, anchor: "start"}, {pos: "nw", dx: -5, dy: -11, anchor: "end"},
+                     {pos: "se", dx: 5, dy: 12, anchor: "start"}, {pos: "sw", dx: -5, dy: 12, anchor: "end"}];
+  function placeLabels(pts, width, height, m = {l: 60, r: 40, t: 40, b: 50}) {
+    const [x0, x1] = d3.extent([0, ...pts.map(p => p.a)]), [y0, y1] = d3.extent([0, ...pts.map(p => p.b)]);
+    const X = a => m.l + (a - x0) / (x1 - x0 || 1) * (width - m.l - m.r);
+    const Y = b => height - m.b - (b - y0) / (y1 - y0 || 1) * (height - m.t - m.b);
+    const boxes = pts.map(p => ({l: X(p.a) - 5, r: X(p.a) + 5, t: Y(p.b) - 5, b: Y(p.b) + 5}));
+    const free = q => q.l >= 0 && q.r <= width && q.t >= 0 && q.b <= height - 30 &&
+      !boxes.some(o => q.l < o.r && o.l < q.r && q.t < o.b && o.t < q.b);
+    const crowd = p => pts.filter(o => Math.hypot(X(o.a) - X(p.a), Y(o.b) - Y(p.b)) < 30).length;
+    for (const p of d3.sort(pts, p => -crowd(p))) {                      // crowded points choose first
+      const w = 7.4 * p.name.length, x = X(p.a), y = Y(p.b);
+      const cand = LABEL_POS.map(c => {
+        const l = c.anchor === "middle" ? x + c.dx - w / 2 : c.anchor === "start" ? x + c.dx : x + c.dx - w;
+        return {pos: c.pos, q: {l, r: l + w, t: y + c.dy - 6, b: y + c.dy + 6}};
+      });
+      const pick = cand.find(k => free(k.q)) || cand[0];
+      p.pos = pick.pos; boxes.push(pick.q);
+    }
+  }
 
   widgets["w-pca"] = () => mount("w-pca", {
     per: Inputs.select(PFW ? Object.keys(PFW) : [], {label: "Obdobie", value: "2020–2026"})
@@ -1183,6 +1226,7 @@
     const W = PFW[per], P = W.pca, n = W.names.length, tot = d3.sum(P.ev);
     const scree = P.ev.map((v, k) => ({k: k + 1, v: v / tot}));
     const pts = W.names.map((name, i) => ({name, a: P.v1[i], b: P.v2[i]}));
+    placeLabels(pts, 640, 320);
     return [
       html`<div class="row">${plot({
         width: 470, height: 320, grid: true, x: {label: "Komponent", type: "band"}, y: {label: "Podiel rozptylu", tickFormat: v => sk.format(".0f")(100 * v) + " %"},
@@ -1190,7 +1234,8 @@
       })}${plot({
         width: 640, height: 320, grid: true, inset: 20, x: {label: "Komponent 1 („trh“)"}, y: {label: "Komponent 2"},
         marks: [Plot.ruleY([0]), Plot.ruleX([0]), Plot.dot(pts, {x: "a", y: "b", fill: blue, r: 5}),
-                Plot.text(pts, {x: "a", y: "b", text: "name", dy: -10, fontSize: 12})]
+                ...LABEL_POS.map(c => Plot.text(pts.filter(p => p.pos === c.pos), {x: "a", y: "b", text: "name", dx: c.dx, dy: c.dy, textAnchor: c.anchor, fontSize: 12,
+                                                                                    fill: "#1b2533", stroke: "white", strokeWidth: 3, paintOrder: "stroke"}))]
       })}</div>`,
       html`<div>${stat("Prvý komponent vysvetľuje:", sk.format(".0f")(100 * P.ev[0] / tot) + " % rozptylu")}${stat("Prvé tri:", sk.format(".0f")(100 * d3.sum(P.ev.slice(0, 3)) / tot) + " %")}<span class="stat">sivá čiara: 1/18, ak by akcie boli nezávislé</span></div>`
     ];
@@ -1253,6 +1298,8 @@
         marks: [
           Plot.dot(cloud, {x: "sd", y: "mu", fill: "s", r: 1.6, fillOpacity: 0.6}),
           Plot.dot(eq, {x: "sd", y: "mu", stroke: "#111", r: 6, strokeWidth: 2}),
+          Plot.text(eq, {x: "sd", y: "mu", text: () => "1/N", dx: 11, textAnchor: "start", fontSize: 14, fontWeight: 600,
+                         fill: "#111", stroke: "white", strokeWidth: 4, paintOrder: "stroke"}),
           Plot.dot(sel, {x: "sd", y: "mu", fill: red, stroke: "white", r: 8})
         ]
       })}${plot({
@@ -1266,8 +1313,156 @@
       html`<div>
         ${stat("Výnos:", pct(pick.mu))}${stat("Volatilita:", pct(pick.sd))}
         ${stat("Sharpe:", sharpeOf(pick).toFixed(2))}${stat("CVaR 95 % (denná strata):", pct(pick.cvar))}
-        <span class="stat">čierny krúžok: 1/N</span>
       </div>`
+    ];
+  });
+
+  // ---------- story of a model company: dilution of ownership over financing rounds ----------
+  const CAP_HOLDERS = ["Zakladatelia", "Anjel", "Fond (VC)", "IPO investori"];
+  function capTable(newPct, growth, founders = 1e6, price0 = 0.10) {
+    const stages = ["Založenie", "Anjel", "Fond (VC)", "IPO"], hold = {Zakladatelia: founders}, out = [];
+    stages.forEach((st, k) => {
+      if (k > 0) hold[CAP_HOLDERS[k]] = d3.sum(Object.values(hold)) * newPct[k - 1] / 100;
+      const tot = d3.sum(Object.values(hold)), price = price0 * growth ** k;
+      out.push({stage: st, shares: {...hold}, total: tot, price, foundersValue: founders * price, firmValue: tot * price});
+    });
+    return out;
+  }
+  widgets["w-cap"] = () => mount("w-cap", {
+    a1: range([0, 100], 5, 25, "Anjel: nové akcie (%)"),
+    a2: range([0, 150], 5, 50, "Fond (VC): nové akcie (%)"),
+    a3: range([0, 100], 5, 20, "IPO: nové akcie (%)"),
+    g: range([0.5, 8], 0.5, 4, "Cena akcie v kole ×")
+  }, ({a1, a2, a3, g}) => {
+    const T = capTable([a1, a2, a3], g);
+    const rows = T.flatMap(s => Object.entries(s.shares).map(([h, n]) => ({stage: s.stage, h, p: 100 * n / s.total})));
+    const eur = v => sk.format(",.0f")(v) + " €", pct = v => sk.format(".0f")(v) + " %";
+    const last = T.at(-1);
+    return [
+      plot({
+        width: 1100, height: 215, marginLeft: 100, x: {label: "Podiel na firme (%)", domain: [0, 100]},
+        y: {label: null, domain: T.map(s => s.stage)},
+        color: {legend: true, domain: CAP_HOLDERS, range: [blue, "#e09a00", "#6a4fb3", red]},
+        marks: [
+          Plot.barX(rows, Plot.stackX({y: "stage", x: "p", fill: "h", order: CAP_HOLDERS})),
+          Plot.text(rows, Plot.stackX({y: "stage", x: "p", z: "h", order: CAP_HOLDERS, text: d => d.p >= 7 ? pct(d.p) : "", fill: "white", fontSize: 14}))
+        ]
+      }),
+      html`<div>${stat("Podiel zakladateľov:", `100 % → ${pct(100 * last.shares.Zakladatelia / last.total)}`)}${stat("Hodnota ich akcií:", `${eur(T[0].foundersValue)} → ${eur(last.foundersValue)}`)}${stat("Hodnota firmy pri IPO:", eur(last.firmValue))}<span class="stat">modelová firma, vymyslené čísla</span></div>`
+    ];
+  });
+
+  // ---------- index weighting on a model market of 30 invented firms ----------
+  const SECTORS = ["Technológie", "Zdravotníctvo", "Financie", "Spotrebné tovary", "Energetika"];
+  const SECT_COL = [blue, green, "#6a4fb3", "#e09a00", red];
+  const MKT = {m: 0.07, sm: 0.15, ss: 0.07};   // market drift and volatility, sector volatility (model)
+  function modelMarket(seed, years) {
+    const r = mulberry32(1000 + seed), rr = mulberry32(5000 + seed), firms = [];
+    const capMu = [4.0, 3.5, 3.4, 3.3, 3.2], idio = [0.32, 0.24, 0.22, 0.16, 0.24];
+    const divLo = [0, 1, 2, 2, 3], divHi = [1, 3, 4, 3.5, 6];
+    SECTORS.forEach((_, s) => {
+      for (let k = 0; k < 6; k++) {
+        const cap0 = Math.exp(capMu[s] + 0.8 * randn(r));
+        firms.push({name: "TZFSE"[s] + (k + 1), s, cap: cap0, div: (divLo[s] + (divHi[s] - divLo[s]) * r()) / 100, idio: idio[s]});
+      }
+    });
+    for (let y = 0; y < years; y++) {
+      const m = MKT.m + MKT.sm * randn(rr), sf = SECTORS.map(() => MKT.ss * randn(rr));
+      for (const f of firms)
+        f.cap *= Math.exp(m + sf[f.s] + f.idio * randn(rr) - 0.5 * (MKT.sm ** 2 + MKT.ss ** 2 + f.idio ** 2));
+    }
+    return firms;
+  }
+  function indexWeights(firms, rule) {
+    if (rule.startsWith("rovnaké")) return firms.map(() => 1 / firms.length);
+    const pick = rule.startsWith("dividendový") ? new Set(d3.sort(d3.range(firms.length), i => -firms[i].div).slice(0, 10)) : null;
+    const base = firms.map((f, i) => !pick || pick.has(i) ? f.cap : 0), tot = d3.sum(base);
+    return base.map(v => v / tot);
+  }
+  function indexVol(firms, w) {
+    let v = 0;
+    for (let i = 0; i < firms.length; i++) for (let j = 0; j < firms.length; j++)
+      v += w[i] * w[j] * (MKT.sm ** 2 + (firms[i].s === firms[j].s ? MKT.ss ** 2 : 0) + (i === j ? firms[i].idio ** 2 : 0));
+    return Math.sqrt(v);
+  }
+  widgets["w-index"] = () => mount("w-index", {
+    rule: Inputs.select(["kapitalizačné váhy", "rovnaké váhy", "dividendový výber (10 firiem)"], {label: "Váženie"}),
+    years: range([0, 20], 1, 10, "Roky vývoja cien"),
+    seed: range([1, 30], 1, 3, "Seed (história)")
+  }, ({rule, years, seed}) => {
+    const firms = modelMarket(seed, years), w = indexWeights(firms, rule), w0 = indexWeights(modelMarket(seed, 0), rule);
+    const rows = d3.sort(firms.map((f, i) => ({name: f.name, s: SECTORS[f.s], w: w[i]})).filter(d => d.w > 0), d => -d.w);
+    const sect = SECTORS.map((s, k) => ({s, w: d3.sum(firms, (f, i) => f.s === k ? w[i] : 0)}));
+    const topS = d3.greatest(sect, d => d.w), iMax = d3.maxIndex(w);
+    const pct = v => sk.format(".1f")(100 * v) + " %";
+    return [
+      plot({
+        width: 1100, height: 205, marginLeft: 50, marginBottom: 30,
+        x: {label: null, domain: rows.map(d => d.name)}, y: {label: "Váha v indexe (%)", tickFormat: v => sk.format(".0f")(100 * v)},
+        color: {legend: true, domain: SECTORS, range: SECT_COL},
+        marks: [Plot.barY(rows, {x: "name", y: "w", fill: "s"}), Plot.ruleY([0])]
+      }),
+      html`<div>${stat("Top 5 firiem:", pct(d3.sum(d3.sort(w, v => -v).slice(0, 5))))}${stat("Efektívny počet firiem:", sk.format(".1f")(1 / d3.sum(w, v => v * v)))}${stat("Najväčšie odvetvie:", `${topS.s} ${pct(topS.w)}`)}${stat("Najväčšia firma:", `${firms[iMax].name} ${pct(w[iMax])}, na začiatku ${pct(w0[iMax])}`)}${stat("Volatilita (model):", pct(indexVol(firms, w)))}</div>`
+    ];
+  });
+
+  // ---------- portfolio of the four synthetic stocks: weights, cap per stock, horizon, costs ----------
+  const MIX = (() => {
+    const muD = [0.0002, 0.0004, 0.0005, 0.0003], vol = [0.008, 0.012, 0.018, 0.010];
+    const kor = [[1, 0.3, 0.2, 0.1], [0.3, 1, 0.4, 0.2], [0.2, 0.4, 1, 0.3], [0.1, 0.2, 0.3, 1]];
+    const sd = vol.map(v => v * Math.sqrt(252));
+    return {mu: muD.map(m => 252 * m), S: kor.map((row, i) => row.map((c, j) => c * sd[i] * sd[j]))};
+  })();
+  function capWeights(raw, cap) {
+    const s0 = d3.sum(raw);
+    let w = s0 > 0 ? raw.map(x => x / s0) : raw.map(() => 1 / raw.length);
+    for (let it = 0; it < w.length; it++) {
+      const over = w.map(x => x > cap + 1e-12);
+      if (!over.some(Boolean)) break;
+      const excess = d3.sum(w, (x, i) => over[i] ? x - cap : 0);
+      w = w.map((x, i) => over[i] ? cap : x);
+      const free = w.map((x, i) => !over[i] && x < cap - 1e-12), fs = d3.sum(w, (x, i) => free[i] ? x : 0);
+      const nf = d3.sum(free, f => +f);
+      w = w.map((x, i) => free[i] ? x + excess * (fs > 0 ? x / fs : 1 / nf) : x);
+    }
+    return w;
+  }
+  function mixStats(w, years, cost) {
+    const m = d3.sum(w, (x, i) => x * MIX.mu[i]) - cost;
+    let v = 0; for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) v += w[i] * MIX.S[i][j] * w[j];
+    const s = Math.sqrt(v), z = 1.6448536;
+    const band = d3.range(0, years + 1).map(t => {
+      const c = Math.log(100) + (m - s * s / 2) * t, d = s * Math.sqrt(t);
+      return {t, p05: Math.exp(c - z * d), p50: Math.exp(c), p95: Math.exp(c + z * d)};
+    });
+    return {m, s, maxW: d3.max(w), effN: 1 / d3.sum(w, x => x * x), band};
+  }
+  widgets["w-mix"] = () => mount("w-mix", {
+    wa: range([0, 100], 5, 10, "Váha A"),
+    wb: range([0, 100], 5, 20, "Váha B"),
+    wc: range([0, 100], 5, 50, "Váha C"),
+    wd: range([0, 100], 5, 20, "Váha D"),
+    cap: range([0.25, 1], 0.05, 0.4, "Limit jednej akcie"),
+    years: range([1, 30], 1, 10, "Horizont (roky)"),
+    cost: range([0, 2], 0.1, 0.5, "Náklady (% ročne)")
+  }, ({wa, wb, wc, wd, cap, years, cost}) => {
+    const w = capWeights([wa, wb, wc, wd], cap), P = mixStats(w, years, cost / 100), B = mixStats([0.25, 0.25, 0.25, 0.25], years, cost / 100);
+    const bars = ["A", "B", "C", "D"].flatMap((a, i) => [{a, k: "portfólio", w: w[i]}, {a, k: "1/N", w: 0.25}]);
+    const pct = v => sk.format(".1f")(100 * v) + " %", eur = v => sk.format(",.0f")(v) + " €";
+    return [
+      html`<div class="row">${plot({
+        width: 340, height: 190, fx: {label: null, domain: ["A", "B", "C", "D"]}, x: {axis: null, domain: ["portfólio", "1/N"]},
+        y: {label: "Váha", domain: [0, 1]}, color: {legend: true, domain: ["portfólio", "1/N"], range: [blue, "#bbb"]},
+        marks: [Plot.barY(bars, {fx: "a", x: "k", y: "w", fill: "k"}),
+                Plot.ruleY([cap], {stroke: red, strokeDasharray: "4,3"})]
+      })}${plot({
+        width: 760, height: 190, grid: true, x: {label: "Roky"}, y: {label: "Hodnota 100 € (model)"},
+        marks: [Plot.areaY(P.band, {x: "t", y1: "p05", y2: "p95", fill: blue, fillOpacity: 0.15}),
+                Plot.line(P.band, {x: "t", y: "p50", stroke: blue, strokeWidth: 2.5}),
+                Plot.line(B.band, {x: "t", y: "p50", stroke: "#333", strokeDasharray: "5,4"}),
+                Plot.line(B.band, {x: "t", y: "p05", stroke: "#999", strokeDasharray: "2,3"})]
+      })}</div>`,
+      html`<div>${stat("Výnos po nákladoch / volatilita:", `${pct(P.m)} / ${pct(P.s)}`)}${stat("Najväčšia váha:", pct(P.maxW))}${stat("Efektívny počet:", sk.format(".1f")(P.effN))}${stat(`Po ${years} r. 5. percentil / medián:`, `${eur(P.band.at(-1).p05)} / ${eur(P.band.at(-1).p50)} (1/N ${eur(B.band.at(-1).p05)} / ${eur(B.band.at(-1).p50)})`)}</div>`
     ];
   });
 

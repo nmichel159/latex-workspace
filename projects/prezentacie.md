@@ -25,7 +25,7 @@ changing one talk never changes another, and the look of the template can evolve
 | Talk (path below `projects/prezentacie/`) | What | Status |
 |---|---|---|
 | `ostatne/phd/semester-3` | PhD progress report after the reports of January and June 2026; about 20 minutes, 22 frames | fourth version of 2026-11-03, after the owner's notes and email; to be given on 11 November 2026, 13:00, room LIDA and online, a slot of about 25 minutes (email of Pavol Sokol); no red `TODO(verify)` left |
-| `predmety/projekt-datovej-analyzy-2/investovanie` | Investing, lecture for the course Projekt dátovej analýzy 2 (Slovak, owner's request): one slide of asset classes, then stocks and stock portfolios only; main line in six parts (investments and stocks; return and risk; stock portfolio; methods: fundamental, statistics, technical rules, CNN; honest testing with costs and Monte Carlo; the whole process with a case study and a project proposal) and an optional appendix (derivations, LP risk models, NN recap, agent-based market simulation with MSM calibration, LLM agents); 90 slides, speaker notes on all but the title | restructured 2026-11-28 at the owner's request, Quarto + Reveal.js; not yet read by the owner |
+| `predmety/projekt-datovej-analyzy-2/investovanie` | Investing, lecture for the course Projekt dátovej analýzy 2 (Slovak, owner's request): one slide of asset classes, then stocks and stock portfolios only; main line in six parts (the stock and the company's way to the exchange; return and risk; analysis methods; stock portfolio; honest testing and simulation; the whole process with a case study, a project proposal and sources) and an optional appendix; 101 slides (main line 71 with the title, 12 of them tagged optional), speaker notes on all but the title | second restructure and audit fixes 2026-11-28, Quarto + Reveal.js; not yet read by the owner |
 
 Samples in `ukazky/` (unpacked; original zips in `archives/prezentacie-ukazky/`): `phd-1-semester`, `phd-2-semester`,
 `csgt-26`. They build as copies in `tmp/`; never edited.
@@ -186,9 +186,63 @@ Original slides were moved verbatim (code drawers included) with checked replace
 - Typography: `{,}` in math became `\text{,}` (MathML drew "0, 2"); a non-breaking space precedes % outside code.
 - Checked 2026-11-28 in the browser preview: no slide content below 742 of 760 px, all widgets drawn, no console error;
   the changed and new drawers run and print the numbers on the slides.
+
+Second restructure of 2026-11-28 (owner's report: one story from the stock and the company to analysis, portfolio and
+testing). The state before is commit 7866fbc. Changes:
+
+- Order: 01 Akcia a cesta firmy na burzu, 02 Výnos a riziko, 03 Metódy analýzy akcií, 04 Akciové portfólio, 05 Poctivé
+  testovanie a simulácie, 06 Celý postup (methods now come before the portfolio, so portfolio, test, costs and
+  evaluation follow each other). Main line 71 slides with the title; appendix 30.
+- Company story in five slides with inline SVG figures and Reveal fragments (idea, first investors, dilution with the
+  cap-table widget `w-cap`, IPO with the two money flows of new and sold shares, exchange and secondary market); other
+  outcomes (staying private, acquisition, failure) on the IPO slide.
+- Index and ETF block: index and ETF chain, three cards S&P 500 / STOXX Europe 600 / SCHD, five sentences on cap
+  weighting, the new slide "Čo sa deje s firmami v indexe v čase?" (audit), and the widget `w-index` (30 invented firms:
+  cap weights, equal weights, dividend selection; concentration and model volatility).
+- Portfolio process: benchmark and simple strategy slide, widget `w-mix` (weights, cap per stock, horizon, costs, against
+  1/N), goal "high return" against "drawdown limit", evaluation by a set of measures with a concentration column
+  (effective number of stocks, also added to the 18-stock table of `w-pfcmp`).
+- Conventions: returns from prices adjusted for splits and dividends (dividend not added twice; the unadjusted formula
+  is labelled); Sharpe with r_f = 0 in backtests and comparisons; the synthetic backtest now optimises max Sharpe with
+  r_f = 0 too (test Sharpe 0.48, 1.77 on the estimation windows).
+- Moved to the appendix: PCA, resampling, horizon-H decisions, rule variants and cross-sectional momentum, L1 and
+  Theil–Sen trends, bands, other statement methods, the Apple CNN demo, Monte Carlo variants, long historical series,
+  the CNN architecture (own slide). Monte Carlo widget: normal or Student t (4 df) shocks.
+- Every widget slide has a hint line "Zmeňte / Sledujte"; missing imports were added to the drawers automatically.
+- Sources verified in the browser on 2026-11-28 and added to the canonical bib: NBS (Prebytok finančných prostriedkov),
+  SEC Investor Bulletin: Investing in an IPO (SEC Pub. No. 133, 2013), S&P DJI (U.S. Indices Methodology summary,
+  The 500, Icons: The S&P 500 and The Dow), STOXX (index page, factsheet with data as of 2026-10-30), Schwab (SCHD),
+  Yahoo Finance (data). Final slide "Zdroje".
+
+Audit fixes of 2026-11-28 (owner's audit after the second restructure):
+
+- Index cards: S&P 500 selection by criteria and the U.S. Index Committee (S&P DJI, Icons page); STOXX Europe 600 weighted
+  by free-float market cap with a 20 % cap factor and quarterly review (factsheet); SCHD figures dated (102 holdings as
+  of 2026-11-25, TER 0.060 % read on 2026-11-28; fund holdings are not index constituents). Internal remarks about
+  unverified sources were removed from the speaker notes.
+- Broad ETF wording ("Široké akciové ETF ..."), investor rights on new shares (share and votes; dividend only if paid,
+  residual claim at liquidation), notes on cap weighting without "winners grow by themselves".
+- Twelve main-line slides carry a white tag "voliteľné" (demos or backup); the legend is on the slide Obsah.
+- Hints 0.6 em and sources 0.58 em (were 0.52 and 0.48); SVG labels at least 16 px; the process diagram has larger text.
+- Charts: Plot text 13 px instead of the default 10 px (axes through the `plot()` helper, legends through CSS); log axes
+  label only 1, 2, 3, 5 × 10^k; date axes show the year (month or day for short spans) instead of ISO dates; wider left
+  margins where y labels were cut (`w-tails`, `w-real`, `w-strat`, `w-hrp` dendrogram, `w-mc` with "tis." and "mil.");
+  the three `w-strat` panels share margins; PCA labels are placed around the points with a white halo; "1/N" labels the
+  ring in `w-build`. The code button no longer covers text on slides 31, 53 and 59; slide 46 labels fit their boxes.
+- "Zdroje" also lists the Icons page of S&P DJI and the STOXX factsheet, which the slides cite; SCHD dated by holdings.
+- Checked in the browser at 1280×720 on 2026-11-28: all 101 slides fit (lowest content 739 of 760 px); no text under a
+  code button; no chart label cut or overlapping (default states, `w-mc` also at its maxima); each control of the 25
+  widgets changes the output (controls marked "(syntetické)", "(skutočné)" or "(vlastný)" only in that mode; "Váha C"
+  at the 40 % cap leaves the weights unchanged by design); the hint on `w-ma` holds (INTC from 2020: rule 193.9 against
+  122.5; AAPL: 250.5 against 476.9); all 49 code drawers open inside the slide, scroll, show the copy button and close; no
+  console errors.
+
 ## Known problems
 
 - `predmety/projekt-datovej-analyzy-2/investovanie`: the Code tab's file pane may still refuse the 2.3 MB file as too large; open it in a browser.
+- Same talk: the copy buttons of the code drawers were checked for presence and position only, not clicked (a click
+  overwrites the clipboard). PCA, period 2007–2012: five points almost coincide, so the label "IBM" touches neighbouring
+  points; the white halo keeps it legible.
 - The button on "Where to Apply It" was not clicked in Edge or Chrome: the browser PDF viewer could not be driven here. If
   the viewer blocks the relative link, open `wind-farm-animation.html` directly.
 

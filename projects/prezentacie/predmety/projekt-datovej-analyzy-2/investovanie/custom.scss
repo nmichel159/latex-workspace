@@ -331,6 +331,8 @@ $shadow: 0 6px 22px rgba(0, 40, 80, 0.10), 0 1px 3px rgba(0, 40, 80, 0.08);
   max-width: 100%;
 }
 .reveal figure[class^="plot-"] > svg { box-shadow: none; padding: 0; }
+/* Plot draws legends at 10 px; match the 13 px of the axes */
+.reveal [class^="plot-"][class*="-swatches"], .reveal svg[class^="plot-"][class$="-ramp"] { font-size: 13px; }
 .reveal figure[class^="plot-"] { margin: 0; }
 
 .reveal .cell-output-display svg[aria-roledescription^="flowchart"] {
@@ -381,6 +383,30 @@ $shadow: 0 6px 22px rgba(0, 40, 80, 0.10), 0 1px 3px rgba(0, 40, 80, 0.08);
 .reveal .tag.ext { background: #ffffff; color: #00335c; box-shadow: inset 0 0 0 1.5px #00335c; }
 .reveal .tag.extra { background: $muted; }
 
+/* ---------- hints for interactive parts, sources, story figures ---------- */
+.reveal .try { font-size: 0.6em; color: #4f5b6b; margin: 0.1em 0 0.3em; }
+.reveal .try p { margin: 0; }
+.reveal .try::before { content: "▸ "; color: $red; font-weight: 700; float: left; margin-right: 0.3em; }
+.reveal .try strong { color: $blue-dark; }
+.reveal .src { font-size: 0.58em; color: #4f5b6b; margin-top: 0.4em; }
+.reveal .tag.optional { background: #ffffff; color: $muted; box-shadow: inset 0 0 0 1.5px $muted; }
+.reveal .kind {
+  display: inline-block; margin-left: 0.3em; padding: 0.05em 0.55em; border-radius: 999px;
+  font-size: 0.62em; font-weight: 600; vertical-align: 0.15em; background: $blue-light; color: $blue-dark;
+}
+.reveal .kind.fund { background: #fde7ee; color: #c4003b; }
+.reveal .cards3 > .column { font-size: 0.78em; }
+.reveal .cards3 > .column ul { margin-top: 0.3em; }
+.reveal .src p { margin: 0; }
+.reveal .story {
+  background: #ffffff; border-radius: 14px; box-shadow: $shadow;
+  padding: 0.35em 0.6em; margin: 0.2em 0 0.55em;
+}
+.reveal .story svg { display: block; width: 100%; height: auto; }
+.reveal .story text { font-family: "Fira Sans", "Segoe UI", Arial, sans-serif; }
+.reveal .ask { color: $blue-dark; font-weight: 600; }
+.reveal .ask::before { content: "? "; color: $red; font-weight: 700; }
+
 /* ---------- side card next to a chart ---------- */
 .reveal .sidecard {
   background: #ffffff; border-radius: 12px; box-shadow: $shadow;
@@ -390,8 +416,8 @@ $shadow: 0 6px 22px rgba(0, 40, 80, 0.10), 0 1px 3px rgba(0, 40, 80, 0.08);
 .reveal .sidecard .kv span { color: $muted; }
 .reveal .sidecard .kv b { color: $blue-dark; }
 
-.reveal .wins { font-size: 0.55em; color: $muted; margin-top: 0.2em; }
-.reveal .wins span { margin-left: 0.9em; white-space: nowrap; }
+.reveal .wins { font-size: 0.55em; color: $muted; margin-top: 0.2em; display: flex; flex-wrap: wrap; column-gap: 0.9em; padding-right: 11em; }
+.reveal .wins span { white-space: nowrap; }
 .reveal .wins b { color: $blue; }
 
 /* ---------- portfolio comparison table ---------- */
