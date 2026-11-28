@@ -1,0 +1,167 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{siunitx}
+\sisetup{group-separator={\,}, group-minimum-digits=4}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Renting or a Mortgage? A Project Assignment}, pdfauthor={Norbert Micheľ}}
+\usepackage[capitalise,noabbrev]{cleveref}
+\usepackage{textcomp}
+
+\newcommand{\eur}[1]{\text{\num{#1}~\texteuro}}
+
+\title{Renting or a Mortgage?\\[0.5ex] \large Project assignment: one person, two lives}
+\author{Norbert Micheľ\\[0.5ex]
+  {\normalsize Institute of Computer Science, Faculty of Science}\\
+  {\normalsize Pavol Jozef Šafárik University in Košice, Košice, Slovakia}}
+\date{November 2026}
+
+\begin{document}
+
+\maketitle
+
+\section{The story}
+\label{sec:story}
+
+Imagine you are 28 years old.
+You have a stable job with a net income of \eur{1800} a month and savings of \eur{25000}.
+You want to live in a two-room flat in the city where you work, and you see two ways to get there.
+
+\paragraph{Life A: you rent.}
+You find a flat for \eur{700} a month.
+Your savings stay with you; you invest them, and every month in which renting is cheaper than owning, you invest the difference as well.
+You can move whenever your job or your life changes, but the landlord raises the rent from time to time and may one day end the lease.
+
+\paragraph{Life B: you take a mortgage.}
+You buy a comparable flat for \eur{180000}.
+You pay 10\,\% of the price from your savings and borrow the remaining \eur{162000} from a bank for 30 years.
+The flat is yours, you may renovate it as you like, and you pay for its repairs, taxes and insurance.
+The interest rate is fixed for 5 years only; after that the bank offers a new rate, which may be higher or lower.
+
+\medskip
+Both lives start on the same day with the same income, the same savings and the same monthly budget for housing.
+Your task is to follow both lives for 30 years and decide which one leaves you better off, in money and otherwise.
+
+\section{Assumptions}
+\label{sec:assumptions}
+
+The numbers in \cref{tab:params} are illustrative, not a forecast of the market.
+Every amount is in euros of the starting year unless a task says otherwise.
+
+\begin{table}[h]
+  \centering
+  \caption{Base parameters of the model.}
+  \label{tab:params}
+  \begin{tabular}{@{}lr@{}}
+    \toprule
+    Parameter & Base value \\
+    \midrule
+    Starting savings & \eur{25000} \\
+    Monthly rent in the first year & \eur{700} \\
+    Annual growth of the rent & 3\,\% \\
+    Price of the flat & \eur{180000} \\
+    Down payment & 10\,\% of the price \\
+    One-off costs of the purchase (fees, valuation, transfer) & 2\,\% of the price \\
+    Mortgage term & 30 years \\
+    Interest rate, fixed for the first 5 years & 4\,\% a year \\
+    Annual costs of ownership (repairs, tax, insurance) & 1\,\% of the current price \\
+    Annual growth of the price of the flat & 3\,\% \\
+    Annual return of invested savings & 5\,\% \\
+    Annual inflation & 2.5\,\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\noindent
+Costs paid in both lives equally (energy, internet, furniture) are left out.
+Taxes on investment returns are ignored unless you add them as an extension.
+
+\paragraph{Rule of a fair comparison.}
+In every month both lives spend the same amount on housing plus investing.
+The life with the lower housing cost invests the difference; at the start, the renter invests the savings the buyer spends on the down payment and the one-off costs.
+
+\paragraph{Mortgage payment.}
+A loan of principal $P$ with monthly interest rate $r$ and $n$ monthly payments is repaid by the constant payment
+\begin{equation}
+  \label{eq:annuity}
+  M = P\,\frac{r}{1-(1+r)^{-n}}.
+\end{equation}
+In month $k$ the interest is $r$ times the remaining principal $B_{k-1}$, and the rest of $M$ reduces it: $B_k = (1+r)B_{k-1} - M$.
+For the base values $P = \eur{162000}$, $r = 0.04/12$ and $n = 360$ the payment is $M \approx \eur{773.41}$; in the first month \eur{540.00} of it is interest and \eur{233.41} repays the principal.
+Use these numbers to check your model.
+
+\section{Tasks}
+\label{sec:tasks}
+
+\begin{enumerate}[label=\textbf{T\arabic*.}, leftmargin=*, itemsep=0.6ex]
+  \item \textbf{Mortgage schedule.}
+    Compute the monthly payment from \cref{eq:annuity} and the full repayment schedule.
+    Report the remaining principal after 5, 10 and 20 years and the total interest paid over 30 years.
+  \item \textbf{Monthly cash flows.}
+    For each month of both lives compute the housing cost: the rent in life~A; the mortgage payment and one twelfth of the annual costs of ownership in life~B.
+    Plot both over 30 years.
+  \item \textbf{Wealth.}
+    Define the net wealth of life~A as the value of its investments, and of life~B as the price of the flat minus the remaining principal plus the value of its investments.
+    Compute both at the end of every year and plot them.
+    State in which year, if any, life~B overtakes life~A.
+  \item \textbf{Real values.}
+    Express the wealth of both lives after 30 years in euros of the starting year, using the inflation of \cref{tab:params}.
+  \item \textbf{Sensitivity.}
+    Change one parameter at a time and report how the result of T3 changes:
+    the interest rate after the first fixation (2\,\%, 4\,\%, 6\,\%);
+    the growth of the price (0\,\%, 3\,\%, 5\,\%);
+    the return of investments (2\,\%, 5\,\%, 8\,\%);
+    the growth of the rent (1\,\%, 3\,\%, 5\,\%).
+    Name the parameter that matters most.
+  \item \textbf{Break-even.}
+    Find the monthly rent at which both lives end with the same wealth after 30 years, and the same for a horizon of 10 years.
+  \item \textbf{A change of plans.}
+    In year 7 you get a job in another city.
+    In life~A you move out; in life~B you sell the flat, paying 3\,\% of its price in selling costs, and repay the remaining principal.
+    Compare the wealth of both lives on the day after the move.
+  \item \textbf{Beyond money.}
+    Discuss in at most one page what the model does not capture: flexibility, the security of having your own home, the risk of a lost job during the mortgage, the risk of a rising rate at refixation, and the effort of maintaining a flat.
+    Conclude which life you would choose and why.
+\end{enumerate}
+
+\section{Deliverables and assessment}
+\label{sec:deliverables}
+
+Hand in:
+\begin{enumerate}[label=(\alph*), itemsep=0.3ex]
+  \item a spreadsheet or a program that computes the model and in which every parameter of \cref{tab:params} can be changed in one place;
+  \item a report of at most 8 pages with the answers to T1--T8, the plots, and a list of your own assumptions;
+  \item a presentation of at most 10 minutes in which you tell the story of both lives and defend your choice.
+\end{enumerate}
+
+\begin{table}[h]
+  \centering
+  \caption{Assessment.}
+  \label{tab:assessment}
+  \begin{tabular}{@{}lr@{}}
+    \toprule
+    Part & Points \\
+    \midrule
+    Correct model: schedule, cash flows, wealth (T1--T4) & 40 \\
+    Sensitivity, break-even and change of plans (T5--T7) & 25 \\
+    Discussion beyond money (T8) & 15 \\
+    Clarity of the report and the plots & 10 \\
+    Presentation & 10 \\
+    \midrule
+    Total & 100 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Extensions for extra credit.}
+Model a refixation every 5 years with a rate drawn at random and report the distribution of the final wealth over 1\,000 runs;
+add a tax on investment returns;
+let the renter fail to invest the difference in some months and measure the effect.
+
+\end{document}

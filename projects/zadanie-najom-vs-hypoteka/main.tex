@@ -1,0 +1,140 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[slovak]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{siunitx}
+\sisetup{group-separator={\,}, group-minimum-digits=4, output-decimal-marker={,}}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Podnájom alebo hypotéka?}}
+\usepackage{textcomp}
+
+\newcommand{\eur}[1]{\text{\num{#1}~\texteuro}}
+
+\begin{document}
+
+\begin{center}
+  {\LARGE\bfseries Podnájom alebo hypotéka?}
+\end{center}
+
+\section{Príbeh}
+\label{sec:story}
+
+Predstavte si, že je január roku XY.
+Máte odložené peniaze, stály príjem a potrebujete bývať v meste, kde pracujete.
+Môžete si vybrať jeden z dvoch životov.
+
+\paragraph{Scenár A: podnájom.}
+Prenajmete si byt.
+
+\paragraph{Scenár B: hypotéka.}
+Kúpite si porovnateľný byt na hypotéku.
+Hypotéku štandardne berte na 30 rokov.
+
+\medskip
+Oba životy začínajú v tom istom roku s rovnakými úsporami a rovnakým príjmom.
+Po $H$ rokoch porovnáte, s akým majetkom ste v každom z nich skončili.
+Projekt sa pýta, ktorý život je lepší na základe historických dát a čo by ste poradili dnes.
+
+\section{Čo musí projekt obsahovať}
+\label{sec:contents}
+
+\begin{enumerate}[label=\textbf{\arabic*.}, leftmargin=*, itemsep=0.8ex]
+  \item \textbf{Stratégie.}
+    Pre scenár~A aj scenár~B napíšte presný návod, čo človek robí s peniazmi: kam ide každé euro jeho úspor a príjmu, v každom mesiaci až do konca obdobia.
+    Návod môže byť akýkoľvek, aj taký, že zvyšné peniaze sa rituálne spália, ale musí byť jednoznačný: pre historické dáta a počiatočný rok XY musí každý, kto ho dodrží, vypočítať tú istú sumu peňazí, ktorú bude mať človek na konci.
+  \item \textbf{Dáta.}
+    Pripravte všetky dáta, ktoré vaše stratégie potrebujú, aspoň od roku 1950 po súčasnosť.
+    Dáta musia stačiť na to, aby pre človeka, ktorý začína v roku 1950, 1990 alebo v ktoromkoľvek inom roku, mali dve stratégie jasného víťaza a dalo sa určiť, ktorá to je.
+    Víťaz sa v rôznych rokoch môže líšiť.
+    Slovne uveďte, odkiaľ ste dáta čerpali a ako ste odhadli dáta, ktoré ste nenašli.
+  \item \textbf{Model.}
+    Na základe dát vytvorte model, ktorý funguje ako finančný poradca: keď za vami príde človek so svojou situáciou, model odpovie \uv{podnájom} alebo \uv{hypotéka}.
+    Uveďte, aké vstupy model berie a ako dospeje k odpovedi.
+  \item \textbf{Vyhodnotenie na historických dátach.}
+    Zmerajte, aké dobré rady by váš model dával v minulosti.
+    Pre každý počiatočný rok XY, pre ktorý celé obdobie leží v dátach, vypočítajte, ktorý scenár skutočne skončil s väčším majetkom, a porovnajte to s odpoveďou modelu.
+    Model smie použiť iba dáta známe do roku XY.
+    Uveďte podiel rokov, v ktorých mal model pravdu; ak je napríklad váš model \uv{vždy hypotéka}, uveďte, že mal pravdu v 80\,\% počiatočných rokov.
+  \item \textbf{Jeden balík.}
+    Zabaľte celý projekt aj s dátami do jedného balíka, ktorý sa spustí bez inštalácie knižníc a hľadania dát, napríklad spustiteľný súbor alebo notebook v Google Colab.
+    Balík vypočíta majetok v oboch scenároch pre zvolený počiatočný rok, dá radu modelu pre zadanú situáciu a zopakuje vyhodnotenie z časti~4.
+\end{enumerate}
+
+\section{Príklad}
+\label{sec:example}
+
+Stratégie nižšie ukazujú, aká podrobnosť sa čaká v časti~1; čísla sú vymyslené, aby ukázali porovnanie.
+
+\paragraph{Scenár A.}
+Človek si prenajme byt a všetky peniaze, ktoré mu zostanú po zaplatení nájmu, investuje do slovenských štátnych dlhopisov.
+
+\paragraph{Scenár B.}
+Človek si kúpi byt a všetky peniaze, ktoré mu zostanú po zaplatení splátky hypotéky, dáva na sporiaci účet.
+
+\medskip
+\noindent
+Predpokladajme, že za celé obdobie človek v scenári~A zaplatí na nájomnom spolu \eur{10000} a skončí s investíciami v hodnote \eur{200000}, kým v scenári~B zaplatí za hypotéku spolu \eur{50000}, byt má hodnotu \eur{200000} a na sporiacom účte je \eur{1000}.
+Tabuľka~\ref{tab:example} porovnáva konečný majetok: pre tento počiatočný rok je lepší scenár~B.
+
+\begin{table}[h]
+  \centering
+  \caption{Konečný majetok v príklade.}
+  \label{tab:example}
+  \begin{tabular}{@{}lrr@{}}
+    \toprule
+    & Scenár A (podnájom) & Scenár B (hypotéka) \\
+    \midrule
+    Investície v dlhopisoch & \eur{200000} & --- \\
+    Byt & --- & \eur{200000} \\
+    Sporiaci účet & --- & \eur{1000} \\
+    \midrule
+    Majetok & \eur{200000} & \eur{201000} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\noindent
+\textit{Poznámka.} Hoci sú uvedené aj náklady (nájomné, platby za hypotéku), na konci nás zaujíma len celkový majetok.
+Slovenské štátne dlhopisy uvádzam preto, aby bolo jednoznačné, aký zisk investícia prinesie.
+
+\section{Čo odovzdať}
+\label{sec:deliverables}
+
+Termín odovzdania: do konca skúškového obdobia.
+
+\begin{enumerate}[label=(\alph*), itemsep=0.3ex]
+  \item balík z časti~5;
+  \item správu, ktorá obsahuje:
+    \begin{itemize}[itemsep=0.2ex]
+      \item popis stratégií;
+      \item zdroje dát a ako ste odhadli chýbajúce dáta;
+      \item model: ako vznikol alebo popis toho, čo robí;
+      \item vyhodnotenie: aký dobrý je model a ako by model odpovedal dnes;
+    \end{itemize}
+  \item pošlite na môj e-mail \href{mailto:norbert.michel@upjs.sk}{norbert.michel@upjs.sk}; známka bude určená podľa kvality.
+\end{enumerate}
+
+\paragraph{Poznámka 1.}
+Model môže byť takmer hocičo, napríklad:
+\begin{enumerate}[label=\Alph*), itemsep=0.2ex]
+  \item neurónová sieť, ktorá dostane iba vstup a hneď dá výstup;
+  \item sústava malých modelov, ktoré odhadujú jednotlivé parametre histórie, napríklad ako porastie cena nehnuteľností alebo cena nájmu, a na konci z odhadovaných hodnôt vyhodnotí a porovná oba scenáre a tým odpovie;
+  \item veštecká guľa, ktorá si hodí kockou;
+  \item simulácie budúcnosti.
+\end{enumerate}
+
+\paragraph{Poznámka 2.}
+Odporúčam hľadať dáta, ktoré majú význam.
+Pri dátach ako cena elektriny počítajte s tým, že je započítaná v nájomnom.
+Neurónovej sieti však pri trénovaní môžu pomôcť aj dáta ako počet priemerných platov potrebných na kúpu nehnuteľnosti alebo úrokové sadzby štátov.
+Cieľom je čo najlepšie nasimulovať situáciu človeka, ktorý skúsi daný scenár, napríklad odhadnúť daň z nehnuteľnosti, platby do fondu opráv alebo poplatok za odvoz odpadu; človek môže počas 30 rokov aj zmeniť rozhodnutie.
+Dôležitejšie je, ako sa s problémom poberete.
+Držím palce!
+
+\end{document}

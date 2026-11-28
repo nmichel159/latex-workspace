@@ -69,7 +69,7 @@ the same conventions, and is backed by a knowledge base of the author's research
 | `templates/` | starting points for new projects; pristine venue templates | no (copy from) |
 | `inbox/` | unprocessed material dropped by the user (templates, PDFs, `.bib`, zips) | process and empty |
 | `archives/` | original zips, files retired from projects, snapshots, frozen submission packages (`archives/submissions/<project>/`) | add only |
-| `scripts/` | `build-project.ps1`, `check-text.ps1`, `check-bib.ps1`, `package-project.ps1` | infrastructure |
+| `scripts/` | `build-project.ps1`, `check-text.ps1`, `check-bib.ps1`, `package-project.ps1`; `render-quarto-talk.ps1` for Quarto talks | infrastructure |
 | `tmp/` | scratch (test builds, page previews) | disposable |
 | `installers/`, `.latex-tools/` | MiKTeX and Perl installers, portable fallback toolchain | do not touch |
 
@@ -81,6 +81,7 @@ the same conventions, and is backed by a knowledge base of the author's research
 | `clanok-1-min-cut-path` | article "Min Cut-Path Problem" (English) for Discrete Applied Mathematics; one-file `main.tex` written from `cas-sc-template.tex`; class `cas-sc` from template `els-cas`; package check with `-Template els-cas -Flat -KeepComments` | `main.tex` | `outputs/clanok-1-min-cut-path/main.pdf` |
 | `clanok-2-min-cut-path` | second article "Min Cut-Path: NP-Complete on Diameter Three, Polynomial for Distance or Cut-Value Two", for Algorithmica: NP-completeness on diameter three, and "diam or cut 2" in P by two proofs (squares, ZZ + P2); merged on 2026-11-02 with the former project `clanok-3`; not yet read by the author; `main.tex` is the template's `sn-article.tex` filled in; class `sn-jnl` from template `sn-jnl`; package check with `-Template sn-jnl -Flat -KeepComments` | `main.tex` | `outputs/clanok-2-min-cut-path/main.pdf` |
 | `poznamky-facial-defect` | working notes (English) on edge colorings of plane graphs with facial defect list [1,1,2], a problem from the CSGT 2026 abstract of Volesková and Fabrici: computer search, parity criterion, examples for two colors; first version of 2026-10-13, unrefereed, not read by the author; class `article`, no venue template; programs in `projects/poznamky-facial-defect.submission/checks/` | `main.tex` | `outputs/poznamky-facial-defect/main.pdf` |
+| `zadanie-najom-vs-hypoteka` | project assignment (Slovak) comparing renting and a mortgage on historical data from 1950: strategies, data, advisor model, backtest, runnable package; created 2026-11-12; class `article`, no venue template | `main.tex` | `outputs/zadanie-najom-vs-hypoteka/main.pdf` |
 | `prezentacie` | all talks in one collection, `prezentacie/<category>/<group>/<talk>/` (categories `predmety`, `konferencie`, `seminare`, `ostatne`), samples in `prezentacie/ukazky/`; index of talks in `projects/prezentacie.md`, no row here per talk; class `beamer`, copy of template `beamer-talk`; `-Project` takes the talk's path, package check with `-KeepComments` | `main.tex` of each talk | `outputs/prezentacie/<category>/<group>/<talk>/main.pdf` |
 
 Each project has notes beside its folder, `projects/<project>.md`, with its status, file list and known problems.
