@@ -1,0 +1,1310 @@
+// Interactive charts of the deck: plain JavaScript on d3, Plot, Inputs and htl (embedded as globals),
+// so that the HTML file works when opened directly from disk (file://), without a server or internet.
+(function () {
+  "use strict";
+  const html = typeof htl !== "undefined" ? htl.html : null;   // absent when Node runs the precompute
+  const blue = "rgb(0,85,150)", red = "rgb(250,0,75)", green = "#1f9e74";
+
+  // ---------- helpers ----------
+  // ---- core start ---- (pure computations; the build precomputes msmGrid and buildData with Node)
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      let t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  function randn(r) {
+    let u = 0;
+    while (u === 0) u = r();
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * r());
+  }
+  function priceSeries(seed, n, mu, sig) {
+    const r = mulberry32(seed);
+    let p = 100;
+    const out = [{t: 0, p}];
+    for (let t = 1; t < n; t++) { p *= Math.exp(mu + sig * randn(r)); out.push({t, p}); }
+    return out;
+  }
+  function solveLin(A, b) {
+    const n = b.length, M = A.map((row, i) => [...row, b[i]]);
+    for (let c = 0; c < n; c++) {
+      let piv = c;
+      for (let r = c + 1; r < n; r++) if (Math.abs(M[r][c]) > Math.abs(M[piv][c])) piv = r;
+      [M[c], M[piv]] = [M[piv], M[c]];
+      for (let r = 0; r < n; r++) {
+        if (r === c) continue;
+        const f = M[r][c] / M[c][c];
+        for (let k = c; k <= n; k++) M[r][k] -= f * M[c][k];
+      }
+    }
+    return M.map((row, i) => row[n] / row[i]);
+  }
+  function polyfit(xs, ys, deg, w) {
+    const s = Math.max(...xs) || 1, m = deg + 1;
+    const A = Array.from({length: m}, () => Array(m).fill(0)), b = Array(m).fill(0);
+    xs.forEach((x, i) => {
+      const u = x / s, wi = w ? w[i] : 1, pw = [];
+      for (let k = 0; k < m; k++) pw.push(u ** k);
+      for (let j = 0; j < m; j++) {
+        b[j] += wi * pw[j] * ys[i];
+        for (let k = 0; k < m; k++) A[j][k] += wi * pw[j] * pw[k];
+      }
+    });
+    const c = solveLin(A, b);
+    return x => c.reduce((acc, ck, k) => acc + ck * (x / s) ** k, 0);
+  }
+  function l1fit(xs, ys) {
+    let f = polyfit(xs, ys, 1);
+    for (let it = 0; it < 80; it++) {
+      const w = xs.map((x, i) => 1 / Math.max(Math.abs(ys[i] - f(x)), 1e-6));
+      f = polyfit(xs, ys, 1, w);
+    }
+    return f;
+  }
+  function median(a) {
+    const s = Float64Array.from(a).sort(), m = s.length >> 1;
+    return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+  }
+  function theilSen(xs, ys) {
+    const sl = [];
+    for (let i = 0; i < xs.length; i++)
+      for (let j = i + 1; j < xs.length; j++) sl.push((ys[j] - ys[i]) / (xs[j] - xs[i]));
+    const b = median(sl), a = median(xs.map((x, i) => ys[i] - b * x));
+    return x => a + b * x;
+  }
+  function exKurt(x) {
+    const m = d3.mean(x), s2 = d3.mean(x, v => (v - m) ** 2);
+    return d3.mean(x, v => (v - m) ** 4) / (s2 * s2) - 3;
+  }
+  function corrLag(x, k) {
+    const a = x.slice(0, x.length - k), b = x.slice(k);
+    const ma = d3.mean(a), mb = d3.mean(b);
+    let num = 0, da = 0, db = 0;
+    for (let i = 0; i < a.length; i++) {
+      num += (a[i] - ma) * (b[i] - mb); da += (a[i] - ma) ** 2; db += (b[i] - mb) ** 2;
+    }
+    return num / Math.sqrt(da * db);
+  }
+  function abmRun(n, aN, chi, aP, seed) {
+    const phi = 0.18, sF = 0.79, sC = 1.91, a0 = -0.15, beta = 2, mu = 0.01;
+    const r = mulberry32(seed), p = new Float64Array(n + 1), nf = new Float64Array(n + 1).fill(0.5);
+    for (let t = 1; t < n; t++) {
+      const a = a0 + aN * (2 * nf[t] - 1) + aP * p[t] * p[t];
+      nf[t + 1] = 1 / (1 + Math.exp(-beta * a));
+      const dF = phi * (0 - p[t]) + sF * randn(r);
+      const dC = chi * (p[t] - p[t - 1]) + sC * randn(r);
+      p[t + 1] = p[t] + mu * (nf[t + 1] * dF + (1 - nf[t + 1]) * dC);
+    }
+    return {p, nf};
+  }
+  function abmMoments(p) {
+    const r = Array.from({length: p.length - 1}, (_, i) => p[i + 1] - p[i]);
+    const ab = r.map(Math.abs);
+    return [d3.deviation(r), exKurt(r), corrLag(r, 1), d3.mean(d3.range(1, 11), k => corrLag(ab, k))];
+  }
+  // calibration grid: weights W and mean simulated moments for every (alpha_n, chi) cell
+  function msmGrid() {
+    const ms = d3.range(10, 22).map(s => abmMoments(abmRun(2500, 1.3, 2.35, 12, s).p));
+    const W = d3.range(4).map(k => 1 / d3.variance(ms, m => m[k]));
+    const cells = [];
+    for (const a of d3.range(0.5, 2.51, 0.25)) for (const c of d3.range(1.5, 3.01, 0.25)) {
+      const sims = [1, 2, 3].map(s => abmMoments(abmRun(2500, a, c, 12, s).p));
+      cells.push({an: a, chi: c, m: d3.range(4).map(k => d3.mean(sims, x => x[k]))});
+    }
+    return {W, cells};
+  }
+  function buildData() {
+    const r = mulberry32(7), T = 750, n = 4;
+    const muD = [0.0002, 0.0004, 0.0005, 0.0003], vol = [0.008, 0.012, 0.018, 0.010];
+    const kor = [[1, 0.3, 0.2, 0.1], [0.3, 1, 0.4, 0.2], [0.2, 0.4, 1, 0.3], [0.1, 0.2, 0.3, 1]];
+    const C = kor.map((row, i) => row.map((c, j) => c * vol[i] * vol[j]));
+    const L = C.map(() => Array(n).fill(0));                 // Cholesky: C = L L'
+    for (let i = 0; i < n; i++) for (let j = 0; j <= i; j++) {
+      let s = C[i][j];
+      for (let k = 0; k < j; k++) s -= L[i][k] * L[j][k];
+      L[i][j] = i === j ? Math.sqrt(s) : s / L[j][j];
+    }
+    const R = Array.from({length: T}, () => {
+      const z = Array.from({length: n}, () => randn(r));
+      return muD.map((m, i) => m + d3.sum(d3.range(i + 1), k => L[i][k] * z[k]));
+    });
+    for (let i = 0; i < n; i++) {                         // centre on the true means
+      const m = d3.mean(R, x => x[i]);
+      for (const x of R) x[i] += muD[i] - m;
+    }
+    const mu = d3.range(n).map(i => 252 * d3.mean(R, x => x[i]));
+    const S = d3.range(n).map(i => d3.range(n).map(j => {
+      const mi = mu[i] / 252, mj = mu[j] / 252;
+      return 252 * d3.sum(R, x => (x[i] - mi) * (x[j] - mj)) / (T - 1);
+    }));
+    const nTail = Math.round(0.05 * T), loss = new Float64Array(T);
+    const evalW = w => {
+      for (let t = 0; t < T; t++) { let v = 0; for (let i = 0; i < n; i++) v -= R[t][i] * w[i]; loss[t] = v; }
+      const srt = Float64Array.from(loss).sort();
+      let cv = 0; for (let k = T - nTail; k < T; k++) cv += srt[k];
+      let va = 0; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) va += w[i] * S[i][j] * w[j];
+      return {w, mu: d3.sum(w, (x, i) => x * mu[i]), sd: Math.sqrt(va), cvar: cv / nTail};
+    };
+    const pts = [evalW([0.25, 0.25, 0.25, 0.25])];
+    for (let i = 0; i < n; i++) pts.push(evalW(d3.range(n).map(j => +(i === j))));
+    for (let k = 0; k < 20000; k++) {
+      const e = d3.range(n).map(() => -Math.log(1 - r())), sum = d3.sum(e);
+      pts.push(evalW(e.map(x => x / sum)));
+    }
+    return pts;
+  }
+  // portfolios as Float32 base64: per portfolio w1..w4, mu, sd, cvar
+  function encodeBuild(pts) {
+    const f = new Float32Array(pts.length * 7);
+    pts.forEach((p, i) => f.set([...p.w, p.mu, p.sd, p.cvar], 7 * i));
+    return Buffer.from(f.buffer).toString("base64");
+  }
+  function decodeBuild(b64) {
+    const bin = atob(b64), u8 = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    const f = new Float32Array(u8.buffer), pts = [];
+    for (let i = 0; i < f.length; i += 7)
+      pts.push({w: Array.from(f.subarray(i, i + 4)), mu: f[i + 4], sd: f[i + 5], cvar: f[i + 6]});
+    return pts;
+  }
+  // trading rules on daily closes: position decided at close i is held on day i + 1
+  function rollMean(a, w) {
+    const out = new Float64Array(a.length).fill(NaN);
+    let s = 0;
+    for (let i = 0; i < a.length; i++) {
+      s += a[i];
+      if (i >= w) s -= a[i - w];
+      if (i >= w - 1) out[i] = s / w;
+    }
+    return out;
+  }
+  function rollStd(a, w) {
+    const out = new Float64Array(a.length).fill(NaN);
+    for (let i = w - 1; i < a.length; i++) {
+      let s = 0, q = 0;
+      for (let k = i - w + 1; k <= i; k++) { s += a[k]; q += a[k] * a[k]; }
+      const m = s / w;
+      out[i] = Math.sqrt(Math.max(0, (q - w * m * m) / (w - 1)));
+    }
+    return out;
+  }
+  function rollMedian(a, w) {
+    const out = new Float64Array(a.length).fill(NaN), buf = [];
+    const pos = v => { let lo = 0, hi = buf.length; while (lo < hi) { const m = (lo + hi) >> 1; if (buf[m] < v) lo = m + 1; else hi = m; } return lo; };
+    for (let i = 0; i < a.length; i++) {
+      buf.splice(pos(a[i]), 0, a[i]);
+      if (i >= w) buf.splice(pos(a[i - w]), 1);
+      if (i >= w - 1) out[i] = w % 2 ? buf[w >> 1] : (buf[w / 2 - 1] + buf[w / 2]) / 2;
+    }
+    return out;
+  }
+  function rsi(c, n) {
+    const out = new Float64Array(c.length).fill(NaN);
+    let g = 0, l = 0;
+    for (let i = 1; i < c.length; i++) {
+      const d = c[i] - c[i - 1], up = Math.max(d, 0), dn = Math.max(-d, 0);
+      if (i <= n) { g += up; l += dn; if (i === n) { g /= n; l /= n; out[i] = l === 0 ? 100 : 100 - 100 / (1 + g / l); } }
+      else { g = (g * (n - 1) + up) / n; l = (l * (n - 1) + dn) / n; out[i] = l === 0 ? 100 : 100 - 100 / (1 + g / l); }
+    }
+    return out;
+  }
+  const STRATS = {
+    "SMA 50/200": c => { const f = rollMean(c, 50), s = rollMean(c, 200); return Array.from(c, (_, i) => +(f[i] > s[i])); },
+    "Kĺzavý medián 50/200": c => { const f = rollMedian(c, 50), s = rollMedian(c, 200); return Array.from(c, (_, i) => +(f[i] > s[i])); },
+    "Cena nad SMA 200": c => { const s = rollMean(c, 200); return Array.from(c, (v, i) => +(v > s[i])); },
+    "Prielom 55/20": c => {
+      const out = new Array(c.length).fill(0);
+      let p = 0;
+      for (let i = 55; i < c.length; i++) {
+        let hi = -Infinity, lo = Infinity;
+        for (let k = i - 55; k < i; k++) hi = Math.max(hi, c[k]);
+        for (let k = i - 20; k < i; k++) lo = Math.min(lo, c[k]);
+        if (c[i] > hi) p = 1; else if (c[i] < lo) p = 0;
+        out[i] = p;
+      }
+      return out;
+    },
+    "Momentum 12–1": c => {
+      const out = new Array(c.length).fill(0);
+      let p = 0;
+      for (let i = 252; i < c.length; i++) { if (i % 21 === 0) p = +(c[i - 21] > c[i - 252]); out[i] = p; }
+      return out;
+    },
+    "Bollinger: návrat k priemeru": c => {
+      const m = rollMean(c, 20), s = rollStd(c, 20), out = new Array(c.length).fill(0);
+      let p = 0;
+      for (let i = 20; i < c.length; i++) { if (c[i] < m[i] - 2 * s[i]) p = 1; else if (c[i] > m[i]) p = 0; out[i] = p; }
+      return out;
+    },
+    "RSI 14: návrat": c => {
+      const r = rsi(c, 14), out = new Array(c.length).fill(0);
+      let p = 0;
+      for (let i = 15; i < c.length; i++) { if (r[i] < 30) p = 1; else if (r[i] > 55) p = 0; out[i] = p; }
+      return out;
+    },
+    "Cielená volatilita 15 %": c => {
+      const lr = Array.from(c, (v, i) => i ? Math.log(v / c[i - 1]) : 0), sd = rollStd(lr, 20);
+      return Array.from(c, (_, i) => isNaN(sd[i]) || sd[i] === 0 ? 0 : Math.min(1, 0.15 / (sd[i] * Math.sqrt(252))));
+    }
+  };
+  // returns of a position series from index `from` to `to` (inclusive), cost per unit of position change
+  function backtest(c, pos, from, to, cost = 0.001) {
+    const rs = [], rb = [];
+    let prev = 0, trades = 0, expo = 0;
+    for (let i = from + 1; i <= to; i++) {
+      const r = c[i] / c[i - 1] - 1, p = pos[i - 1], d = Math.abs(p - prev);
+      if (d > 0.5) trades++;
+      rs.push(p * r - cost * d);
+      rb.push(r);
+      expo += p;
+      prev = p;
+    }
+    return {rs, rb, expo: expo / rs.length, trades};
+  }
+  function perf(rs) {
+    let eq = 1, peak = 1, mdd = 0;
+    for (const r of rs) { eq *= 1 + r; peak = Math.max(peak, eq); mdd = Math.min(mdd, eq / peak - 1); }
+    const m = d3.mean(rs), s = d3.deviation(rs);
+    return {cagr: Math.pow(eq, 252 / rs.length) - 1, vol: s * Math.sqrt(252), sharpe: s ? m / s * Math.sqrt(252) : 0, mdd, end: eq};
+  }
+  const SCAN_PERIODS = [[2007, 2026], [2007, 2012], [2013, 2019], [2020, 2026]];
+  function yearIndex(dates, y0, y1) {
+    let a = -1, b = -1;
+    dates.forEach((d, i) => { const y = +d.slice(0, 4); if (y >= y0 && y <= y1) { if (a < 0) a = i; b = i; } });
+    return [a, b];
+  }
+  // every rule on every stock and period: metrics of the rule and of buy and hold
+  function scanAll(all) {
+    const out = {};
+    for (const [t, c] of Object.entries(all.c)) {
+      const posBy = Object.fromEntries(Object.entries(STRATS).map(([n, f]) => [n, f(c)]));
+      for (const [y0, y1] of SCAN_PERIODS) {
+        const key = `${y0}–${y1}`, [a, b] = yearIndex(all.d, y0, y1);
+        out[key] = out[key] || {};
+        out[key][t] = {};
+        for (const [n, pos] of Object.entries(posBy)) {
+          const bt = backtest(c, pos, a, b), s = perf(bt.rs), h = perf(bt.rb);
+          const r4 = v => Math.round(v * 1e4) / 1e4;
+          out[key][t][n] = {s: [r4(s.cagr), r4(s.vol), r4(s.sharpe), r4(s.mdd)], b: [r4(h.cagr), r4(h.vol), r4(h.sharpe), r4(h.mdd)],
+                            expo: r4(bt.expo), tr: bt.trades};
+        }
+      }
+    }
+    return out;
+  }
+  // ---------- portfolio construction on real stocks (core: also run by Node at build time) ----------
+  function meanCov(R) {                                   // R: rows of daily returns -> annual mu and Sigma
+    const T = R.length, n = R[0].length, m = new Array(n).fill(0);
+    for (const r of R) for (let j = 0; j < n; j++) m[j] += r[j] / T;
+    const S = Array.from({length: n}, () => new Array(n).fill(0));
+    for (const r of R) for (let a = 0; a < n; a++) { const da = r[a] - m[a]; for (let b = a; b < n; b++) S[a][b] += da * (r[b] - m[b]); }
+    for (let a = 0; a < n; a++) for (let b = a; b < n; b++) { S[a][b] *= 252 / (T - 1); S[b][a] = S[a][b]; }
+    return {mu: m.map(v => v * 252), S};
+  }
+  const mv = (S, w) => S.map(row => row.reduce((s, v, j) => s + v * w[j], 0));
+  const quad = (S, w) => { const m = mv(S, w); return w.reduce((s, v, i) => s + v * m[i], 0); };
+  function projSimplex(v) {                               // Euclidean projection onto {w >= 0, sum w = 1}
+    const u = [...v].sort((a, b) => b - a);
+    let css = 0, rho = 0, theta = 0;
+    for (let k = 0; k < u.length; k++) { css += u[k]; const t = (css - 1) / (k + 1); if (u[k] - t > 0) { rho = k; theta = t; } }
+    return v.map(x => Math.max(x - theta, 0));
+  }
+  function minVarW(S, iters = 3000) {                     // long-only minimum variance, projected gradient
+    const n = S.length, tr = S.reduce((s, r, i) => s + r[i], 0), lr = 1 / (2 * tr);
+    let w = new Array(n).fill(1 / n);
+    for (let k = 0; k < iters; k++) { const g = mv(S, w); w = projSimplex(w.map((x, i) => x - lr * 2 * g[i])); }
+    return w;
+  }
+  function maxSharpeW(mu, S, rf = 0, iters = 4000) {     // long-only max Sharpe, projected gradient ascent
+    const n = S.length;
+    if (Math.max(...mu) <= rf) return minVarW(S);
+    let w = new Array(n).fill(1 / n), step = 0.05;
+    const f = w => (w.reduce((s, v, i) => s + v * mu[i], 0) - rf) / Math.sqrt(quad(S, w));
+    let fw = f(w);
+    for (let k = 0; k < iters; k++) {
+      const Sw = mv(S, w), v = w.reduce((s, x, i) => s + x * Sw[i], 0), sd = Math.sqrt(v), ex = w.reduce((s, x, i) => s + x * mu[i], 0) - rf;
+      const g = mu.map((m, i) => m / sd - ex * Sw[i] / (sd * v));
+      const cand = projSimplex(w.map((x, i) => x + step * g[i])), fc = f(cand);
+      if (fc > fw) { w = cand; fw = fc; step *= 1.1; } else step *= 0.5;
+      if (step < 1e-9) break;
+    }
+    return w;
+  }
+  function shrinkS(S, delta = 0.5) {
+    const n = S.length, avg = S.reduce((s, r, i) => s + r[i], 0) / n;
+    return S.map((r, i) => r.map((v, j) => (1 - delta) * v + (i === j ? delta * avg : 0)));
+  }
+  function invVolW(S) { const iv = S.map((r, i) => 1 / Math.sqrt(r[i])), s = d3.sum(iv); return iv.map(v => v / s); }
+  function riskParityW(S, iters = 500) {                  // equal risk contributions w_i (S w)_i, fixed point
+    let w = invVolW(S);
+    for (let k = 0; k < iters; k++) {
+      const Sw = mv(S, w), nw = w.map((x, i) => Math.sqrt(x / Sw[i])), s = d3.sum(nw);
+      w = nw.map(v => v / s);
+    }
+    return w;
+  }
+  // eigenvalues and eigenvectors of a symmetric matrix (cyclic Jacobi rotations)
+  function eigSym(A) {
+    const n = A.length, a = A.map(r => [...r]), V = d3.range(n).map(i => d3.range(n).map(j => +(i === j)));
+    for (let sweep = 0; sweep < 100; sweep++) {
+      let off = 0;
+      for (let p = 0; p < n; p++) for (let q = p + 1; q < n; q++) off += a[p][q] ** 2;
+      if (off < 1e-20) break;
+      for (let p = 0; p < n; p++) for (let q = p + 1; q < n; q++) {
+        if (Math.abs(a[p][q]) < 1e-15) continue;
+        const phi = 0.5 * Math.atan2(2 * a[p][q], a[q][q] - a[p][p]), c = Math.cos(phi), sn = Math.sin(phi);
+        for (let k = 0; k < n; k++) { const x = a[k][p], y = a[k][q]; a[k][p] = c * x - sn * y; a[k][q] = sn * x + c * y; }
+        for (let k = 0; k < n; k++) { const x = a[p][k], y = a[q][k]; a[p][k] = c * x - sn * y; a[q][k] = sn * x + c * y; }
+        for (let k = 0; k < n; k++) { const x = V[k][p], y = V[k][q]; V[k][p] = c * x - sn * y; V[k][q] = sn * x + c * y; }
+      }
+    }
+    const idx = d3.sort(d3.range(n), i => -a[i][i]);
+    return {values: idx.map(i => a[i][i]), vectors: idx.map(i => V.map(r => r[i]))};
+  }
+  // HRP: correlation distance -> single-linkage tree -> leaf order -> recursive bisection by cluster variance
+  function hrpTree(S) {
+    const n = S.length, sd = S.map((r, i) => Math.sqrt(r[i]));
+    const D = S.map((r, i) => r.map((v, j) => Math.sqrt(Math.max(0, 0.5 * (1 - v / (sd[i] * sd[j]))))));
+    const E = D.map(a => D.map(b => Math.sqrt(a.reduce((s, v, k) => s + (v - b[k]) ** 2, 0))));
+    let cl = d3.range(n).map(i => ({items: [i], id: i, h: 0}));
+    const merges = [];
+    let next = n;
+    while (cl.length > 1) {
+      let best = [0, 1, Infinity];
+      for (let a = 0; a < cl.length; a++) for (let b = a + 1; b < cl.length; b++) {
+        let d = Infinity;
+        for (const i of cl[a].items) for (const j of cl[b].items) d = Math.min(d, E[i][j]);
+        if (d < best[2]) best = [a, b, d];
+      }
+      const [a, b, d] = best, node = {items: [...cl[a].items, ...cl[b].items], id: next++, h: d, l: cl[a], r: cl[b]};
+      merges.push(node);
+      cl = cl.filter((_, k) => k !== a && k !== b).concat([node]);
+    }
+    return {root: cl[0], order: cl[0].items, merges};
+  }
+  function hrpW(S) {
+    const {order} = hrpTree(S), w = new Array(S.length).fill(1);
+    const clusterVar = c => { const iv = c.map(i => 1 / S[i][i]), s = d3.sum(iv), cw = iv.map(v => v / s);
+      let v = 0; c.forEach((i, a) => c.forEach((j, b) => { v += cw[a] * S[i][j] * cw[b]; })); return v; };
+    const stack = [order];
+    while (stack.length) {
+      const c = stack.pop();
+      if (c.length < 2) continue;
+      const c1 = c.slice(0, c.length >> 1), c2 = c.slice(c.length >> 1), v1 = clusterVar(c1), v2 = clusterVar(c2), al = 1 - v1 / (v1 + v2);
+      c1.forEach(i => { w[i] *= al; }); c2.forEach(i => { w[i] *= 1 - al; });
+      stack.push(c1, c2);
+    }
+    return w;
+  }
+  const PF_METHODS = {
+    "1/N": (mu, S) => new Array(S.length).fill(1 / S.length),
+    "Min. rozptyl": (mu, S) => minVarW(S),
+    "Min. rozptyl + zmrštenie": (mu, S) => minVarW(shrinkS(S, 0.5)),
+    "Max Sharpe": (mu, S) => maxSharpeW(mu, S),
+    "Inverzná volatilita": (mu, S) => invVolW(S),
+    "Risk parity": (mu, S) => riskParityW(S),
+    "HRP": (mu, S) => hrpW(S)
+  };
+  function dailyReturns(all) {
+    const C = Object.values(all.c), T = all.d.length;
+    return d3.range(1, T).map(t => C.map(c => c[t] / c[t - 1] - 1));
+  }
+  // walk-forward: every `step` days new weights from the last `look` days only; weights drift between rebalances
+  function pfBacktest(all, method, look, step = 21, cost = 0.001, startYear = 2008) {
+    const R = dailyReturns(all), dates = all.d.slice(1), n = R[0].length;
+    const start = Math.max(look, dates.findIndex(d => +d.slice(0, 4) >= startYear));
+    let w = new Array(n).fill(0), turn = 0, nreb = 0;
+    const rs = [], wh = [], dd = [];
+    for (let t = start; t < R.length; t++) {
+      if ((t - start) % step === 0) {
+        const {mu, S} = meanCov(R.slice(t - look, t)), nw = PF_METHODS[method](mu, S);
+        const tv = d3.sum(nw, (x, i) => Math.abs(x - w[i]));
+        if (nreb > 0) turn += tv;
+        nreb++;
+        rs.push(-cost * tv);                              // cost booked before the day's return
+        w = nw;
+        wh.push({d: dates[t], w: w.map(x => Math.round(x * 1000) / 1000)});
+      } else rs.push(0);
+      const r = R[t], pr = d3.sum(w, (x, i) => x * r[i]);
+      rs[rs.length - 1] = (1 + rs[rs.length - 1]) * (1 + pr) - 1;
+      w = w.map((x, i) => x * (1 + r[i]) / (1 + pr));
+      dd.push(dates[t]);
+    }
+    return {rs, dates: dd, wh, turnover: turn / Math.max(1, nreb - 1) * 12};   // annual one-way turnover
+  }
+  function pfScan(all) {
+    const out = {};
+    for (const look of [252, 756]) {
+      const key = look === 252 ? "1 rok" : "3 roky";
+      out[key] = {};
+      for (const m of Object.keys(PF_METHODS)) {
+        const bt = pfBacktest(all, m, look), p = perf(bt.rs);
+        let eq = 1;
+        const curve = bt.rs.map((r, k) => { eq *= 1 + r; return k % 5 === 0 ? [bt.dates[k], Math.round(eq * 1e4) / 1e4] : null; }).filter(Boolean);
+        out[key][m] = {perf: [p.cagr, p.vol, p.sharpe, p.mdd].map(v => Math.round(v * 1e4) / 1e4), turnover: Math.round(bt.turnover * 100) / 100,
+                       curve, wh: bt.wh.filter((_, k) => k % 3 === 0)};
+      }
+    }
+    return out;
+  }
+  // HRP tree and resampled max-Sharpe weights for a window of years
+  function pfWindows(all) {
+    const R = dailyReturns(all), dates = all.d.slice(1), names = Object.keys(all.c), out = {};
+    for (const [y0, y1] of [[2007, 2012], [2013, 2019], [2020, 2026], [2024, 2026]]) {
+      const idx = dates.map((d, i) => [+d.slice(0, 4), i]).filter(([y]) => y >= y0 && y <= y1).map(([, i]) => i);
+      const Rw = idx.map(i => R[i]), {mu, S} = meanCov(Rw), tree = hrpTree(S);
+      const sd = S.map((r, i) => Math.sqrt(r[i])), corr = S.map((r, i) => r.map((v, j) => Math.round(v / (sd[i] * sd[j]) * 100) / 100));
+      const flat = node => node.l ? {h: node.h, l: flat(node.l), r: flat(node.r)} : {leaf: node.items[0]};
+      const rnd = mulberry32(5), samples = [];
+      for (let k = 0; k < 60; k++) {
+        const Rb = Rw.map(() => Rw[Math.floor(rnd() * Rw.length)]), e = meanCov(Rb);
+        samples.push(maxSharpeW(e.mu, e.S).map(x => Math.round(x * 1000) / 1000));
+      }
+      const eg = eigSym(S.map((r, i) => r.map((v, j) => v / (sd[i] * sd[j])))), sign = v => (d3.sum(v) < 0 ? v.map(x => -x) : v);
+      const pca = {ev: eg.values.map(x => Math.round(x * 1000) / 1000), v1: sign(eg.vectors[0]).map(x => Math.round(x * 1000) / 1000),
+                   v2: sign(eg.vectors[1]).map(x => Math.round(x * 1000) / 1000)};
+      out[`${y0}–${y1}`] = {names, corr, pca, tree: flat(tree.root), order: tree.order,
+        w: Object.fromEntries(Object.entries(PF_METHODS).map(([m, f]) => [m, f(mu, S).map(x => Math.round(x * 1000) / 1000)])),
+        samples};
+    }
+    return out;
+  }
+  // ---- core end ----
+  // results precomputed by the build (window.WIDGET_CACHE); computed here only if missing
+  const cache = (typeof window !== "undefined" && window.WIDGET_CACHE) || {};
+  let msmData = null, build = null;
+  const getMsm = () => msmData || (msmData = cache.msm || msmGrid());
+  const getBuild = () => build || (build = cache.build ? decodeBuild(cache.build) : buildData());
+
+  // real prices injected by the build (window.DATA_CACHE); without them the slides fall back to synthetic data
+  const DATA = (typeof window !== "undefined" && window.DATA_CACHE) || null;
+  const REAL = DATA ? DATA.show : null;
+  const SYN = "syntetické";   // select label: ticker of the real stock or "syntetické"
+  const srcInput = () => DATA ? {src: Inputs.select([REAL, SYN], {label: "Dáta"})} : {};
+  function realBars(fromYear, toYear) {
+    const px = DATA.px, out = [];
+    for (let i = 0; i < px.d.length; i++) {
+      const y = +px.d[i].slice(0, 4);
+      if (y >= fromYear && y <= toYear)
+        out.push({i, x: new Date(px.d[i]), o: px.o[i], h: px.h[i], l: px.l[i], c: px.c[i]});
+    }
+    return out;
+  }
+  const win = (a, i, w) => i + 1 < w ? null : a.slice(i - w + 1, i + 1);
+  const madScale = v => { const m = d3.median(v); return 1.4826 * d3.median(v, x => Math.abs(x - m)); };
+  function ema(a, w) {
+    const k = 2 / (w + 1), out = new Array(a.length);
+    a.forEach((v, i) => { out[i] = i === 0 ? v : k * v + (1 - k) * out[i - 1]; });
+    return out;
+  }
+  function smooth(a, w, typ) {
+    if (typ === "EMA") return ema(a, w).map((v, i) => i + 1 < w ? NaN : v);
+    const f = typ === "kĺzavý medián" ? d3.median : d3.mean;
+    return a.map((_, i) => { const x = win(a, i, w); return x ? f(x) : NaN; });
+  }
+  function candles(rows, o = {}) {
+    const col = d => d.c >= d.o ? green : red;
+    return plot({
+      width: o.width || 700, height: o.height || 300, grid: true, marginLeft: 50,
+      x: {label: o.xlabel || null, ticks: o.ticks || 6, tickFormat: o.tickFormat}, y: {label: "Cena", type: "log"},
+      marks: [
+        ...(o.marks || []),
+        Plot.ruleX(rows, {x: "k", y1: "l", y2: "h", stroke: col}),
+        Plot.ruleX(rows, {x: "k", y1: "o", y2: "c", stroke: col, strokeWidth: o.body || 9})
+      ]
+    });
+  }
+  const range = (ext, step, value, label) => Inputs.range(ext, {step, value, label});
+  // Slovak numbers: decimal comma, thin space between thousands
+  const sk = d3.formatLocale({decimal: ",", thousands: "\u00a0", grouping: [3], currency: ["", "\u00a0€"]});
+  const skNum = v => String(v).replace(/(\d),(?=\d{3}\b)/g, "$1\u00a0").replace(/(\d)\.(\d)/g, "$1,$2");
+  const stat = (label, value) => html`<span class="stat">${label} <b>${skNum(value)}</b></span>`;
+  function plot(o) {
+    for (const a of ["x", "y"]) {
+      o[a] = o[a] || {};
+      if (o[a].axis === null || o[a].type === "band" || o[a].tickFormat) continue;
+      const f = o[a].type === "log" ? sk.format("~g") : sk.format(",~f");
+      o[a].tickFormat = d => typeof d === "number" ? f(d) : d;
+    }
+    return Plot.plot(o);
+  }
+
+  // mount(id, {name: input}, draw): inputs go to .ctl, draw(values) fills .out, redraw on every input
+  function mount(id, inputs, draw) {
+    const root = document.getElementById(id);
+    if (!root) return;
+    const ctl = document.createElement("div"); ctl.className = "ctl";
+    const out = document.createElement("div"); out.className = "out";
+    if (Object.keys(inputs).length) root.append(ctl);
+    root.append(out);
+    for (const el of Object.values(inputs)) ctl.append(el);
+    const update = () => {
+      const v = Object.fromEntries(Object.entries(inputs).map(([k, el]) => [k, el.value]));
+      out.replaceChildren(...[].concat(draw(v)));
+    };
+    for (const el of Object.values(inputs)) el.addEventListener("input", update);
+    update();
+  }
+
+  const widgets = {};
+
+  // ---------- options payoff ----------
+  widgets["w-opt"] = () => mount("w-opt", {
+    type: Inputs.select(["kúpená call", "kúpená put", "predaná call", "predaná put"], {label: "Pozícia"}),
+    K: range([50, 150], 1, 100, "Strike K"),
+    prem: range([0, 20], 0.5, 5, "Prémia")
+  }, ({type, K, prem}) => {
+    const data = d3.range(0, 201, 1).map(S => {
+      const call = Math.max(S - K, 0), put = Math.max(K - S, 0);
+      const v = type === "kúpená call" ? call - prem : type === "kúpená put" ? put - prem
+              : type === "predaná call" ? prem - call : prem - put;
+      return {S, v};
+    });
+    return plot({
+      width: 1100, height: 360, grid: true,
+      x: {label: "Cena podkladu pri splatnosti S"}, y: {label: "Zisk / strata"},
+      marks: [
+        Plot.ruleY([0]),
+        Plot.ruleX([K], {stroke: "#999", strokeDasharray: "4,4"}),
+        Plot.areaY(data, {x: "S", y: d => Math.max(d.v, 0), fill: blue, fillOpacity: 0.15}),
+        Plot.areaY(data, {x: "S", y: d => Math.min(d.v, 0), fill: red, fillOpacity: 0.15}),
+        Plot.line(data, {x: "S", y: "v", stroke: blue, strokeWidth: 3})
+      ]
+    });
+  });
+
+  // ---------- fat tails ----------
+  widgets["w-tails"] = () => mount("w-tails", {
+    df: range([3, 30], 1, 4, "Stupne voľnosti t")
+  }, ({df}) => {
+    const r = mulberry32(5), N = 100000, sc = Math.sqrt((df - 2) / df);
+    const tS = new Float64Array(N), nS = new Float64Array(N);
+    for (let i = 0; i < N; i++) {
+      let chi = 0;
+      for (let k = 0; k < df; k++) { const g = randn(r); chi += g * g; }
+      tS[i] = randn(r) / Math.sqrt(chi / df) * sc;
+      nS[i] = randn(r);
+    }
+    const bins = d3.range(-7, 7.01, 0.25), w = 0.25, rows = [];
+    for (const [name, arr] of [["normálne", nS], ["Studentovo t", tS]]) {
+      const cnt = new Array(bins.length).fill(0);
+      for (const v of arr) { const k = Math.round((v + 7) / w); if (k >= 0 && k < bins.length) cnt[k]++; }
+      bins.forEach((x, k) => { if (cnt[k] > 0) rows.push({x, d: cnt[k] / (N * w), name}); });
+    }
+    const p3 = arr => arr.filter(v => Math.abs(v) > 3).length / N;
+    return [
+      plot({
+        width: 1100, height: 330, grid: true,
+        x: {label: "Výnos v násobkoch σ"},
+        y: {label: "Hustota", type: "log", tickFormat: d => Number.isInteger(Math.log10(d)) ? sk.format("~g")(d) : ""},
+        color: {legend: true, domain: ["normálne", "Studentovo t"], range: [blue, red]},
+        marks: [Plot.line(rows, {x: "x", y: "d", stroke: "name", strokeWidth: 2.5})]
+      }),
+      html`<div>
+        ${stat("Špicatosť: normálne", exKurt(nS).toFixed(2))}${stat("t", exKurt(tS).toFixed(2))}
+        ${stat("P(|r| > 3σ): normálne", (100 * p3(nS)).toFixed(2) + " %")}${stat("t", (100 * p3(tS)).toFixed(2) + " %")}
+      </div>`
+    ];
+  });
+
+  // ---------- trend methods: learn on the past, test on the future ----------
+  widgets["w-fit"] = () => mount("w-fit", {
+    ...srcInput(),
+    od: range([2006, 2023], 1, 2016, "Od roku (skutočné)"),
+    seed: range([1, 60], 1, 11, "Seed (syntetické)"),
+    train: range([0.5, 0.95], 0.05, 0.75, "Podiel na učenie")
+  }, ({src, od, seed, train}) => {
+    const real = DATA && src === REAL;
+    const data = real
+      ? realBars(od, 2100).filter((_, k) => k % 5 === 0).map((b, k) => ({t: k, p: b.c, x: b.x}))
+      : priceSeries(seed, 300, 0.0006, 0.016).map(d => ({...d, x: d.t}));
+    const nTr = Math.floor(data.length * train);
+    const tr = data.slice(0, nTr), xs = tr.map(d => d.t), ys = tr.map(d => d.p);
+    const fits = {
+      "Lineárna (MNŠ)": polyfit(xs, ys, 1),
+      "Kvadratická (MNŠ)": polyfit(xs, ys, 2),
+      "L1 (lineárne programovanie)": l1fit(xs, ys),
+      "Mediánová (Theil–Sen)": theilSen(xs, ys)
+    };
+    const lines = Object.entries(fits).flatMap(([m, f]) => data.map(d => ({x: d.x, v: f(d.t), m})));
+    const test = data.slice(nTr);
+    const err = Object.entries(fits).map(([m, f]) => ({m, mae: d3.mean(test, d => Math.abs(d.p - f(d.t)))}));
+    return [
+      plot({
+        width: 1150, height: 320, grid: true, x: {label: real ? "Dátum (týždenné ceny)" : "Deň"}, y: {label: "Cena"},
+        color: {legend: true, range: [blue, red, "#2a9d5b", "#e09a00"]},
+        marks: [
+          Plot.rect([{a: data[nTr].x, b: data.at(-1).x}], {x1: "a", x2: "b", fill: "#eef2f7"}),
+          Plot.line(data, {x: "x", y: "p", stroke: "#333", strokeWidth: 1.2}),
+          Plot.line(lines, {x: "x", y: "v", stroke: "m", strokeWidth: 2.5})
+        ]
+      }),
+      html`<div>${err.map(e => stat(e.m + ": chyba testu", e.mae.toFixed(2)))}</div>`
+    ];
+  });
+
+  // ---------- variance bands ----------
+  widgets["w-bands"] = () => mount("w-bands", {
+    ...srcInput(),
+    rok: range([2007, 2026], 1, 2020, "Rok (skutočné)"),
+    stred: Inputs.select(["kĺzavý priemer ± k·σ", "kĺzavý medián ± k·MAD"], {label: "Pásmo"}),
+    win: range([5, 60], 1, 20, "Okno w"),
+    k: range([0.5, 3], 0.25, 2, "Násobok k"),
+    seed: range([1, 60], 1, 5, "Seed (syntetické)")
+  }, ({src, rok, stred, win: w, k, seed}) => {
+    const real = DATA && src === REAL;
+    const all = real ? DATA.px.c : priceSeries(seed, 300, 0.0003, 0.018).map(d => d.p);
+    const idx = real ? realBars(rok, rok).map(b => b.i) : d3.range(all.length);
+    const med = stred.startsWith("kĺzavý medián");
+    const out = [];
+    for (const i of idx) {
+      const x = win(all, i, w);
+      if (!x) continue;
+      const m = med ? d3.median(x) : d3.mean(x), s = med ? madScale(x) : d3.deviation(x);
+      out.push({x: real ? new Date(DATA.px.d[i]) : i, p: all[i], m, lo: m - k * s, hi: m + k * s});
+    }
+    const outside = out.filter(d => d.p > d.hi || d.p < d.lo);
+    return [
+      plot({
+        width: 1150, height: 300, grid: true, x: {label: real ? "Dátum" : "Deň"}, y: {label: "Cena"},
+        marks: [
+          Plot.areaY(out, {x: "x", y1: "lo", y2: "hi", fill: blue, fillOpacity: 0.12}),
+          Plot.line(out, {x: "x", y: "m", stroke: blue, strokeWidth: 2}),
+          Plot.line(out, {x: "x", y: "p", stroke: "#333", strokeWidth: 1.2}),
+          Plot.dot(outside, {x: "x", y: "p", fill: red, r: 3})
+        ]
+      }),
+      html`<div>${stat("Dní mimo pásma:", `${outside.length} z ${out.length}`)}<span class="stat">medián a MAD sú odolné voči jednotlivým skokom</span></div>`
+    ];
+  });
+
+  // ---------- moving averages ----------
+  widgets["w-ma"] = () => mount("w-ma", {
+    ...(DATA && DATA.all ? {src: Inputs.select([...Object.keys(DATA.all.c), SYN], {label: "Akcia", value: "INTC"})} : {}),
+    od: range([2007, 2025], 1, 2020, "Od roku"),
+    typ: Inputs.select(["SMA", "EMA", "kĺzavý medián"], {label: "Typ"}),
+    fast: range([3, 100], 1, 50, "Rýchly"),
+    slow: range([10, 250], 1, 200, "Pomalý"),
+    seed: range([1, 60], 1, 23, "Seed (syntetické)")
+  }, ({src, od, typ, fast, slow, seed}) => {
+    const real = DATA && DATA.all && src !== SYN;
+    const all = real ? DATA.all.c[src] : priceSeries(seed, 500, 0.0003, 0.017).map(d => d.p);
+    const f = smooth(all, fast, typ), sl = smooth(all, slow, typ);
+    const first = real ? Math.max(0, DATA.all.d.findIndex(d => +d.slice(0, 4) >= od)) : 0;
+    let eqS = 100, eqB = 100, inPos = false, trades = 0;
+    const rows = [];
+    for (let t = first; t < all.length; t++) {
+      if (t > first) { const r = all[t] / all[t - 1]; eqB *= r; if (inPos) eqS *= r; }
+      const now = !isNaN(sl[t]) && f[t] > sl[t];
+      if (now !== inPos && t > first) trades++;
+      inPos = now;                                   // platí až od zajtra
+      rows.push({x: real ? new Date(DATA.all.d[t]) : t, kup: eqB, strat: eqS});
+    }
+    return [
+      plot({
+        width: 1150, height: 290, grid: true, x: {label: real ? "Dátum" : "Deň"}, y: {label: "Hodnota 100 vložených", type: "log"},
+        color: {legend: true, domain: ["Kúp a drž", `Pravidlo (${typ})`], range: ["#333", red]},
+        marks: [
+          Plot.line(rows, {x: "x", y: "kup", stroke: () => "Kúp a drž"}),
+          Plot.line(rows, {x: "x", y: "strat", stroke: () => `Pravidlo (${typ})`, strokeWidth: 2})
+        ]
+      }),
+      html`<div>${stat("Kúp a drž:", rows.at(-1).kup.toFixed(1))}${stat("Pravidlo:", rows.at(-1).strat.toFixed(1))}${stat("Obchodov:", trades)}<span class="stat">bez poplatkov a daní</span></div>`
+    ];
+  });
+
+  // ---------- two assets: efficient frontier and max Sharpe ----------
+  widgets["w-front"] = () => mount("w-front", {
+    mu1: range([0, 15], 0.5, 4, "Výnos A (%)"),
+    s1: range([1, 40], 1, 8, "Volatilita A (%)"),
+    mu2: range([0, 15], 0.5, 9, "Výnos B (%)"),
+    s2: range([1, 40], 1, 20, "Volatilita B (%)"),
+    rho: range([-1, 1], 0.05, 0.1, "Korelácia ρ"),
+    rf: range([0, 6], 0.25, 2, "Bezriziková r_f (%)")
+  }, ({mu1, s1, mu2, s2, rho, rf}) => {
+    const front = d3.range(0, 1.0001, 0.01).map(w => ({
+      w, mu: w * mu1 + (1 - w) * mu2,
+      sd: Math.sqrt(w * w * s1 * s1 + (1 - w) ** 2 * s2 * s2 + 2 * w * (1 - w) * rho * s1 * s2)
+    }));
+    const pMin = front.reduce((a, b) => b.sd < a.sd ? b : a);
+    const pTan = front.reduce((a, b) => (b.mu - rf) / b.sd > (a.mu - rf) / a.sd ? b : a);
+    return [
+      plot({
+        width: 1100, height: 330, grid: true,
+        x: {label: "Volatilita (%)", domain: [0, 42]}, y: {label: "Výnos (%)"},
+        marks: [
+          Plot.line([{sd: 0, mu: rf}, {sd: 42, mu: rf + (pTan.mu - rf) / pTan.sd * 42}],
+                    {x: "sd", y: "mu", stroke: red, strokeDasharray: "6,4"}),
+          Plot.line(front, {x: "sd", y: "mu", stroke: blue, strokeWidth: 3}),
+          Plot.dot([front[100], front[0]], {x: "sd", y: "mu", fill: "#333", r: 5}),
+          Plot.text([{...front[100], l: "A"}, {...front[0], l: "B"}], {x: "sd", y: "mu", text: "l", dx: 12, fontSize: 16}),
+          Plot.dot([pMin], {x: "sd", y: "mu", fill: blue, r: 7}),
+          Plot.dot([pTan], {x: "sd", y: "mu", fill: red, r: 8})
+        ]
+      }),
+      html`<div>${stat("Min. rozptyl:", `${Math.round(pMin.w * 100)} % A, σ ${pMin.sd.toFixed(1)} %`)}${stat("Max Sharpe:", `${Math.round(pTan.w * 100)} % A, Sharpe ${((pTan.mu - rf) / pTan.sd).toFixed(2)}`)}</div>`
+    ];
+  });
+
+  // ---------- DCF ----------
+  function dcf(f0, g1, r, g, debt, n) {
+    let f = f0, pv = 0;
+    for (let t = 1; t <= 5; t++) { f *= 1 + g1; pv += f / (1 + r) ** t; }
+    const tv = f * (1 + g) / (r - g), pvTv = tv / (1 + r) ** 5;
+    return {pv, pvTv, ev: pv + pvTv, perShare: (pv + pvTv - debt) / n};
+  }
+  widgets["w-dcf"] = () => mount("w-dcf", {
+    fcf0: range([10, 500], 10, 100, "FCF dnes (mil. €)"),
+    gHigh: range([-5, 25], 1, 8, "Rast 5 rokov (%)"),
+    wacc: range([5, 15], 0.5, 9, "WACC (%)"),
+    gTerm: range([0, 4], 0.5, 2, "Večný rast g (%)"),
+    debt: range([-500, 1500], 50, 300, "Čistý dlh (mil. €)"),
+    shares: range([10, 500], 10, 100, "Počet akcií (mil.)")
+  }, ({fcf0, gHigh, wacc, gTerm, debt, shares}) => {
+    const res = dcf(fcf0, gHigh / 100, wacc / 100, gTerm / 100, debt, shares);
+    const sens = d3.cross(d3.range(6, 13.5, 1), d3.range(0, 4.5, 1)).map(([r, g]) =>
+      ({r, g, v: dcf(fcf0, gHigh / 100, r / 100, g / 100, debt, shares).perShare}));
+    const [vMin, vMax] = d3.extent(sens, d => d.v), mid = (vMin + vMax) / 2, half = (vMax - vMin) / 2;
+    return [
+      html`<div>
+        ${stat("PV 5 rokov:", res.pv.toFixed(0))}
+        ${stat("PV terminálnej hodnoty:", `${res.pvTv.toFixed(0)} (${(100 * res.pvTv / res.ev).toFixed(0)} % EV)`)}
+        ${stat("EV:", res.ev.toFixed(0))}
+        ${stat("Hodnota akcie:", res.perShare.toFixed(2) + " €")}
+      </div>`,
+      plot({
+        width: 800, height: 260, padding: 0.05, style: {fontSize: "14px"},
+        x: {label: "WACC (%)", type: "band"}, y: {label: "g (%)", type: "band"}, color: {scheme: "RdBu"},
+        marks: [
+          Plot.cell(sens, {x: "r", y: "g", fill: "v"}),
+          Plot.text(sens, {x: "r", y: "g", text: d => sk.format(".1f")(d.v), fontSize: 13,
+                           fill: d => d.v > mid + 0.3 * half ? "white" : "#1b2533"})
+        ]
+      })
+    ];
+  });
+
+  // ---------- Monte Carlo ----------
+  widgets["w-mc"] = () => mount("w-mc", {
+    mu: range([0, 12], 0.5, 6, "Výnos μ (% p.a.)"),
+    sig: range([1, 40], 1, 16, "Volatilita σ (% p.a.)"),
+    years: range([1, 30], 1, 15, "Roky"),
+    start: range([0, 50000], 1000, 10000, "Vklad na začiatku (€)"),
+    monthly: range([0, 1000], 25, 100, "Mesačný vklad (€)"),
+    shock: range([-50, 0], 5, 0, "Krach na začiatku (%)")
+  }, ({mu, sig, years, start, monthly, shock}) => {
+    const r = mulberry32(2026), dt = 1 / 12, steps = years * 12, N = 1500;
+    const m = mu / 100, s = sig / 100;
+    const paths = Array.from({length: N}, () => new Float64Array(steps + 1));
+    for (const p of paths) {
+      p[0] = start * (1 + shock / 100);
+      for (let k = 1; k <= steps; k++)
+        p[k] = p[k - 1] * Math.exp((m - s * s / 2) * dt + s * Math.sqrt(dt) * randn(r)) + monthly;
+    }
+    const qs = [];
+    for (let k = 0; k <= steps; k++) {
+      const col = Float64Array.from(paths, p => p[k]).sort();
+      qs.push({y: k / 12, q05: d3.quantileSorted(col, 0.05), q25: d3.quantileSorted(col, 0.25),
+               q50: d3.quantileSorted(col, 0.5), q75: d3.quantileSorted(col, 0.75), q95: d3.quantileSorted(col, 0.95)});
+    }
+    const invested = start + monthly * steps;
+    const pLoss = paths.filter(p => p[steps] < invested).length / N;
+    const sample = paths.slice(0, 15).flatMap((p, i) => Array.from(p, (v, k) => ({y: k / 12, v, i})));
+    const last = qs.at(-1), eur = v => d3.format(",.0f")(v) + " €";
+    return [
+      plot({
+        width: 1150, height: 300, grid: true, x: {label: "Roky"}, y: {label: "Hodnota (€)"},
+        marks: [
+          Plot.areaY(qs, {x: "y", y1: "q05", y2: "q95", fill: blue, fillOpacity: 0.12}),
+          Plot.areaY(qs, {x: "y", y1: "q25", y2: "q75", fill: blue, fillOpacity: 0.22}),
+          Plot.line(sample, {x: "y", y: "v", z: "i", stroke: "#999", strokeOpacity: 0.35, strokeWidth: 0.8}),
+          Plot.line(qs, {x: "y", y: "q50", stroke: blue, strokeWidth: 3}),
+          Plot.ruleY([invested], {stroke: red, strokeDasharray: "5,4"})
+        ]
+      }),
+      html`<div>
+        ${stat("Vložené:", eur(invested))}${stat("Medián:", eur(last.q50))}
+        ${stat("5. percentil:", eur(last.q05))}${stat("P(menej než vložené):", (100 * pLoss).toFixed(1) + " %")}
+      </div>`
+    ];
+  });
+
+  // ---------- agent populations ----------
+  widgets["w-abm"] = () => mount("w-abm", {
+    aN: range([0, 2.5], 0.1, 1.3, "Stádovitosť α_n"),
+    chi: range([1, 3], 0.05, 2.35, "Sila trendu χ"),
+    aP: range([0, 30], 1, 12, "Návrat k hodnote α_p"),
+    seed: range([1, 60], 1, 1, "Seed")
+  }, ({aN, chi, aP, seed}) => {
+    const {p, nf} = abmRun(1500, aN, chi, aP, seed);
+    const rows = Array.from(p, (v, t) => ({t, cena: 100 * Math.exp(v), nf: nf[t], r: t > 0 ? 100 * (v - p[t - 1]) : 0}));
+    const m = abmMoments(p);
+    return [
+      plot({
+        width: 1150, height: 150, grid: true, x: {axis: null}, y: {label: "Cena"},
+        marks: [Plot.ruleY([100], {stroke: red, strokeDasharray: "5,4"}),
+                Plot.line(rows, {x: "t", y: "cena", stroke: blue, strokeWidth: 1.6})]
+      }),
+      plot({
+        width: 1150, height: 110, grid: true, x: {axis: null}, y: {label: "Výnos (%)"},
+        marks: [Plot.ruleY([0]), Plot.ruleX(rows, {x: "t", y1: 0, y2: "r", stroke: "#333", strokeOpacity: 0.7})]
+      }),
+      plot({
+        width: 1150, height: 110, grid: true, x: {label: "Deň"}, y: {label: "Podiel fund.", domain: [0, 1]},
+        marks: [Plot.areaY(rows, {x: "t", y: "nf", fill: green, fillOpacity: 0.35}),
+                Plot.line(rows, {x: "t", y: "nf", stroke: green})]
+      }),
+      html`<div>
+        ${stat("Volatilita:", (100 * m[0]).toFixed(2) + " %")}${stat("Špicatosť:", m[1].toFixed(2))}
+        ${stat("Autokorelácia výnosov:", m[2].toFixed(3))}${stat("Autokorelácia |r|:", m[3].toFixed(3))}
+      </div>`
+    ];
+  });
+
+  // ---------- real stock: returns and stylized facts ----------
+  widgets["w-real"] = () => mount("w-real", {
+    obd: Inputs.select(["celé obdobie", "2006–2012", "2013–2019", "2020–2026"], {label: "Obdobie"})
+  }, ({obd}) => {
+    if (!DATA) return html`<span class="stat">skutočné dáta nie sú v tomto súbore</span>`;
+    const [a, b] = obd === "celé obdobie" ? [2006, 2026] : obd.split("–").map(Number);
+    const bars = realBars(a, b), c = bars.map(d => d.c);
+    const r = d3.range(1, c.length).map(i => Math.log(c[i] / c[i - 1]));
+    const m = d3.mean(r), s = d3.deviation(r);
+    const z = r.map(v => (v - m) / s), w = 0.25, bins = d3.range(-8, 8.01, w);
+    const cnt = new Array(bins.length).fill(0);
+    for (const v of z) { const k = Math.round((v + 8) / w); if (k >= 0 && k < bins.length) cnt[k]++; }
+    const hist = bins.map((x, k) => ({x, d: cnt[k] / (z.length * w)})).filter(d => d.d > 0);
+    const norm = bins.map(x => ({x, d: Math.exp(-x * x / 2) / Math.sqrt(2 * Math.PI)})).filter(d => d.d > 1e-5);
+    const ab = r.map(Math.abs), T = r.length;
+    const acf = d3.range(1, 21).flatMap(k => [{k, v: corrLag(r, k), s: "výnosy r"}, {k, v: corrLag(ab, k), s: "|r|"}]);
+    let peak = -Infinity, dd = 0, ddAt = 0;
+    c.forEach((v, i) => { peak = Math.max(peak, v); if (v / peak - 1 < dd) { dd = v / peak - 1; ddAt = i; } });
+    const iMin = d3.minIndex(r), iMax = d3.maxIndex(r), years = (bars.at(-1).x - bars[0].x) / 3.156e10;
+    const pct = v => sk.format(".1f")(100 * v) + " %", day = i => bars[i + 1].x.toISOString().slice(0, 10);
+    return [
+      html`<div class="row">${plot({
+        width: 560, height: 250, grid: true, x: {label: "Denný výnos v násobkoch σ", domain: [-8, 8]},
+        y: {label: "Hustota", type: "log", domain: [1e-4, 1], tickFormat: d => Number.isInteger(Math.log10(d)) ? sk.format("~g")(d) : ""},
+        marks: [Plot.rectY(hist, {x1: d => d.x - w / 2, x2: d => d.x + w / 2, y1: 1e-4, y2: "d", fill: blue, fillOpacity: 0.55}),
+                Plot.line(norm, {x: "x", y: "d", stroke: red, strokeWidth: 2})]
+      })}${plot({
+        width: 560, height: 250, grid: true, marginBottom: 40, x: {axis: null}, fx: {label: "Oneskorenie (dni)", axis: "bottom"}, y: {label: "Autokorelácia"},
+        color: {legend: true, domain: ["výnosy r", "|r|"], range: ["#999", blue]},
+        marks: [Plot.barY(acf, {fx: "k", x: "s", y: "v", fill: "s"}),
+                Plot.ruleY([1.96 / Math.sqrt(T), -1.96 / Math.sqrt(T)], {stroke: red, strokeDasharray: "4,3"}), Plot.ruleY([0])]
+      })}</div>`,
+      html`<div>
+        ${stat("Výnos p.a.:", pct(Math.pow(c.at(-1) / c[0], 1 / years) - 1))}${stat("Volatilita p.a.:", pct(s * Math.sqrt(252)))}
+        ${stat("Špicatosť:", exKurt(r).toFixed(1))}${stat("Najhorší deň:", `${day(iMin)}, ${pct(Math.exp(r[iMin]) - 1)}`)}
+        ${stat("Najlepší deň:", `${day(iMax)}, ${pct(Math.exp(r[iMax]) - 1)}`)}${stat("Max. prepad:", `${pct(dd)} (${bars[ddAt].x.toISOString().slice(0, 7)})`)}
+      </div>`
+    ];
+  });
+
+  // ---------- convolutional network on candlestick images (trained at build time) ----------
+  const CNN = DATA && DATA.cnn;
+  widgets["w-cnn-train"] = () => mount("w-cnn-train", {}, () => {
+    if (!CNN) return html`<span class="stat">výsledky siete nie sú v tomto súbore</span>`;
+    const rows = t => CNN[t].historia.flatMap(h => [{e: h.epocha, v: h.ucenie, s: "učenie"}, {e: h.epocha, v: h.validacia, s: "validácia (2018)"}]);
+    const one = (t, title) => plot({
+      width: 540, height: 230, grid: true, x: {label: "Epocha", ticks: 6}, y: {label: title, domain: t === "smer" ? [0.4, 0.7] : [0, 1]},
+      color: {legend: true, domain: ["učenie", "validácia (2018)"], range: [blue, red]},
+      marks: [Plot.line(rows(t), {x: "e", y: "v", stroke: "s", strokeWidth: 2.5}), Plot.dot(rows(t), {x: "e", y: "v", fill: "s"})]
+    });
+    return [html`<div class="row">${one("vzor", "Presnosť: vzory")}${one("smer", "Presnosť: smer o 5 dní")}</div>`,
+            html`<div>${stat("Obrázkov na učenie:", CNN.n.ucenie)}${stat("validácia:", CNN.n.validacia)}${stat("test:", CNN.n.test)}${stat("akcií:", CNN.n.akcie)}</div>`];
+  });
+  widgets["w-cnn-pat"] = () => mount("w-cnn-pat", {}, () => {
+    if (!CNN) return html`<span class="stat">výsledky siete nie sú v tomto súbore</span>`;
+    const V = CNN.vzory, M = CNN.vzor.matica;
+    const cells = M.flatMap((row, i) => row.map((n, j) => ({t: V[i], p: V[j], n, f: n / Math.max(1, d3.sum(row))})));
+    const recall = V.map((v, i) => ({v, r: M[i][i] / Math.max(1, d3.sum(M[i]))}));
+    return [
+      plot({
+        width: 900, height: 290, padding: 0.04, marginLeft: 140, marginBottom: 50, style: {fontSize: "13px"},
+        x: {label: "Predpoveď siete", domain: V, type: "band"}, y: {label: "Pravidlo (skutočnosť)", domain: V, type: "band"},
+        color: {scheme: "Blues", domain: [0, 1], legend: true, label: "podiel riadku", tickFormat: sk.format(".1f")},
+        marks: [Plot.cell(cells, {x: "p", y: "t", fill: "f"}),
+                Plot.text(cells, {x: "p", y: "t", text: d => sk.format(",")(d.n), fill: d => d.f > 0.55 ? "white" : "#1b2533", fontSize: 13})]
+      }),
+      html`<div>${stat("Presnosť na teste 2019–2026:", (100 * CNN.vzor.presnost).toFixed(1) + " %")}${recall.slice(1).map(d => stat(d.v + ":", (100 * d.r).toFixed(0) + " %"))}</div>`
+    ];
+  });
+  widgets["w-cnn-dir"] = () => mount("w-cnn-dir", {}, () => {
+    if (!CNN) return html`<span class="stat">výsledky siete nie sú v tomto súbore</span>`;
+    const yrs = CNN.smer.roky.map(y => ({rok: String(y.rok), net: y.presnost, base: Math.max(y.vzdy_rast, 1 - y.vzdy_rast)}));
+    return [
+      plot({
+        width: 1000, height: 280, grid: true, x: {label: "Rok testu", type: "band", padding: 0.2},
+        y: {label: "Podiel správnych", domain: [0.3, 0.75]},
+        color: {legend: true, domain: ["presnosť siete", "tipovať vždy väčšinu"], range: [blue, "#bbb"]},
+        marks: [Plot.barY(yrs, {x: "rok", y1: 0.3, y2: "net", fill: () => "presnosť siete", insetRight: 50, insetLeft: 4}),
+                Plot.barY(yrs, {x: "rok", y1: 0.3, y2: "base", fill: () => "tipovať vždy väčšinu", insetLeft: 50, insetRight: 4}),
+                Plot.ruleY([0.5], {stroke: red, strokeDasharray: "4,3"})]
+      }),
+      html`<div>${stat("Presnosť siete:", (100 * CNN.smer.presnost).toFixed(1) + " %")}${stat("Podiel rastov v teste:", (100 * CNN.smer.vzdy_rast).toFixed(1) + " %")}${stat("AUC:", CNN.smer.auc.toFixed(3))}<span class="stat">AUC 0,5 = náhoda</span></div>`
+    ];
+  });
+  widgets["w-cnn-day"] = () => mount("w-cnn-day", {
+    filt: Inputs.select(["všetky dni", "pravidlo: doji", "pravidlo: kladivo", "pravidlo: býčie pohltenie", "pravidlo: medvedie pohltenie", "sieť vidí vzor"], {label: "Zobraziť"}),
+    pos: range([0, 100], 1, 50, "Poloha v zozname (%)")
+  }, ({filt, pos}) => {
+    if (!CNN) return html`<span class="stat">výsledky siete nie sú v tomto súbore</span>`;
+    const D = CNN.den, V = CNN.vzory;
+    let list = d3.range(D.i.length);
+    if (filt.startsWith("pravidlo:")) { const k = V.indexOf(filt.slice(10)); list = list.filter(j => D.pravidlo[j] === k); }
+    if (filt === "sieť vidí vzor") list = list.filter(j => d3.maxIndex(D.pv[j]) > 0);
+    if (!list.length) return html`<span class="stat">žiadny deň</span>`;
+    const j = list[Math.min(list.length - 1, Math.round(pos / 100 * (list.length - 1)))], t = D.i[j];
+    const px = DATA.px, rows = d3.range(t - 19, Math.min(t + 6, px.d.length)).map((i, k) =>
+      ({k, o: px.o[i], h: px.h[i], l: px.l[i], c: px.c[i], fut: i > t}));
+    const top = d3.sort(V.map((v, q) => ({v, p: D.pv[j][q]})), d => -d.p).slice(0, 2);
+    return [
+      html`<div class="row">${candles(rows, {width: 760, height: 300, xlabel: "posledných 20 dní (bez šedej zóny) + 5 dní po rozhodnutí",
+        marks: [Plot.rect([{a: 19.5, b: rows.length - 0.5}], {x1: "a", x2: "b", fill: "#e9edf2"})]})}
+      <div class="sidecard">
+        <div class="kv"><span>Deň</span><b>${px.d[t]}</b></div>
+        <div class="kv"><span>Pravidlo</span><b>${V[D.pravidlo[j]]}</b></div>
+        ${top.map(d => html`<div class="kv"><span>Sieť: ${d.v}</span><b>${(100 * d.p).toFixed(0)} %</b></div>`)}
+        <div class="kv"><span>Sieť: P(rast o 5 dní)</span><b>${(100 * D.pr[j]).toFixed(0)} %</b></div>
+        <div class="kv"><span>Skutočnosť</span><b>${D.buduci[j] < 0 ? "–" : D.buduci[j] ? "rast" : "pokles"}</b></div>
+        <div class="kv"><span>Dní v zozname</span><b>${list.length}</b></div>
+      </div></div>`
+    ];
+  });
+
+  // ---------- trading rules: where they work, examples, cross-sectional momentum ----------
+  const SCAN = cache.scan || null;
+  const RULES = Object.keys(STRATS);
+  const METRICS = {
+    "Sharpe: pravidlo − kúp a drž": v => v.s[2] - v.b[2],
+    "Max. prepad: o koľko menší (p. b.)": v => 100 * (v.s[3] - v.b[3]),
+    "Výnos p.a.: pravidlo − kúp a drž (p. b.)": v => 100 * (v.s[0] - v.b[0])
+  };
+  widgets["w-scan"] = () => mount("w-scan", {
+    per: Inputs.select(SCAN ? Object.keys(SCAN) : [], {label: "Obdobie"}),
+    met: Inputs.select(Object.keys(METRICS), {label: "Porovnanie"})
+  }, ({per, met}) => {
+    if (!SCAN) return html`<span class="stat">prehľad pravidiel nie je v tomto súbore</span>`;
+    const f = METRICS[met], tab = SCAN[per], ticks = Object.keys(tab);
+    const cells = ticks.flatMap(t => RULES.map(r => ({t, r, v: f(tab[t][r])})));
+    const lim = d3.max(cells, d => Math.abs(d.v)) || 1;
+    const wins = RULES.map(r => ({r, n: ticks.filter(t => f(tab[t][r]) > 0).length}));
+    const short = r => r.replace(": návrat k priemeru", "").replace(": návrat", "").replace("Cielená volatilita", "Cielená vol.");
+    return [
+      plot({
+        width: 1150, height: 345, padding: 0.03, marginLeft: 60, marginBottom: 30, style: {fontSize: "11px"},
+        x: {label: null, type: "band", domain: RULES, tickFormat: short}, y: {label: null, type: "band", domain: ticks},
+        color: {type: "diverging", scheme: "RdYlGn", domain: [-lim, lim], legend: true, label: met, tickFormat: sk.format(".1f")},
+        marks: [Plot.cell(cells, {x: "r", y: "t", fill: "v"}),
+                Plot.text(cells, {x: "r", y: "t", text: d => sk.format(met.startsWith("Sharpe") ? "+.2f" : "+.0f")(d.v), fontSize: 11})]
+      }),
+      html`<div class="wins">Lepšie ako kúp a drž (z ${ticks.length}): ${wins.map(w => html`<span>${short(w.r)} <b>${w.n}</b></span>`)}</div>`
+    ];
+  });
+
+  const EXAMPLES = {
+    "JPM 2007–2012 · RSI 14: návrat (kríza bánk)": ["JPM", "RSI 14: návrat", 2007, 2012],
+    "INTC 2020–2026 · SMA 50/200 (dlhý pokles)": ["INTC", "SMA 50/200", 2020, 2026],
+    "PFE 2020–2026 · Momentum 12–1": ["PFE", "Momentum 12–1", 2020, 2026],
+    "CAT 2007–2012 · Cena nad SMA 200": ["CAT", "Cena nad SMA 200", 2007, 2012],
+    "XOM 2013–2019 · RSI 14: návrat (bočný trh)": ["XOM", "RSI 14: návrat", 2013, 2019],
+    "MSFT 2007–2012 · Bollinger (bočný trh)": ["MSFT", "Bollinger: návrat k priemeru", 2007, 2012],
+    "AAPL 2007–2026 · SMA 50/200 (rastúca akcia: prehrá)": ["AAPL", "SMA 50/200", 2007, 2026],
+    "vlastný výber": null
+  };
+  widgets["w-strat"] = () => mount("w-strat", {
+    ex: Inputs.select(Object.keys(EXAMPLES), {label: "Príklad"}),
+    t: Inputs.select(DATA && DATA.all ? Object.keys(DATA.all.c) : [], {label: "Akcia (vlastný)"}),
+    r: Inputs.select(RULES, {label: "Pravidlo (vlastný)"}),
+    y0: range([2007, 2025], 1, 2007, "Od roku (vlastný)"),
+    y1: range([2008, 2026], 1, 2026, "Do roku (vlastný)")
+  }, ({ex, t, r, y0, y1}) => {
+    if (!DATA || !DATA.all) return html`<span class="stat">skutočné dáta nie sú v tomto súbore</span>`;
+    if (EXAMPLES[ex]) [t, r, y0, y1] = EXAMPLES[ex];
+    const c = DATA.all.c[t], dates = DATA.all.d, pos = STRATS[r](c), [a, b] = yearIndex(dates, y0, Math.max(y0, y1));
+    const bt = backtest(c, pos, a, b), ps = perf(bt.rs), pb = perf(bt.rb);
+    let e = 1, h = 1, pe = 1, ph = 1;
+    const rows = bt.rs.map((rs, k) => {
+      e *= 1 + rs; h *= 1 + bt.rb[k]; pe = Math.max(pe, e); ph = Math.max(ph, h);
+      return {x: new Date(dates[a + 1 + k]), e: 100 * e, h: 100 * h, de: e / pe - 1, dh: h / ph - 1, p: pos[a + k]};
+    });
+    const pct = v => sk.format("+.1f")(100 * v) + " %";
+    return [
+      plot({
+        width: 1150, height: 210, grid: true, x: {axis: null}, y: {label: "Hodnota 100 vložených", type: "log"},
+        color: {legend: true, domain: ["Kúp a drž", r], range: ["#333", red]},
+        marks: [Plot.line(rows, {x: "x", y: "h", stroke: () => "Kúp a drž"}),
+                Plot.line(rows, {x: "x", y: "e", stroke: () => r, strokeWidth: 2})]
+      }),
+      plot({
+        width: 1150, height: 34, x: {axis: null}, y: {axis: null}, marginTop: 4, marginBottom: 4,
+        marks: [Plot.tickX(rows.filter(d => d.p > 0), {x: "x", stroke: blue, strokeOpacity: 0.35}),
+                Plot.text([rows[0]], {x: "x", text: () => "dni v akcii", textAnchor: "start", dx: 4, fill: "#677487"})]
+      }),
+      plot({
+        width: 1150, height: 110, grid: true, x: {label: null, ticks: 8}, y: {label: "Prepad", tickFormat: v => sk.format(".0f")(100 * v) + " %"},
+        marks: [Plot.areaY(rows, {x: "x", y: "dh", fill: "#333", fillOpacity: 0.15}), Plot.line(rows, {x: "x", y: "de", stroke: red, strokeWidth: 1.5}), Plot.ruleY([0])]
+      }),
+      html`<div>${stat(`${t}, ${y0}–${y1}:`, r)}${stat("Výnos p.a.:", `${pct(ps.cagr)} vs ${pct(pb.cagr)}`)}${stat("Sharpe:", `${ps.sharpe.toFixed(2)} vs ${pb.sharpe.toFixed(2)}`)}${stat("Max. prepad:", `${pct(ps.mdd)} vs ${pct(pb.mdd)}`)}${stat("V trhu:", sk.format(".0f")(100 * bt.expo) + " % dní")}</div>`
+    ];
+  });
+
+  widgets["w-xsmom"] = () => mount("w-xsmom", {
+    k: range([1, 9], 1, 5, "Počet najlepších k"),
+    lb: Inputs.select(["12 mesiacov (bez posledného)", "6 mesiacov", "3 mesiace"], {label: "Meraný výnos"}),
+    od: range([2007, 2024], 1, 2007, "Od roku")
+  }, ({k, lb, od}) => {
+    if (!DATA || !DATA.all) return html`<span class="stat">skutočné dáta nie sú v tomto súbore</span>`;
+    const C = Object.values(DATA.all.c), names = Object.keys(DATA.all.c), dates = DATA.all.d;
+    const [L, skip] = lb.startsWith("12") ? [252, 21] : lb.startsWith("6") ? [126, 0] : [63, 0];
+    const first = Math.max(L, dates.findIndex(d => +d.slice(0, 4) >= od));
+    let hold = [], eM = 1, eW = 1, pkM = 1, pkW = 1, ddM = 0, ddW = 0, fee = 0;
+    const rows = [], rM = [], rW = [], picks = {};
+    for (let i = first; i < dates.length - 1; i++) {
+      if ((i - first) % 21 === 0) {
+        const score = C.map((c, j) => ({j, s: c[i - skip] / c[i - L] - 1}));
+        const next = d3.sort(score, d => -d.s).slice(0, k).map(d => d.j);
+        const turnover = next.filter(j => !hold.includes(j)).length / k;
+        fee = 0.001 * 2 * turnover;                  // predaj aj nákup
+        hold = next;
+        hold.forEach(j => { picks[names[j]] = (picks[names[j]] || 0) + 1; });
+      }
+      const rm = (1 - fee) * (1 + d3.mean(hold, j => C[j][i + 1] / C[j][i] - 1)) - 1, rw = d3.mean(C, c => c[i + 1] / c[i] - 1);
+      fee = 0;
+      eM *= 1 + rm; eW *= 1 + rw; rM.push(rm); rW.push(rw);
+      pkM = Math.max(pkM, eM); pkW = Math.max(pkW, eW); ddM = Math.min(ddM, eM / pkM - 1); ddW = Math.min(ddW, eW / pkW - 1);
+      rows.push({x: new Date(dates[i + 1]), m: 100 * eM, w: 100 * eW});
+    }
+    const pm = perf(rM), pw = perf(rW), pct = v => sk.format("+.1f")(100 * v) + " %";
+    const top = d3.sort(Object.entries(picks), d => -d[1]).slice(0, 5).map(d => d[0]).join(", ");
+    return [
+      plot({
+        width: 1150, height: 290, grid: true, x: {label: "Dátum"}, y: {label: "Hodnota 100 vložených", type: "log"},
+        color: {legend: true, domain: [`${k} najlepších (momentum)`, "1/N všetkých 18"], range: [red, "#333"]},
+        marks: [Plot.line(rows, {x: "x", y: "w", stroke: () => "1/N všetkých 18"}),
+                Plot.line(rows, {x: "x", y: "m", stroke: () => `${k} najlepších (momentum)`, strokeWidth: 2})]
+      }),
+      html`<div>${stat("Výnos p.a.:", `${pct(pm.cagr)} vs ${pct(pw.cagr)}`)}${stat("Sharpe:", `${pm.sharpe.toFixed(2)} vs ${pw.sharpe.toFixed(2)}`)}${stat("Max. prepad:", `${pct(pm.mdd)} vs ${pct(pw.mdd)}`)}${stat("Najčastejšie vybrané:", top)}</div>`
+    ];
+  });
+
+  // ---------- portfolio methods on 18 stocks (data precomputed at build) ----------
+  const PF = cache.pf || null, PFW = cache.pfWin || null;
+  const PF_COLORS = {"1/N": "#333", "Min. rozptyl": blue, "Min. rozptyl + zmrštenie": "#6a4fb3", "Max Sharpe": red,
+                     "Inverzná volatilita": "#e09a00", "Risk parity": green, "HRP": "#0a9bd6"};
+  widgets["w-hrp"] = () => mount("w-hrp", {
+    per: Inputs.select(PFW ? Object.keys(PFW) : [], {label: "Obdobie", value: "2020–2026"}),
+    ord: Inputs.select(["podľa zhlukov (HRP)", "pôvodné"], {label: "Poradie v mape"})
+  }, ({per, ord}) => {
+    if (!PFW) return html`<span class="stat">dáta nie sú v tomto súbore</span>`;
+    const W = PFW[per], names = W.names, order = ord.startsWith("podľa") ? W.order : d3.range(names.length);
+    const pos = new Map(W.order.map((i, k) => [i, k])), segs = [];
+    const walk = node => {
+      if (node.leaf !== undefined) return {x: pos.get(node.leaf), y: 0};
+      const a = walk(node.l), b = walk(node.r);
+      segs.push({x1: a.x, y1: a.y, x2: a.x, y2: node.h}, {x1: b.x, y1: b.y, x2: b.x, y2: node.h}, {x1: a.x, y1: node.h, x2: b.x, y2: node.h});
+      return {x: (a.x + b.x) / 2, y: node.h};
+    };
+    walk(W.tree);
+    const cells = order.flatMap(i => order.map(j => ({a: names[i], b: names[j], v: W.corr[i][j]})));
+    const lab = order.map(i => names[i]);
+    const top = d3.sort(names.map((n, i) => ({n, w: W.w["HRP"][i]})), d => -d.w).slice(0, 4);
+    return [
+      html`<div class="row">${plot({
+        width: 470, height: 340, marginLeft: 10, marginBottom: 50, x: {domain: [-0.5, names.length - 0.5], ticks: d3.range(names.length), tickFormat: k => names[W.order[k]], tickRotate: -60, label: null},
+        y: {label: "Vzdialenosť zhlukov", grid: true},
+        marks: [Plot.link(segs, {x1: "x1", y1: "y1", x2: "x2", y2: "y2", stroke: blue, strokeWidth: 1.6})]
+      })}${plot({
+        width: 600, height: 340, padding: 0, marginLeft: 50, marginBottom: 50, style: {fontSize: "11px"},
+        x: {domain: lab, type: "band", tickRotate: -60, label: null}, y: {domain: lab, type: "band", label: null},
+        color: {scheme: "RdBu", domain: [-1, 1], reverse: true, legend: true, label: "korelácia", tickFormat: sk.format(".1f")},
+        marks: [Plot.cell(cells, {x: "b", y: "a", fill: "v"})]
+      })}</div>`,
+      html`<div>${stat("Najväčšie váhy HRP:", top.map(d => `${d.n} ${sk.format(".0f")(100 * d.w)} %`).join(", "))}</div>`
+    ];
+  });
+
+  widgets["w-resample"] = () => mount("w-resample", {
+    per: Inputs.select(PFW ? Object.keys(PFW) : [], {label: "Obdobie", value: "2020–2026"})
+  }, ({per}) => {
+    if (!PFW) return html`<span class="stat">dáta nie sú v tomto súbore</span>`;
+    const W = PFW[per], names = W.names, S = W.samples;
+    const mean = names.map((_, i) => d3.mean(S, x => x[i]));
+    const ordIdx = d3.sort(d3.range(names.length), i => -mean[i]), at = new Map(ordIdx.map((i, k) => [i, k]));
+    const r = mulberry32(3);
+    const dots = S.flatMap(x => x.map((v, i) => ({k: at.get(i) + (r() - 0.5) * 0.5, v})));
+    const orig = names.map((n, i) => ({k: at.get(i), v: W.w["Max Sharpe"][i]})), avg = names.map((n, i) => ({k: at.get(i), v: mean[i]}));
+    const nBig = d3.mean(S, x => x.filter(v => v > 0.05).length);
+    return [
+      plot({
+        width: 1150, height: 300, grid: true, y: {label: "Váha", domain: [0, 1]},
+        x: {label: null, domain: [-0.6, names.length - 0.4], ticks: d3.range(names.length), tickFormat: k => names[ordIdx[k]]},
+        color: {legend: true, domain: ["60 prevzorkovaní", "max Sharpe z pôvodných dát", "priemer prevzorkovaní"], range: ["#9aa5b4", red, "#111"]},
+        marks: [Plot.dot(dots, {x: "k", y: "v", r: 2, fill: () => "60 prevzorkovaní", fillOpacity: 0.5}),
+                Plot.ruleY(avg, {x1: d => d.k - 0.3, x2: d => d.k + 0.3, y: "v", stroke: () => "priemer prevzorkovaní", strokeWidth: 3}),
+                Plot.dot(orig, {x: "k", y: "v", fill: () => "max Sharpe z pôvodných dát", r: 5})]
+      }),
+      html`<div>${stat("Akcií s váhou nad 5 % v jednom prevzorkovaní:", sk.format(".1f")(nBig))}${stat("v priemere prevzorkovaní:", mean.filter(v => v > 0.05).length)}<span class="stat">priemer = prevzorkované (robustnejšie) portfólio</span></div>`
+    ];
+  });
+
+  widgets["w-pfcmp"] = () => mount("w-pfcmp", {
+    look: Inputs.select(PF ? Object.keys(PF) : [], {label: "Okno odhadu", value: "3 roky"}),
+    m: Inputs.select(Object.keys(PF_COLORS), {label: "Váhy v čase", value: "HRP"})
+  }, ({look, m}) => {
+    if (!PF) return html`<span class="stat">dáta nie sú v tomto súbore</span>`;
+    const P = PF[look], names = DATA && DATA.all ? Object.keys(DATA.all.c) : [];
+    const rows = Object.entries(P).flatMap(([k, v]) => v.curve.map(([d, e]) => ({x: new Date(d), e: 100 * e, k})));
+    const wrows = P[m].wh.flatMap(({d, w}) => w.map((v, i) => ({x: new Date(d), v, n: names[i] || i})));
+    const pct = v => sk.format(".1f")(100 * v);
+    return [
+      html`<div class="row">${plot({
+        width: 680, height: 250, grid: true, x: {label: null}, y: {label: "Hodnota 100 vložených", type: "log"},
+        color: {domain: Object.keys(PF_COLORS), range: Object.values(PF_COLORS)},
+        marks: [Plot.line(rows, {x: "x", y: "e", stroke: "k", strokeWidth: d => d.k === m ? 2.6 : 1.2})]
+      })}<table class="pftab"><thead><tr><th>Metóda</th><th>Výnos</th><th>Volat.</th><th>Sharpe</th><th>Prepad</th><th>Obrat</th></tr></thead><tbody>
+        ${Object.entries(P).map(([k, v]) => html`<tr class=${k === m ? "sel" : ""}><td><span class="sw" style=${`background:${PF_COLORS[k]}`}></span>${k}</td><td>${pct(v.perf[0])}</td><td>${pct(v.perf[1])}</td><td>${sk.format(".2f")(v.perf[2])}</td><td>${pct(v.perf[3])}</td><td>${sk.format(".1f")(v.turnover)}×</td></tr>`)}
+      </tbody></table></div>`,
+      plot({
+        width: 1150, height: 120, x: {label: null}, y: {label: `Váhy: ${m}`, domain: [0, 1]},
+        color: {scheme: "tableau10"},
+        marks: [Plot.areaY(wrows, {x: "x", y: "v", fill: "n", curve: "step-after", order: "appearance"})]
+      })
+    ];
+  });
+
+  widgets["w-pca"] = () => mount("w-pca", {
+    per: Inputs.select(PFW ? Object.keys(PFW) : [], {label: "Obdobie", value: "2020–2026"})
+  }, ({per}) => {
+    if (!PFW) return html`<span class="stat">dáta nie sú v tomto súbore</span>`;
+    const W = PFW[per], P = W.pca, n = W.names.length, tot = d3.sum(P.ev);
+    const scree = P.ev.map((v, k) => ({k: k + 1, v: v / tot}));
+    const pts = W.names.map((name, i) => ({name, a: P.v1[i], b: P.v2[i]}));
+    return [
+      html`<div class="row">${plot({
+        width: 470, height: 320, grid: true, x: {label: "Komponent", type: "band"}, y: {label: "Podiel rozptylu", tickFormat: v => sk.format(".0f")(100 * v) + " %"},
+        marks: [Plot.barY(scree, {x: "k", y: "v", fill: d => d.k === 1 ? red : blue}), Plot.ruleY([1 / n], {stroke: "#999", strokeDasharray: "4,3"})]
+      })}${plot({
+        width: 640, height: 320, grid: true, inset: 20, x: {label: "Komponent 1 („trh“)"}, y: {label: "Komponent 2"},
+        marks: [Plot.ruleY([0]), Plot.ruleX([0]), Plot.dot(pts, {x: "a", y: "b", fill: blue, r: 5}),
+                Plot.text(pts, {x: "a", y: "b", text: "name", dy: -10, fontSize: 12})]
+      })}</div>`,
+      html`<div>${stat("Prvý komponent vysvetľuje:", sk.format(".0f")(100 * P.ev[0] / tot) + " % rozptylu")}${stat("Prvé tri:", sk.format(".0f")(100 * d3.sum(P.ev.slice(0, 3)) / tot) + " %")}<span class="stat">sivá čiara: 1/18, ak by akcie boli nezávislé</span></div>`
+    ];
+  });
+
+  // ---------- calibration by simulated moments ----------
+  widgets["w-msm"] = () => mount("w-msm", {
+    an: range([0.5, 2.5], 0.25, 1.25, "Skutočná stádovitosť"),
+    chi: range([1.5, 3], 0.25, 2.25, "Skutočná sila trendu"),
+    seed: range([1, 60], 1, 9, "Seed dát")
+  }, ({an, chi, seed}) => {
+    const {W, cells: grid} = getMsm();
+    const mData = abmMoments(abmRun(2500, an, chi, 12, 1000 + seed).p);
+    const cells = grid.map(g => ({an: g.an, chi: g.chi, J: d3.sum(d3.range(4), k => W[k] * (g.m[k] - mData[k]) ** 2)}));
+    const best = cells.reduce((a, b) => b.J < a.J ? b : a);
+    return [
+      plot({
+        width: 900, height: 255, padding: 0.04, style: {fontSize: "13px"},
+        marginLeft: 80,
+        x: {label: "Sila trendu χ", type: "band", tickFormat: sk.format(".2f")},
+        y: {label: "Stádovitosť α_n", type: "band", tickFormat: sk.format(".2f"), reverse: true},
+        color: {type: "log", scheme: "Blues", reverse: true, legend: true, label: "J(θ), nižšie = lepšie",
+                tickFormat: sk.format("~g")},
+        marks: [
+          Plot.cell(cells, {x: "chi", y: "an", fill: "J"}),
+          Plot.cell([best], {x: "chi", y: "an", stroke: red, strokeWidth: 4, fill: "none"}),
+          Plot.cell([{an, chi}], {x: "chi", y: "an", stroke: "#111", strokeWidth: 2, strokeDasharray: "4,3", fill: "none"})
+        ]
+      }),
+      html`<div>${stat("Odhad:", `α_n = ${best.an.toFixed(2)}, χ = ${best.chi.toFixed(2)}`)}${stat("Skutočnosť (čiarkovane):", `α_n = ${an.toFixed(2)}, χ = ${chi.toFixed(2)}`)}</div>`
+    ];
+  });
+
+  // ---------- build a portfolio: four assets, search over random portfolios ----------
+  widgets["w-build"] = () => mount("w-build", {
+    method: Inputs.select(["1/N", "Minimálny rozptyl", "Max Sharpe", "Minimálny CVaR 95 %", "Averzia k riziku"], {label: "Metóda"}),
+    lam: range([1, 100], 1, 10, "Averzia λ"),
+    cap: range([0.25, 1], 0.05, 1, "Max. váha aktíva"),
+    rf: range([0, 5], 0.25, 2, "Bezriziková r_f (%)")
+  }, ({method, lam, cap, rf}) => {
+    const build = getBuild();
+    const ok = build.filter(p => Math.max(...p.w) <= cap + 1e-9);
+    const sharpeOf = p => (p.mu - rf / 100) / p.sd;
+    const pick = {
+      "1/N": () => build[0],
+      "Minimálny rozptyl": () => d3.least(ok, p => p.sd),
+      "Max Sharpe": () => d3.greatest(ok, sharpeOf),
+      "Minimálny CVaR 95 %": () => d3.least(ok, p => p.cvar),
+      "Averzia k riziku": () => d3.greatest(ok, p => p.mu - lam / 2 * p.sd * p.sd)
+    }[method]();
+    const cloud = ok.filter((_, i) => i % 4 === 0).map(p => ({sd: 100 * p.sd, mu: 100 * p.mu, s: sharpeOf(p)}));
+    const sel = [{sd: 100 * pick.sd, mu: 100 * pick.mu}], eq = [{sd: 100 * build[0].sd, mu: 100 * build[0].mu}];
+    const bars = ["A", "B", "C", "D"].map((a, i) => ({a, w: pick.w[i]}));
+    const pct = v => sk.format(".1f")(100 * v) + " %";
+    return [
+      html`<div class="row">${plot({
+        width: 760, height: 285, grid: true,
+        x: {label: "Volatilita (%)"}, y: {label: "Výnos (% p.a.)"},
+        color: {scheme: "Blues", legend: true, label: "Sharpe", tickFormat: sk.format(".2f")},
+        marks: [
+          Plot.dot(cloud, {x: "sd", y: "mu", fill: "s", r: 1.6, fillOpacity: 0.6}),
+          Plot.dot(eq, {x: "sd", y: "mu", stroke: "#111", r: 6, strokeWidth: 2}),
+          Plot.dot(sel, {x: "sd", y: "mu", fill: red, stroke: "white", r: 8})
+        ]
+      })}${plot({
+        width: 340, height: 285, y: {label: "Váha", domain: [0, 1]}, x: {label: null, type: "band"},
+        marks: [
+          Plot.barY(bars, {x: "a", y: "w", fill: blue}),
+          Plot.text(bars, {x: "a", y: "w", text: d => sk.format(".2f")(d.w), dy: -10, fontSize: 14}),
+          Plot.ruleY([0])
+        ]
+      })}</div>`,
+      html`<div>
+        ${stat("Výnos:", pct(pick.mu))}${stat("Volatilita:", pct(pick.sd))}
+        ${stat("Sharpe:", sharpeOf(pick).toFixed(2))}${stat("CVaR 95 % (denná strata):", pct(pick.cvar))}
+        <span class="stat">čierny krúžok: 1/N</span>
+      </div>`
+    ];
+  });
+
+  // Light widgets at once; the heavy ones only when their slide is first shown.
+  function start() {
+    const lazy = new Set(["w-msm", "w-build"]);
+    for (const [id, make] of Object.entries(widgets)) {
+      if (lazy.has(id)) continue;
+      try { make(); } catch (e) { console.error(id, e); }
+    }
+    const done = new Set();
+    const tryLazy = () => {
+      for (const id of lazy) {
+        const root = document.getElementById(id);
+        const slide = root?.closest("section");
+        if (done.has(id) || !slide || !slide.classList.contains("present")) continue;
+        done.add(id);
+        const wait = document.createElement("div");
+        wait.className = "stat";
+        wait.textContent = "Počítam…";
+        root.replaceChildren(wait);
+        setTimeout(() => {
+          root.replaceChildren();
+          try { widgets[id](); } catch (e) { console.error(id, e); }
+        }, 30);
+      }
+    };
+    if (window.Reveal) {
+      Reveal.on("ready", tryLazy);
+      Reveal.on("slidechanged", tryLazy);
+    }
+    setTimeout(tryLazy, 500);
+  }
+  if (typeof module !== "undefined" && module.exports) {    // Node: export the core for the precompute
+    module.exports = {msmGrid, buildData, encodeBuild, scanAll, STRATS, backtest, perf, pfScan, pfWindows, PF_METHODS, meanCov};
+    return;
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
+  else start();
+})();

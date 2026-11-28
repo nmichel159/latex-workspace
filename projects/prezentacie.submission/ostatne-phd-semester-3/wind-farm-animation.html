@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wind Farm Service</title>
+<style>
+  :root { --uni: rgb(0,85,150); --dark: rgb(0,50,95); --accent: rgb(250,0,75); --route: rgba(0,85,150,0.35); --bg: #ffffff; --text: rgb(0,50,95); }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+    font-family: "Fira Sans", "Segoe UI", Arial, sans-serif; }
+  body { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 16px; box-sizing: border-box; }
+  h1 { margin: 0; font-size: clamp(18px, 3vw, 32px); }
+  p { margin: 0; color: var(--accent); font-size: clamp(13px, 1.8vw, 20px); }
+  svg { width: min(100%, 1400px); height: auto; }
+  button { font: inherit; font-size: 15px; padding: 6px 16px; border: 2px solid var(--uni); border-radius: 6px;
+    background: #fff; color: var(--uni); cursor: pointer; }
+</style>
+</head>
+<body>
+<h1>Offshore wind farm: mother ship and small boats</h1>
+<svg id="farm" viewBox="-1 -1.75 12 3.3" role="img" aria-label="A mother ship circles the wind farm, drops small boats that service turbines, and collects them on the way back"></svg>
+<button id="toggle" type="button">Pause</button>
+<script>
+// Same geometry as slide 24: clockwise loop of length 25 around two rows of turbines (y axis points up).
+const svg = document.getElementById('farm');
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs, parent = svg) => {
+  const e = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  parent.appendChild(e);
+  return e;
+};
+const Y = y => -y;
+
+el('rect', { x: 0, y: -1.25, width: 10, height: 2.5, rx: 0.6, fill: 'none', stroke: 'var(--route)', 'stroke-width': 0.06 });
+for (const [x, y, a] of [[5, 1.25, 0], [10, 0, -90], [5, -1.25, 180], [0, 0, 90]]) {
+  el('path', { d: 'M -0.12 -0.1 L 0.12 0 L -0.12 0.1 Z', fill: 'var(--route)',
+    transform: `translate(${x} ${Y(y)}) rotate(${-a})` });
+}
+function turbine(x, y) {
+  const g = el('g', { transform: `translate(${x} ${Y(y)})` });
+  el('line', { x1: 0, y1: 0, x2: 0, y2: -0.5, stroke: 'var(--dark)', 'stroke-opacity': 0.7, 'stroke-width': 0.035 }, g);
+  el('line', { x1: -0.1, y1: 0, x2: 0.1, y2: 0, stroke: 'var(--dark)', 'stroke-opacity': 0.7, 'stroke-width': 0.035 }, g);
+  const rotor = el('g', { transform: 'translate(0 -0.5)' }, g);
+  for (const a of [75, 195, 315]) {
+    const r = a * Math.PI / 180;
+    el('line', { x1: 0, y1: 0, x2: 0.27 * Math.cos(r), y2: -0.27 * Math.sin(r), stroke: 'var(--dark)',
+      'stroke-width': 0.045, 'stroke-linecap': 'round' }, rotor);
+  }
+  el('circle', { cx: 0, cy: 0, r: 0.05, fill: 'var(--dark)' }, rotor);
+  return rotor;
+}
+const rotors = [];
+for (const x of [1.2, 2.4, 3.6, 4.8, 6, 7.2, 8.4]) rotors.push(turbine(x, 0.1));
+for (const x of [1.8, 3, 4.2, 5.4, 6.6, 7.8, 9]) rotors.push(turbine(x, -1.0));
+
+const ship = el('g', {});
+el('path', { d: 'M -0.65 0.12 L 0.65 0.12 L 0.85 -0.12 L -0.85 -0.12 Z', fill: 'var(--uni)' }, ship);
+el('rect', { x: -0.45, y: -0.32, width: 0.6, height: 0.2, fill: 'var(--uni)' }, ship);
+function boat() {
+  const g = el('g', {});
+  el('path', { d: 'M -0.17 0 L 0.17 0 L 0.24 -0.09 L -0.24 -0.09 Z', fill: 'var(--accent)' }, g);
+  el('rect', { x: -0.05, y: -0.16, width: 0.12, height: 0.07, fill: 'var(--accent)' }, g);
+  return g;
+}
+// Boat tours, the same as in the slide: drop x on the upper leg, then turbines [x, row y] in visiting order.
+const PLAN = {"loop_ms": 12500, "wait": 0.9, "off": 0.3, "tours": [[3.6, [[3.6, 0.1], [2.4, 0.1], [1.2, 0.1], [1.8, -1.0], [3.0, -1.0]]], [6.0, [[6.0, 0.1], [4.8, 0.1], [5.4, -1.0], [4.2, -1.0]]], [8.4, [[8.4, 0.1], [9.0, -1.0], [7.8, -1.0], [7.2, 0.1], [6.6, -1.0]]]]};
+const plans = PLAN.tours.map(([drop, stops]) => {
+  const pts = [[drop, 1.25], ...stops.map(([x, y]) => [x + PLAN.off, y])];
+  const pick = [stops[stops.length - 1][0] + PLAN.off, -1.25];
+  const segs = [];
+  for (let i = 1; i < pts.length; i++) {
+    segs.push([pts[i - 1], pts[i], Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])]);
+    segs.push([pts[i], pts[i], PLAN.wait]);
+  }
+  const last = pts[pts.length - 1];
+  segs.push([last, pick, Math.hypot(pick[0] - last[0], pick[1] - last[1])]);
+  return { sd: drop, sp: 22.5 - pick[0], segs, total: segs.reduce((t, s) => t + s[2], 0) };
+});
+const boats = plans.map(() => boat());
+
+function shipAt(s) {
+  if (s < 10) return [s, 1.25];
+  if (s < 12.5) return [10, 11.25 - s];
+  if (s < 22.5) return [22.5 - s, -1.25];
+  return [0, s - 23.75];
+}
+function boatAt(s, p) {
+  if (s < p.sd || s >= p.sp) return null;
+  let t = (s - p.sd) / (p.sp - p.sd) * p.total;
+  for (let i = 0; i < p.segs.length; i++) {
+    const [a, b, w] = p.segs[i];
+    if (t <= w || i === p.segs.length - 1) {
+      const f = w === 0 ? 0 : Math.min(t / w, 1);
+      return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
+    }
+    t -= w;
+  }
+}
+function draw(s, t) {
+  const [sx, sy] = shipAt(s);
+  ship.setAttribute('transform', `translate(${sx} ${Y(sy)})`);
+  let deck = 0;
+  plans.forEach((p, i) => {
+    const q = boatAt(s, p);
+    if (q) boats[i].setAttribute('transform', `translate(${q[0]} ${Y(q[1])})`);
+    else { deck += 1; boats[i].setAttribute('transform', `translate(${sx - 0.95 + 0.45 * deck} ${Y(sy + 0.33)})`); }
+  });
+  const angle = (t / 10) % 360;
+  rotors.forEach(r => r.setAttribute('transform', `translate(0 -0.5) rotate(${angle})`));
+}
+
+const LOOP_MS = PLAN.loop_ms; // one loop, the same speed as in the slide
+let running = true, start = performance.now(), offset = 0;
+function frame(now) {
+  if (running) {
+    const s = (((now - start + offset) % LOOP_MS) / LOOP_MS) * 25;
+    draw(s, now);
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+const btn = document.getElementById('toggle');
+btn.addEventListener('click', () => {
+  const now = performance.now();
+  if (running) { offset += now - start; } else { start = now; }
+  running = !running;
+  btn.textContent = running ? 'Pause' : 'Play';
+});
+</script>
+</body>
+</html>

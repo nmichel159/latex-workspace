@@ -10,6 +10,7 @@
 \usepackage[font=footnotesize]{caption}
 \usepackage{tikz}
 \usetikzlibrary{calc,shadings}
+\usepackage{animate}
 \usepackage{algorithm}
 \usepackage{algpseudocode}
 \usepackage[most]{tcolorbox}
@@ -24,6 +25,34 @@
 \definecolor{mydark}{RGB}{0,50,95}
 \definecolor{mybright}{RGB}{0,125,200}
 \definecolor{mylabel}{RGB}{250,0,75}
+
+% Wind farm: a mother ship sails a clockwise loop around two rows of turbines, drops three boats on
+% the upper leg and collects them on the lower leg; the boats visit all 14 turbines (5, 4 and 5).
+% Arguments: ship x, ship y, boats on deck, then x and y of each boat away from the ship (x = -9: on deck).
+\tikzset{
+  turbine/.pic={\draw[line width=1pt,mydark!70] (0,0) -- (0,0.5);
+    \foreach \a in {75,195,315}{\draw[line width=1.2pt,mydark,line cap=round] (0,0.5) -- ++(\a:0.27);}
+    \fill[mydark] (0,0.5) circle (1.4pt);
+    \draw[line width=1pt,mydark!70] (-0.1,0) -- (0.1,0);},
+  boat/.pic={\fill[mylabel] (-0.17,0) -- (0.17,0) -- (0.24,0.09) -- (-0.24,0.09) -- cycle;
+    \fill[mylabel] (-0.05,0.09) rectangle (0.07,0.16);},
+  mship/.pic={\fill[myuniversity] (-0.65,-0.12) -- (0.65,-0.12) -- (0.85,0.12) -- (-0.85,0.12) -- cycle;
+    \fill[myuniversity] (-0.45,0.12) rectangle (0.15,0.32);}}
+\newcommand{\windfarmboat}[2]{\ifdim#1pt>-5pt\relax\pic at (#1,#2) {boat};\fi}
+\newcommand{\windfarmframe}[9]{%
+  \begin{tikzpicture}[scale=0.86]
+    \useasboundingbox (-1,-1.45) rectangle (11,1.7);
+    \draw[line width=1.6pt,myuniversity!35,rounded corners=0.6cm] (0,-1.25) rectangle (10,1.25);
+    \foreach \x/\y/\a in {5/1.25/0, 10/0/-90, 5/-1.25/180, 0/0/90}{
+      \draw[-latex,line width=1.6pt,myuniversity!35] (\x,\y) -- ++(\a:0.01);}
+    \foreach \x in {1.2,2.4,3.6,4.8,6,7.2,8.4}{\pic at (\x,0.1) {turbine};}
+    \foreach \x in {1.8,3,4.2,5.4,6.6,7.8,9}{\pic at (\x,-1.0) {turbine};}
+    \pic at (#1,#2) {mship};
+    \ifnum#3>0
+      \foreach \j in {1,...,#3}{\pic at ({#1-0.95+0.45*\j},{#2+0.33}) {boat};}
+    \fi
+    \windfarmboat{#4}{#5}\windfarmboat{#6}{#7}\windfarmboat{#8}{#9}
+  \end{tikzpicture}}
 \definecolor{mygreen}{RGB}{0,135,90}
 \definecolor{myyellow}{RGB}{255,200,61}
 \definecolor{mytext}{RGB}{20,25,32}
@@ -247,7 +276,7 @@
 \institute[]{Pavol Jozef Šafárik University in Košice \\ Institute of Computer Science}
 \author[N. Micheľ]{Mgr. Norbert Micheľ}
 \newcommand{\supervisor}{prof. RNDr. Gabriel Semanišin, PhD.}
-\date{\fillin{date}}
+\date{11 November 2026}
 
 \begin{document}
 
@@ -257,7 +286,7 @@
   \tableofcontents
 \end{frame}
 
-\section{Study}
+\section{Teaching}
 
 \begin{frame}{Teaching Activities}
   \begin{itemize}
@@ -289,6 +318,8 @@
     \end{scope}
   \end{tikzpicture}
 \end{frame}
+
+\section{Study}
 
 \begin{frame}{Study Activities}
   \begin{itemize}
@@ -334,138 +365,168 @@
   \end{itemize}
 \end{frame}
 
-\section{Hospital}
+\section{Events}
 
-\begin{frame}{Hospital Scheduling: The Problem}
-  \textbf{Partner:} Louis Pasteur University Hospital in Košice (UNLP)
-
-  \medskip
-  \textbf{Task:} assign the staff of one workplace to duties for one calendar month.
-
-  \medskip
-  \centering
-  \footnotesize
-  \begin{tabular}{@{}L{0.2\textwidth}L{0.74\textwidth}@{}}
-    \rowhead{Input} & people, competences, staff required per role and day, duty length, rest after a duty, work contracts, absences, wishes, manually placed duties\\
-    \rowhead{Decision} & $x_{zkd} \in \{0,1\}$: employee $z$ serves competence $k$ on day $d$\\
-    \rowhead{Output} & monthly roster, or a structured list of conflicts\\
-    \rowhead{Size} & up to 57 people and 7 competences on one workplace\\
-    \rowhead{Fairness} & hours of each person against a monthly fund given by the contract\\
-    \rowhead{Method} & mixed-integer linear program, PuLP with CBC, time budget per month\\
-    \bottomrule
-  \end{tabular}
-\end{frame}
-
-\begin{frame}{Hospital Scheduling: The Model}
-  \textbf{Hard constraints}
+\begin{frame}{V4AI in Higher Education, Budapest}
   \begin{itemize}
-    \item Coverage: $\sum_z x_{zkd} = r_{kd}$ for every competence $k$ and day $d$
-    \item One duty a day and rest: $\sum_{\text{duties reaching } d} x_{zke} \leq 1$ for every employee $z$ and day $d$
+    \item \textbf{Event:} workshop ``Educating Educators on AI in Education and Outreach Projects''
+    \item \textbf{Place:} ELTE, Lágymányos campus, Budapest
+    \item \textbf{Date:} 21--22 October 2026
   \end{itemize}
 
+  \vfill
+  \centering
+  \includegraphics[height=3.6cm]{zoo-1.jpg}\hspace{4mm}%
+  \includegraphics[height=3.6cm]{zoo-2.jpg}
+  \vfill
+\end{frame}
+
+\begin{frame}{Noc výskumníkov, Košice}
+  \begin{itemize}
+    \item \textbf{Event:} science festival for the public, 2026
+    \item \textbf{My part:} the FIRST LEGO League stand
+  \end{itemize}
+
+  \vfill
+  \centering
+  \includegraphics[height=3.8cm]{fll-field.png}
+  \vfill
+\end{frame}
+
+\section{Articles}
+
+\begin{frame}[t]{Min Cut-Path: The Problem}
+  \small
+  \vspace{-1.2em}
+  \begin{columns}[T]
+    \begin{column}{0.58\textwidth}
+      \begin{definition}[Cut-Path]
+        Let $G=(V,E)$ be a graph and $u,v \in V$.
+        A \emph{cut-path} between $u$ and $v$ is a set of edges $S = P \cup C \subseteq E$, where
+        \begin{itemize}
+          \item $P$ is a $u$--$v$ path,
+          \item $C$ is a cut separating $u$ and $v$.
+        \end{itemize}
+      \end{definition}
+    \end{column}
+    \begin{column}{0.38\textwidth}
+      \centering
+      \vspace{1.2em}
+      \includegraphics[width=\linewidth]{obrazok_cut-path.png}
+    \end{column}
+  \end{columns}
+
   \medskip
-  \textbf{Objective:} four passes, each result is locked before the next one
-  \begin{center}
-    \footnotesize
-    \begin{tabular}{@{}clL{0.58\textwidth}@{}}
-      \rowcolor{myuniversity}
-      \head{Pass} & \head{Name} & \head{Minimizes}\\
-      1 & Hours & penalized rules, then convex cost of the hours against the fund\\
-      2 & Wishes & wanted and unwanted days, preferred type of duty\\
-      3 & Colleagues & days without the chosen colleagues\\
-      4 & Distribution & duties close together, repeated weekdays and roles\\
-      \bottomrule
-    \end{tabular}
-  \end{center}
-  No number of granted wishes can buy a less balanced roster.
+  \begin{alertblock}{Min Cut-Path}
+    Find a cut-path $S$ with the fewest edges:
+    \[
+      \cp(u,v) = \min\{|S| : S \text{ is a cut-path between } u \text{ and } v\}
+    \]
+  \end{alertblock}
 \end{frame}
 
-\begin{frame}{Hospital Scheduling: Improvements}
+\begin{frame}{Article 1: Results}
   \centering
-  \scriptsize
-  \begin{tabular}{@{}L{0.42\textwidth}L{0.26\textwidth}L{0.24\textwidth}@{}}
+  \small
+  \begin{tabular}{@{}L{0.69\textwidth}L{0.27\textwidth}@{}}
     \rowcolor{myuniversity}
-    \head{Change} & \head{Before} & \head{After}\\
-    Rest summed over all roles & 21 pairs of consecutive days in one month & forbidden by a hard constraint\\
-    Convex cost of the workload & duties 23/13/13/13 & duties 16/16/15/15\\
-    Spacing cost on sliding windows, not on pairs of duties & value 27.9 after 240 s, rotation costs about 21 & optimal in under 1 s\\
-    Lean passes: each pass holds only its own rows (57 people, 5 competences) & 21\,800 columns; unfinished after 7 s & 6\,900 columns; optimal in 4.5 s\\
-    Hours locked per person, not as one total (duties of 4--24 h) & 87 or 10 wishes granted & 90 and 86 wishes granted\\
-    Colleagues solved with the wishes (cyclic scheduling) & together on about 20\,\% of days & together on 63--79\,\% of days\\
-    Evolutionary choice of the solver setup (10 months, 10 s) & hour spread 144 h & hour spread 137 h\\
-    \bottomrule
-  \end{tabular}
-\end{frame}
-
-\begin{frame}{Validation and Status}
-  \centering
-  \footnotesize
-  \begin{tabular}{@{}L{0.5\textwidth}L{0.44\textwidth}@{}}
-    \rowcolor{myuniversity}
-    \head{Test (report of 2 October 2026)} & \head{Result}\\
-    Independent checker, about 9\,000 runs & 0 hard rules broken\\
-    Rejected months, independent model & 680 of 680 confirmed\\
-    First pass against exhaustive search & 2\,288 of 2\,288 optimal\\
-    Completing a partly filled month, 843 runs & earlier and manual duties kept in all\\
-    Demo data, 40 monthly rosters & 82--92\,\% of wanted days granted\\
-    Weak point found: wishes with mixed duty lengths & ignored in 54--56\,\% of months\\
+    \head{Result} & \head{Found}\\
+    $\max(c(u,v),d(u,v)) \leq \cp(u,v) \leq c(u,v) + d(u,v) - 1$ & master's thesis\\
+    $\cp(u,v) = c(u,v) + d(u,v) - 1$: diameter 2, cactus graphs & master's thesis\\
+    random graphs: min cut $+$ shortest path within $1+o(1)$ & master's thesis\\
+    NP-complete & first year of PhD\\
+    no PTAS unless $\mathrm{P}=\mathrm{NP}$ & second year of PhD\\
+    FPT in $\cp(u,v)$ & second year of PhD\\
     \bottomrule
   \end{tabular}
 
   \vfill
   \raggedright
-  \normalsize
-  \begin{itemize}
-    \item \textbf{Application:} Python back end, React front end
-    \item \textbf{Status:} being deployed on a server of the university
-  \end{itemize}
+  \textbf{Target:} Discrete Applied Mathematics
 \end{frame}
 
-\section{Min Cut-Path}
-
-\begin{frame}{Cut-Path}
-  \begin{definition}[Cut-Path]
-    A \alert{cut-path} between vertices $u$ and $v$ of a graph is a set of edges that contains both a $u$--$v$ path and a cut separating $u$ from $v$.
+\begin{frame}{Article 2: The Class $\mathcal{DC}$}
+  \begin{definition}[Class $\mathcal{DC}$]
+    Every two vertices $x,y$ satisfy $d(x,y) \leq 2$ or $c(x,y) \leq 2$.
   \end{definition}
-  \begin{center}
-    \includegraphics[width=36mm]{obrazok_cut-path.png}
-  \end{center}
-  \begin{itemize}
-    \item $\cp(u,v)$: minimum size of a cut-path
-    \item $c(u,v)$: minimum cut; $d(u,v)$: distance
-    \item Always $\cp(u,v) \leq c(u,v) + d(u,v) - 1$
-  \end{itemize}
+
+  \medskip
+  \begin{columns}[T]
+    \begin{column}{0.55\textwidth}
+      \centering
+      \begin{tikzpicture}[region/.style={line width=1pt,draw=mydark},font=\footnotesize]
+        \draw[region,rounded corners=6pt,fill=mybright!6] (0,0) rectangle (6.3,3.7);
+        \node[anchor=north west] at (0.05,3.68) {$\mathcal{DC}$};
+        \draw[region,fill=myuniversity!12] (2.35,1.65) ellipse[x radius=1.95,y radius=1.35];
+        \draw[region,fill=myuniversity!12] (3.95,1.65) ellipse[x radius=1.95,y radius=1.35];
+        \begin{scope}
+          \clip (2.35,1.65) ellipse[x radius=1.95,y radius=1.35];
+          \fill[myuniversity!40] (3.95,1.65) ellipse[x radius=1.95,y radius=1.35];
+        \end{scope}
+        \draw[region] (2.35,1.65) ellipse[x radius=1.95,y radius=1.35];
+        \draw[region] (3.95,1.65) ellipse[x radius=1.95,y radius=1.35];
+        \node[align=center] at (1.2,1.65) {diameter\\$\leq 2$};
+        \node[align=center,inner sep=0pt] at (5.15,1.65) {cut-\\value $\leq 2$\\(cactus)};
+        \node[align=center,font=\scriptsize\bfseries] at (3.15,2.05) {both};
+        \node[fill=white,fill opacity=0.85,text opacity=1,rounded corners=2pt,inner sep=2pt] at (3.15,0.85) {$\cp(u,v) = c(u,v) + d(u,v) - 1$};
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.4\textwidth}
+      \centering
+      \begin{tikzpicture}[x=0.5cm,y=0.5cm,
+          vx/.style={circle,fill=mydark,inner sep=1.5pt},
+          lbl/.style={font=\scriptsize},
+          edge/.style={line width=0.9pt,mydark},
+          cp/.style={line width=3pt,mylabel,line cap=round}]
+        \foreach \dx/\extra in {0/0,2.2/1}{
+          \begin{scope}[xshift=\dx cm]
+            \coordinate (t) at (1,2); \coordinate (a) at (0,1.2); \coordinate (v) at (2,1.2);
+            \coordinate (u) at (0,-0.2); \coordinate (b) at (2,-0.2); \coordinate (s) at (1,-1);
+            \foreach \p/\q in {u/s,s/b,a/t,t/v}{\draw[edge] (\p) -- (\q);}
+            \ifnum\extra=1 \draw[edge] (a) -- (v); \draw[edge] (u) -- (b); \fi
+            \draw[cp] (u) -- (a) -- (b) -- (v);
+            \foreach \p/\pos in {t/above,a/left,v/right,u/left,b/right,s/below}{
+              \node[vx] at (\p) {}; \node[lbl,\pos] at (\p) {$\p$};}
+          \end{scope}}
+      \end{tikzpicture}
+
+      \smallskip
+      \footnotesize
+      \textbf{The formula $\cp(u,v) = c(u,v) + d(u,v) - 1$ does not hold in $\mathcal{DC}$.}
+    \end{column}
+  \end{columns}
 \end{frame}
 
-\begin{frame}{Two Articles}
+\begin{frame}{Article 2: Results}
   \centering
-  \footnotesize
-  \begin{tabular}{@{}L{0.17\textwidth}L{0.77\textwidth}@{}}
+  \small
+  \begin{tabular}{@{}L{0.69\textwidth}L{0.27\textwidth}@{}}
     \rowcolor{myuniversity}
-    \head{Article 1} & \head{Target: Discrete Applied Mathematics}\\
-    & NP-complete, no polynomial-time approximation scheme unless $\mathrm{P}=\mathrm{NP}$\\
-    & $\cp(u,v) = c(u,v) + d(u,v) - 1$ on diameter two and on cactus graphs\\
-    & Random graphs; FPT in the size of the cut-path\\
-    \rowcolor{myuniversity}
-    \head{Article 2} & \head{Target: Algorithmica}\\
-    & NP-complete on graphs of diameter three\\
-    & Polynomial on graphs where every pair has distance or cut-value at most two\\
+    \head{Result} & \head{Found}\\
+    $\mathcal{DC}$: $\cp(u,v) < c(u,v) + d(u,v) - 1$ possible & master's thesis\\
+    $\mathcal{DC}$, $c(u,v) = 2$: polynomial & master's thesis\\
+    any graph, $c(u,v) = 2$: linear time & second year of PhD\\
+    diameter 3: NP-complete & second year of PhD\\
+    $\mathcal{DC}$: polynomial & second year of PhD\\
     \bottomrule
   \end{tabular}
 
   \vfill
   \raggedright
-  \normalsize
-  Claude helped with the completion of the articles.
+  \small
+  \textbf{Target:} Algorithmica
 \end{frame}
 
-\section{LLMs}
+\section{Research}
 
 \begin{frame}{Dissertation: Literature}
+  \small
   \textbf{Read}
   \begin{itemize}
     \item ReEvo~\cite{Ye2024ReEvo}: an LLM writes heuristics in an evolutionary loop, a second LLM improves them by reflection on a better and a worse one
     \item Iterated fine-tuning~\cite{Awasthi2025IteratedFineTuning}: the LLM is fine-tuned on feedback from a classical algorithm
+    \item LLM-A*~\cite{Meng2024LLMAStar}: the LLM proposes waypoints once, before the search; A* computes the path between them
+    \item[] \dots
   \end{itemize}
 
   \vfill
@@ -478,35 +539,287 @@
   \vfill
 \end{frame}
 
-\begin{frame}{Dissertation: Direction}
-  \begin{columns}[T]
-    \begin{column}{0.48\textwidth}
-      \begin{block}{1. Before the run}
-        The LLM improves the heuristic before the algorithm starts, as in ReEvo.
-      \end{block}
-    \end{column}
-    \begin{column}{0.48\textwidth}
-      \begin{alertblock}{2. During the run}
-        The algorithm computes; the LLM advises at critical moments where to go.
-      \end{alertblock}
-    \end{column}
-  \end{columns}
+\begin{frame}{Dissertation: ReEvo}
+  ReEvo~\cite{Ye2024ReEvo}: heuristics as code, evolved by two LLMs
 
   \vfill
   \centering
-  \begin{tikzpicture}[box/.style={draw=myuniversity,line width=0.8pt,rounded corners=1.2mm,fill=white,
-      minimum width=3.6cm,minimum height=1.05cm,align=center,font=\small}]
-    \node[box] (player) at (0,0) {\textbf{Chess player}\\[-0.5mm]\footnotesize judges critical positions};
-    \node[box] (engine) at (4.6,0) {\textbf{Engine}\\[-0.5mm]\footnotesize computes the moves};
-    \node[box,draw=mylabel] (llm) at (0,-1.55) {\textbf{LLM}\\[-0.5mm]\footnotesize gives the direction};
-    \node[box,draw=mylabel] (alg) at (4.6,-1.55) {\textbf{Algorithm}\\[-0.5mm]\footnotesize computes};
-    \draw[-latex,line width=1pt,myuniversity] (player) -- (engine);
-    \draw[-latex,line width=1pt,mylabel] (llm) -- (alg);
+  \begin{tikzpicture}[stage/.style={draw=myuniversity,line width=0.8pt,rounded corners=1.2mm,fill=white,
+      minimum width=3.3cm,minimum height=0.95cm,align=center,font=\footnotesize},
+      llm/.style={stage,draw=mylabel,line width=1.2pt},arrow/.style={-latex,line width=1pt,myuniversity},
+      tag/.style={font=\scriptsize,text=mylabel}]
+    \node[stage] (pop) at (0,0) {\textbf{Population}\\heuristics as code};
+    \node[stage] (eval) at (6,0) {\textbf{Evaluation}\\run on instances};
+    \node[llm] (short) at (6,-2.2) {\textbf{Reflector LLM}\\better vs.\ worse: why?};
+    \node[llm] (gen) at (0,-2.2) {\textbf{Generator LLM}\\crossover, mutation};
+    \draw[arrow] (pop) -- (eval);
+    \draw[arrow] (eval) -- node[right,font=\scriptsize] {scores} (short);
+    \draw[arrow] (short) -- node[above,tag] {hints} node[below,tag,align=center] {kept across\\generations} (gen);
+    \draw[arrow] (gen) -- node[left,font=\scriptsize] {new code} (pop);
   \end{tikzpicture}
   \vfill
 \end{frame}
 
-\begin{frame}{Dissertation: First Step}
+\begin{frame}{Hospital Scheduling: The Problem}
+  \small
+  \textbf{Partner:} Louis Pasteur University Hospital in Košice (UNLP)
+
+  \smallskip
+  \textbf{Clinic:} up to 57 people, 7 competences
+
+  \smallskip
+  \textbf{Goal:} monthly roster: who, which day, where
+
+  \medskip
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Input}
+        \footnotesize
+        \begin{itemize}
+          \item employees, competences
+          \item staff required per day
+          \item contracts, absences, wishes
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{alertblock}{Output}
+        \footnotesize
+        \begin{itemize}
+          \item person $\times$ day $\to$ workplace
+          \item or a list of conflicts
+        \end{itemize}
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+
+  \medskip
+  \textbf{Tool:} MILP (PuLP + CBC)
+
+  \smallskip
+  \textbf{New rule of the clinic} $\to$ new constraint
+\end{frame}
+
+\begin{frame}{Hospital Scheduling: The Model}
+  \small
+  The model has \textbf{21 kinds of constraints}. Examples:
+  \begin{center}
+    \footnotesize
+    \begin{tabular}{@{}L{0.2\textwidth}L{0.7\textwidth}@{}}
+      \rowcolor{myuniversity}
+      \head{Kind} & \head{Example}\\
+      Hard & \hexbullet{mylabel}{0.6ex}~enough staff of each competence works every day\\
+      Hard & \hexbullet{mylabel}{0.6ex}~at most one duty a day\\
+      Hard & \hexbullet{mylabel}{0.6ex}~rest after a duty\\
+      Hard & \hexbullet{mylabel}{0.6ex}~no duty during an absence\\
+      Subjective & \hexbullet{myuniversity}{0.6ex}~who wants to work with whom on a shift\\
+      Subjective & \hexbullet{myuniversity}{0.6ex}~duties not only in the first half of the month\\
+      Subjective & \hexbullet{myuniversity}{0.6ex}~wanted and unwanted days\\
+      Subjective & \hexbullet{myuniversity}{0.6ex}~preferred type of duty\\
+      \multicolumn{2}{c}{\dots}\\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+\end{frame}
+
+\begin{frame}{How It Worked for Us}
+  The same loop: ILP formulations instead of heuristics
+
+  \vfill
+  \centering
+  \begin{tikzpicture}[stage/.style={draw=myuniversity,line width=0.8pt,rounded corners=1.2mm,fill=white,
+      minimum width=3.3cm,minimum height=0.95cm,align=center,font=\footnotesize},
+      llm/.style={stage,draw=mylabel,line width=1.2pt},arrow/.style={-latex,line width=1pt,myuniversity},
+      tag/.style={font=\scriptsize,text=mylabel}]
+    \node[stage] (pop) at (0,0) {\textbf{Population}\\ILP formulations};
+    \node[stage] (eval) at (6,0) {\textbf{Evaluation}\\solved on hard months};
+    \node[llm] (short) at (6,-2.2) {\textbf{LLM: comparison}\\old vs.\ new: comments};
+    \node[llm] (gen) at (0,-2.2) {\textbf{LLM: new generation}\\better formulations};
+    \draw[arrow] (pop) -- (eval);
+    \draw[arrow] (eval) -- node[right,font=\scriptsize] {rosters} (short);
+    \draw[arrow] (short) -- node[above,tag] {comments} (gen);
+    \draw[arrow] (gen) -- node[left,font=\scriptsize] {new ILPs} (pop);
+  \end{tikzpicture}
+
+  \vfill
+  \raggedright
+  \small
+  \textbf{What else the LLM can tune:}
+  \begin{columns}[T]
+    \begin{column}{0.45\textwidth}
+      \begin{itemize}
+        \item order of objectives
+        \item warm start
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.45\textwidth}
+      \begin{itemize}
+        \item branching priorities
+        \item solver parameters
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Hospital Scheduling: Before and After}
+  \centering
+  \small
+  \begin{tabular}{@{}L{0.36\textwidth}L{0.27\textwidth}L{0.27\textwidth}@{}}
+    \rowcolor{myuniversity}
+    \head{} & \head{Before} & \head{After}\\
+    \rowhead{Duties per person} & 23/13/13/13 & 16/16/15/15\\
+    \rowhead{Colleagues together (cyclic rosters)} & about 20\,\% of days & 63--79\,\% of days\\
+    \rowhead{Wishes granted} & 87 or 10 & 90 and 86\\
+    \rowhead{Consecutive duty days} & 21 pairs a month & none\\
+    \rowhead{Deviation from contract hours (sum over 10 months)} & 144 h & 137 h\\
+    \rowhead{Spacing of duties} & after 5 min worse & after 10 s better\\
+    \bottomrule
+  \end{tabular}
+
+  \vfill
+  \raggedright
+  \textbf{Note:} still no optimum within 1 hour.
+\end{frame}
+
+\begin{frame}{Hospital Scheduling: Status and Plans}
+  \small
+  \textbf{Status:} web application running
+  \begin{itemize}
+    \item back end: Python, FastAPI, PostgreSQL, PuLP + CBC
+    \item front end: React, Google sign-in, PDF export, Docker
+    \item synthetic data: $\sim$9\,000 test runs, 0 hard rules broken
+  \end{itemize}
+
+  \vfill
+  \textbf{Plans}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{1. Deployment}
+        The clinics will build their monthly rosters in our system, step by step, with real staff data.
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{alertblock}{2. Operating theatre}
+        New software to build: which staff take part in each operation, and when it takes place.
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+  \vfill
+\end{frame}
+
+\begin{frame}{MiniZinc Challenge}
+  \small
+  Yearly competition of general solvers: same models, same data for all
+
+  \medskip
+  \centering
+  \begin{tikzpicture}[fact/.style={draw=myuniversity,line width=0.8pt,rounded corners=1.2mm,fill=myuniversity!8,
+      text width=2.25cm,minimum height=1.5cm,align=center,font=\footnotesize}]
+    \node[fact] at (0,0) {{\Large\bfseries\color{myuniversity}20}\\problems a year};
+    \node[fact] at (2.75,0) {{\Large\bfseries\color{myuniversity}5}\\instances each};
+    \node[fact] at (5.5,0) {{\Large\bfseries\color{myuniversity}20 min}\\per instance};
+  \end{tikzpicture}
+
+  \bigskip
+  \raggedright
+  \textbf{Scheduling problems, like our hospital:}
+
+  \smallskip
+  \centering
+  \begin{tikzpicture}[yr/.style={circle,fill=mylabel,inner sep=2.5pt},
+      lbl/.style={font=\footnotesize,align=center}]
+    \draw[-latex,line width=1pt,myuniversity] (-0.6,0) -- (9,0);
+    \foreach \x/\y/\name in {0.6/2018/On-call Rostering,4.2/2022/Roster Sickness,7.6/2023/Roster Shifts}{
+      \node[yr] at (\x,0) {};
+      \node[lbl,above=3pt] at (\x,0) {\textbf{\y}};
+      \node[lbl,below=3pt] at (\x,0) {\name};}
+  \end{tikzpicture}
+
+  \vfill
+  \begin{alertblock}{Goal}
+    our hospital method $\to$ a solver among the best
+  \end{alertblock}
+\end{frame}
+
+\begin{frame}{Hospital Scheduling: MiniZinc Challenge 2018}
+  \centering
+  \scriptsize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{@{}cL{0.22\textwidth}L{0.36\textwidth}L{0.24\textwidth}@{}}
+    \rowcolor{myuniversity}
+    \head{\#} & \head{Official 2018} & \head{Adapted, CBC of 2015} & \head{By}\\
+    1 & CPLEX par. & CPLEX par.\ (118.2) & IBM\\
+    2 & CPLEX & CPLEX (117.6) & IBM\\
+    3 & OR-Tools par. & OR-Tools par.\ (113.8) & Google\\
+    4 & SUNNY-CP & \textbf{Adapted solver (113.3)} & \textbf{N. Micheľ}\\
+    5 & SUNNY-CP less & SUNNY-CP (97.6) & Amadini, Mauro\\
+    6 & OR-Tools & SUNNY-CP less (95.9) & Amadini, Mauro\\
+    7 & CBC & OR-Tools (90.6) & Google\\
+    8 & Picat-SAT par. & CBC (84.8) & COIN-OR\\
+    9 & iZplus & Picat-SAT par.\ (81.2) & Zhou et al.\\
+    \bottomrule
+  \end{tabular}
+
+  \vfill
+  \raggedright
+  \footnotesize
+  \textbf{Not adapted:} 4 of 5 instances solved
+
+  \textbf{Adapted:} input format from 2013 + synthetic data
+\end{frame}
+
+\begin{frame}{Hospital Scheduling: Three Challenges}
+  \small
+  Same adapted solver, rank among all entrants
+
+  \medskip
+  \centering
+  \begin{tikzpicture}[card/.style={draw=myuniversity,line width=0.8pt,rounded corners=1.5mm,fill=myuniversity!8,
+      text width=2.9cm,minimum height=3cm,align=center,font=\footnotesize},
+      best/.style={card,draw=mylabel,line width=1.4pt,fill=mylabel!8}]
+    \foreach \x/\yr/\name/\rk/\n/\cbc/\opt/\st in {
+        0/2018/On-call Rostering/4th/27/7--8th/4 of 5/card,
+        3.6/2022/Roster Sickness/1st/36/32nd/1 of 5/best,
+        7.2/2023/Roster Shifts/4th/33/16--17th/3 of 5/card}{
+      \node[\st] at (\x,0) {\textbf{\yr}\\[-1pt]{\scriptsize\name}\\[3pt]
+        {\huge\bfseries\color{myuniversity}\rk}\\[1pt]of \n\\[4pt]
+        {\scriptsize\color{gray}CBC alone: \cbc\\\opt\ optimal}};}
+  \end{tikzpicture}
+
+  \vfill
+  \raggedright
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{alertblock}{To be fair}
+        \footnotesize
+        tuned for a special task;\\entrants are general solvers
+      \end{alertblock}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{On the other hand}
+        \footnotesize
+        built on an older CBC;\\a newer one solves more
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Research Next: Nurse Rostering Benchmarks}
+  \textbf{Datasets}
+  \begin{itemize}
+    \item Nurse Rostering Benchmark Instances~\cite{Burke2014NurseRostering}
+    \item INRC-I~\cite{Haspeslagh2014INRC}
+    \item INRC-II~\cite{Ceschia2015INRC2}
+  \end{itemize}
+
+  \medskip
+  Pure rostering problems, like our hospital, but with other rules.
+
+  \medskip
+  \textbf{Next:} add their rules to our model, compare with published results.
+\end{frame}
+
+\begin{frame}{Research Next: First Step}
   \textbf{LLM-A*}~\cite{Meng2024LLMAStar}: the LLM proposes waypoints, A* computes the path between them.
 
   \vfill
@@ -535,36 +848,369 @@
   \end{itemize}
 \end{frame}
 
-\section{Events}
-
-\begin{frame}{Conferences and Events}
-  \textbf{V4AI in HE, Budapest workshop}
-  \begin{itemize}
-    \item \textbf{Theme:} Educating Educators on AI in Education and Outreach Projects
-    \item \textbf{Place and date:} ELTE, Budapest, 21--22 October 2026
-  \end{itemize}
+\begin{frame}{Research Next: Direction}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{1. Before the run}
+        The LLM improves the heuristic before the algorithm starts, as in ReEvo.
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{alertblock}{2. During the run}
+        The algorithm computes; the LLM advises at critical moments where to go.
+      \end{alertblock}
+    \end{column}
+  \end{columns}
 
   \vfill
-  \textbf{Researchers' Night}
-  \begin{itemize}
-    \item Science outreach event for the public
-  \end{itemize}
+  \centering
+  \begin{tikzpicture}[box/.style={draw=myuniversity,line width=0.8pt,rounded corners=1.2mm,fill=white,
+      minimum width=3.6cm,minimum height=1.05cm,align=center,font=\small}]
+    \node[box] (player) at (0,0) {\textbf{Chess player}\\[-0.5mm]\footnotesize judges critical positions};
+    \node[box] (engine) at (4.6,0) {\textbf{Engine}\\[-0.5mm]\footnotesize computes the moves};
+    \node[box,draw=mylabel] (llm) at (0,-1.55) {\textbf{LLM}\\[-0.5mm]\footnotesize gives the direction};
+    \node[box,draw=mylabel] (alg) at (4.6,-1.55) {\textbf{Algorithm}\\[-0.5mm]\footnotesize computes};
+    \draw[-latex,line width=1pt,myuniversity] (player) -- (engine);
+    \draw[-latex,line width=1pt,mylabel] (llm) -- (alg);
+  \end{tikzpicture}
+  \vfill
 \end{frame}
 
-\section{Plans}
+\begin{frame}{Research Next: Where to Apply It}
+  \small
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \textbf{Offshore wind farm: data}
+      \begin{itemize}
+        \item 94 turbines + other assets
+        \item vessel positions (AIS)
+        \item 24\,821 technician tasks
+      \end{itemize}
 
-\begin{frame}{Future Plans}
-  \begin{itemize}
-    \item Submit articles 1 and 2
-    \item Hospital scheduling system: finish the deployment
-    \item Dissertation: LLM advice during the run of an algorithm
-  \end{itemize}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \centering
+      \includegraphics[width=\linewidth,height=1.8cm,keepaspectratio]{offshore-wind.jpg}\\[1pt]
+      {\tiny Photo: Andy Dingley, CC BY-SA 3.0, Wikimedia Commons}
+    \end{column}
+  \end{columns}
+
+  \vfill
+  \centering
+  \begin{animateinline}[autoplay,loop,poster=first]{12}
+    \windfarmframe{0}{1.25}{3}{-9}{0}{-9}{0}{-9}{0}
+\newframe
+    \windfarmframe{0.167}{1.25}{3}{-9}{0}{-9}{0}{-9}{0}
+\newframe
+    \windfarmframe{0.333}{1.25}{3}{-9}{0}{-9}{0}{-9}{0}
+\newframe
+    \windfarmframe{0.5}{1.25}{3}{-9}{0}{-9}{0}{-9}{0}
+\newframe
+    \windfarmframe{0.667}{1.25}{3}{-9}{0}{-9}{0}{-9}{0}
+\newframe
+    \windfarmframe{0.833}{1.25}{3}{-9}{0}{-9}{0}{-9}{0}
+\newframe
+    \windfarmframe{1}{1.25}{3}{-9}{0}{-9}{0}{-9}{0}
+\newframe
+    \windfarmframe{1.167}{1.25}{3}{-9}{0}{-9}{0}{-9}{0}
+\newframe
+    \windfarmframe{1.333}{1.25}{3}{-9}{0}{-9}{0}{-9}{0}
+\newframe
+    \windfarmframe{1.5}{1.25}{3}{-9}{0}{-9}{0}{-9}{0}
+\newframe
+    \windfarmframe{1.667}{1.25}{3}{-9}{0}{-9}{0}{-9}{0}
+\newframe
+    \windfarmframe{1.833}{1.25}{3}{-9}{0}{-9}{0}{-9}{0}
+\newframe
+    \windfarmframe{2}{1.25}{3}{-9}{0}{-9}{0}{-9}{0}
+\newframe
+    \windfarmframe{2.167}{1.25}{3}{-9}{0}{-9}{0}{-9}{0}
+\newframe
+    \windfarmframe{2.333}{1.25}{3}{-9}{0}{-9}{0}{-9}{0}
+\newframe
+    \windfarmframe{2.5}{1.25}{3}{-9}{0}{-9}{0}{-9}{0}
+\newframe
+    \windfarmframe{2.667}{1.25}{3}{-9}{0}{-9}{0}{-9}{0}
+\newframe
+    \windfarmframe{2.833}{1.25}{3}{-9}{0}{-9}{0}{-9}{0}
+\newframe
+    \windfarmframe{3}{1.25}{3}{-9}{0}{-9}{0}{-9}{0}
+\newframe
+    \windfarmframe{3.167}{1.25}{3}{-9}{0}{-9}{0}{-9}{0}
+\newframe
+    \windfarmframe{3.333}{1.25}{3}{-9}{0}{-9}{0}{-9}{0}
+\newframe
+    \windfarmframe{3.5}{1.25}{3}{-9}{0}{-9}{0}{-9}{0}
+\newframe
+    \windfarmframe{3.667}{1.25}{2}{3.612}{1.205}{-9}{0}{-9}{0}
+\newframe
+    \windfarmframe{3.833}{1.25}{2}{3.641}{1.094}{-9}{0}{-9}{0}
+\newframe
+    \windfarmframe{4}{1.25}{2}{3.67}{0.982}{-9}{0}{-9}{0}
+\newframe
+    \windfarmframe{4.167}{1.25}{2}{3.699}{0.871}{-9}{0}{-9}{0}
+\newframe
+    \windfarmframe{4.333}{1.25}{2}{3.728}{0.759}{-9}{0}{-9}{0}
+\newframe
+    \windfarmframe{4.5}{1.25}{2}{3.757}{0.648}{-9}{0}{-9}{0}
+\newframe
+    \windfarmframe{4.667}{1.25}{2}{3.786}{0.536}{-9}{0}{-9}{0}
+\newframe
+    \windfarmframe{4.833}{1.25}{2}{3.815}{0.424}{-9}{0}{-9}{0}
+\newframe
+    \windfarmframe{5}{1.25}{2}{3.844}{0.313}{-9}{0}{-9}{0}
+\newframe
+    \windfarmframe{5.167}{1.25}{2}{3.874}{0.201}{-9}{0}{-9}{0}
+\newframe
+    \windfarmframe{5.333}{1.25}{2}{3.9}{0.1}{-9}{0}{-9}{0}
+\newframe
+    \windfarmframe{5.5}{1.25}{2}{3.9}{0.1}{-9}{0}{-9}{0}
+\newframe
+    \windfarmframe{5.667}{1.25}{2}{3.9}{0.1}{-9}{0}{-9}{0}
+\newframe
+    \windfarmframe{5.833}{1.25}{2}{3.9}{0.1}{-9}{0}{-9}{0}
+\newframe
+    \windfarmframe{6}{1.25}{1}{3.9}{0.1}{6}{1.25}{-9}{0}
+\newframe
+    \windfarmframe{6.167}{1.25}{1}{3.9}{0.1}{6.03}{1.133}{-9}{0}
+\newframe
+    \windfarmframe{6.333}{1.25}{1}{3.9}{0.1}{6.061}{1.016}{-9}{0}
+\newframe
+    \windfarmframe{6.5}{1.25}{1}{3.9}{0.1}{6.091}{0.9}{-9}{0}
+\newframe
+    \windfarmframe{6.667}{1.25}{1}{3.867}{0.1}{6.122}{0.783}{-9}{0}
+\newframe
+    \windfarmframe{6.833}{1.25}{1}{3.752}{0.1}{6.152}{0.666}{-9}{0}
+\newframe
+    \windfarmframe{7}{1.25}{1}{3.636}{0.1}{6.183}{0.549}{-9}{0}
+\newframe
+    \windfarmframe{7.167}{1.25}{1}{3.521}{0.1}{6.213}{0.432}{-9}{0}
+\newframe
+    \windfarmframe{7.333}{1.25}{1}{3.406}{0.1}{6.244}{0.316}{-9}{0}
+\newframe
+    \windfarmframe{7.5}{1.25}{1}{3.291}{0.1}{6.274}{0.199}{-9}{0}
+\newframe
+    \windfarmframe{7.667}{1.25}{1}{3.175}{0.1}{6.3}{0.1}{-9}{0}
+\newframe
+    \windfarmframe{7.833}{1.25}{1}{3.06}{0.1}{6.3}{0.1}{-9}{0}
+\newframe
+    \windfarmframe{8}{1.25}{1}{2.945}{0.1}{6.3}{0.1}{-9}{0}
+\newframe
+    \windfarmframe{8.167}{1.25}{1}{2.829}{0.1}{6.3}{0.1}{-9}{0}
+\newframe
+    \windfarmframe{8.333}{1.25}{1}{2.714}{0.1}{6.3}{0.1}{-9}{0}
+\newframe
+    \windfarmframe{8.5}{1.25}{0}{2.7}{0.1}{6.3}{0.1}{8.438}{1.104}
+\newframe
+    \windfarmframe{8.667}{1.25}{0}{2.7}{0.1}{6.3}{0.1}{8.502}{0.859}
+\newframe
+    \windfarmframe{8.833}{1.25}{0}{2.7}{0.1}{6.3}{0.1}{8.566}{0.615}
+\newframe
+    \windfarmframe{9}{1.25}{0}{2.7}{0.1}{6.216}{0.1}{8.629}{0.371}
+\newframe
+    \windfarmframe{9.167}{1.25}{0}{2.7}{0.1}{6.095}{0.1}{8.693}{0.127}
+\newframe
+    \windfarmframe{9.333}{1.25}{0}{2.7}{0.1}{5.974}{0.1}{8.7}{0.1}
+\newframe
+    \windfarmframe{9.5}{1.25}{0}{2.7}{0.1}{5.853}{0.1}{8.7}{0.1}
+\newframe
+    \windfarmframe{9.667}{1.25}{0}{2.692}{0.1}{5.733}{0.1}{8.7}{0.1}
+\newframe
+    \windfarmframe{9.833}{1.25}{0}{2.577}{0.1}{5.612}{0.1}{8.739}{0.029}
+\newframe
+    \windfarmframe{10}{1.25}{0}{2.461}{0.1}{5.491}{0.1}{8.86}{-0.192}
+\newframe
+    \windfarmframe{10}{1.083}{0}{2.346}{0.1}{5.371}{0.1}{8.98}{-0.414}
+\newframe
+    \windfarmframe{10}{0.917}{0}{2.231}{0.1}{5.25}{0.1}{9.101}{-0.635}
+\newframe
+    \windfarmframe{10}{0.75}{0}{2.115}{0.1}{5.129}{0.1}{9.222}{-0.857}
+\newframe
+    \windfarmframe{10}{0.583}{0}{2}{0.1}{5.1}{0.1}{9.3}{-1}
+\newframe
+    \windfarmframe{10}{0.417}{0}{1.885}{0.1}{5.1}{0.1}{9.3}{-1}
+\newframe
+    \windfarmframe{10}{0.25}{0}{1.769}{0.1}{5.1}{0.1}{9.3}{-1}
+\newframe
+    \windfarmframe{10}{0.083}{0}{1.654}{0.1}{5.1}{0.1}{9.3}{-1}
+\newframe
+    \windfarmframe{10}{-0.083}{0}{1.539}{0.1}{5.1}{0.1}{9.102}{-1}
+\newframe
+    \windfarmframe{10}{-0.25}{0}{1.5}{0.1}{5.1}{0.1}{8.85}{-1}
+\newframe
+    \windfarmframe{10}{-0.417}{0}{1.5}{0.1}{5.1}{0.1}{8.597}{-1}
+\newframe
+    \windfarmframe{10}{-0.583}{0}{1.5}{0.1}{5.117}{0.068}{8.345}{-1}
+\newframe
+    \windfarmframe{10}{-0.75}{0}{1.5}{0.1}{5.175}{-0.038}{8.1}{-1}
+\newframe
+    \windfarmframe{10}{-0.917}{0}{1.5}{0.1}{5.233}{-0.144}{8.1}{-1}
+\newframe
+    \windfarmframe{10}{-1.083}{0}{1.5}{0.1}{5.291}{-0.25}{8.1}{-1}
+\newframe
+    \windfarmframe{10}{-1.25}{0}{1.5}{0.1}{5.349}{-0.356}{8.1}{-1}
+\newframe
+    \windfarmframe{9.833}{-1.25}{0}{1.5}{0.1}{5.407}{-0.462}{8.044}{-0.898}
+\newframe
+    \windfarmframe{9.667}{-1.25}{0}{1.547}{0.013}{5.464}{-0.568}{7.924}{-0.676}
+\newframe
+    \windfarmframe{9.5}{-1.25}{0}{1.603}{-0.088}{5.522}{-0.674}{7.803}{-0.455}
+\newframe
+    \windfarmframe{9.333}{-1.25}{0}{1.658}{-0.189}{5.58}{-0.78}{7.682}{-0.234}
+\newframe
+    \windfarmframe{9.167}{-1.25}{0}{1.713}{-0.29}{5.638}{-0.886}{7.561}{-0.012}
+\newframe
+    \windfarmframe{9}{-1.25}{0}{1.768}{-0.392}{5.696}{-0.992}{7.5}{0.1}
+\newframe
+    \windfarmframe{8.833}{-1.25}{0}{1.823}{-0.493}{5.7}{-1}{7.5}{0.1}
+\newframe
+    \windfarmframe{8.667}{-1.25}{0}{1.879}{-0.594}{5.7}{-1}{7.5}{0.1}
+\newframe
+    \windfarmframe{8.5}{-1.25}{0}{1.934}{-0.695}{5.7}{-1}{7.5}{0.1}
+\newframe
+    \windfarmframe{8.333}{-1.25}{0}{1.989}{-0.796}{5.7}{-1}{7.388}{-0.105}
+\newframe
+    \windfarmframe{8.167}{-1.25}{0}{2.044}{-0.898}{5.7}{-1}{7.267}{-0.327}
+\newframe
+    \windfarmframe{8}{-1.25}{0}{2.099}{-0.999}{5.7}{-1}{7.147}{-0.548}
+\newframe
+    \windfarmframe{7.833}{-1.25}{0}{2.1}{-1}{5.7}{-1}{7.026}{-0.769}
+\newframe
+    \windfarmframe{7.667}{-1.25}{0}{2.1}{-1}{5.644}{-1}{6.905}{-0.991}
+\newframe
+    \windfarmframe{7.5}{-1.25}{0}{2.1}{-1}{5.523}{-1}{6.9}{-1}
+\newframe
+    \windfarmframe{7.333}{-1.25}{0}{2.1}{-1}{5.402}{-1}{6.9}{-1}
+\newframe
+    \windfarmframe{7.167}{-1.25}{0}{2.1}{-1}{5.281}{-1}{6.9}{-1}
+\newframe
+    \windfarmframe{7}{-1.25}{0}{2.1}{-1}{5.161}{-1}{6.9}{-1.099}
+\newframe
+    \windfarmframe{6.833}{-1.25}{1}{2.1}{-1}{5.04}{-1}{-9}{0}
+\newframe
+    \windfarmframe{6.667}{-1.25}{1}{2.121}{-1}{4.919}{-1}{-9}{0}
+\newframe
+    \windfarmframe{6.5}{-1.25}{1}{2.236}{-1}{4.799}{-1}{-9}{0}
+\newframe
+    \windfarmframe{6.333}{-1.25}{1}{2.352}{-1}{4.678}{-1}{-9}{0}
+\newframe
+    \windfarmframe{6.167}{-1.25}{1}{2.467}{-1}{4.557}{-1}{-9}{0}
+\newframe
+    \windfarmframe{6}{-1.25}{1}{2.582}{-1}{4.5}{-1}{-9}{0}
+\newframe
+    \windfarmframe{5.833}{-1.25}{1}{2.698}{-1}{4.5}{-1}{-9}{0}
+\newframe
+    \windfarmframe{5.667}{-1.25}{1}{2.813}{-1}{4.5}{-1}{-9}{0}
+\newframe
+    \windfarmframe{5.5}{-1.25}{1}{2.928}{-1}{4.5}{-1}{-9}{0}
+\newframe
+    \windfarmframe{5.333}{-1.25}{1}{3.043}{-1}{4.5}{-1}{-9}{0}
+\newframe
+    \windfarmframe{5.167}{-1.25}{1}{3.159}{-1}{4.5}{-1}{-9}{0}
+\newframe
+    \windfarmframe{5}{-1.25}{1}{3.274}{-1}{4.5}{-1}{-9}{0}
+\newframe
+    \windfarmframe{4.833}{-1.25}{1}{3.3}{-1}{4.5}{-1.009}{-9}{0}
+\newframe
+    \windfarmframe{4.667}{-1.25}{1}{3.3}{-1}{4.5}{-1.129}{-9}{0}
+\newframe
+    \windfarmframe{4.5}{-1.25}{2}{3.3}{-1}{-9}{0}{-9}{0}
+\newframe
+    \windfarmframe{4.333}{-1.25}{2}{3.3}{-1}{-9}{0}{-9}{0}
+\newframe
+    \windfarmframe{4.167}{-1.25}{2}{3.3}{-1}{-9}{0}{-9}{0}
+\newframe
+    \windfarmframe{4}{-1.25}{2}{3.3}{-1}{-9}{0}{-9}{0}
+\newframe
+    \windfarmframe{3.833}{-1.25}{2}{3.3}{-1}{-9}{0}{-9}{0}
+\newframe
+    \windfarmframe{3.667}{-1.25}{2}{3.3}{-1}{-9}{0}{-9}{0}
+\newframe
+    \windfarmframe{3.5}{-1.25}{2}{3.3}{-1.112}{-9}{0}{-9}{0}
+\newframe
+    \windfarmframe{3.333}{-1.25}{2}{3.3}{-1.227}{-9}{0}{-9}{0}
+\newframe
+    \windfarmframe{3.167}{-1.25}{3}{-9}{0}{-9}{0}{-9}{0}
+\newframe
+    \windfarmframe{3}{-1.25}{3}{-9}{0}{-9}{0}{-9}{0}
+\newframe
+    \windfarmframe{2.833}{-1.25}{3}{-9}{0}{-9}{0}{-9}{0}
+\newframe
+    \windfarmframe{2.667}{-1.25}{3}{-9}{0}{-9}{0}{-9}{0}
+\newframe
+    \windfarmframe{2.5}{-1.25}{3}{-9}{0}{-9}{0}{-9}{0}
+\newframe
+    \windfarmframe{2.333}{-1.25}{3}{-9}{0}{-9}{0}{-9}{0}
+\newframe
+    \windfarmframe{2.167}{-1.25}{3}{-9}{0}{-9}{0}{-9}{0}
+\newframe
+    \windfarmframe{2}{-1.25}{3}{-9}{0}{-9}{0}{-9}{0}
+\newframe
+    \windfarmframe{1.833}{-1.25}{3}{-9}{0}{-9}{0}{-9}{0}
+\newframe
+    \windfarmframe{1.667}{-1.25}{3}{-9}{0}{-9}{0}{-9}{0}
+\newframe
+    \windfarmframe{1.5}{-1.25}{3}{-9}{0}{-9}{0}{-9}{0}
+\newframe
+    \windfarmframe{1.333}{-1.25}{3}{-9}{0}{-9}{0}{-9}{0}
+\newframe
+    \windfarmframe{1.167}{-1.25}{3}{-9}{0}{-9}{0}{-9}{0}
+\newframe
+    \windfarmframe{1}{-1.25}{3}{-9}{0}{-9}{0}{-9}{0}
+\newframe
+    \windfarmframe{0.833}{-1.25}{3}{-9}{0}{-9}{0}{-9}{0}
+\newframe
+    \windfarmframe{0.667}{-1.25}{3}{-9}{0}{-9}{0}{-9}{0}
+\newframe
+    \windfarmframe{0.5}{-1.25}{3}{-9}{0}{-9}{0}{-9}{0}
+\newframe
+    \windfarmframe{0.333}{-1.25}{3}{-9}{0}{-9}{0}{-9}{0}
+\newframe
+    \windfarmframe{0.167}{-1.25}{3}{-9}{0}{-9}{0}{-9}{0}
+\newframe
+    \windfarmframe{0}{-1.25}{3}{-9}{0}{-9}{0}{-9}{0}
+\newframe
+    \windfarmframe{0}{-1.083}{3}{-9}{0}{-9}{0}{-9}{0}
+\newframe
+    \windfarmframe{0}{-0.917}{3}{-9}{0}{-9}{0}{-9}{0}
+\newframe
+    \windfarmframe{0}{-0.75}{3}{-9}{0}{-9}{0}{-9}{0}
+\newframe
+    \windfarmframe{0}{-0.583}{3}{-9}{0}{-9}{0}{-9}{0}
+\newframe
+    \windfarmframe{0}{-0.417}{3}{-9}{0}{-9}{0}{-9}{0}
+\newframe
+    \windfarmframe{0}{-0.25}{3}{-9}{0}{-9}{0}{-9}{0}
+\newframe
+    \windfarmframe{0}{-0.083}{3}{-9}{0}{-9}{0}{-9}{0}
+\newframe
+    \windfarmframe{0}{0.083}{3}{-9}{0}{-9}{0}{-9}{0}
+\newframe
+    \windfarmframe{0}{0.25}{3}{-9}{0}{-9}{0}{-9}{0}
+\newframe
+    \windfarmframe{0}{0.417}{3}{-9}{0}{-9}{0}{-9}{0}
+\newframe
+    \windfarmframe{0}{0.583}{3}{-9}{0}{-9}{0}{-9}{0}
+\newframe
+    \windfarmframe{0}{0.75}{3}{-9}{0}{-9}{0}{-9}{0}
+\newframe
+    \windfarmframe{0}{0.917}{3}{-9}{0}{-9}{0}{-9}{0}
+\newframe
+    \windfarmframe{0}{1.083}{3}{-9}{0}{-9}{0}{-9}{0}
+  \end{animateinline}
+
+  \vspace{-2pt}
+  \hfill{\scriptsize\href{wind-farm-animation.html}{\beamergotobutton{animation}}}
+  \vfill
 \end{frame}
 
 \section*{}
 
 \begin{frame}{References}
-  \tiny
+  \fontsize{5.2}{6}\selectfont
+  \setbeamertemplate{bibliography entry title}{}
+  \setbeamertemplate{bibliography entry location}{}
+  \setbeamertemplate{bibliography entry note}{}
   \bibliographystyle{plain}
   \bibliography{references}
 \end{frame}

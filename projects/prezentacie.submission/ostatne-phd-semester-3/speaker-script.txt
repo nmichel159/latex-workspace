@@ -1,0 +1,185 @@
+0.
+Good afternoon, everyone.
+Welcome to my PhD progress presentation.
+My name is Norbert Micheľ.
+The title of my dissertation is Optimization Algorithms Powered by LLMs, and my supervisor is Professor Gabriel Semanišin.
+Today, I will talk about my activities and my research.
+
+1.
+Here is a short overview.
+First, I will present what I did last year and this year.
+At the end, I will talk about my plans.
+
+2.
+This year, I teach the same courses as last year: Python Programming and Project in Data Analysis II.
+I also have some sad news.
+This year, nobody drew a picture for me.
+That's a pity.
+
+3.
+One of the duties of a PhD student is the study part.
+In the summer semester, I passed the last courses I needed.
+So my study part is now complete.
+
+4.
+Now about the theses I consult.
+Last year, I was the consultant of one bachelor thesis, on algorithms for move generation and evaluation in chess.
+The student defended it successfully in June.
+This year, I am the consultant of a master's thesis.
+Its topic is the construction of a small-cap equity investment portfolio using large language models.
+We expect the defense in 2028.
+
+5.
+In October, I attended a workshop at ELTE University in Budapest about education with AI.
+The day before the workshop, I visited the Budapest Zoo.
+What fascinated me most was that visitors could walk inside some enclosures, right among the animals.
+The photo on the right shows such an enclosure, with a lemur from Madagascar just a few metres from me.
+In theory, we could even pet it.
+
+6.
+Another event this year was Researchers' Night in Košice.
+I worked at the FIRST LEGO League stand.
+Of course, the most popular attraction was to solve puzzle and win some candy.
+
+7.
+I have written two articles, and we plan to submit them for review soon.
+Both articles study the same object, the cut-path.
+The cut-path is a combination of two fundamental graph concepts: a u–v path and a u–v cut.
+Formally, it is just the union of their edges.
+The Min Cut-Path problem asks for the smallest set S that is a cut-path between u and v.
+Next, I will briefly present our new results from the last year.
+
+8.
+The first article studies the basic properties of the problem.
+On graphs of diameter two and on cactus graphs, the size of a minimum cut-path is always equal to c plus d minus one.
+The main result is that, in general, Min Cut-Path is NP-complete.
+This year, we also showed two more things.
+The problem has no polynomial-time approximation scheme, unless P equals NP.
+And it is fixed-parameter tractable in the size of the cut-path.
+We plan to submit this article to Discrete Applied Mathematics.
+
+9.
+The second article continues the first one.
+It joins the two classes from the first article into one class, called DC.
+A graph is in DC if every pair vertices are at distance at most 2, or cut value at most 2.
+In this class, the formula c plus d minus one does not always hold.
+We can see in the picture
+The reason is that all edges in set S belong to u-v path, and u-v cut.
+
+10.
+The main result of the second article is that the problem is solvable in polynomial time on the whole class DC.
+We use two different algorithms, and each of them solves one part of the class.
+first, we showed last year, and second, this year.
+On graphs of diameter three, the problem is already NP-complete.
+We plan to submit this article to Algorithmica.
+
+11.
+Now I move to the topic of my dissertation.
+This year, I read several papers on optimization with large language models.
+But each paper gives the model a different role.
+For example, in the second paper on the slide, the model is fine-tuned with feedback from a classical algorithm.
+So the model itself becomes the algorithm.
+Now I am reading three more papers on this topic.
+
+12.
+The ReEvo paper describes how a population of heuristics can improve itself.
+The heuristics are written as code, and all of them are run on a set of instances.
+Then two language models work together.
+The first one, the reflector, compares a better and a worse heuristic and explains why the better one wins.
+The second one, the generator, uses these explanations to write new heuristics that take the best parts of the old ones.
+
+13.
+This brings me to our collaboration with the Hospital in Košice.
+The task is to build a monthly work roster for a clinic.
+The clinic has many requirements.
+Every day, enough people with the right skills must be at work.
+People have contracts, holidays and their own wishes.
+The result is a roster that tells every person when and where they work.
+We solve it as an integer linear program.
+
+14.
+The model has 21 kinds of constraints, and here are a few examples.
+Some of them are hard, and the roster must never break them.
+For example, every employee can have at most one duty a day.
+Others are preferences.
+For example, each employee can say with whom they would like to be on duty.
+
+15.
+In ReEvo, we had a population of heuristics.
+Here, we have a population of linear programs.
+The same problem can be written as a linear program in many ways.
+We can also choose how the solver works, for example which goals and which parameters have priority.
+So we used the same loop as ReEvo.
+The language model compared an old and a new version of roster and commented on the difference.
+Then from these comments, it wrote a new generation of better formulations.
+
+16.
+Our first version of the scheduler made quite unfair rosters.
+For example, one person had 23 duties, while the others had 13.
+Many wishes were not granted, and some people had consecutive duty days.
+Scheduling is a very subjective problem.
+It is hard to write down rules that say which roster is better.
+But when we see two rosters side by side, we can easily say which one we prefer.
+And this is what the language model does well: like a human, it compares two versions.
+The table shows the result.
+Now everyone has 15 or 16 duties, more wishes are granted, and there are no consecutive duty days.
+However, even the improved model does not find the optimal solution within one hour.
+
+17.
+The software already runs as a web application.
+We plan to put it into operation in the clinics step by step, with real staff data.
+We also plan a new module for the operating theatre.
+
+18.
+To compare our solver with others, we used the MiniZinc Challenge.
+It is a yearly competition in which all solvers get the same problems.
+Three of its past problems are about scheduling, just like our hospital.
+Our goal was to show that the method we used for the hospital software can improve a solver to the level of the best solvers.
+
+19.
+Here you can see the scheduling problem from 2018.
+Our software, without any changes, solved only four of the five instances.
+So we took the input format from the 2013 instances and created our own synthetic data in the same format.
+On this data, we built a decoder that improves the formulation of the problem.
+With this improvement, our software would move from eighth place to fourth.
+It would also solve all instances within a few seconds.
+
+20.
+We used the same adapted solver for the other years.
+In 2022, our adapted solver would even take first place, and in 2023, fourth place.
+But we must be fair.
+We improved a general solver for one special task, rostering, while the other entrants are general solvers.
+On the other hand, we applied the improvement to an older version of CBC, and today's version would solve even more instances.
+
+21.
+Now I move to my future plans.
+First, I want to test our model on public benchmarks for nurse rostering.
+These problems are very similar to ours, but they have other rules.
+I will add their rules to our model and compare our results with the published ones.
+
+22.
+Now the main direction of my dissertation.
+In LLM-A*, the language model gives advice only once, before the search starts, and then the algorithm works alone.
+My goal is a model that gives advice during the computation, at the critical moments.
+Let me explain this with an example.
+
+23.
+I am chess player, and in chess it is well known that a player who actively guides an engine can make it much stronger.
+The human can see which positions are critical and which moves the engine should calculate first.
+The human can also judge the general features of a position better than the engine.
+In our case, the algorithm computes, and the language model plays the role of the human and gives the direction.
+So, first, the language model improves the heuristic before the run, as in ReEvo.
+Then it give advice during the run.
+
+24.
+One of our nearest goals is to apply this idea to data from an offshore wind farm.
+One of the problems there is a large mother ship that carries small boats.
+The small boats leave the mother ship and service the turbines.
+We must decide which boat goes to which turbines and in which order.
+This is exactly where the language model can act as a dispatcher and guide the boats in the search for the optimalization.
+
+25.
+This slide shows the list of references.
+
+26.
+Thank you for your attention.
