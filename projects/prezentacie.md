@@ -25,7 +25,7 @@ changing one talk never changes another, and the look of the template can evolve
 | Talk (path below `projects/prezentacie/`) | What | Status |
 |---|---|---|
 | `ostatne/phd/semester-3` | PhD progress report after the reports of January and June 2026; about 20 minutes, 22 frames | fourth version of 2026-11-03, after the owner's notes and email; to be given on 11 November 2026, 13:00, room LIDA and online, a slot of about 25 minutes (email of Pavol Sokol); no red `TODO(verify)` left |
-| `predmety/projekt-datovej-analyzy-2/investovanie` | Investing, lecture for the course Projekt dátovej analýzy 2 (Slovak, owner's request): one slide of asset classes, then stocks and stock portfolios only; main line in five parts (the stock and the company's way to the exchange; analysis methods; risk and portfolio; honest testing and simulation; the whole process with a case study, a project proposal and sources) and an optional appendix; 116 slides (main line 70 with the title, 1 of them tagged optional), 38 interactive charts, 103 code drawers, speaker notes on all but the title | third restructure 2026-11-28/29 (method cards), Quarto + Reveal.js; not yet read by the owner |
+| `predmety/projekt-datovej-analyzy-2/investovanie` | Investing, lecture for the course Projekt dátovej analýzy 2 (Slovak, owner's request): one slide of asset classes, then stocks and stock portfolios only; main line in five parts (the stock and the company's way to the exchange; analysis methods; risk and portfolio; honest testing and simulation; the whole process with a case study, a project proposal and sources) and an optional appendix; 108 slides, 42 widgets, 95 code drawers, speaker notes on all but the title | third restructure 2026-11-28/29 (method cards), Quarto + Reveal.js; not yet read by the owner |
 
 Samples in `ukazky/` (unpacked; original zips in `archives/prezentacie-ukazky/`): `phd-1-semester`, `phd-2-semester`,
 `csgt-26`. They build as copies in `tmp/`; never edited.
@@ -309,8 +309,14 @@ P/E and inversion reworked on 2026-11-29 (night, owner's request; supersede slid
   Retraining gave all 60 networks frozen in 1999 bit for bit; the 2009/2019 ones differ, because their cash changed. `manifest.py` (write, check) ties data
   files to programs and inputs; run `check` before a build. `raw/` exists locally, not in git. Limits: rules and portfolios on 18 stocks trade at the same
   close as the signal (a day later: small changes, in the notes of slides 27 and 51); survivorship; Yahoo not downloaded again. `data-ib01.js` is archived.
-- Slide 117 (`zdroje-llm.md`): sources, assumptions, verification and limits per slide, plain text for a language model. `verify.py`: second implementation
+- Slide 106 (`zdroje-llm.md`): sources, assumptions, verification and limits per slide, plain text for a language model. `verify.py`: second implementation
   of the charts, 192 comparisons, 0 differences (1.5 min; needs `raw/` and `verify-js.json`); not yet tried with a planted defect.
+- Shortened on 2026-11-29 (owner: fewer slides, shorter texts, charts first): 108 slides, 95 drawers; 13 text slides removed and the method cards cut to
+  question, principle, limits (the cut lines are in the notes of the slides); new slides 2-5 (ways to invest, currencies and crypto, options, leverage);
+  sources, reproduction and thanks at the end. Before: `archives/.../2026-11-29-before-shortening/`. Slide numbers in older entries are the former ones.
+- Slide 107: reproduction package as plain text (`reprodukcia.html`, made by `repro.py <root>` from `REPRODUKCIA.md`, the programs and the code of
+  every slide; run it before a build after any change; `repro.py <root> check <downloaded text>` compares it with the disk). `fetch_rest.py`: FRED and E/P;
+  a fresh download on 2026-11-29 was identical to `raw/`.
 - Algorithm cards: `algos.js` (texts `D`, places `MAP`): a click on a name in the first column of 16 tables opens its description; the texts
   state parameters of the code (windows, costs, trained limits), so a change of an experiment must be repeated there.
 - Tables sort by a click on a column (`sortTable` in `widgets.js`), also after a redraw.

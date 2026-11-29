@@ -1813,6 +1813,65 @@
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", tabs); else tabs();
   }
 
+  // ---------- the reproduction package: one plain text in the page, shown file by file ----------
+  widgets["w-repro"] = () => {
+    const host = document.getElementById("w-repro"), src = document.getElementById("reprodukcia");
+    if (!host || !src) return;
+    const all = src.textContent.replace(/^ {4}/gm, "").replace(/^\n/, ""), files = [["Návod a učenie sietí", all.slice(0, all.indexOf("\n=====SUBOR: ") + 1)]];
+    for (const m of all.matchAll(/^=====SUBOR: (.+?)=====\n([\s\S]*?)^=====KONIEC=====$/gm)) files.push([m[1], m[2]]);
+    window.REPRO = {all, files};
+    const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x) e.textContent = x; return e; };
+    const bar = el("div", "repro-bar"), sel = el("select"), pre = el("pre", "repro-text"), one = el("button", "", "Kopírovať súbor"), cp = el("button", "", "Kopírovať všetko"), dl = el("button", "", "Stiahnuť reprodukcia.txt");
+    const short = f => f.replace(/^projects\/prezentacie\.submission\/[^/]+\//, "programy/").replace(/^projects\/prezentacie\/.*\//, "prezentácia/");
+    files.forEach(([f, x], i) => { const o = el("option", "", `${short(f)} (${Math.max(1, Math.round(x.length / 1024))} kB)`); o.value = i; sel.append(o); });
+    const show = () => { pre.textContent = files[+sel.value][1]; pre.scrollTop = 0; };
+    const copy = (b, t) => { const was = b.textContent, done = () => { b.textContent = "Skopírované"; setTimeout(() => { b.textContent = was; }, 1500); };
+      const old = () => { const a = el("textarea"); a.value = t; document.body.append(a); a.select(); document.execCommand("copy"); a.remove(); done(); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, old); else old(); };
+    sel.onchange = show; one.onclick = () => copy(one, files[+sel.value][1]); cp.onclick = () => copy(cp, all);
+    dl.onclick = () => { const a = el("a"), u = URL.createObjectURL(new Blob([all], {type: "text/plain;charset=utf-8"})); a.href = u; a.download = "reprodukcia.txt"; a.click(); setTimeout(() => URL.revokeObjectURL(u), 5000); };
+    for (const b of [one, cp, dl]) b.type = "button";
+    for (const n of ["wheel", "touchstart", "touchmove"]) pre.addEventListener(n, e => e.stopPropagation());
+    bar.append(sel, one, cp, dl); host.replaceChildren(bar, pre); show();
+  };
+
+  // ---------- other ways to invest: currencies and crypto, options, leverage (models with chosen parameters) ----------
+  const normCdf = x => { const t = 1 / (1 + 0.2316419 * Math.abs(x)), d = Math.exp(-x * x / 2) / Math.sqrt(2 * Math.PI), p = d * t * (0.31938153 + t * (-0.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429)))); return x >= 0 ? 1 - p : p; };
+  const gbm = (seed, n, mu, s) => { const r = mulberry32(seed), v = [100]; for (let i = 1; i <= n; i++) v.push(v[i - 1] * Math.exp((mu - s * s / 2) / 252 + s / Math.sqrt(252) * randn(r))); return v; };
+  const worst = v => { let p = 0, m = 0; for (const x of v) { p = Math.max(p, x); m = Math.min(m, x / p - 1); } return m; };
+  widgets["w-fxc"] = () => mount("w-fxc", {
+    mu: range([-5, 20], 1, 8, "Oč. výnos μ (%)"), a: range([2, 20], 1, 8, "σ meny (%)"), b: range([20, 120], 5, 70, "σ krypto (%)"), seed: range([1, 200], 1, 3, "Seed")
+  }, ({mu, a, b, seed}) => {
+    const K = [["Mena", a, blue], ["Kryptomena", b, "#e09c00"]], P = K.map(([k, s], q) => ({k, s, v: gbm(1000 * q + seed, 1260, mu / 100, s / 100)})), names = K.map(x => x[0]), col = K.map(x => x[2]);
+    const line = pickPlot("w-fxc", names, col, on => ({width: 760, height: 250, grid: true, x: {label: "Roky"}, y: {label: "Hodnota 100 vložených (log)", type: "log"}, color: {domain: names, range: col, legend: true},
+      marks: [Plot.line(P.filter(p => on(p.k)).flatMap(p => p.v.filter((_, i) => i % 5 === 0).map((y, i) => ({x: i / 50.4, y, k: p.k}))), {x: "x", y: "y", stroke: "k", strokeWidth: 1.8})]}));
+    const g = s => 100 * (mu / 100 - s * s / 20000), xs = d3.range(0, 121, 2);
+    const cur = plot({width: 380, height: 250, grid: true, x: {label: "Volatilita σ (%)"}, y: {label: "Rast mediánu μ − σ²/2 (% p. a.)"}, marks: [Plot.ruleY([0]), Plot.line(xs.map(s => ({s, g: g(s)})), {x: "s", y: "g", stroke: "#555"}), Plot.dot(K, {x: q => q[1], y: q => g(q[1]), fill: q => q[2], r: 7})]});
+    return html`<div class="row">${line}${cur}</div><div>${P.map(p => stat(`${p.k}: koniec`, `${p.v.at(-1).toFixed(0)}, max. prepad ${(100 * worst(p.v)).toFixed(0)} %`))}</div>`;
+  });
+  widgets["w-option"] = () => mount("w-option", {
+    typ: wide(Inputs.select(["kúpa call", "kúpa put", "predaj call", "predaj put"], {label: "Pozícia"}), "auto"), K: range([60, 140], 5, 105, "Strike K"), s: range([5, 80], 5, 30, "σ (%)"), T: range([0.1, 2], 0.1, 0.5, "Čas T (roky)")
+  }, ({typ, K, s, T}) => {
+    const r = 0.043, v = s / 100, price = (S, tau) => { const d1 = (Math.log(S / K) + (r + v * v / 2) * tau) / (v * Math.sqrt(tau)), c = S * normCdf(d1) - K * Math.exp(-r * tau) * normCdf(d1 - v * Math.sqrt(tau)); return typ.endsWith("call") ? c : c - S + K * Math.exp(-r * tau); };
+    const prem = price(100, T), sg = typ.startsWith("kúpa") ? 1 : -1, pay = S => sg * ((typ.endsWith("call") ? Math.max(S - K, 0) : Math.max(K - S, 0)) - prem);
+    const rows = d3.range(40, 181, 1).flatMap(S => [{S, y: pay(S), k: "pri splatnosti"}, {S, y: sg * (price(S, T) - prem), k: "dnes (Black–Scholes)"}, {S, y: sg * (typ.endsWith("call") ? 1 : -1) * (S - 100), k: "akcia bez opcie"}]);
+    const be = typ.endsWith("call") ? K + prem : K - prem;
+    return [plot({width: 1150, height: 270, grid: true, x: {label: "Cena akcie S (dnes 100)"}, y: {label: "Zisk alebo strata"}, color: {domain: ["pri splatnosti", "dnes (Black–Scholes)", "akcia bez opcie"], range: [red, blue, "#b5bec9"], legend: true},
+      marks: [Plot.ruleY([0]), Plot.ruleX([K], {strokeDasharray: "4,3"}), Plot.line(rows, {x: "S", y: "y", stroke: "k", strokeWidth: 2}), Plot.dot([{x: be, y: 0}], {x: "x", y: "y", fill: "#111", r: 5})]}),
+      html`<div>${stat("Prémia:", prem.toFixed(2))}${stat("Bod zvratu:", be.toFixed(1))}${stat("Najväčší zisk:", sg < 0 ? prem.toFixed(2) : typ.endsWith("call") ? "neobmedzený" : (K - prem).toFixed(1))}${stat("Najväčšia strata:", sg > 0 ? prem.toFixed(2) : typ.endsWith("call") ? "neobmedzená" : (K - prem).toFixed(1))}</div>`];
+  });
+  widgets["w-lev"] = () => mount("w-lev", {
+    L: range([0, 6], 0.5, 2, "Páka L"), mu: range([0, 15], 1, 8, "Oč. výnos μ (%)"), s: range([5, 50], 1, 18, "σ (%)"), seed: range([1, 200], 1, 3, "Seed")
+  }, ({L, mu, s, seed}) => {
+    const rf = 0.043, m = mu / 100, v = s / 100, g = l => rf + l * (m - rf) - l * l * v * v / 2, best = (m - rf) / (v * v), names = ["Bez páky (L = 1)", `S pákou L = ${L}`], col = ["#333", red];
+    const path = l => { const r = mulberry32(seed), o = [100]; for (let i = 1; i <= 2520; i++) o.push(Math.max(1e-3, o[i - 1] * (1 + l * (m / 252 + v / Math.sqrt(252) * randn(r)) - (l - 1) * rf / 252))); return o; };
+    const P = [path(1), path(L)];
+    const line = pickPlot("w-lev", names, col, on => ({width: 700, height: 250, grid: true, x: {label: "Roky"}, y: {label: "Hodnota 100 vložených (log)", type: "log"}, color: {domain: names, range: col, legend: true},
+      marks: [Plot.line(P.flatMap((p, q) => on(names[q]) ? p.filter((_, i) => i % 10 === 0).map((y, i) => ({x: i / 25.2, y, k: names[q]})) : []), {x: "x", y: "y", stroke: "k", strokeWidth: 1.8})]}));
+    const cur = plot({width: 440, height: 250, grid: true, x: {label: "Páka L"}, y: {label: "Rast g(L) (% p. a.)"}, marks: [Plot.ruleY([0]), Plot.ruleX([best], {strokeDasharray: "4,3", stroke: green}), Plot.line(d3.range(0, 6.05, 0.1).map(l => ({l, g: 100 * g(l)})), {x: "l", y: "g", stroke: blue, strokeWidth: 2}), Plot.dot([{l: L, g: 100 * g(L)}], {x: "l", y: "g", fill: red, r: 7})]});
+    return html`<div class="row">${line}${cur}</div><div>${stat("Kellyho páka L*:", best.toFixed(2))}${stat("Rast pri L:", `${(100 * g(L)).toFixed(1)} % p. a.`)}${stat("Max. prepad:", `${(100 * worst(P[0])).toFixed(0)} % → ${(100 * worst(P[1])).toFixed(0)} %`)}${stat("Vynulovanie pri poklese:", L > 1 ? `${(100 / L).toFixed(0)} %` : "–")}</div>`;
+  });
+
   widgets["w-pfcmp"] = () => mount("w-pfcmp", {
     look: Inputs.select(PF ? Object.keys(PF) : [], {label: "Okno odhadu", value: "3 roky"}),
     m: wide(Inputs.select(Object.keys(PF_COLORS), {label: "Váhy v čase", value: "HRP"}), "auto")

@@ -786,3 +786,44 @@ for t, d in data.items():
     print(t, [f(d)[1] for f in (analytik_vykazov, technik, riadenie_rizika)])
 '''),
 }
+
+NEW["Špeciálna kategória: meny a kryptomeny"] = ("Kód: meny a krypto", "Výnos v cudzej mene a simulácia dvoch cien s rovnakým očakávaným výnosom a rôznou volatilitou.", '''import numpy as np
+i_cudz, s0, s1 = 0.04, 1.10, 1.05                           # úrok v cudzej mene, kurz na začiatku a konci (zvolené)
+print(f"výnos v domácej mene: {(1 + i_cudz) * s1 / s0 - 1:+.2%}")
+rng = np.random.default_rng(1)
+mu, roky = 0.08, 5
+for meno, sigma in {"mena": 0.08, "kryptomena": 0.70}.items():
+    r = (mu - sigma**2 / 2) / 252 + sigma / np.sqrt(252) * rng.standard_normal((2000, 252 * roky))
+    v = np.exp(np.cumsum(r, axis=1))
+    prepad = (v / np.maximum.accumulate(v, axis=1) - 1).min(axis=1)
+    print(f"{meno}: medián konca {np.median(v[:, -1]):.2f} (vzorec {np.exp((mu - sigma**2 / 2) * roky):.2f}), strata v {np.mean(v[:, -1] < 1):.0%}, typický max. prepad {np.median(prepad):.0%}")
+''')
+NEW["Deriváty: opcie"] = ("Kód: opcie", "Cena opcií podľa Blacka a Scholesa, put-call parita a kontrola simuláciou.", '''import numpy as np
+from scipy.stats import norm
+
+
+def opcia(S, K, T, sigma, r=0.043):
+    d1 = (np.log(S / K) + (r + sigma**2 / 2) * T) / (sigma * np.sqrt(T))
+    d2 = d1 - sigma * np.sqrt(T)
+    call = S * norm.cdf(d1) - K * np.exp(-r * T) * norm.cdf(d2)
+    return call, call - S + K * np.exp(-r * T)              # put z put-call parity
+
+
+S, K, T, sigma, r = 100, 105, 0.5, 0.30, 0.043
+call, put = opcia(S, K, T, sigma)
+z = np.random.default_rng(1).standard_normal(400_000)
+ST = S * np.exp((r - sigma**2 / 2) * T + sigma * np.sqrt(T) * z)
+print(f"call {call:.2f}, simulácia {np.exp(-r * T) * np.maximum(ST - K, 0).mean():.2f}; put {put:.2f}, simulácia {np.exp(-r * T) * np.maximum(K - ST, 0).mean():.2f}")
+for s in (80, 100, 120, 140):
+    print(f"cena pri splatnosti {s}: kupujúci callu {max(s - K, 0) - call:+.2f}, kupujúci putu {max(K - s, 0) - put:+.2f}")
+''')
+NEW["Páka: viac výnosu aj rizika"] = ("Kód: páka", "Rast pri páke L: vzorec a simulácia s denným vyrovnávaním.", '''import numpy as np
+mu, sigma, rf = 0.08, 0.18, 0.043
+g = lambda L: rf + L * (mu - rf) - L**2 * sigma**2 / 2
+print(f"Kellyho páka L* = {(mu - rf) / sigma**2:.2f}")
+z = np.random.default_rng(1).standard_normal((4000, 252 * 10))
+for L in (0.5, 1, 2, 3, 5):
+    r = L * ((mu / 252) + sigma / np.sqrt(252) * z) - (L - 1) * rf / 252
+    v = np.cumprod(1 + r, axis=1)
+    print(f"L = {L}: rast vzorec {g(L):+.2%}, simulácia (medián) {np.log(np.median(v[:, -1])) / 10:+.2%}, vynulovanie pri poklese {1 / L:.0%}")
+''')

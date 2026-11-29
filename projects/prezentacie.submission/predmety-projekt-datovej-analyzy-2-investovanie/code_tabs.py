@@ -220,7 +220,7 @@ def build(t):
         if d:
             D[title] = d
     for title, (button, what, code) in new_code.NEW.items():
-        if title not in D:
+        if title not in D and any(title == q[0] for q in S):
             D[title] = (None, button, what, code.strip("\n"))
     for title, code in new_code.HIDDEN.items():                                 # modules that other drawers use and that are on no slide
         D[title] = (None, "", "", code)
