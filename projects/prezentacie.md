@@ -295,9 +295,13 @@ P/E and inversion reworked on 2026-11-29 (night, owner's request; supersede slid
 - P/E: slides 58 (`w-ep`) and 59 (`w-eptr`), `ep.py`, `data-ep.js`: all US firms in E/P groups (K. French, 1951-2026). 2000-2026 from 100:
   market 888, equal groups 1231, rule 20/20 1362, trained limits 1500, linear network 1284, MLP 1172; limits transfer (r = 0.92), but
   all lose to the market in 2010-2026. Costs 0.1 % and 0.2 % a year for the exchange inside groups are assumptions.
-- Inversion: slides 60 (`w-inv`) and 61 (`w-invr`), `inv.py`, `data-inv.js`: walk-forward models with a chance band (noise has a median
-  AUC below 0.5 in such a design). Recession AUC 0.87 / 0.83; a fall of stocks is not predicted from the curve. Trained rule "inverted in the
-  last 6 months and the market below its 10-month mean": 1015 against 888.
+- Inversion: slides 60 (`w-inv`) and 61 (`w-invr`), `inv.py`, `data-inv.js`, training redone on 2026-11-29 after the owner's doubt. Errors of
+  the first version: T-bill discount used as a yield (the inversion of 1989 was missing), training from 1934 (rates pegged until 1951, the
+  sign of the spread before a fall is opposite; 10-year rate interpolated), recession labels known too early, fall only 12 months ahead,
+  parameters chosen once. Now: bond-equivalent yield, from 1953-04, labels delayed (25/25/13 months), parameters and one neuron trained
+  again each January, growth or Sharpe, chance by time shifts; `inv.py check`. IB01 on these two slides is a fixed 4.7 % a year (owner's
+  request, labelled as an assumption). 2000-2026 from 100: buy and hold 888, inversion AND trend 1285 (growth) / 1346 (Sharpe), with the
+  actual cash rate 1230 / 1256; the whole lead is from 2000-2009; inversion alone loses.
 - Tables sort by a click on a column (`sortTable` in `widgets.js`), also after a redraw.
 - The firm P/E slide is in the appendix; the former slides, `data-bands.js` and `data-curve.js` are in
   `archives/.../2026-11-29-before-pe-inversion-rework/`. The drawers of `ep.py` and `inv.py` import `nets.py` and `articles.py`, which are not

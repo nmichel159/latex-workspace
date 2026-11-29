@@ -547,7 +547,7 @@ $shadow: 0 6px 22px rgba(0, 40, 80, 0.10), 0 1px 3px rgba(0, 40, 80, 0.08);
 .reveal #w-ep table.pftab, .reveal #w-eptr table.pftab, .reveal #w-invr table.pftab { font-size: 0.47em; line-height: 1.15; flex: 1; }
 .reveal #w-inv table.pftab { font-size: 0.45em; line-height: 1.15; flex: 1; }
 .reveal #w-ep table.pftab td, .reveal #w-eptr table.pftab td, .reveal #w-invr table.pftab td, .reveal #w-inv table.pftab td { padding: 0.16em 0.5em !important; white-space: nowrap; }
-.reveal #w-inv td.buy { color: #157a55; font-weight: 700; }
+.reveal :is(#w-inv, #w-invr) td.buy { color: #157a55; font-weight: 700; }
 .reveal #w-eptr .note { font-size: 0.5em; color: #4f5b6b; }
 .reveal #w-eptr figure h2, .reveal #w-invr figure h2 { font-size: 13px; margin: 0; padding: 0; border: 0; color: #003a66; }
 .reveal #w-eptr figure h2::before, .reveal #w-eptr figure h2::after, .reveal #w-invr figure h2::before, .reveal #w-invr figure h2::after { display: none; }

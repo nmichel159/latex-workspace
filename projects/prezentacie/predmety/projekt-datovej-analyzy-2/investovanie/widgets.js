@@ -1728,31 +1728,31 @@
       marks: [Plot.rect(rec, {x1: "a", x2: "b", fill: "#8a94a3", fillOpacity: 0.28}), Plot.areaY(pts, {x: "d", y1: 0, y2: q => Math.min(q.v, 0), fill: red}), Plot.line(pts, {x: "d", y: "v", stroke: blue, strokeWidth: 1.2}), Plot.ruleY([0])]});
     const c2 = plot({...c, height: 118, x: {label: "Dátum", domain: dom, ticks: 12}, y: {label: "Prepad akcií USA (%)", grid: true, ticks: 4},
       marks: [Plot.rect(rec, {x1: "a", x2: "b", fill: "#8a94a3", fillOpacity: 0.28}), Plot.areaY(pts, {x: "d", y: "dd", fill: "#333", fillOpacity: 0.45}), Plot.ruleX(I.ev.map(e => mdate(e.m)), {stroke: red, strokeDasharray: "4,3"})]});
-    const R = Object.entries(I.rate), bars = R.flatMap(([k, v]) => [{k, t: "pád ≥ 20 %", y: 100 * v.fall}, {k, t: "recesia", y: 100 * v.rec}]);
-    const lab = {"normálna krivka": "normálna", "inverzia práve teraz": "inverzia teraz", "do 18 mes. po inverzii (už nie je)": "do 18 mes. po nej"};
-    const c3 = plot({width: 420, height: 216, marginLeft: 46, marginBottom: 40, x: {label: "Stav krivky od 1953", type: "band", padding: 0.2, domain: R.map(q => q[0]), tickFormat: k => lab[k]}, y: {label: "Do 12 mesiacov nastalo (% prípadov)", grid: true, domain: [0, 70]}, color: {domain: ["pád ≥ 20 %", "recesia"], range: [red, "#8a94a3"], legend: true},
-      marks: [Plot.barY(bars.filter(q => q.t[0] === "p"), {x: "k", y: "y", fill: "t", insetRight: 46}), Plot.barY(bars.filter(q => q.t[0] === "r"), {x: "k", y: "y", fill: "t", insetLeft: 46}),
-              Plot.text(bars.filter(q => q.t[0] === "p"), {x: "k", y: "y", text: q => n0(q.y) + " %", dy: -7, dx: -23}), Plot.text(bars.filter(q => q.t[0] === "r"), {x: "k", y: "y", text: q => n0(q.y) + " %", dy: -7, dx: 23})]});
-    return html`${c1}${c2}<div class="row">${c3}<table class="pftab"><thead><tr><th>Model učený len na minulosti (AUC)</th><th>Pád: 1965–99</th><th>Pád: 2000–26</th><th>Recesia: 1965–99</th><th>Recesia: 2000–26</th></tr></thead><tbody>
-      ${I.auc.filter(r => r.y.startsWith("pád")).map(r => { const q = I.auc.find(a => a.y.startsWith("rec") && a.x === r.x && a.k === r.k); const v = [r["1965–1999"], r["2000–2026"], q["1965–1999"], q["2000–2026"]], lim = [["pád akcií ≥ 20 % do 12 mesiacov", "1965–1999"], ["pád akcií ≥ 20 % do 12 mesiacov", "2000–2026"], ["recesia do 12 mesiacov", "1965–1999"], ["recesia do 12 mesiacov", "2000–2026"]].map(a => I.chance[a.join("|")][2]);
-        return html`<tr><td>${r.x}, ${r.k}</td>${v.map((u, i) => html`<td class=${u > lim[i] ? "buy" : ""}>${n2(u)}</td>`)}</tr>`; })}
-      <tr class="last"><td>náhoda: 95 % náhodných vstupov je pod</td>${["pád akcií ≥ 20 % do 12 mesiacov|1965–1999", "pád akcií ≥ 20 % do 12 mesiacov|2000–2026", "recesia do 12 mesiacov|1965–1999", "recesia do 12 mesiacov|2000–2026"].map(k => html`<td>${n2(I.chance[k][2])}</td>`)}</tr></tbody></table></div>`;
+    const R = Object.entries(I.rate), K = ["recesia do 12 m.", "pád ≥ 20 % do 24 m.", "akcie horšie než IB01 za 12 m."], bars = R.flatMap(([k, v]) => [["rec", 0], ["fall", 1], ["bad", 2]].map(([y, i]) => ({k, t: K[i], y: 100 * v[y], i})));
+    const lab = {"normálna krivka": "normálna", "inverzia práve teraz": "inverzia teraz", "do 18 mes. po inverzii (už nie je)": "do 18 mes. po nej"}, pal = ["#8a94a3", red, "#e09c00"];
+    const c3 = plot({width: 420, height: 218, marginLeft: 46, marginBottom: 40, x: {label: "Stav krivky od 1953", type: "band", padding: 0.12, domain: R.map(q => q[0]), tickFormat: k => lab[k]}, y: {label: "Nastalo (% mesiacov)", grid: true, domain: [0, 85]}, color: {domain: K, range: pal, legend: true},
+      marks: [0, 1, 2].flatMap(i => [Plot.barY(bars.filter(q => q.i === i), {x: "k", y: "y", fill: "t", insetLeft: 35 * i + 1, insetRight: 35 * (2 - i) + 1}), Plot.text(bars.filter(q => q.i === i), {x: "k", y: "y", text: q => n0(q.y), dy: -7, dx: 35 * (i - 1), fontSize: 11})])});
+    const ys = [...new Set(I.auc.map(r => r.y))], rows = I.auc.filter(r => r.y === ys[0]);
+    return html`${c1}${c2}<div class="row">${c3}<table class="pftab"><thead><tr><th rowspan="2">Model učený len na minulosti (AUC)</th>${ys.map(y => html`<th colspan="2">${y}</th>`)}</tr><tr>${ys.flatMap(() => [html`<th>1970–99</th>`, html`<th>2000–26</th>`])}</tr></thead><tbody>
+      ${rows.map(r => html`<tr><td>${r.x}, ${r.k}</td>${ys.flatMap(y => { const q = I.auc.find(a => a.y === y && a.x === r.x && a.k === r.k); return q.v.map((u, i) => html`<td class=${u > q.lim[i] ? "buy" : ""} title=${`95 % náhodných posunov je pod ${n2(q.lim[i])}`}>${n2(u)}</td>`); })}</tr>`)}</tbody></table></div>`;
   });
   widgets["w-invr"] = () => {
-    const nm = k => k.replace("na 1 mesiacov", "na 1 mesiac"), pal = ["rgb(250,0,75)", "#e09c00", "#1f9e74", "rgb(0,85,150)", "#d100c9", "#8c5a2b"];
+    const pal = ["#222222", "rgb(250,0,75)", "#e09c00", "#1f9e74", "rgb(0,85,150)", "#d100c9", "#8c5a2b"];
     mount("w-invr", {
-      per: wide(Inputs.select(INV ? Object.keys(INV.periods) : [], {label: "Obdobie", value: "2000–2026 (test)"}), "auto"),
+      per: wide(Inputs.select(INV ? Object.keys(INV.periods) : [], {label: "Obdobie", value: "2000–2026"}), "auto"),
+      goal: wide(Inputs.select(INV ? Object.keys(INV.par) : [], {label: "Učí sa na", value: "rast po nákladoch"}), "auto"),
       rule: wide(Inputs.select(INV ? Object.keys(INV.maps) : [], {label: "Mapa", value: "Inverzia do K mesiacov A trh pod priemerom"}), "auto")
-    }, ({per, rule}) => {
+    }, ({per, goal, rule}) => {
       if (!INV) return html`<span class="stat">dáta nie sú v tomto súbore</span>`;
-      const P = INV.periods[per], names = Object.keys(P.stats), M = INV.maps[rule];
-      const cells = p => M.th.flatMap((a, i) => M.k.map((k, j) => ({a: sk.format("+.2f")(a), k, v: 100 * M[p][i][j], b: a === M.best[0] && k === M.best[1]})));
-      const map = (p, t) => plot({width: 330, height: 226, marginLeft: 60, marginBottom: 40, title: t, padding: 0.04, x: {label: "K (mesiacov)", type: "band"}, y: {label: "Hranica krivky (p. b.)", type: "band", domain: [...M.th].reverse().map(a => sk.format("+.2f")(a))}, color: {type: "diverging", scheme: "RdYlGn", domain: [-3, 3], clamp: true},
-        marks: [Plot.cell(cells(p), {x: "k", y: "a", fill: "v"}), Plot.text(cells(p), {x: "k", y: "a", text: q => sk.format("+.1f")(q.v), fontSize: 10}), Plot.cell(cells(p).filter(q => q.b), {x: "k", y: "a", fill: "none", stroke: "#111", strokeWidth: 3})]});
-      const val = pickPlot("w-invr", names, pal, on => ({width: 460, height: 256, grid: true, marginLeft: 50, x: {label: "Dátum", ticks: 6}, y: {label: "Hodnota 100 vložených po nákladoch (log)", type: "log"}, color: {domain: names, range: pal},
+      const P = {...INV.periods[per].goal[goal], m: INV.periods[per].m}, names = Object.keys(P.stats), M = INV.maps[rule], par = INV.par[goal];
+      const cells = p => M.th.flatMap((a, i) => M.k.map((k, j) => ({a: sk.format("+.2f")(a), k, v: 100 * M[p][i][j]})));
+      const map = (p, t) => plot({width: 300, height: 226, marginLeft: 56, marginBottom: 40, title: t, padding: 0.04, x: {label: "K (mesiacov)", type: "band"}, y: {label: "Hranica krivky (p. b.)", type: "band", domain: [...M.th].reverse().map(a => sk.format("+.2f")(a))}, color: {type: "diverging", scheme: "RdYlGn", domain: [-3, 3], clamp: true},
+        marks: [Plot.cell(cells(p), {x: "k", y: "a", fill: "v"}), Plot.text(cells(p), {x: "k", y: "a", text: q => sk.format("+.1f")(q.v), fontSize: 10})]});
+      const val = pickPlot("w-invr", names, pal, on => ({width: 520, height: 250, grid: true, marginLeft: 50, x: {label: "Dátum", ticks: 6}, y: {label: "Hodnota 100 vložených po nákladoch (log)", type: "log"}, color: {domain: names, range: pal},
         marks: [Plot.line(names.filter(on).flatMap(k => P.lines[k].map((v, i) => ({x: mdate(P.m[i]), y: 100 * v, k}))), {x: "x", y: "y", stroke: "k", strokeWidth: 1.9})]}));
-      return html`<div class="row">${map("train", "Učenie 1953–99: náskok nad kúp a drž (p. b.)")}${map("test", "Test 2000–26: tie isté nastavenia")}${val}</div><div class="row"><table class="pftab"><thead><tr><th>${per}</th><th>Koniec zo 100</th><th>Výnos p. a. (%)</th><th>Volat. (%)</th><th>Max. prepad (%)</th><th>Sharpe</th><th>V akciách (%)</th><th>Zmien</th></tr></thead><tbody>
-        ${names.map((k, i) => { const s = P.stats[k]; return html`<tr class=${k.includes(" A trh") ? "sel" : ""}><td><span class="sw" style=${`background:${pal[i]}`}></span>${nm(k)}</td><td>${sk.format(",.0f")(100 * s.end)}</td><td>${mn(n1(100 * s.cagr))}</td><td>${n1(100 * s.vol)}</td><td>${mn(n1(100 * s.mdd))}</td><td>${mn(n2(s.sharpe))}</td><td>${n0(100 * s.in)}</td><td>${s.sw}</td></tr>`; })}</tbody></table></div>`;
+      const last = k => { if (!par[k]) return "–"; const a = Math.max(...Object.keys(par[k]).map(Number)), [th, m] = par[k][a]; return k.startsWith("Trend") ? `K = ${m}` : `${sk.format("+.2f")(th)} · K = ${m}`; };
+      return html`<div class="row">${map("train", "Do 1999: náskok (p. b. p. a.)")}${map("test", "2000–26: tie isté hranice")}${val}</div><div class="row"><table class="pftab"><thead><tr><th>${per}</th><th>Koniec zo 100</th><th>Výnos p. a. (%)</th><th>Volat. (%)</th><th>Max. prepad (%)</th><th>Sharpe</th><th>V akciách (%)</th><th>Obrat</th><th>Náhoda (%)</th><th>Naučené v 2026</th></tr></thead><tbody>
+        ${names.map((k, i) => { const s = P.stats[k]; return html`<tr class=${i === 0 ? "sel" : ""}><td><span class="sw" style=${`background:${pal[i]}`}></span>${k}</td><td>${sk.format(",.0f")(100 * s.end)}</td><td>${mn(n1(100 * s.cagr))}</td><td>${n1(100 * s.vol)}</td><td>${mn(n1(100 * s.mdd))}</td><td>${mn(n2(s.sharpe))}</td><td>${n0(100 * s.in)}</td><td>${n1(s.turn)}</td><td class=${i && s.luck < 0.05 ? "buy" : ""}>${i ? n1(100 * s.luck) : "–"}</td><td>${last(k)}</td></tr>`; })}</tbody></table></div>`;
     });
   };
 
