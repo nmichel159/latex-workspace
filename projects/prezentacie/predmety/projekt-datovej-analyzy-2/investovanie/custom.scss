@@ -486,6 +486,100 @@ $shadow: 0 6px 22px rgba(0, 40, 80, 0.10), 0 1px 3px rgba(0, 40, 80, 0.08);
 .reveal .wins span { white-space: nowrap; }
 .reveal .wins b { color: $blue; }
 
+/* ---------- rebalancing slide: three rules, example and steps above the chart ---------- */
+.reveal .rebal { display: grid; gap: 0.45em; font-size: 0.6em; line-height: 1.28; margin: 0 0 0.35em; }
+.reveal .rebal.three { grid-template-columns: repeat(3, 1fr); }
+.reveal .rebal.two { grid-template-columns: 0.95fr 1.05fr; }
+.reveal .rebal > div { background: #ffffff; border-radius: 10px; box-shadow: $shadow; padding: 0.3em 0.75em; border-left: 5px solid $blue; }
+.reveal .rebal.three > div:nth-child(2) { border-left-color: #1f9e74; }
+.reveal .rebal.three > div:nth-child(3) { border-left-color: $red; }
+.reveal .rebal p { margin: 0; }
+.reveal #w-rebal5 .ctl, .reveal #w-rebal .ctl { grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 0.25em 0.9em; margin-bottom: 0.35em; }
+.reveal #w-rebal .row > :first-child { flex: 0 0 auto; }
+.reveal #w-rebal table.pftab { font-size: 0.5em; }
+.reveal #w-rebal5 .row > :first-child { flex: 0 0 auto; }
+.reveal #w-rebal5 .row + .row { margin-top: 0.4em; }
+.reveal #w-rebal5 table.pftab { font-size: 0.48em; line-height: 1.1; width: 100%; }
+.reveal #w-rebal5 table.pftab th, .reveal #w-rebal5 table.pftab td { padding: 0.2em 0.36em !important; }
+.reveal #w-rebal table.pftab tbody td:nth-child(2) { font-weight: 700; }
+
+.reveal #w-sphow .ctl, .reveal #w-spcmp .ctl { padding: 0.2em 0.9em; margin-bottom: 0.3em; }
+.reveal #w-sphow .row > :first-child, .reveal #w-spcmp .row > :first-child { flex: 0 0 auto; }
+.reveal #w-sphow .rule { font-size: 0.62em; margin: 0 0 0.3em; display: flex; justify-content: space-between; gap: 1em; }
+.reveal #w-sphow .rule .nav { white-space: nowrap; }
+.reveal #w-sphow .rule button { font: inherit; border: 1px solid #d5deea; background: #ffffff; border-radius: 6px; padding: 0 0.6em; cursor: pointer; }
+.reveal #w-sphow table.pftab { font-size: 0.47em; flex: 1; line-height: 1.1; }
+.reveal #w-sphow table.pftab td { padding: 0.15em 0.5em !important; white-space: nowrap; }
+.reveal #w-sphow form input[type="number"]:only-child, .reveal #w-spcmp form input[type="number"]:only-child { width: 8em; }
+.reveal #w-sphow td.buy { color: #157a55; font-weight: 700; }
+.reveal #w-sphow td.sell { color: $red; font-weight: 700; }
+.reveal #w-sphow .row { margin-bottom: 0.3em; }
+.reveal #w-spcmp table.pftab { font-size: 0.43em; flex: 1; }
+.reveal #w-spcmp table.pftab th { padding: 0.25em 0.3em !important; }
+.reveal #w-spcmp table.pftab td { padding: 0.2em 0.3em !important; white-space: nowrap; }
+.reveal #w-spnn .ctl { grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 0.2em 0.9em; margin-bottom: 0.3em; }
+.reveal #w-spnn .row { margin-bottom: 0.3em; }
+.reveal #w-spnn .row > :not(table) { flex: 0 0 auto; }
+.reveal #w-spnn table.pftab { font-size: 0.43em; flex: 1; }
+.reveal #w-spnn table.pftab th, .reveal #w-spnn table.pftab td { padding: 0.25em 0.35em !important; white-space: nowrap; }
+.reveal #w-spnn form input[type="number"]:only-child { width: 7em; }
+.reveal #w-spcmp b.top { color: #157a55; }
+
+.reveal #w-arch .ctl, .reveal #w-pe .ctl { padding: 0.2em 0.9em; margin-bottom: 0.3em; }
+.reveal #w-arch .row, .reveal #w-pe .row { margin-bottom: 0.3em; }
+.reveal #w-pe .row > :not(table) { flex: 0 0 auto; }
+.reveal #w-arch table.pftab { font-size: 0.43em; line-height: 1.1; width: 100%; }
+.reveal #w-arch table.pftab th, .reveal #w-arch table.pftab td { padding: 0.13em 0.4em !important; white-space: nowrap; }
+.reveal #w-pe table.pftab { font-size: 0.42em; flex: 1; }
+.reveal #w-pe table.pftab th, .reveal #w-pe table.pftab td { padding: 0.3em 0.3em !important; white-space: nowrap; }
+
+.reveal #w-art .row { margin-bottom: 0.3em; }
+.reveal #w-art table.pftab { font-size: 0.4em; line-height: 1.05; width: 100%; }
+.reveal #w-art table.pftab th, .reveal #w-art table.pftab td { padding: 0.06em 0.4em !important; white-space: nowrap; }
+
+/* the list of sources fits on one slide */
+.reveal section#zdroje li { font-size: 0.86em; margin-bottom: 0.15em; }
+
+.reveal #w-ep .ctl, .reveal #w-eptr .ctl, .reveal #w-invr .ctl, .reveal #w-art .ctl { padding: 0.15em 0.9em; margin-bottom: 0.3em; }
+.reveal #w-ep .ctl, .reveal #w-eptr .ctl, .reveal #w-invr .ctl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.reveal #w-ep .row, .reveal #w-eptr .row, .reveal #w-invr .row, .reveal #w-inv .row { margin-bottom: 0.3em; gap: 0.5em; }
+.reveal #w-ep .row > :not(table), .reveal #w-eptr .row > :not(table), .reveal #w-invr .row > :not(table), .reveal #w-inv .row > :not(table) { flex: 0 0 auto; }
+.reveal #w-ep table.pftab, .reveal #w-eptr table.pftab, .reveal #w-invr table.pftab { font-size: 0.47em; line-height: 1.15; flex: 1; }
+.reveal #w-inv table.pftab { font-size: 0.45em; line-height: 1.15; flex: 1; }
+.reveal #w-ep table.pftab td, .reveal #w-eptr table.pftab td, .reveal #w-invr table.pftab td, .reveal #w-inv table.pftab td { padding: 0.16em 0.5em !important; white-space: nowrap; }
+.reveal #w-inv td.buy { color: #157a55; font-weight: 700; }
+.reveal #w-eptr .note { font-size: 0.5em; color: #4f5b6b; }
+.reveal #w-eptr figure h2, .reveal #w-invr figure h2 { font-size: 13px; margin: 0; padding: 0; border: 0; color: #003a66; }
+.reveal #w-eptr figure h2::before, .reveal #w-eptr figure h2::after, .reveal #w-invr figure h2::before, .reveal #w-invr figure h2::after { display: none; }
+/* sortable tables and code split into tabs */
+.reveal table.sortable thead th { cursor: pointer; }
+.reveal table.sortable thead th.desc::after { content: " ▼"; font-size: 0.75em; }
+.reveal table.sortable thead th.asc::after { content: " ▲"; font-size: 0.75em; }
+.reveal details.code-drawer .tab-bar { position: absolute; top: 12px; left: 12px; right: 250px; display: flex; flex-wrap: wrap; gap: 5px; }
+.reveal details.code-drawer:not([open]) .tab-bar { display: none; }
+.reveal details.code-drawer .tab-bar button { font: 600 15px "Fira Sans", "Segoe UI", sans-serif; padding: 4px 11px; border: 1px solid #c9d6e6; border-radius: 8px; background: #f4f8fc; color: $blue-dark; cursor: pointer; }
+.reveal details.code-drawer .tab-bar button.on { background: $blue; border-color: $blue; color: #ffffff; }
+.reveal details.code-drawer .tab-bar button.copy-all { background: #ffffff; border-color: $red; color: $red; }
+.reveal details.code-drawer.has-tabs .drawer-what { top: var(--what-top, 48px); right: 150px; font-size: 0.52em; line-height: 1.2; }
+.reveal details.code-drawer.has-tabs[open] .code-copy-outer-scaffold { top: var(--code-top, 98px); }
+.reveal details.code-drawer .code-copy-button > .bi { display: none; }
+.reveal details.code-drawer .code-tab.gen pre { background: #fffdf5; }
+/* the text at the bottom of a slide keeps clear of the code button */
+.reveal .slides section:has(> details.code-drawer) > .src, .reveal .slides section:has(> details.code-drawer) > .muted:last-of-type { margin-right: var(--drawer-w, 280px); }
+/* drop-down list of the curves of a chart */
+.reveal .pick { position: relative; }
+.reveal .pick-btn { position: absolute; top: 4px; right: 12px; z-index: 12; font: 600 12.5px "Fira Sans", "Segoe UI", sans-serif; padding: 2px 9px; border: 1px solid #c9d6e6; border-radius: 7px; background: #f4f8fc; color: $blue-dark; cursor: pointer; }
+.reveal .pick-list { position: absolute; top: 30px; right: 12px; z-index: 30; max-height: 330px; overflow: auto; background: #ffffff; border: 1px solid #c9d6e6; border-radius: 9px; box-shadow: 0 10px 30px rgba(0, 30, 60, 0.22); padding: 6px 12px 6px 8px; text-align: left; }
+.reveal .pick-list[hidden] { display: none; }
+.reveal .pick-list label { display: flex; align-items: center; gap: 7px; font: 14px "Fira Sans", "Segoe UI", sans-serif; color: #1b2533; padding: 1px 0; white-space: nowrap; cursor: pointer; }
+.reveal .pick-list input { accent-color: $red; width: 15px; height: 15px; margin: 0; }
+.reveal .pick-list .sw { display: inline-block; width: 12px; height: 12px; border-radius: 2px; }
+.reveal .pick-list .sw[hidden] { display: none; }
+.reveal .pick-all { display: flex; gap: 6px; margin-bottom: 4px; }
+.reveal .pick-all button { font: 12.5px "Fira Sans", "Segoe UI", sans-serif; border: 1px solid #c9d6e6; border-radius: 6px; background: #f4f8fc; cursor: pointer; padding: 1px 8px; }
+.reveal details.code-drawer .code-tab { display: none; }
+.reveal details.code-drawer .code-tab.on { display: block; }
+
 /* ---------- portfolio comparison table ---------- */
 .reveal table.pftab { font-size: 0.5em; margin: 0; align-self: flex-start; }
 .reveal table.pftab th { padding: 0.3em 0.5em !important; }

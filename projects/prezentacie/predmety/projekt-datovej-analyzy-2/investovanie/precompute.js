@@ -16,7 +16,9 @@ const t2 = Date.now();
 let scan = null, pf = null, pfWin = null;
 if (dataPath && fs.existsSync(dataPath)) {
   const data = JSON.parse(fs.readFileSync(dataPath, "utf8"));
-  if (data.all) { scan = core.scanAll(data.all); pf = core.pfScan(data.all); pfWin = core.pfWindows(data.all); }
+  if (data.all) {
+    data.all.ib = JSON.parse(fs.readFileSync(__dirname + "/data-ib01.js", "utf8").trim().replace(/^window\.IB01 = /, "").replace(/;$/, ""));
+    scan = core.scanAll(data.all); pf = core.pfScan(data.all); pfWin = core.pfWindows(data.all); }
 }
 const t3 = Date.now();
 fs.writeFileSync(out, JSON.stringify({msm, build, scan, pf, pfWin}));

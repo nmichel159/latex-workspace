@@ -25,7 +25,7 @@ changing one talk never changes another, and the look of the template can evolve
 | Talk (path below `projects/prezentacie/`) | What | Status |
 |---|---|---|
 | `ostatne/phd/semester-3` | PhD progress report after the reports of January and June 2026; about 20 minutes, 22 frames | fourth version of 2026-11-03, after the owner's notes and email; to be given on 11 November 2026, 13:00, room LIDA and online, a slot of about 25 minutes (email of Pavol Sokol); no red `TODO(verify)` left |
-| `predmety/projekt-datovej-analyzy-2/investovanie` | Investing, lecture for the course Projekt dátovej analýzy 2 (Slovak, owner's request): one slide of asset classes, then stocks and stock portfolios only; main line in five parts (the stock and the company's way to the exchange; analysis methods; risk and portfolio; honest testing and simulation; the whole process with a case study, a project proposal and sources) and an optional appendix; 105 slides (main line 70 with the title, 2 of them tagged optional), 27 interactive charts, 52 code drawers, speaker notes on all but the title | third restructure 2026-11-28/29 (method cards), Quarto + Reveal.js; not yet read by the owner |
+| `predmety/projekt-datovej-analyzy-2/investovanie` | Investing, lecture for the course Projekt dátovej analýzy 2 (Slovak, owner's request): one slide of asset classes, then stocks and stock portfolios only; main line in five parts (the stock and the company's way to the exchange; analysis methods; risk and portfolio; honest testing and simulation; the whole process with a case study, a project proposal and sources) and an optional appendix; 116 slides (main line 70 with the title, 1 of them tagged optional), 38 interactive charts, 103 code drawers, speaker notes on all but the title | third restructure 2026-11-28/29 (method cards), Quarto + Reveal.js; not yet read by the owner |
 
 Samples in `ukazky/` (unpacked; original zips in `archives/prezentacie-ukazky/`): `phd-1-semester`, `phd-2-semester`,
 `csgt-26`. They build as copies in `tmp/`; never edited.
@@ -277,8 +277,107 @@ The state before is commit a9558d2. Changes:
 - Code of 48 drawers run on the local prices without an error and compared with the slides; not run: two with PyTorch, two
   long simulations.
 
+Code on every slide and choice of curves (2026-11-29, night, owner's request):
+
+- Every drawer has tabs and a button "Kopírovať celý kód". 40 new drawers (`new_code.py` beside the talk); without code stay the title, section
+  and closing slides, Upozornenie, Obsah, Príbeh firmy 1, Zdroje and Čo k tomu už poznáte. Tab "Príprava" (`.gen`) is generated:
+  it repeats what the code uses from other slides, so the whole code of a drawer runs on its own. Edit the other tabs, then run
+  `code_tabs.py <main.qmd> write`; it is idempotent. `run_all.py <main.qmd>` runs all drawers offline (Yahoo and French
+  answered from local files; the 23-minute training of slide 114 is skipped, slides 57 and 111 use fewer seeds).
+  Code for the networks, P/E, inversion and slide 115 needs the downloaded files of `nn2000/raw/`.
+- 14 performance charts have a drop-down list of curves (`pickPlot` in `widgets.js`); the table is not filtered. The choice survives a redraw.
+- State before: `archives/.../2026-11-29-before-code-tabs/`.
+
+P/E and inversion reworked on 2026-11-29 (night, owner's request; supersede slides 59 and 60 of the entry below):
+
+- Slide 57 (networks) unchanged; its code is split into tabs (`.code-tab`, `siete.py`): data, inputs, six architectures, training,
+  test. `siete_check.py` retrains all 12 networks from that code: the same results as on the slide.
+- P/E: slides 58 (`w-ep`) and 59 (`w-eptr`), `ep.py`, `data-ep.js`: all US firms in E/P groups (K. French, 1951-2026). 2000-2026 from 100:
+  market 888, equal groups 1231, rule 20/20 1362, trained limits 1500, linear network 1284, MLP 1172; limits transfer (r = 0.92), but
+  all lose to the market in 2010-2026. Costs 0.1 % and 0.2 % a year for the exchange inside groups are assumptions.
+- Inversion: slides 60 (`w-inv`) and 61 (`w-invr`), `inv.py`, `data-inv.js`: walk-forward models with a chance band (noise has a median
+  AUC below 0.5 in such a design). Recession AUC 0.87 / 0.83; a fall of stocks is not predicted from the curve. Trained rule "inverted in the
+  last 6 months and the market below its 10-month mean": 1015 against 888.
+- Tables sort by a click on a column (`sortTable` in `widgets.js`), also after a redraw.
+- The firm P/E slide is in the appendix; the former slides, `data-bands.js` and `data-curve.js` are in
+  `archives/.../2026-11-29-before-pe-inversion-rework/`. The drawers of `ep.py` and `inv.py` import `nets.py` and `articles.py`, which are not
+  on the slides under these names.
+
+Corrections and additions of 2026-11-29 (evening; supersede the results of the entry below):
+
+- Money outside stocks is in IB01 (owner's request): `data-ib01.js` from `nn2000/fetch_ib01.py`, `cash_js.py`; the fund from
+  2019-02-25 (the source has unadjusted prices before), T-bills less 0.07 % before. Trading rules pay the cost on both legs.
+  The fixed-rate bond of the S&P 500 slides is kept (owner's earlier wish), synthetic prices use a chosen 3 %.
+- Wrong objective found by the owner's doubt: the networks of `nets.py` maximised mean - 5/2 variance, which asks for money outside
+  stocks, and were judged by the final value. `audit.py` (nothing after 1999): a planted signal is found, and with the objective
+  growth after costs the same networks beat 1/10 in the 1990s. `growth.py` (select, final, check) and `growth_results.py`
+  replace them on slide 58 (`w-art`, `data-articles.js`): epochs from four decades before 2000, 5 seeds, inputs of the papers with P/E
+  and the yield curve. 10 of 12 beat 1/10 before 2000; best there TCN + P/E (all four decades). 2000-2026 from 100, frozen: TCN + P/E 1522,
+  1/10 1040, SPY 831; 7 of 12 beat 1/10. The objective was changed after 2000+ had been seen; the former slide is in the appendix as a lesson.
+- `articles.py` holds the inputs (used by `growth.py`) and procedures of the papers with a Sharpe objective; its full training was
+  stopped and gave no results.
+- Trained P/E limits: slide 59 (`w-band`, `bands.py`): plateau in the map and at least 10 changes; no rule ends above buy and hold.
+- Inverted yield curve: slide 60 (`w-curve`, `curve.py`, FRED and Shiller).
+- Moved to the appendix: "Optimálne váhy stoja na odhadoch", "Rovnaká volatilita, iný prepad". States before are in `archives/`
+  (`2026-11-29-before-ib01`, `2026-11-29-before-articles`).
+- Not read: the paper of Fama and French (2019, only a blog summary) and the NY Fed page.
+
+Architectures and P/E of 2026-11-29 (owner's request): slides 59 (`w-arch`) and 60 (`w-pe`), data `data-nn2000.js`. Programs in
+`prezentacie.submission/predmety-projekt-datovej-analyzy-2-investovanie/nn2000/`: `fetch.py`, `fetch_firms.py`, `shiller_csv.ps1`,
+`nets.py select` (23 min, 24 processes), `nets.py check`, `pe.py` (checks), `results.py <talk folder>`; raw data and the frozen
+networks in `raw/` (not in git). Data: K. French, 10 industries daily from 1926 (CRSP, delisted firms and dividends included; the
+whole US market, not the S&P 500 membership), T-bill rate; Shiller from 1871; SEC EPS by filing date (machine-readable only from
+2009, so the 20-year firm history before 2000 does not exist in free data; the firm test starts in 2016).
+MLP, CNN, TCN, LSTM, GRU, Transformer (added at the owner's request); one objective (mean - 5/2 variance - 0.1 % cost); settings
+and epochs chosen on four folds before 2000, trained on 1928-1999, 10 seeds, frozen. A first version (early stopping on 1990-1999)
+learned nothing and was replaced before any result after 1999 was read. 2000-2026: Sharpe above T-bills GRU 0.48, LSTM 0.47,
+1/10 monthly 0.47, SPY 0.41; no architecture has a higher end than 1/10 monthly (1040 from 100), TCN 895 and LSTM 858 exceed SPY 831.
+P/E: firms 547 against 568 (1/18 monthly), index 577 against 831 (SPY). The period 2000-2026 is now opened: a chosen winner needs data
+after 2026-09. Moved to the appendix: seven slides (courses, trend test, rules on one stock, two CNN slides, fat tails, the former
+network slide). State before: `archives/removed-from-projects/prezentacie-predmety-projekt-datovej-analyzy-2-investovanie/2026-11-29-before-architectures/`.
+Both drawers hold the code that ran (comments translated) and were run from the slide (training not repeated): same numbers.
+Checked in headless Edge: 111 slides by script, slides 59 and 60 by eye; the other slides were not looked at again. Time plan in the
+notes: intro 4, parts 14, 26, 30, 28 and 8, break 10, questions 10, 130 minutes in all.
+
+S&P 500 rebalancing slides of 2026-11-29 (owner's request; replace the five-stock slide): 63 "S&P 500: ako funguje každá
+metodika" (`w-sphow`: every trade of every method in €) and 64 "S&P 500: porovnanie všetkých metodík" (`w-spcmp`), 15 methods
+and SPY. Assets: nine SPDR sector funds with equal targets (not the cap weights of the index; real estate and communication
+funds are missing, they start in 2015 and 2018) and a government bond with a chosen fixed rate (the owner wants certainty; a
+model, not a historical rate). This departs from the 2026-11-28 rule "no stock/bond allocation" at the owner's request.
+Data: `data-sp500.js` in the talk folder, made by `prezentacie.submission/predmety-projekt-datovej-analyzy-2-investovanie/sp500/`
+(`fetch.py` downloads from Yahoo Finance with a generic User-Agent, then `weights.js` adds the monthly target weights; not run
+by the build, so nothing is retrained). Defaults: 100 000 €, bond 20 % at 3 %, threshold 5 p. b., cost 0.1 %, weights from 250
+days up to the day before. Checks: a 100 % bond earns exactly the fixed rate; weights are non-negative and sum to 1; the Python
+drawers give the same table. Earlier versions of slide 63 are in `archives/removed-from-projects/
+prezentacie-predmety-projekt-datovej-analyzy-2-investovanie/`: `2026-11-29-slide-63-fixed-ratio/`, `2026-11-29-slide-63-five-stocks/`.
+Part 04 now has 27 minutes, 140 in all.
+
+Neural-network rebalancing of 2026-11-29 (owner's request): slide 65 (`w-spnn`) and a sixteenth method on slides 63 and 64 (from
+2006-12-29). `sp500/nn.py` (PyTorch, CPU, 20 s; run by hand, then `weights.js`): softmax weights of nine sectors and the bond,
+objective mean - 5/2 variance - cost of 21-day returns, retrained for every year 2007-2026 on all earlier data, validation on
+the last 20 %, gap of 21 days, 10 seeds averaged. The setting was fixed before the first run and not changed after the result.
+`nn.py --check` shows that later prices do not change the weights of the first trades (and sees a deliberate change of earlier
+prices). Result 2007-2026, bond 20 % at 3 %: 402 705 € against 608 749 € (buy and hold), Sharpe 0.64 against 0.68; single
+networks 369 038 to 439 071 €. Presented as a negative result. The network was trained with the 3 % bond; the slider changes
+only the simulation.
+
+Rebalancing slide and factual fixes of 2026-11-29 (owner's request; structure unchanged):
+
+- New slide 62 "Ako rebalansovať portfólio" with the widget `w-rebal` (`rebalance` in `widgets.js`): two of the 18 stocks,
+  target 60/40, quarterly / threshold / buy and hold, 10 000 €, cost 0.1 % of purchases and sales, daily close; turnover is
+  the sum of |Δw| as in `pfBacktest`, without the first purchase. MSFT/KO from 2009: 212 140 / 218 069 / 240 334 €; INTC/KO:
+  101 004 / 94 130 / 69 684 € (threshold 10 p. b.). The Python drawer gives the same numbers.
+- 10-Q/10-K source is SEC, Using EDGAR to Research Investments (2018; canonical bib `SEC2018UsingEDGAR`). The claims on cash
+  flow and on P/E as a number of years were corrected in the notes and in the texts on the slides.
+- "Porovnanie metód na 18 akciách" says that 1/N returns to 1/18 every 21 trading days. Part 04 had 17 minutes (130 in all).
+- Checked in headless Edge at 1280×760: all 106 slides by eye (contact sheets) and by a script (bottom edge, text under the
+  code button, overlapping chart labels, empty charts), all 92 controls at their end values or every option, 53 drawers
+  (closed by default, copy button, last line reachable), no console errors.
+
 ## Known problems
 
+- `predmety/projekt-datovej-analyzy-2/investovanie`, appendix slide "Momentum naprieč akciami": the 1/N series there is the mean of daily returns, i.e. equal weights restored every day without cost, unlike the 21-day 1/N of slide 59; its numbers (15.5 % p. a., Sharpe 0.889, also on slide 43) rest on this. Found 2026-11-29, not changed.
+- Same talk, slide 49: the code button touches the bottom edge of the last card (no text covered).
 - `predmety/projekt-datovej-analyzy-2/investovanie`: the Code tab's file pane may still refuse the 2.3 MB file as too large; open it in a browser.
 - Same talk: checked only in the built-in browser (Chrome 156) at 1280×720; not in Edge or Firefox, not on a projector.
   Slides 6, 7, 16, 29, 31, 54 and 77 end within 5 px of their limit.
