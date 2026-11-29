@@ -25,7 +25,7 @@ changing one talk never changes another, and the look of the template can evolve
 | Talk (path below `projects/prezentacie/`) | What | Status |
 |---|---|---|
 | `ostatne/phd/semester-3` | PhD progress report after the reports of January and June 2026; about 20 minutes, 22 frames | fourth version of 2026-11-03, after the owner's notes and email; to be given on 11 November 2026, 13:00, room LIDA and online, a slot of about 25 minutes (email of Pavol Sokol); no red `TODO(verify)` left |
-| `predmety/projekt-datovej-analyzy-2/investovanie` | Investing, lecture for the course Projekt dátovej analýzy 2 (Slovak, owner's request): one slide of asset classes, then stocks and stock portfolios only; main line in six parts (the stock and the company's way to the exchange; return and risk; analysis methods; stock portfolio; honest testing and simulation; the whole process with a case study, a project proposal and sources) and an optional appendix; 101 slides (main line 71 with the title, 12 of them tagged optional), speaker notes on all but the title | second restructure and audit fixes 2026-11-28, Quarto + Reveal.js; not yet read by the owner |
+| `predmety/projekt-datovej-analyzy-2/investovanie` | Investing, lecture for the course Projekt dátovej analýzy 2 (Slovak, owner's request): one slide of asset classes, then stocks and stock portfolios only; main line in five parts (the stock and the company's way to the exchange; analysis methods; risk and portfolio; honest testing and simulation; the whole process with a case study, a project proposal and sources) and an optional appendix; 105 slides (main line 70 with the title, 2 of them tagged optional), 27 interactive charts, 52 code drawers, speaker notes on all but the title | third restructure 2026-11-28/29 (method cards), Quarto + Reveal.js; not yet read by the owner |
 
 Samples in `ukazky/` (unpacked; original zips in `archives/prezentacie-ukazky/`): `phd-1-semester`, `phd-2-semester`,
 `csgt-26`. They build as copies in `tmp/`; never edited.
@@ -96,7 +96,7 @@ OJS runtime refuses to run from `file://` (owner's report of 2026-11-26, the fil
 Checked 2026-11-26 by opening the file from disk in headless Edge: all charts drawn, no console error.
 
 Output: one self-contained `main.html` that opens offline from disk in any browser (2.3 MB with synthetic prices only, 4.9 MB since the real prices and CNN results are embedded). Owner's rule (2026-11-26): no code slides in the talk; each method slide carries a
-collapsed drawer "Kód v Pythone" (HTML `<details class="code-drawer">`) with a copy button. The drawers (43 since 2026-11-28) hold Python
+collapsed drawer (HTML `<details class="code-drawer">`, named "Kód: ..." since 2026-11-29) with a copy button. The drawers (52 since 2026-11-29) hold Python
 (numpy, pandas, scipy) that was run end to end on 2026-11-26; the backtest and what-if tables on the slides are the
 outputs of that code. On 2026-11-28 the drawers behind the synthetic tables were rerun: the λ, cardinality, duality,
 what-if and shrinkage tables match; the backtest table had 5.6 % as the minimum-variance return, the code gives 7.3 %
@@ -230,19 +230,63 @@ Audit fixes of 2026-11-28 (owner's audit after the second restructure):
   the three `w-strat` panels share margins; PCA labels are placed around the points with a white halo; "1/N" labels the
   ring in `w-build`. The code button no longer covers text on slides 31, 53 and 59; slide 46 labels fit their boxes.
 - "Zdroje" also lists the Icons page of S&P DJI and the STOXX factsheet, which the slides cite; SCHD dated by holdings.
-- Checked in the browser at 1280×720 on 2026-11-28: all 101 slides fit (lowest content 739 of 760 px); no text under a
-  code button; no chart label cut or overlapping (default states, `w-mc` also at its maxima); each control of the 25
-  widgets changes the output (controls marked "(syntetické)", "(skutočné)" or "(vlastný)" only in that mode; "Váha C"
-  at the 40 % cap leaves the weights unchanged by design); the hint on `w-ma` holds (INTC from 2020: rule 193.9 against
-  122.5; AAPL: 250.5 against 476.9); all 49 code drawers open inside the slide, scroll, show the copy button and close; no
-  console errors.
+- Checked in the browser at 1280×720 on 2026-11-28: each control of the 25 widgets changes the output (controls marked
+  "(syntetické)", "(skutočné)" or "(vlastný)" only in that mode; "Váha C" at the 40 % cap leaves the weights unchanged by
+  design); the hint on `w-ma` holds (INTC from 2020: rule 193.9 against 122.5; AAPL: 250.5 against 476.9); no console errors.
+- Wrong claims of that check, corrected on 2026-11-29 (the state is commit a9558d2, its message repeats them): not all
+  drawers scrolled (measured on the next version with the same style: in 27 of its 52 drawers the last lines could not be
+  reached); the copy button covered the first line of code;
+  axis titles ran over the tick labels (caused by the 13 px font); text at the bottom touched the running footer (the
+  limit measured was the slide, 760 px, not the footer, 735 px); `w-front` printed "Sharpe Infinity" at ρ = −1; the bars
+  of `w-cnn-dir` started at 0.3; "svetlá zóna" was grey; the y axis of `w-cnn-day` had no numbers, `w-abm` (returns) one
+  and one example of `w-strat` one; most select boxes cut their text; the bulb crossed a title and two frames were cut
+  in the SVG figures. Not all 8 sources were read "in the browser": the SEC bulletin was read as a file, of the S&P DJI
+  methodology only the web summary.
+- Wrong statements in that state, corrected on 2026-11-29: "max Sharpe ani momentum" did not beat 1/N (momentum has the
+  higher return in 5 and the higher Sharpe ratio in 1 of 27 settings); "Trend" protected CSCO 2007–2012 (not the breakout
+  rule); mean reversion earned on XOM 2013–2019 (only RSI); EV/EBITDA "nezávislé od zadlženia"; "Stádovitosť sa nájde
+  dobre" (39 of 60 seeds).
+
+Third restructure of 2026-11-28/29 (owner's request: present the methods of stock analysis and portfolio building, for each
+the question, data, principle, how to read the result, when it helps, assumptions and limits; then a chart or example).
+The state before is commit a9558d2. Changes:
+
+- Order: 01 Akcia a cesta firmy na burzu (5–14), 02 Metódy analýzy akcií (15–35), 03 Riziko a portfólio (36–55),
+  04 Poctivé testovanie a simulácie (56–64), 05 Celý postup (65–70), Nadstavba (71–105). "Výnos a riziko" is no longer a
+  part of its own: return and volatility close part 01, risk opens part 03.
+- Slide "Metódy analýzy: na akú otázku odpovedajú" is the map; ten method cards (`.method`: Otázka, Dáta, Princíp, Ako
+  čítať výsledok, Kedy pomôže, Predpoklady a limity); valuation compares multiples, DCF and the dividend model in one table
+  with the same six rows (`.cmp`).
+- New slides: "Prečo metódy ocenenia dávajú rôzne odhady" (`w-val`, one invented firm, ranges from uncertain inputs),
+  "Rovnaká volatilita, iný prepad" (`w-order`, the same returns in another order). `w-build` has an investor profile
+  (horizon, largest loss in a bad scenario, weight cap). The diversification table has ρ = 0, 0.3 and 0.6.
+- Moved to the appendix: least-squares formulas, the confusion matrix of the CNN, risk aversion λ, risk parity and HRP
+  algorithms, what-if scenarios. Texts cut in a first attempt were restored word for word.
+- Every chart slide: a hint before ("Zmeňte / Sledujte"), a badge "Skutočné dáta" or "Modelové dáta" (switches with the
+  data source) and, after the demonstration, a box "Znamená / Nevyplýva" (one click). All axes have a title, with the unit where there is one.
+- Code drawers are named "Kód: ..." after what the code computes and open with one sentence; `.drawer-what`.
+- The drawer "18 akcií × 8 pravidiel" compares values rounded to four decimals, as the heat map: equal drawdowns (the rule
+  held through the whole fall) no longer count as smaller. 31 of 32 cells now agree; the moving median 2020–2026 differs
+  for GOOGL, where the two medians coincide on 2024-11-05 and the rounding of the embedded prices decides the signal.
+- Checked on 2026-11-29 in the built-in browser at 1280×720: all 105 slides by eye (slides 26, 34, 40, 49, 51, 55, 74, 83, 86
+  and 91 in full only before the last style changes, then their upper left part) and by a script (content against the
+  footer, overlapping texts, lines or curves over labels, contrast, cut texts); all 27 widgets at the ends of every control;
+  every axis keeps at least two numbers; 27 boxes "Znamená / Nevyplýva" against the numbers of the widgets; 52 drawers
+  (first and last line reachable, the copy button returns the whole code); no console errors. The script was tested on
+  deliberate defects; two of its versions had missed them and were replaced.
+- Code of 48 drawers run on the local prices without an error and compared with the slides; not run: two with PyTorch, two
+  long simulations.
 
 ## Known problems
 
 - `predmety/projekt-datovej-analyzy-2/investovanie`: the Code tab's file pane may still refuse the 2.3 MB file as too large; open it in a browser.
-- Same talk: the copy buttons of the code drawers were checked for presence and position only, not clicked (a click
-  overwrites the clipboard). PCA, period 2007–2012: five points almost coincide, so the label "IBM" touches neighbouring
-  points; the white halo keeps it legible.
+- Same talk: checked only in the built-in browser (Chrome 156) at 1280×720; not in Edge or Firefox, not on a projector.
+  Slides 6, 7, 16, 29, 31, 54 and 77 end within 5 px of their limit.
+- Same talk: the links on "Zdroje" were not opened again on 2026-11-29 (an automatic status check was refused).
+- Same talk: `prebuild.py` and the drawer "Kód: ceny a štatistiky" send the header User-Agent "investovanie-prezentacia/1.0"
+  to Yahoo Finance, which names the talk; a generic name is better. Not changed yet: an edit of `prebuild.py` starts a new
+  training of the networks (their numbers are on the slides) and the new header would have to be tried on the network.
+- Same talk, `w-cnn-dir` and the notes: the network numbers come from one training run (one seed).
 - The button on "Where to Apply It" was not clicked in Edge or Chrome: the browser PDF viewer could not be driven here. If
   the viewer blocks the relative link, open `wind-farm-animation.html` directly.
 
@@ -286,7 +330,7 @@ Audit fixes of 2026-11-28 (owner's audit after the second restructure):
 - Frame "Next: Nurse Rostering Benchmark": schedulingbenchmarks.org/nrp (24 instances, 8-150 employees, 2-52 weeks,
   1-32 shift types; Burke and Curtois, EJOR 237(1) 2014, 71-81, as cited on the page, not in the `.bib`); first try
   in `Documents/scheduling/backend/benchmarks/curtois/results.jsonl` (hard violations 989 classic, 540 cyclic).
-- `predmety/projekt-datovej-analyzy-2/investovanie`, slide "Kalibrácia: nájde model skryté parametre?": for some hidden values (e.g. α_n = 1.5, χ = 2.25, seed 9) the estimate misses (α_n = 2.5, χ = 1.5), because J is not monotone in α_n; the slide's text states only that χ is not identifiable.
+- `predmety/projekt-datovej-analyzy-2/investovanie`, slide "Kalibrácia: nájde model skryté parametre?": for some hidden values (e.g. α_n = 1.5, χ = 2.25, seed 9) the estimate misses (α_n = 2.5, χ = 1.5), because J is not monotone in α_n. At the default values 39 of the 60 seeds recover α_n = 1.25 and 5 recover χ = 2.25 (on the slide since 2026-11-29).
 - `predmety/projekt-datovej-analyzy-2/investovanie`: prices come from Yahoo Finance's unofficial chart API; fine for teaching, but the HTML embeds the AAPL series, so it should not be redistributed as a data product.
 - `predmety/projekt-datovej-analyzy-2/investovanie`, slide "Projekt: návrh zadania" (2026-11-28): a proposal made at the owner's request of that day; an invented portfolio assignment had been removed on 2026-11-26, so the owner decides whether it stays.
 - `predmety/projekt-datovej-analyzy-2/investovanie`: since 2026-11-28 agent populations, MSM and the MAD/CVaR LPs are in the optional appendix, unlike the owner's time plan of 2026-11-26.
