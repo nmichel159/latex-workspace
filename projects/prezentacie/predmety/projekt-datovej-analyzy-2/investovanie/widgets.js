@@ -249,18 +249,11 @@
       return Array.from(c, (_, i) => isNaN(sd[i]) || sd[i] === 0 ? 0 : Math.min(1, 0.15 / (sd[i] * Math.sqrt(252))));
     }
   };
-  // money outside the stock earns IB01 (window.IB01: the fund from 2019-02-25, T-bills less 0.07 % before): daily returns on given dates
-  function ib01Returns(ib, dates) {
-    let k = 0, last = null;
-    return dates.map(x => {
-      const key = x.replace(/-/g, "");
-      while (k + 1 < ib.d.length && ib.d[k + 1] <= key) k++;
-      const v = ib.v[k], r = last === null ? 0 : v / last - 1;
-      last = v;
-      return r;
-    });
+  // money outside stocks is in IB01: a fixed 4.3 % a year everywhere (assumption; the yield to maturity published on 27 Nov 2026)
+  const IB01_RATE = 0.043, IB01_MODEL = Math.pow(1 + IB01_RATE, 1 / 252) - 1;
+  function ib01Returns(dates) {
+    return dates.map((x, i) => i ? Math.pow(1 + IB01_RATE, (Date.parse(x) - Date.parse(dates[i - 1])) / 864e5 / 365) - 1 : 0);
   }
-  const IB01_MODEL = Math.pow(1.03, 1 / 252) - 1;         // synthetic prices have no dates: a chosen 3 % a year
   // returns of a position series from index `from` to `to` (inclusive), cost per unit of position change; the rest is in IB01 and
   // every change of the position trades both the stock and IB01
   function backtest(c, pos, from, to, ib, cost = 0.001) {
@@ -276,11 +269,11 @@
     }
     return {rs, rb, expo: expo / rs.length, trades};
   }
-  function perf(rs) {
+  function perf(rs, rf = 0) {                             // rf: a year; the Sharpe ratio is above it
     let eq = 1, peak = 1, mdd = 0;
     for (const r of rs) { eq *= 1 + r; peak = Math.max(peak, eq); mdd = Math.min(mdd, eq / peak - 1); }
     const m = d3.mean(rs), s = d3.deviation(rs);
-    return {cagr: Math.pow(eq, 252 / rs.length) - 1, vol: s * Math.sqrt(252), sharpe: s ? m / s * Math.sqrt(252) : 0, mdd, end: eq};
+    return {cagr: Math.pow(eq, 252 / rs.length) - 1, vol: s * Math.sqrt(252), sharpe: s ? (m - (Math.pow(1 + rf, 1 / 252) - 1)) / s * Math.sqrt(252) : 0, mdd, end: eq};
   }
   const SCAN_PERIODS = [[2007, 2026], [2007, 2012], [2013, 2019], [2020, 2026]];
   function yearIndex(dates, y0, y1) {
@@ -290,7 +283,7 @@
   }
   // every rule on every stock and period: metrics of the rule and of buy and hold
   function scanAll(all) {
-    const out = {}, ib = ib01Returns(all.ib, all.d);
+    const out = {}, ib = ib01Returns(all.d);
     for (const [t, c] of Object.entries(all.c)) {
       const posBy = Object.fromEntries(Object.entries(STRATS).map(([n, f]) => [n, f(c)]));
       for (const [y0, y1] of SCAN_PERIODS) {
@@ -298,7 +291,7 @@
         out[key] = out[key] || {};
         out[key][t] = {};
         for (const [n, pos] of Object.entries(posBy)) {
-          const bt = backtest(c, pos, a, b, ib), s = perf(bt.rs), h = perf(bt.rb);
+          const bt = backtest(c, pos, a, b, ib), s = perf(bt.rs, IB01_RATE), h = perf(bt.rb, IB01_RATE);
           const r4 = v => Math.round(v * 1e4) / 1e4;
           out[key][t][n] = {s: [r4(s.cagr), r4(s.vol), r4(s.sharpe), r4(s.mdd)], b: [r4(h.cagr), r4(h.vol), r4(h.sharpe), r4(h.mdd)],
                             expo: r4(bt.expo), tr: bt.trades};
@@ -799,7 +792,7 @@
     const all = real ? DATA.all.c[src] : priceSeries(seed, 500, 0.0003, 0.017).map(d => d.p);
     const f = smooth(all, fast, typ), sl = smooth(all, slow, typ);
     const first = real ? Math.max(0, DATA.all.d.findIndex(d => +d.slice(0, 4) >= od)) : 0;
-    const ib = real ? ib01Returns(window.IB01, DATA.all.d) : null;
+    const ib = real ? ib01Returns(DATA.all.d) : null;
     let eqS = 100, eqB = 100, inPos = false, trades = 0;
     const rows = [];
     for (let t = first; t < all.length; t++) {
@@ -818,7 +811,7 @@
           Plot.line(on(`Pravidlo (${typ})`) ? rows : [], {x: "x", y: "strat", stroke: () => `Pravidlo (${typ})`, strokeWidth: 2})
         ]
       })),
-      html`<div>${stat("Kúp a drž:", rows.at(-1).kup.toFixed(1))}${stat("Pravidlo:", rows.at(-1).strat.toFixed(1))}${stat("Obchodov:", trades)}<span class="stat">mimo akcie: ${real ? "IB01" : "model IB01 3 % p. a."}; bez poplatkov a daní</span></div>`
+      html`<div>${stat("Kúp a drž:", rows.at(-1).kup.toFixed(1))}${stat("Pravidlo:", rows.at(-1).strat.toFixed(1))}${stat("Obchodov:", trades)}<span class="stat">mimo akcie: IB01 4,3 % p. a. (predpoklad); bez poplatkov a daní</span></div>`
     ];
   }, ({src}) => DATA && DATA.all && src !== SYN ? [true, `Skutočné dáta: ${src}, Yahoo Finance`] : [false, "Modelové dáta: syntetická cena"]);
 
@@ -1183,7 +1176,7 @@
     if (!DATA || !DATA.all) return html`<span class="stat">skutočné dáta nie sú v tomto súbore</span>`;
     if (EXAMPLES[ex]) [t, r, y0, y1] = EXAMPLES[ex];
     const c = DATA.all.c[t], dates = DATA.all.d, pos = STRATS[r](c), [a, b] = yearIndex(dates, y0, Math.max(y0, y1));
-    const bt = backtest(c, pos, a, b, ib01Returns(window.IB01, dates)), ps = perf(bt.rs), pb = perf(bt.rb);
+    const bt = backtest(c, pos, a, b, ib01Returns(dates)), ps = perf(bt.rs, IB01_RATE), pb = perf(bt.rb, IB01_RATE);
     let e = 1, h = 1, pe = 1, ph = 1;
     const rows = bt.rs.map((rs, k) => {
       e *= 1 + rs; h *= 1 + bt.rb[k]; pe = Math.max(pe, e); ph = Math.max(ph, h);
@@ -1219,24 +1212,23 @@
     const C = Object.values(DATA.all.c), names = Object.keys(DATA.all.c), dates = DATA.all.d;
     const [L, skip] = lb.startsWith("12") ? [252, 21] : lb.startsWith("6") ? [126, 0] : [63, 0];
     const first = Math.max(L, dates.findIndex(d => +d.slice(0, 4) >= od));
-    let hold = [], eM = 1, eW = 1, pkM = 1, pkW = 1, ddM = 0, ddW = 0, fee = 0;
-    const rows = [], rM = [], rW = [], picks = {};
+    const N = C.length, rows = [], rM = [], rW = [], picks = {};
+    let wM = new Array(N).fill(0), wW = new Array(N).fill(0), eM = 1, eW = 1, pkM = 1, pkW = 1, ddM = 0, ddW = 0, hold = [];
+    // both portfolios: new weights every 21 days, cost 0.1 % of purchases and sales, weights drift in between
+    const day = (w, next, i) => { const fee = next ? 0.001 * d3.sum(next, (x, j) => Math.abs(x - w[j])) : 0, g = (next || w).map((x, j) => x * C[j][i + 1] / C[j][i]), s = d3.sum(g); return [(1 - fee) * s - 1, g.map(x => x / s)]; };
     for (let i = first; i < dates.length - 1; i++) {
+      let nM = null, nW = null, rm, rw;
       if ((i - first) % 21 === 0) {
-        const score = C.map((c, j) => ({j, s: c[i - skip] / c[i - L] - 1}));
-        const next = d3.sort(score, d => -d.s).slice(0, k).map(d => d.j);
-        const turnover = next.filter(j => !hold.includes(j)).length / k;
-        fee = 0.001 * 2 * turnover;                  // predaj aj nákup
-        hold = next;
+        hold = d3.sort(C.map((c, j) => ({j, s: c[i - skip] / c[i - L] - 1})), d => -d.s).slice(0, k).map(d => d.j);
+        nM = C.map((_, j) => hold.includes(j) ? 1 / k : 0); nW = C.map(() => 1 / N);
         hold.forEach(j => { picks[names[j]] = (picks[names[j]] || 0) + 1; });
       }
-      const rm = (1 - fee) * (1 + d3.mean(hold, j => C[j][i + 1] / C[j][i] - 1)) - 1, rw = d3.mean(C, c => c[i + 1] / c[i] - 1);
-      fee = 0;
+      [rm, wM] = day(wM, nM, i); [rw, wW] = day(wW, nW, i);
       eM *= 1 + rm; eW *= 1 + rw; rM.push(rm); rW.push(rw);
       pkM = Math.max(pkM, eM); pkW = Math.max(pkW, eW); ddM = Math.min(ddM, eM / pkM - 1); ddW = Math.min(ddW, eW / pkW - 1);
       rows.push({x: new Date(dates[i + 1]), m: 100 * eM, w: 100 * eW});
     }
-    const pm = perf(rM), pw = perf(rW), pct = v => sk.format("+.1f")(100 * v) + " %";
+    const pm = perf(rM, IB01_RATE), pw = perf(rW, IB01_RATE), pct = v => sk.format("+.1f")(100 * v) + " %";
     const top = d3.sort(Object.entries(picks), d => -d[1]).slice(0, 5).map(d => d[0]).join(", ");
     return [
       pickPlot("w-xsmom", ["1/N všetkých 18", `${k} najlepších (momentum)`], ["#333", red], on => ({
@@ -1357,9 +1349,9 @@
 
   // ---------- S&P 500: nine sector funds and a government bond with a fixed rate, all rebalancing methods ----------
   const SP = typeof window !== "undefined" ? window.SP500 : null;
-  const SPN = ["XLK", "XLF", "XLE", "XLV", "XLP", "XLY", "XLI", "XLB", "XLU"], BOND = "Dlhopis";
+  const SPN = ["XLK", "XLF", "XLE", "XLV", "XLP", "XLY", "XLI", "XLB", "XLU"], BOND = "IB01";
   const SPL = {XLK: "Technológie", XLF: "Financie", XLE: "Energetika", XLV: "Zdravotníctvo", XLP: "Základná spotreba", XLY: "Zbytná spotreba",
-               XLI: "Priemysel", XLB: "Materiály", XLU: "Verejné služby", [BOND]: "Štátny dlhopis"};
+               XLI: "Priemysel", XLB: "Materiály", XLU: "Verejné služby", [BOND]: "IB01"};
   const SPC = ["rgb(0,85,150)", "#e09c00", "#6b4fb3", "#1f9e74", "#0a9bd6", "rgb(250,0,75)", "#8c5a2b", "#7a8799", "#b8c400", "#d9dee6"];
   // [name, color, schedule (none | Y | Q | M | band | Qband), source of the stock weights, what it does]
   const SPM = [
@@ -1376,9 +1368,9 @@
     ["Max Sharpe", "#4d9de0", "M", "Max Sharpe", "Váhy s najvyšším pomerom výnosu a rizika za 250 dní."],
     ["Momentum", "#b3003c", "M", "Momentum", "Najviac do sektorov s najvyšším 12-mesačným výnosom (bez posledného mesiaca)."],
     ["Protitrend", "#0a9bd6", "M", "Protitrend", "Najviac do sektorov s najnižším 12-mesačným výnosom (bez posledného mesiaca)."],
-    ["Cielená volatilita", "#146c4f", "M", "Cielená volatilita", "Pri 60-dňovej volatilite nad 12 % presunie časť akcií do dlhopisu."],
-    ["Trend SMA 200", "#8c5a2b", "M", "Trend SMA 200", "Sektor pod 200-dňovým priemerom nahradí dlhopisom."],
-    ["Neurónová sieť", "#d100c9", "M", "Neurónová sieť", "Sieť sama určí váhy sektorov a dlhopisu; učená len na minulosti, test od 2007."]];
+    ["Cielená volatilita", "#146c4f", "M", "Cielená volatilita", "Pri 60-dňovej volatilite nad 12 % presunie časť akcií do IB01."],
+    ["Trend SMA 200", "#8c5a2b", "M", "Trend SMA 200", "Sektor pod 200-dňovým priemerom nahradí IB01."],
+    ["Neurónová sieť", "#d100c9", "M", "Neurónová sieť", "Sieť sama určí váhy sektorov a IB01; učená len na minulosti, walk-forward od 2007."]];
   const NN = "Neurónová sieť";
   const spFrom = (data, m) => m[3].startsWith("N") && data.nn ? data.nn.start : 0;     // the network trades from 2006-12-29 on
   const SP_SOURCES = [...new Set(SPM.map(m => m[3]))];
@@ -1399,7 +1391,7 @@
     return C.map(c => c[t] > d3.mean(c.slice(t - 199, t + 1)) ? 1 / n : 0);     // Trend SMA 200
   }
   // starts and trades at the close of the last trading day of a month; weights come from data up to the day before (data.w)
-  function spRun(data, method, i0, i1, {bond = 0.2, rate = 0.03, band = 0.05, start = 100000, cost = 0.001, log = false} = {}) {
+  function spRun(data, method, i0, i1, {bond = 0.2, rate = IB01_RATE, band = 0.05, start = 100000, cost = 0.001, log = false} = {}) {
     const [, , sched, src] = method, C = SPN.map(k => data.c[k]), n = C.length, d = data.d, T = data.t;
     const full = i => { const s = (src === "1/N" ? C.map(() => 1 / n) : data.w[src][i]).map(x => (1 - bond) * x); return [...s, 1 - d3.sum(s)]; };
     const base = full(i0), h = new Float64Array(n + 1), vs = [], trades = [], ws = [];
@@ -1451,8 +1443,8 @@
   }
   const spInputs = () => ({
     start: wide(Inputs.number([1000, 10000000], {label: "Vklad (€)", value: 100000, step: 1000}), "auto"),
-    bond: wide(range([0, 80], 5, 20, "Dlhopis (%)"), "auto"),
-    rate: wide(range([0, 6], 0.25, 3, "Istý výnos (%)"), "auto"),
+    bond: wide(range([0, 80], 5, 20, "Podiel IB01 (%)"), "auto"),
+    rate: wide(range([0, 6], 0.1, 4.3, "IB01 (% p. a.)"), "auto"),
     band: wide(range([1, 15], 1, 5, "Hranica ± p. b."), "auto")
   });
   const spOpt = ({start, bond, rate, band}) => ({start: start > 0 ? start : 100000, bond: bond / 100, rate: rate / 100, band: band / 100});
@@ -1517,10 +1509,10 @@
         width: 470, height: 172, grid: true, marginLeft: 46, x: {label: "Začiatok 5-ročného okna", ticks: 6}, y: {label: `${sel} oproti kúp a drž (%)`, ticks: 5},
         marks: [Plot.rectY(W.diff[s].map((y, i) => ({x: new Date(W.d[i]), y})).filter(q => q.y !== null), {x1: "x", x2: q => new Date(+q.x + 91 * 864e5), y1: 0, y2: "y", fill: q => q.y > 0 ? green : red}), Plot.ruleY([0], {stroke: "#4f5b6b"})]
       });
-      const R = V.map(([n, c, r], q) => ({n, c, r, q, p: perf(dayReturns(r)), cv: cvar5(dayReturns(r))}));
+      const R = V.map(([n, c, r], q) => ({n, c, r, q, p: perf(dayReturns(r), opt.rate), cv: cvar5(dayReturns(r))}));
       const best = {v: d3.max(R, x => x.r.v), s: d3.max(R, x => x.p.sharpe), m: d3.max(R, x => x.r.mdd), vol: d3.min(R, x => x.p.vol)};
       const B = (ok, t) => ok ? html`<b class="top">${t}</b>` : t;
-      return html`<div class="row"><div>${val}${win}</div><table class="pftab"><thead><tr><th>${per}</th><th>Koniec</th><th>p. a. (%)</th><th>Volat. (%)</th><th>CVaR (%)</th><th>Prepad (%)</th><th>Sharpe</th><th>Obrat/rok</th><th>Náklady</th><th>Okná: vyšší koniec</th><th>Okná: menší prepad</th></tr></thead><tbody>
+      return html`<div class="row"><div>${val}${win}</div><table class="pftab"><thead><tr><th>${per}</th><th>Koniec</th><th>p. a. (%)</th><th>Volat. (%)</th><th>CVaR (%)</th><th>Prepad (%)</th><th>Sharpe nad IB01</th><th>Obrat/rok</th><th>Náklady</th><th>Okná: vyšší koniec</th><th>Okná: menší prepad</th></tr></thead><tbody>
         ${R.map(({n, c, r, q, p, cv}) => html`<tr class=${n === sel ? "sel" : ""}><td><span class="sw" style=${`background:${c}`}></span>${n}</td><td>${B(r.v === best.v, spEur(r.v))}</td><td>${f(100 * p.cagr)}</td><td>${B(p.vol === best.vol, f(100 * p.vol))}</td><td>${sk.format(".2f")(100 * cv)}</td><td>${B(r.mdd === best.m, spP(r.mdd))}</td><td>${B(p.sharpe === best.s, sk.format(".2f")(p.sharpe))}</td><td>${sk.format(".2f")(r.turnover)}×</td><td>${spEur(r.fees)}</td><td>${q < 2 ? "–" : pc(W.win[q - 1])}</td><td>${q < 2 ? "–" : pc(W.dd[q - 1])}</td></tr>`)}
       </tbody></table></div>`;
     });
@@ -1540,7 +1532,7 @@
       const spy = d3.range(i0, i1 + 1).map(i => opt.start * 0.999 * SP.c.SPY[i] / SP.c.SPY[i0]);
       let pk = opt.start; const smdd = d3.min(spy, v => { pk = Math.max(pk, v); return v / pk - 1; });
       V.unshift({n: "S&P 500 (SPY)", c: "#9aa5b3", r: {vs: spy, v: spy.at(-1), mdd: smdd, turnover: 0}});
-      const st = r => ({...perf(dayReturns(r)), v: r.v, mdd: r.mdd, turn: r.turnover}), T = V.map(x => ({n: x.n, c: x.c, ...st(x.r)}));
+      const st = r => ({...perf(dayReturns(r), opt.rate), v: r.v, mdd: r.mdd, turn: r.turnover}), T = V.map(x => ({n: x.n, c: x.c, ...st(x.r)}));
       const seeds = d3.range(10).map(k => st(spRun(SP, ["", "", "M", "NN" + k, ""], i0, i1, opt)));
       const all = [...SPN, BOND], nn = V.at(-1).r;
       const value = pickPlot("w-spnn", V.map(x => x.n), V.map(x => x.c), on => ({
@@ -1550,7 +1542,7 @@
           {x: "x", y: "y", stroke: "n", strokeWidth: q => q.n === NN ? 3 : 1.4})]
       }));
       const weights = plot({
-        width: 570, height: 222, marginLeft: 46, x: {label: "Dátum", ticks: 6}, y: {label: "Sieť: váhy (%), sivá = dlhopis", domain: [0, 100], ticks: 5}, color: {domain: all, range: SPC},
+        width: 570, height: 222, marginLeft: 46, x: {label: "Dátum", ticks: 6}, y: {label: "Sieť: váhy (%), sivá = IB01", domain: [0, 100], ticks: 5}, color: {domain: all, range: SPC},
         marks: [Plot.areaY(nn.ws.flatMap(({i, w}) => w.map((y, j) => ({x: new Date(d[i]), y: 100 * y, n: all[j]}))), {x: "x", y: "y", fill: "n", order: all, curve: "step-after"})]
       });
       const sc = B.years.flatMap((y, i) => ["učenie", "validácia", "test"].map((k, j) => ({y: String(y), k, v: 100 * B.scores[i][j]})));
@@ -1563,7 +1555,7 @@
         width: 254, height: 212, grid: true, marginLeft: 46, x: {label: "Volatilita (%)", ticks: 5}, y: {label: "Výnos p. a. (%)", ticks: 5}, inset: 10,
         marks: [Plot.dot(seeds, {x: q => 100 * q.vol, y: q => 100 * q.cagr, stroke: "#d100c9", r: 3}), Plot.dot(T, {x: q => 100 * q.vol, y: q => 100 * q.cagr, fill: "c", r: 6})]
       });
-      return html`<div class="row">${value}${weights}</div><div class="row">${fit}${dots}<table class="pftab"><thead><tr><th>${per}</th><th>Koniec</th><th>p. a. %</th><th>Volat. %</th><th>Prepad %</th><th>Sharpe</th></tr></thead><tbody>
+      return html`<div class="row">${value}${weights}</div><div class="row">${fit}${dots}<table class="pftab"><thead><tr><th>${per}</th><th>Koniec</th><th>p. a. %</th><th>Volat. %</th><th>Prepad %</th><th title="nad IB01">Sharpe</th></tr></thead><tbody>
         ${T.map(q => html`<tr class=${q.n === NN ? "sel" : ""}><td><span class="sw" style=${`background:${q.c}`}></span>${q.n}</td><td>${spEur(q.v)}</td><td>${f(100 * q.cagr).replace("-", "−")}</td><td>${f(100 * q.vol)}</td><td>${spP(q.mdd)}</td><td>${sk.format(".2f")(q.sharpe).replace("-", "−")}</td></tr>`)}
         <tr><td><span class="sw" style="border:2px solid #d100c9;box-sizing:border-box"></span>10 sietí: najhoršia</td><td>${spEur(d3.min(seeds, q => q.v))}</td><td>${f(100 * d3.min(seeds, q => q.cagr)).replace("-", "−")}</td><td></td><td></td><td></td></tr>
         <tr><td><span class="sw" style="border:2px solid #d100c9;box-sizing:border-box"></span>10 sietí: najlepšia</td><td>${spEur(d3.max(seeds, q => q.v))}</td><td>${f(100 * d3.max(seeds, q => q.cagr)).replace("-", "−")}</td><td></td><td></td><td></td></tr>
@@ -1598,7 +1590,7 @@
         Plot.dot(names.filter(k => N2A.includes(k)).flatMap(k => N2.seeds[per][k].map(x => ({...x, k}))), {x: q => 100 * q.vol, y: q => 100 * q.cagr, stroke: q => N2C[q.k], r: 3, strokeOpacity: 0.7}),
         Plot.dot(names.map(k => ({...S[k], k})), {x: q => 100 * q.vol, y: q => 100 * q.cagr, fill: q => N2C[q.k], r: q => q.k === sel ? 8 : 5.5, symbol: q => N2A.includes(q.k) ? "circle" : "square"})]
     });
-    return html`<div class="row">${val}${dots}</div><div class="row"><table class="pftab"><thead><tr><th>${per}, po nákladoch</th><th>Koniec zo 100</th><th>Výnos p. a. (%)</th><th>Volat. (%)</th><th>Max. prepad (%)</th><th>Sharpe nad T-bill</th><th>Obrat za rok</th><th>10 seedov: výnos p. a. (%)</th><th>10 seedov: Sharpe</th><th>IB01 Ø</th></tr></thead><tbody>
+    return html`<div class="row">${val}${dots}</div><div class="row"><table class="pftab"><thead><tr><th>${per}, po nákladoch</th><th>Koniec zo 100</th><th>Výnos p. a. (%)</th><th>Volat. (%)</th><th>Max. prepad (%)</th><th>Sharpe nad IB01</th><th>Obrat za rok</th><th>10 seedov: výnos p. a. (%)</th><th>10 seedov: Sharpe</th><th>IB01 Ø</th></tr></thead><tbody>
       ${names.map(k => { const s = S[k], a = N2A.includes(k); return html`<tr class=${k === sel ? "sel" : ""}><td><span class="sw" style=${`background:${N2C[k]}`}></span>${k}</td><td>${sk.format(".0f")(100 * s.end)}</td><td>${m(f(100 * s.cagr))}</td><td>${f(100 * s.vol)}</td><td>${m(f(100 * s.mdd))}</td><td>${m(sk.format(".2f")(s.sharpe))}</td><td>${sk.format(".2f")(s.turn)}×</td><td>${a ? rg(k, "cagr", v => f(100 * v)) : "–"}</td><td>${a ? rg(k, "sharpe", sk.format(".2f")) : "–"}</td><td>${N2.cash[k] ? sk.format(".0f")(100 * d3.mean(N2.cash[k].filter((_, i) => N2.m[i] >= N2.d[from] && N2.m[i] < N2.d[to]))) + " %" : "0 %"}</td></tr>`; })}
     </tbody></table></div>`;
   });
@@ -1667,7 +1659,7 @@
       width: 300, height: 246, marginLeft: 108, marginBottom: 40, padding: 0.05, style: {fontSize: "11px"}, x: {label: "Pred 2000: náskok nad 1/10 (p. b.)", type: "band", domain: ["60.", "70.", "80.", "90."]}, y: {label: null, type: "band", domain: [...new Set(fd.map(q => q.k))]},
       color: {type: "diverging", scheme: "RdYlGn", domain: [-5, 5], clamp: true}, marks: [Plot.cell(fd, {x: "d", y: "k", fill: "v"}), Plot.text(fd, {x: "d", y: "k", text: q => sk.format("+.1f")(q.v), fontSize: 10})]
     });
-    return html`<div class="row">${folds}${val}${dots}</div><div class="row"><table class="pftab"><thead><tr><th>${per}, po nákladoch</th><th>Koniec zo 100</th><th>Výnos p. a. (%)</th><th>Volat. (%)</th><th>Max. prepad (%)</th><th>Sharpe nad T-bill</th><th>Obrat za rok</th><th>5 seedov: koniec zo 100</th><th>Najväčšia váha Ø</th><th>Pred 2000</th></tr></thead><tbody>
+    return html`<div class="row">${folds}${val}${dots}</div><div class="row"><table class="pftab"><thead><tr><th>${per}, po nákladoch</th><th>Koniec zo 100</th><th>Výnos p. a. (%)</th><th>Volat. (%)</th><th>Max. prepad (%)</th><th>Sharpe nad IB01</th><th>Obrat za rok</th><th>5 seedov: koniec zo 100</th><th>Najväčšia váha Ø</th><th>Pred 2000</th></tr></thead><tbody>
       ${names.map(k => { const s = S[k], l = B.seeds[per][k], p = pre[k]; return html`<tr class=${k === sel ? "sel" : ""}><td><span class="sw" style=${`background:${ARTC[k]}`}></span>${k}</td><td>${sk.format(".0f")(100 * s.end)}</td><td>${m(f(100 * s.cagr))}</td><td>${f(100 * s.vol)}</td><td>${m(f(100 * s.mdd))}</td><td>${m(sk.format(".2f")(s.sharpe))}</td><td>${sk.format(".1f")(s.turn)}×</td><td>${l ? sk.format(".0f")(100 * d3.min(l, x => x.end)) + " až " + sk.format(".0f")(100 * d3.max(l, x => x.end)) : "–"}</td><td>${B.top[k] === undefined ? "–" : sk.format(".0f")(100 * B.top[k]) + "\u00a0%"}</td><td>${p ? m(sk.format("+.1f")(100 * (p.val - p.base))) + "\u00a0p. b." : "–"}</td></tr>`; })}
     </tbody></table></div>`;
   });
@@ -1684,7 +1676,7 @@
     marks: [Plot.line(names.filter(on).flatMap(k => P.lines[k].map((v, i) => ({x: mdate(P.m[i]), y: 100 * v, k}))), {x: "x", y: "y", stroke: "k", strokeWidth: 2})]
   }));
   widgets["w-ep"] = () => mount("w-ep", {
-    per: wide(Inputs.select(EPD ? Object.keys(EPD.periods) : [], {label: "Obdobie", value: "2000–2026 (test)"}), "auto")
+    per: wide(Inputs.select(EPD ? Object.keys(EPD.periods) : [], {label: "Obdobie", value: "2000–2026 (po vývoji)"}), "auto")
   }, ({per}) => {
     if (!EPD) return html`<span class="stat">dáta nie sú v tomto súbore</span>`;
     const P = EPD.periods[per], names = ["Trh (všetky firmy)", "Rovnako v každej z 10 skupín", "Kúp 20 % najlacnejších, predaj 20 % najdrahších", "Len 20 % najlacnejších", "20 % najdrahších"];
@@ -1697,7 +1689,7 @@
     return html`<div class="row">${dec}${epLines(P, names, 570, 290)}</div><div class="row">${epTable([per, P], names, [names[2]])}</div>`;
   });
   widgets["w-eptr"] = () => mount("w-eptr", {
-    per: wide(Inputs.select(EPD ? Object.keys(EPD.periods) : [], {label: "Obdobie", value: "2000–2026 (test)"}), "auto"),
+    per: wide(Inputs.select(EPD ? Object.keys(EPD.periods) : [], {label: "Obdobie", value: "2000–2026 (po vývoji)"}), "auto"),
     b: wide(Inputs.select(["3", "2", "1", "None"], {label: "Váha lacných oproti stredným", format: v => v === "None" ? "len najlacnejšie" : v + "×"}), "auto")
   }, ({per, b}) => {
     if (!EPD) return html`<span class="stat">dáta nie sú v tomto súbore</span>`;
@@ -1713,7 +1705,7 @@
       width: 290, height: 262, marginLeft: 40, x: {label: "Váhy MLP: 10 = najlacnejšie", ticks: 4}, y: {label: "%", domain: [0, 100], ticks: 5}, color: {domain: [...EPG, "IB01"], range: ["#7a8799", ...d3.range(10).map(i => d3.interpolateRdYlGn(0.05 + i * 0.1)), "#0a9bd6"]},
       marks: [Plot.areaY(rows, {x: "x", y: "y", fill: "g", order: [...EPG, "IB01"], curve: "step-after"})]
     });
-    return html`<div class="row">${map("train", "Učenie 1951–99: náskok nad trhom")}${map("test", "Test 2000–26: tie isté hranice")}${area}${epLines(P, names, 320, 262)}</div>
+    return html`<div class="row">${map("train", "Učenie 1951–99: náskok nad trhom")}${map("test", "2000–26: tie isté hranice")}${area}${epLines(P, names, 320, 262)}</div>
       <div class="row">${epTable([per, P], names, ["Natrénované hranice"])}</div>
       <div class="note">10 seedov MLP od 2000: ${n0(100 * d3.min(EPD.seeds["16"]))} až ${n0(100 * d3.max(EPD.seeds["16"]))} zo 100 · zhoda máp učenie–test: korelácia ${n2(EPD.corr)}</div>`;
   });

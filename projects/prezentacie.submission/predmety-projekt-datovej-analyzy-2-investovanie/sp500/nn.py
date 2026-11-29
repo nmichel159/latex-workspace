@@ -13,7 +13,7 @@ import torch
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SECT = ["XLK", "XLF", "XLE", "XLV", "XLP", "XLY", "XLI", "XLB", "XLU"]
-H, RATE, COST, GAMMA, SEEDS = 21, 0.03, 0.001, 5.0, 10
+H, RATE, COST, GAMMA, SEEDS = 21, 0.043, 0.001, 5.0, 10
 
 
 def load(talk):

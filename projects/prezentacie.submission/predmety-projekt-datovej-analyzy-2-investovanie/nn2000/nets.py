@@ -45,17 +45,15 @@ def load(end=None):
     df = ind.join(fac[["Mkt-RF", "RF"]], how="inner")
     df["Mkt"] = df.pop("Mkt-RF") + df["RF"]
     if end is None:
-        df["CASH"] = cash(df)                                                   # only the simulation holds IB01; training ends in 1999
+        df["CASH"] = cash(df)                                                   # IB01: 4.3 % a year from 2000 on
     return df.loc[:end]
 
 
 def cash(df):
-    """daily return of the money outside stocks: IB01 from 2019-02-26, before it the T-bill rate less the TER of 0.07 % a year"""
-    s = pd.Series(json.load(open(os.path.join(RAW, "ib01.json"))))
-    s.index = pd.to_datetime(s.index)
-    p = s.reindex(s.index.union(df.index)).ffill().reindex(df.index)            # London holidays: the last known price
-    r = p.pct_change(fill_method=None)
-    return r.fillna(df["RF"] - 0.0007 / 252)
+    """daily return of the money outside stocks: IB01 at a fixed 4.3 % a year (assumption) from 2000 on; before 2000, where it only serves
+    the training, the T-bill rate less the TER of 0.07 % a year"""
+    fixed = 1.043 ** (pd.Series(df.index).diff().dt.days.fillna(0).to_numpy() / 365) - 1
+    return df["RF"].where(df.index < pd.Timestamp("2000-01-01"), fixed + 0.0007 / 252) - 0.0007 / 252
 
 
 def inputs(df, idx):

@@ -24,7 +24,7 @@ def main(talk):
     s = open(os.path.join(talk, "data-sp500.js"), encoding="utf-8").read().strip()
     j = json.loads(s[len("window.SP500 = "):].rstrip(";"))
     spy = pd.Series(j["c"]["SPY"], index=pd.to_datetime(j["d"]))
-    rf, ten = df["RF"].to_numpy(), np.r_[np.full(10, 0.1), 0.0]
+    rf, ten = df["CASH"].to_numpy(), np.r_[np.full(10, 0.1), 0.0]
     pew, _ = pe.index_weights(df, me, pe.shiller())
     sel = json.load(open(os.path.join(HERE, "growth.json")))
     out = {"modes": {}, "folds": [{k: t[k] for k in ("arch", "set", "epochs", "val", "base", "folds")} for t in sel]}

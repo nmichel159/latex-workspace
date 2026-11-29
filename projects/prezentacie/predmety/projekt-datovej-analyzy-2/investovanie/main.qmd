@@ -23,10 +23,10 @@ format:
       - text: |
           <script src="data-sp500.js"></script>
           <script src="data-nn2000.js"></script>
-          <script src="data-ib01.js"></script>
           <script src="data-articles.js"></script>
           <script src="data-ep.js"></script>
           <script src="data-inv.js"></script>
+          <script src="manifest.js"></script>
           <script src="algos.js"></script>
           <script src="widgets.js"></script>
     include-in-header:
@@ -50,7 +50,8 @@ Nie je to osobné investičné odporúčanie ani návod, ktoré akcie kúpiť.
 :::
 
 ::: {.compact}
-- Grafy používajú **skutočné** denné ceny 18 veľkých amerických akcií (Yahoo Finance, 2006 – október 2026), fondy na S&P 500 a jeho sektory (2000 – október 2026) alebo **modelové** dáta: syntetické ceny (náhodná prechádzka s pevným seedom), vymyslené firmy a zvolené predpoklady. Štítok pri grafe uvádza, ktoré.
+- Grafy používajú **skutočné** denné ceny 18 veľkých amerických akcií (Yahoo Finance, 2006 – október 2026), fondy na S&P 500 a jeho sektory (2000 – október 2026) alebo **modelové** dáta: syntetické ceny (náhodná prechádzka s pevným seedom), vymyslené firmy a zvolené predpoklady (štítok pri grafe).
+- **IB01** (peniaze mimo akcií) má vo všetkých grafoch **pevných 4,3 % ročne**: predpoklad podľa YTM fondu k 27. 11. 2026 (BlackRock), nie história ani záruka.
 - Akcie v príkladoch sú vybrané podľa dostupnosti dát, nie ako tip; historický výsledok nie je predpoveď.
 - Pri každej metóde je karta so šiestimi otázkami a graf: riadok ▸ hovorí, čo meniť a čo sledovať, rámček **Znamená / Nevyplýva** výsledok vysvetlí. Zdroje faktov sú pri snímkach a na konci.
 - Tlačidlo **Kód: …** vpravo dole rozbalí kód v Pythone (numpy, pandas, scipy) k výpočtu na snímke a dá sa skopírovať; výklad ho nepotrebuje.
@@ -486,7 +487,7 @@ Tri zdroje pohybu: správy o firme, spoločné vplyvy, obchodovanie samo. Cena r
 - **Volatilita** $\sigma$: smerodajná odchýlka výnosov, najčastejšia miera rizika.
 - **Ročné** hodnoty z denných: $\mu \cdot 252$, $\;\sigma \cdot \sqrt{252}$ (252 obchodných dní).
 - **Maximálny prepad**: najväčší pokles od predchádzajúceho maxima ceny (podrobne v časti 03).
-- **Sharpeov pomer**: ročný výnos nad bezrizikovou sadzbou $r_f$ delený ročnou volatilitou; v porovnaniach $r_f = 0$.
+- **Sharpeov pomer**: ročný výnos nad bezrizikovou sadzbou $r_f$ delený ročnou volatilitou; pri portfóliách len z akcií $r_f = 0$, pri stratégiách s IB01 $r_f = 4{,}3\,\%$.
 - Vyšší očakávaný výnos sa spravidla platí vyšším rizikom.
 
 <details class="code-drawer"><summary>Kód: dáta A–D, výnos, σ</summary>
@@ -1136,7 +1137,7 @@ print(f"max. prepad {prepad.min():.1%} ({prepad.idxmin().date()})")
 - **Dáta:** denné ceny jednej akcie; výkazy ani správy nepotrebuje.
 - **Princíp:** **trend** pokračuje (rýchly kĺzavý priemer nad pomalým, prielom), **momentum 12–1** (cena pred mesiacom vyššia než pred rokom) alebo **návrat k priemeru** (RSI, Bollinger); signál dňa $t$ platí v $t+1$.
 - **Ako čítať výsledok:** krivka pravidla oproti „kúp a drž“ na tej istej akcii a v tom istom období: výnos, prepad, dni v akcii.
-- **Kedy pomôže:** ako riadenie rizika: mimo akcie sú peniaze v **IB01** (krátke americké štátne dlhopisy): malé výkyvy, ale ani rast akcie.
+- **Kedy pomôže:** ako riadenie rizika: mimo akcie sú peniaze v **IB01** (krátke americké štátne dlhopisy, predpoklad 4,3 % p. a.): malé výkyvy, ale ani rast akcie.
 - **Predpoklady a limity:** vzor z minulosti sa zopakuje; náklady obchodov, veľa skúšaných pravidiel a výber po fakte vytvárajú zdanlivý úspech.
 :::
 
@@ -1246,7 +1247,7 @@ Tri typy pravidiel: trend, návrat k priemeru, riadenie rizika (tabuľka pravidi
 :::
 
 ::: {.lead}
-Pravidlo je hypotéza „trend pokračuje“: držím akciu, keď je rýchly priemer (SMA, EMA alebo kĺzavý medián) **nad** pomalým; signál zo dňa $t$ platí v dni $t+1$, inak **IB01**; bez poplatkov.
+Pravidlo je hypotéza „trend pokračuje“: držím akciu, keď je rýchly priemer (SMA, EMA alebo kĺzavý medián) **nad** pomalým; signál zo dňa $t$ platí v dni $t+1$, inak **IB01** (4,3 % p. a.); bez poplatkov.
 :::
 
 ::: {.try}
@@ -1257,7 +1258,7 @@ Pravidlo je hypotéza „trend pokračuje“: držím akciu, keď je rýchly pri
 :::
 
 ::: {.after .fragment}
-[Znamená:]{.yes} to isté pravidlo (SMA 50/200) na INTC od 2020 vyhralo (211,3 oproti 122,5), na AAPL prehralo (263,8 oproti 476,9). [Nevyplýva:]{.no} že pravidlo funguje; výsledok závisí od akcie, obdobia a dĺžok priemerov.
+[Znamená:]{.yes} to isté pravidlo (SMA 50/200) na INTC od 2020 vyhralo (224,9 oproti 122,5), na AAPL prehralo (266,4 oproti 476,9). [Nevyplýva:]{.no} že pravidlo funguje; výsledok závisí od akcie, obdobia a dĺžok priemerov.
 :::
 
 <details class="code-drawer"><summary>Kód: kĺzavé priemery</summary>
@@ -1285,9 +1286,9 @@ df["f"] = df["cena"].rolling(rychly).mean()
 df["s"] = df["cena"].rolling(pomaly).mean()
 df["drzim"] = (df["f"] > df["s"]).astype(int).shift(1).fillna(0)   # signál až na druhý deň
 df["vynos"] = df["cena"].pct_change().fillna(0)
-naklad = 0.001                                                   # 0,1 % za obchod
+naklad = 0                                                       # graf je bez poplatkov; skúste 0.001
 obchody = df["drzim"].diff().abs().fillna(0)
-ib01_model = 1.03 ** (1 / 252) - 1                                # syntetická cena nemá dátumy: zvolené 3 % ročne
+ib01_model = 1.043 ** (1 / 252) - 1                               # IB01: predpoklad 4,3 % ročne
 df["strategia"] = (1 + df["drzim"] * df["vynos"] + (1 - df["drzim"]) * ib01_model - 2 * naklad * obchody).cumprod()
 df["kup_a_drz"] = (1 + df["vynos"]).cumprod()
 print(df[["kup_a_drz", "strategia"]].iloc[-1].round(3))
@@ -1307,7 +1308,7 @@ Signál až na druhý deň; bez toho je to pohľad do budúcnosti.
 :::
 
 ::: {.lead}
-Súbor 18 akcií, mimo akcie **IB01**, poplatok 0,1 % z obchodu. Zelená: pravidlo bolo lepšie ako „kúp a drž“ na tej istej akcii a v tom istom období.
+Súbor 18 akcií, mimo akcie **IB01** (4,3 % p. a.), poplatok 0,1 % z obchodu. Zelená: pravidlo bolo lepšie ako „kúp a drž“ na tej istej akcii a v tom istom období.
 :::
 
 ::: {.try}
@@ -1318,7 +1319,7 @@ Súbor 18 akcií, mimo akcie **IB01**, poplatok 0,1 % z obchodu. Zelená: pravid
 :::
 
 ::: {.after .fragment}
-[Znamená:]{.yes} za 2007–2026 mali pravidlá trendu menší prepad v 12 až 16 z 18 akcií a vyšší výnos najviac v 2; cielená volatilita mala vyšší Sharpe v 12. [Nevyplýva:]{.no} že to platí vždy (v rokoch 2013–2019 to bolo 3 až 11, najviac 2 a 5 akcií) ani pre firmy, ktoré zanikli a v súbore chýbajú.
+[Znamená:]{.yes} za 2007–2026 mali pravidlá trendu menší prepad v 13 až 17 z 18 akcií a vyšší výnos najviac v 2; cielená volatilita mala menší prepad v 18, vyšší Sharpe nad IB01 v 4. [Nevyplýva:]{.no} že to platí vždy (2013–2019: 4 až 13, najviac 2, 16 a 3) ani pre firmy, ktoré zanikli a v súbore chýbajú.
 :::
 
 <details class="code-drawer"><summary>Kód: 18 akcií × 8 pravidiel</summary>
@@ -1398,21 +1399,14 @@ PRAVIDLA = {
 
 
 def ib01(dni):
-    """denný výnos peňazí mimo akcie: IB01 od 25. 2. 2019 (Yahoo), predtým pokladničné poukážky (K. French) mínus TER 0,07 % ročne"""
-    import io
-    import zipfile
-    url = "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/F-F_Research_Data_Factors_daily_CSV.zip"
-    z = zipfile.ZipFile(io.BytesIO(urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})).read()))
-    radky = [x.split(",") for x in z.read(z.namelist()[0]).decode("latin1").splitlines() if x[:8].strip().isdigit() and x.count(",") == 4]
-    rf = pd.Series({pd.Timestamp(x[0].strip()): float(x[4]) / 100 for x in radky}).reindex(dni).ffill() - 0.0007 / 252
-    p = stiahni("IB01.L", "2019-02-25")["close"]
-    return p.reindex(p.index.union(dni)).ffill().reindex(dni).pct_change(fill_method=None).fillna(rf)
+    """denný výnos peňazí mimo akcie: IB01, predpoklad pevných 4,3 % ročne, úročené za kalendárne dni"""
+    return pd.Series(1.043 ** (pd.Series(dni).diff().dt.days.fillna(0).to_numpy() / 365) - 1, index=dni)
 
 
 def backtest(c, poz, od, do, naklad=0.001, hotovost=[]):
     """pozícia zo záveru dňa t platí v dni t+1; zvyšok je v IB01; poplatok 0,1 % z obchodu s akciou aj s IB01"""
     if not hotovost:
-        hotovost.append(ib01(c.index))                       # stiahne sa raz
+        hotovost.append(ib01(c.index))
     r = c.pct_change().loc[od:do].iloc[1:]
     p = poz.shift(1).loc[r.index]
     zmena = p.diff().abs()
@@ -1423,7 +1417,7 @@ def backtest(c, poz, od, do, naklad=0.001, hotovost=[]):
 def vykon(rs):
     eq = pd.concat([pd.Series([1.0]), (1 + rs).cumprod()], ignore_index=True)
     return {"výnos p.a.": eq.iloc[-1] ** (252 / len(rs)) - 1,
-            "Sharpe": rs.mean() / rs.std() * np.sqrt(252),
+            "Sharpe": (rs.mean() - (1.043 ** (1 / 252) - 1)) / rs.std() * np.sqrt(252),      # nad IB01 4,3 % ročne
             "max. prepad": (eq / eq.cummax() - 1).min()}
 ```
 :::
@@ -1453,14 +1447,14 @@ print(pd.DataFrame(riadky).groupby(["obdobie", "pravidlo"]).sum())
 </details>
 
 ::: {.notes}
-2007–2026: výnos skoro nikdy lepší, max. prepad takmer vždy menší; cielená volatilita zlepšila Sharpe v 12 z 18. V období 2007–2012 vyhrával trend častejšie.
+2007–2026: výnos skoro nikdy lepší, max. prepad takmer vždy menší; cielená volatilita zlepšila Sharpe nad 4,3 % len v 4 z 18 (pri r_f = 0 vyzerala lepšie). Pravidlá rátajú signál aj obchod zo zatváracej ceny toho istého dňa; s obchodom o deň neskôr: menší prepad 12 až 16, vyšší výnos najviac 3 akcie. V období 2007–2012 vyhrával trend častejšie.
 :::
 
 ## Kedy pravidlá fungovali a prečo
 
-- **Trend** (SMA, cena nad SMA 200, prielom, momentum) chránil pred dlhým poklesom: CAT a CSCO 2007–2012 (na CSCO nie prielom), INTC a PFE 2020–2026. Za 2007–2026 zmenšil max. prepad v 12 až 16 z 18 akcií, ale v rastúcej akcii bol v IB01 a výnos zlepšil najviac v 2 z 18.
-- **Návrat k priemeru** (RSI, Bollinger) zarábal v bočnom, rozkolísanom trhu: JPM a MSFT 2007–2012, XOM 2013–2019 (tam len RSI). Väčšinu času bol v IB01, preto mal menší prepad v 17 až 18 z 18 akcií.
-- **Cielená volatilita** je jediné pravidlo, ktoré za 2007–2026 zlepšilo Sharpeov pomer vo väčšine akcií (12 z 18).
+- **Trend** (SMA, cena nad SMA 200, prielom, momentum) chránil pred dlhým poklesom: CAT a CSCO 2007–2012 (okrem prielomu), INTC 2020–2026 (SMA a momentum), PFE 2020–2026 (len momentum) mali aj vyšší výnos. Za 2007–2026 zmenšil max. prepad v 13 až 17 z 18 akcií, ale v rastúcej akcii bol v IB01 a výnos zlepšil najviac v 2 z 18.
+- **Návrat k priemeru** (RSI, Bollinger) zarábal v bočnom, rozkolísanom trhu: JPM a MSFT 2007–2012, XOM 2013–2019. Väčšinu času bol v IB01, preto mal menší prepad v 18 z 18 akcií.
+- **Cielená volatilita** zmenšila prepad vo všetkých 18 akciách, ale Sharpeov pomer nad IB01 (4,3 %) zlepšila len v 4; výnos v žiadnej.
 
 ::: {.warn .small}
 Výber akcie a obdobia po fakte je pohľad do budúcnosti: začiatkom roka 2020 nikto nevedel, že INTC bude padať.
@@ -1545,21 +1539,14 @@ PRAVIDLA = {
 
 
 def ib01(dni):
-    """denný výnos peňazí mimo akcie: IB01 od 25. 2. 2019 (Yahoo), predtým pokladničné poukážky (K. French) mínus TER 0,07 % ročne"""
-    import io
-    import zipfile
-    url = "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/F-F_Research_Data_Factors_daily_CSV.zip"
-    z = zipfile.ZipFile(io.BytesIO(urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})).read()))
-    radky = [x.split(",") for x in z.read(z.namelist()[0]).decode("latin1").splitlines() if x[:8].strip().isdigit() and x.count(",") == 4]
-    rf = pd.Series({pd.Timestamp(x[0].strip()): float(x[4]) / 100 for x in radky}).reindex(dni).ffill() - 0.0007 / 252
-    p = stiahni("IB01.L", "2019-02-25")["close"]
-    return p.reindex(p.index.union(dni)).ffill().reindex(dni).pct_change(fill_method=None).fillna(rf)
+    """denný výnos peňazí mimo akcie: IB01, predpoklad pevných 4,3 % ročne, úročené za kalendárne dni"""
+    return pd.Series(1.043 ** (pd.Series(dni).diff().dt.days.fillna(0).to_numpy() / 365) - 1, index=dni)
 
 
 def backtest(c, poz, od, do, naklad=0.001, hotovost=[]):
     """pozícia zo záveru dňa t platí v dni t+1; zvyšok je v IB01; poplatok 0,1 % z obchodu s akciou aj s IB01"""
     if not hotovost:
-        hotovost.append(ib01(c.index))                       # stiahne sa raz
+        hotovost.append(ib01(c.index))
     r = c.pct_change().loc[od:do].iloc[1:]
     p = poz.shift(1).loc[r.index]
     zmena = p.diff().abs()
@@ -1570,7 +1557,7 @@ def backtest(c, poz, od, do, naklad=0.001, hotovost=[]):
 def vykon(rs):
     eq = pd.concat([pd.Series([1.0]), (1 + rs).cumprod()], ignore_index=True)
     return {"výnos p.a.": eq.iloc[-1] ** (252 / len(rs)) - 1,
-            "Sharpe": rs.mean() / rs.std() * np.sqrt(252),
+            "Sharpe": (rs.mean() - (1.043 ** (1 / 252) - 1)) / rs.std() * np.sqrt(252),      # nad IB01 4,3 % ročne
             "max. prepad": (eq / eq.cummax() - 1).min()}
 ```
 :::
@@ -2022,7 +2009,7 @@ Prepnúť poradie v mape na pôvodné a späť: zhluky (technológie, spotrebné
 - Benchmark má sedieť so stratégiou: rovnaký trh alebo súbor akcií, mena, obdobie a náklady; inak porovnávame neporovnateľné.
 
 ::: {.box .small}
-Zložitejšia stratégia má zmysel, len ak benchmark porazí po nákladoch a mimo vzorky. Na našich 18 akciách mal max Sharpe nižší výnos aj Sharpeov pomer než 1/N (okno 1 aj 3 roky); momentum malo od 2007 vyšší Sharpeov pomer v 1 z 27 nastavení (0,890 oproti 0,889).
+Zložitejšia stratégia má zmysel, len ak benchmark porazí po nákladoch a mimo vzorky. Na našich 18 akciách mal max Sharpe nižší výnos aj Sharpeov pomer než 1/N (okno 1 aj 3 roky); momentum malo od 2007 vyšší Sharpeov pomer (nad 4,3 %) v 1 z 27 nastavení (0,67 oproti 0,65).
 :::
 
 <details class="code-drawer"><summary>Kód: benchmark 1/N</summary>
@@ -2605,7 +2592,7 @@ Konvexný QP; zmenou r_min vzniká efektívna hranica. Odvodenie bez w ≥ 0 a v
 :::
 
 ::: {.lead}
-**Sharpeov pomer** $(\mu_p - r_f)/\sigma_p$: výnos nad bezrizikovou sadzbou na jednotku rizika; v backtestoch a porovnaniach $r_f = 0$. Modrý bod: min. rozptyl; červený: max Sharpe, dotyk priamky z $(0, r_f)$.
+**Sharpeov pomer** $(\mu_p - r_f)/\sigma_p$: výnos nad bezrizikovou sadzbou na jednotku rizika; v porovnaniach len z akcií $r_f = 0$. Modrý bod: min. rozptyl; červený: max Sharpe, dotyk priamky z $(0, r_f)$.
 :::
 
 ::: {.try}
@@ -3326,7 +3313,7 @@ print(porovnaj_metody(R).round(3))
 </details>
 
 ::: {.notes}
-Prepnúť okno odhadu a metódu pre graf váh: max Sharpe skáče, 1/N a risk parity sú pokojné. Benchmark 1/N sa každých 21 obchodných dní vracia na rovnaké váhy; kúp a drž bez ďalších obchodov je na snímke Ako rebalansovať portfólio.
+Prepnúť okno odhadu a metódu pre graf váh: max Sharpe skáče, 1/N a risk parity sú pokojné. Benchmark 1/N sa každých 21 obchodných dní vracia na rovnaké váhy; kúp a drž bez ďalších obchodov je na snímke Ako rebalansovať portfólio. Váhy aj obchod sú zo zatváracej ceny toho istého dňa; s váhami o deň staršími vyjde takmer to isté (max Sharpe 0,89 namiesto 0,90, prepad −29,9 % namiesto −28,5 %).
 :::
 
 ## Vyhodnotenie: súbor mier, nie jedno číslo
@@ -3666,7 +3653,7 @@ Najprv príklad 60/40, potom graf váh, potom tabuľka. Obrat je súčet nákupo
 ## S&P 500: ako funguje každá metodika
 
 ::: {.try}
-[Skutočné dáta: 9 sektorov S&P 500, 2000–2026]{.datakind .real} **Zmeňte:** metodiku a obchod (◀ ▶) · dlhopis je model s pevným istým výnosom
+[Skutočné dáta: 9 sektorov S&P 500, 2000–2026]{.datakind .real} **Zmeňte:** metodiku a obchod (◀ ▶) · IB01: predpoklad, pevných 4,3 % p. a.
 :::
 
 ::: {#w-sphow .widget}
@@ -3828,13 +3815,13 @@ print(jeden_obchod(np.array([70_000.0, 30_000.0]), np.array([0.6, 0.4])))
 </details>
 
 ::: {.notes}
-Vybrať metodiku, posúvať obchody: sivá je váha pred obchodom, modrá cieľ, tabuľka hovorí, koľko € kúpiť a predať. Sektory S&P 500 zastupuje deväť sektorových fondov, pevný cieľ je v každom rovnaký, nie kapitalizačné váhy indexu; nehnuteľnosti a komunikácie (fondy od 2015 a 2018) chýbajú. Dlhopis rastie každý deň istým výnosom, je to predpoklad, nie historická sadzba.
+Vybrať metodiku, posúvať obchody: sivá je váha pred obchodom, modrá cieľ, tabuľka hovorí, koľko € kúpiť a predať. Sektory S&P 500 zastupuje deväť sektorových fondov, pevný cieľ je v každom rovnaký, nie kapitalizačné váhy indexu; nehnuteľnosti a komunikácie (fondy od 2015 a 2018) chýbajú. IB01 rastie každý deň pevnou sadzbou 4,3 % p. a., je to predpoklad, nie historická sadzba.
 :::
 
 ## S&P 500: porovnanie všetkých metodík
 
 ::: {.try}
-[Skutočné dáta: SPY a 9 sektorov S&P 500]{.datakind .real} **Zmeňte:** vklad, dlhopis, výnos, obdobie · náklad 0,1 % · červená: kúp a drž · sieť od 2007
+[Skutočné dáta: SPY a 9 sektorov S&P 500]{.datakind .real} **Zmeňte:** vklad, IB01 (4,3 % p. a. je predpoklad), obdobie · náklad 0,1 % · sieť od 2007
 :::
 
 ::: {#w-spcmp .widget}
@@ -3995,7 +3982,7 @@ SEKTORY = ["XLK", "XLF", "XLE", "XLV", "XLP", "XLY", "XLI", "XLB", "XLU"]
 
 ::: {.code-tab data-name="simuluj"}
 ```{.python}
-def simuluj(ceny, od, do, metodika, dlhopis=0.2, istota=0.03, hranica=0.05, naklad=0.001, vklad=100_000):
+def simuluj(ceny, od, do, metodika, dlhopis=0.2, istota=0.043, hranica=0.05, naklad=0.001, vklad=100_000):
     """od: posledný obchodný deň pred obdobím; váhy z dát do predošlého dňa, obchod pri zatváracej cene"""
     kedy, vahy = METODIKY[metodika]
     C, dni = ceny.to_numpy(), ceny.index
@@ -4030,7 +4017,7 @@ def simuluj(ceny, od, do, metodika, dlhopis=0.2, istota=0.03, hranica=0.05, nakl
     r = h.pct_change().dropna()
     return {"koniec": v, "p. a.": (1 + r).prod() ** (252 / len(r)) - 1, "volatilita": r.std() * np.sqrt(252),
             "CVaR": -r.nsmallest(int(np.ceil(0.05 * len(r)))).mean(), "prepad": (h / h.cummax().clip(lower=vklad) - 1).min(),
-            "Sharpe": r.mean() / r.std() * np.sqrt(252), "obrat": obrat / (len(r) / 252), "náklady": poplatky}
+            "Sharpe": (r.mean() - ((1 + istota) ** (1 / 252) - 1)) / r.std() * np.sqrt(252), "obrat": obrat / (len(r) / 252), "náklady": poplatky}
 ```
 :::
 
@@ -4044,13 +4031,13 @@ print(pd.DataFrame({m: simuluj(ceny, "2000-01-01", "2026-12-31", m) for m in MET
 </details>
 
 ::: {.notes}
-Sadzba dlhopisu je zvolená konštanta: bez rizika, rovnaká celé obdobie (v skutočnosti sa menila a cena dlhopisu kolíše). Dlhopis 0 % a 40 % ukážu cenu istoty. Prepínať obdobia: 2000–2009 a 2007–2009 (ochrana), 2010–2019 (rast, väčšina skončí pod kúp a drž). Sharpe s r_f = 0 zvýhodňuje metodiky s dlhopisom. Pravé dva stĺpce: 88 päťročných okien so začiatkom každý štvrťrok, prekrývajú sa. Parametre (12 %, 200 a 250 dní) sú zvolené, nie ladené.
+Sadzba IB01 je zvolená konštanta 4,3 %: bez rizika, rovnaká celé obdobie (v skutočnosti sa menila). IB01 0 % a 40 % ukážu cenu istoty. Prepínať obdobia: 2000–2009 a 2007–2009 (ochrana), 2010–2019 (rast, väčšina skončí pod kúp a drž). Sharpe je nad sadzbou IB01. SPY aj sektory sú total return (upravené o dividendy); SPY je stále 100 % v akciách, metodiky držia aj IB01, preto majú iné riziko. Pravé dva stĺpce: 88 päťročných okien so začiatkom každý štvrťrok, prekrývajú sa. Parametre (12 %, 200 a 250 dní) sú zvolené, nie ladené.
 :::
 
-## Siete na váhy: test od roku 2000
+## Siete na váhy: výsledky od roku 2000
 
 ::: {.try}
-[Skutočné dáta: CRSP]{.datakind .real} **Otázka:** Ktorá architektúra prekonala benchmark po roku 2000 po nákladoch a aké riziko pri tom podstúpila?
+[Skutočné dáta: CRSP; IB01 4,3 %]{.datakind .real} `<button type="button" class="exp-btn" data-exp="w-art">Karta experimentu</button>`{=html} **Prieskumný výsledok po vývoji, nie slepý test:** portfóliá sietí oproti 1/10 odvetví CRSP a SPY, hodnota po nákladoch
 :::
 
 ::: {#w-art .widget}
@@ -4061,7 +4048,7 @@ Sadzba dlhopisu je zvolená konštanta: bez rizika, rovnaká celé obdobie (v sk
 ::: {.code-tab data-name="Dáta"}
 ```{.python}
 # dáta v priečinku raw/: K. French (10 odvetví a faktory, CRSP denne od 1926),
-# R. Shiller, FRED a IB01 (Yahoo)
+# R. Shiller a FRED
 import io
 import json
 import zipfile
@@ -4086,13 +4073,11 @@ def tabulka(subor, hlavicka):
 
 
 def nacitaj():
-    """denné celkové výnosy: 10 odvetví, trh, pokladničné poukážky a IB01 (pred 2019 poukážky mínus TER 0,07 %)"""
+    """denné celkové výnosy: 10 odvetví, trh a IB01: od 2000 predpoklad 4,3 % ročne, pred 2000 (len učenie) poukážky mínus TER 0,07 %"""
     d = tabulka("ff_ind10_daily.zip", ",NoDur").join(tabulka("ff_factors_daily.zip", ",Mkt-RF")[["Mkt-RF", "RF"]], how="inner")
     d["Mkt"] = d.pop("Mkt-RF") + d["RF"]
-    s = pd.Series(json.load(open(RAW + "ib01.json")))
-    s.index = pd.to_datetime(s.index)
-    p = s.reindex(s.index.union(d.index)).ffill().reindex(d.index)
-    d["IB01"] = p.pct_change(fill_method=None).fillna(d["RF"] - 0.0007 / 252)
+    pevny = 1.043 ** (pd.Series(d.index).diff().dt.days.fillna(0).to_numpy() / 365) - 1
+    d["IB01"] = (d["RF"] - 0.0007 / 252).where(d.index < "2000-01-01", pevny)
     return d
 
 
@@ -4368,7 +4353,7 @@ def otestuj(d, meno, vstup, seedov=5):
             w.append(siet(norma(VSTUPY[vstup](d, D, np.array(konce) - 1))).numpy())         # váhy z dát do predošlého dňa
     W = dict(zip(konce, np.mean(w, 0)))
     v, obrat = simuluj(d, W, konce[0], len(d) - 1)
-    r, rf = v[1:] / v[:-1] - 1, d["RF"].to_numpy()[konce[0] + 1:]
+    r, rf = v[1:] / v[:-1] - 1, d["IB01"].to_numpy()[konce[0] + 1:]
     return {"koniec zo 100": 100 * v[-1] / v[0], "volatilita": r.std(ddof=1) * 252 ** 0.5, "prepad": (v / np.maximum.accumulate(v) - 1).min(),
             "Sharpe": (r - rf).mean() / (r - rf).std(ddof=1) * 252 ** 0.5, "obrat za rok": obrat / (len(r) / 252)}
 
@@ -4382,7 +4367,7 @@ if __name__ == "__main__":
 </details>
 
 ::: {.notes}
-Cieľ učenia: priemerný log-výnos portfólia − náklady 0,1 % z obratu, teda presne to, čo ukazuje graf. Vstupy: buď výnosy a volatility 52 týždňov, alebo vstupy z článkov (výnosy za 1 až 252 dní delené volatilitou, MACD; Lim a kol. 2019) s P/E percentilom, rastom EPS a výnosovou krivkou. Pred rokom 2000 porazilo statické 1/10 v priemere štyroch desaťročí (učenie do 1959/69/79/89, validácia ďalších 10 rokov) 10 z 12 sietí; najlepšia bola TCN + P/E a krivka, ktorá vyhrala v každom desaťročí, preto je zvýraznená: víťaz vybraný bez pohľadu na roky 2000+. Od 2000 mala 1522 zo 100 oproti 1040 (1/10) a 831 (S&P 500), ale v rokoch 2020–2026 prehrala s S&P 500 a má vyššiu volatilitu a sústredí priemerne 78 % do jedného odvetvia. Rozsah piatich seedov je široký. Predchádzajúca verzia slajdu (v nadstavbe) učila siete na výnos − 5/2 · rozptyl: tento cieľ si pýtal IB01, nie vyšší výsledok, preto skončili pod statickým portfóliom. Cieľ bol opravený po otvorení rokov 2000+, rozhodlo o ňom meranie na rokoch pred 2000; nezávislý test budú až roky po 9/2026. Náklad 0,1 % je pri obrate 5 až 13× za rok podstatný predpoklad. Gu, Kelly, Xiu (2020), Zhang a kol. (2020), Lim a kol. (2019), Wood a kol. (2021) a Poh a kol. (2020) testovali iné trhy, často long-short a bez nákladov, čísla sa neprenášajú.
+Cieľ učenia: priemerný log-výnos portfólia − náklady 0,1 % z obratu, teda presne to, čo ukazuje graf. Vstupy: buď výnosy a volatility 52 týždňov, alebo vstupy z článkov (výnosy za 1 až 252 dní delené volatilitou, MACD; Lim a kol. 2019) s P/E percentilom, rastom EPS a výnosovou krivkou. Pred rokom 2000 porazilo statické 1/10 v priemere štyroch desaťročí (učenie do 1959/69/79/89, validácia ďalších 10 rokov) 10 z 12 sietí; najlepšia bola TCN + P/E a krivka, ktorá vyhrala v každom desaťročí, preto je zvýraznená. Cieľ učenia sa však menil po otvorení rokov 2000+, preto je obdobie 2000+ súčasťou vývoja a výsledok je prieskumný. Od 2000 mala 1522 zo 100 oproti 1040 (1/10) a 831 (S&P 500), ale v rokoch 2020–2026 prehrala s S&P 500 a má vyššiu volatilitu a sústredí priemerne 78 % do jedného odvetvia. Rozsah piatich seedov je široký. Predchádzajúca verzia slajdu (v nadstavbe) učila siete na výnos − 5/2 · rozptyl: iný cieľ, menej rizika a viac IB01, preto vyšli iné portfóliá s nižším výnosom aj kolísaním. Potvrdiť výsledok môžu len nové roky po 9/2026. Výber z 12 kombinácií zvyšuje riziko náhodného víťaza. 10 odvetví CRSP nie je zloženie S&P 500 a graf porovnáva portfóliá, nie jednotlivé akcie. Siete sa do 1999 učili s pokladničnými poukážkami, od 2000 má IB01 pevných 4,3 %; opakované učenie dalo všetkých 60 zmrazených sietí bit po bite rovnakých. Náklad 0,1 % je pri obrate 5 až 13× za rok podstatný predpoklad. Gu, Kelly, Xiu (2020), Zhang a kol. (2020), Lim a kol. (2019), Wood a kol. (2021) a Poh a kol. (2020) testovali iné trhy, často long-short a bez nákladov, čísla sa neprenášajú.
 :::
 
 ## P/E: kúp lacných 20 %, predaj drahých 20 %
@@ -4407,11 +4392,10 @@ Skupiny firiem podľa E/P, pravidlá, natrénované hranice a sieť, simulácia 
 ::: {.code-tab .gen data-name="Príprava"}
 ```{.python}
 import io
-import json
 import numpy as np
 import pandas as pd
 import zipfile
-RAW = "raw"                                                 # stiahnuté súbory: K. French, R. Shiller, FRED, IB01 (Yahoo)
+RAW = "raw"                                                 # stiahnuté súbory: K. French, R. Shiller, FRED
 
 
 def tabulka(subor, hlavicka):
@@ -4426,13 +4410,11 @@ def tabulka(subor, hlavicka):
 
 
 def load():
-    """denne: trh, pokladničné poukážky a IB01 (pred 2019 poukážky mínus TER 0,07 %)"""
+    """denne: trh a IB01: od 2000 predpoklad 4,3 % ročne, pred 2000 (len učenie) pokladničné poukážky mínus TER 0,07 %"""
     d = tabulka("ff_factors_daily.zip", ",Mkt-RF")[["Mkt-RF", "RF"]]
     d["Mkt"] = d.pop("Mkt-RF") + d["RF"]
-    s = pd.Series(json.load(open(f"{RAW}/ib01.json")))
-    s.index = pd.to_datetime(s.index)
-    p = s.reindex(s.index.union(d.index)).ffill().reindex(d.index)
-    d["CASH"] = p.pct_change(fill_method=None).fillna(d["RF"] - 0.0007 / 252)
+    pevny = 1.043 ** (pd.Series(d.index).diff().dt.days.fillna(0).to_numpy() / 365) - 1
+    d["CASH"] = (d["RF"] - 0.0007 / 252).where(d.index < "2000-01-01", pevny)
     return d
 
 
@@ -4506,7 +4488,7 @@ def data():
     df = load()
     m = df.index.to_period("M")
     mon = lambda s: np.expm1(np.log1p(s).groupby(m).sum())
-    M = pd.DataFrame({"mkt": mon(df["Mkt"]), "cash": mon(df["CASH"]), "rf": mon(df["RF"])})
+    M = pd.DataFrame({"mkt": mon(df["Mkt"]), "cash": mon(df["CASH"]), "rf": mon(df["CASH"])})
     idx = R.index.intersection(M.index)
     return R.loc[idx], ep, M.loc[idx]
 
@@ -4695,7 +4677,7 @@ def main(talk):
         out["maps"][str(b)] = {"x": [q * 10 for q in XS], "y": [q * 10 for q in YS], **{p: [[round(res[(b, x, y)][p] - base[p], 4) if (b, x, y) in res else None for y in YS] for x in XS] for p in ("train", "test")}}
     corr = [(v["train"] - base["train"], v["test"] - base["test"]) for v in res.values()]
     out["corr"] = float(np.corrcoef(np.array(corr).T)[0, 1])
-    for p, (a, b) in {"1952–1999 (učenie)": (1952, 1999), "2000–2026 (test)": (2000, 2026), "2000–2009": (2000, 2009), "2010–2019": (2010, 2019), "2020–2026": (2020, 2026)}.items():
+    for p, (a, b) in {"1952–1999 (učenie)": (1952, 1999), "2000–2026 (po vývoji)": (2000, 2026), "2000–2009": (2000, 2009), "2010–2019": (2010, 2019), "2020–2026": (2020, 2026)}.items():
         s = np.flatnonzero((yr >= a) & (yr <= b))
         MONTH = mo[s]
         L, T = {}, {}
@@ -4763,7 +4745,7 @@ Dáta: K. French, portfóliá podľa E/P zo všetkých amerických firiem (CRSP 
 ## P/E: natrénované hranice a sieť
 
 ::: {.try}
-[Skutočné dáta: učenie 1951–1999, test 2000–2026]{.datakind .real} **Zmeňte:** obdobie a váhu lacných · cieľ učenia: rast po nákladoch · čierny rámik = natrénované hranice
+[Skutočné dáta: výber 1951–1999, 2000–2026 po vývoji]{.datakind .real} `<button type="button" class="exp-btn" data-exp="w-eptr">Karta experimentu</button>`{=html} **Zmeňte:** obdobie a váhu lacných · cieľ učenia: rast po nákladoch · čierny rámik = natrénované hranice
 :::
 
 ::: {#w-eptr .widget}
@@ -4778,11 +4760,10 @@ Hranice: mriežka, päť období, priemer s okolím (plošina). Sieť: váhy 11 
 ::: {.code-tab .gen data-name="Príprava"}
 ```{.python}
 import io
-import json
 import numpy as np
 import pandas as pd
 import zipfile
-RAW = "raw"                                                 # stiahnuté súbory: K. French, R. Shiller, FRED, IB01 (Yahoo)
+RAW = "raw"                                                 # stiahnuté súbory: K. French, R. Shiller, FRED
 
 
 def tabulka(subor, hlavicka):
@@ -4797,13 +4778,11 @@ def tabulka(subor, hlavicka):
 
 
 def load():
-    """denne: trh, pokladničné poukážky a IB01 (pred 2019 poukážky mínus TER 0,07 %)"""
+    """denne: trh a IB01: od 2000 predpoklad 4,3 % ročne, pred 2000 (len učenie) pokladničné poukážky mínus TER 0,07 %"""
     d = tabulka("ff_factors_daily.zip", ",Mkt-RF")[["Mkt-RF", "RF"]]
     d["Mkt"] = d.pop("Mkt-RF") + d["RF"]
-    s = pd.Series(json.load(open(f"{RAW}/ib01.json")))
-    s.index = pd.to_datetime(s.index)
-    p = s.reindex(s.index.union(d.index)).ffill().reindex(d.index)
-    d["CASH"] = p.pct_change(fill_method=None).fillna(d["RF"] - 0.0007 / 252)
+    pevny = 1.043 ** (pd.Series(d.index).diff().dt.days.fillna(0).to_numpy() / 365) - 1
+    d["CASH"] = (d["RF"] - 0.0007 / 252).where(d.index < "2000-01-01", pevny)
     return d
 
 
@@ -4877,7 +4856,7 @@ def data():
     df = load()
     m = df.index.to_period("M")
     mon = lambda s: np.expm1(np.log1p(s).groupby(m).sum())
-    M = pd.DataFrame({"mkt": mon(df["Mkt"]), "cash": mon(df["CASH"]), "rf": mon(df["RF"])})
+    M = pd.DataFrame({"mkt": mon(df["Mkt"]), "cash": mon(df["CASH"]), "rf": mon(df["CASH"])})
     idx = R.index.intersection(M.index)
     return R.loc[idx], ep, M.loc[idx]
 
@@ -5066,7 +5045,7 @@ def main(talk):
         out["maps"][str(b)] = {"x": [q * 10 for q in XS], "y": [q * 10 for q in YS], **{p: [[round(res[(b, x, y)][p] - base[p], 4) if (b, x, y) in res else None for y in YS] for x in XS] for p in ("train", "test")}}
     corr = [(v["train"] - base["train"], v["test"] - base["test"]) for v in res.values()]
     out["corr"] = float(np.corrcoef(np.array(corr).T)[0, 1])
-    for p, (a, b) in {"1952–1999 (učenie)": (1952, 1999), "2000–2026 (test)": (2000, 2026), "2000–2009": (2000, 2009), "2010–2019": (2010, 2019), "2020–2026": (2020, 2026)}.items():
+    for p, (a, b) in {"1952–1999 (učenie)": (1952, 1999), "2000–2026 (po vývoji)": (2000, 2026), "2000–2009": (2000, 2009), "2010–2019": (2010, 2019), "2020–2026": (2020, 2026)}.items():
         s = np.flatnonzero((yr >= a) & (yr <= b))
         MONTH = mo[s]
         L, T = {}, {}
@@ -5128,13 +5107,13 @@ if __name__ == "__main__":
 </details>
 
 ::: {.notes}
-Natrénované hranice: kúp najlacnejších 20 % s trojnásobnou váhou, predaj najdrahších 50 %, ostatné drž. V učení porazili trh v každom z piatich období a v teste skončili na 1500 zo 100 oproti 888; hranice sú stabilné, mapy učenia a testu sa zhodujú (korelácia 0,92). Vybrané sú na kraji mriežky, presné číslo teda netreba brať doslova. Sieť: lineárna 1284, MLP 1172, horšie než jednoduché hranice; v učení má MLP oveľa vyšší výsledok (preučenie) a jej seedy sa líšia od 722 do 1872. V rokoch 2010–2026 všetky prehrali s trhom, lebo rástli drahé technologické firmy.
+Natrénované hranice: kúp najlacnejších 20 % s trojnásobnou váhou, predaj najdrahších 50 %, ostatné drž. V učení porazili trh v každom z piatich období a v teste skončili na 1500 zo 100 oproti 888; hranice sú stabilné, mapy učenia a testu sa zhodujú (korelácia 0,92). Vybrané sú na kraji mriežky, presné číslo teda netreba brať doslova. Sieť: lineárna 1292, MLP 1179, horšie než jednoduché hranice; v učení má MLP oveľa vyšší výsledok (preučenie) a jej seedy sa líšia od 716 do 1923. V rokoch 2010–2026 všetky prehrali s trhom, lebo rástli drahé technologické firmy.
 :::
 
 ## Inverzná krivka: predpovedá pád akcií?
 
 ::: {.try}
-[Skutočné dáta: FRED, CRSP, 1953–2026]{.datakind .real} **Inverzia** = krátke štátne dlhopisy vynášajú viac než dlhé · zelené AUC = lepšie než náhoda · IB01: predpoklad 4,7 % p. a.
+[Skutočné dáta: FRED, CRSP, 1953–2026]{.datakind .real} **Inverzia** = krátke štátne dlhopisy vynášajú viac než dlhé · zelené AUC = lepšie než náhoda · IB01: predpoklad 4,3 % p. a.
 :::
 
 ::: {#w-inv .widget}
@@ -5149,10 +5128,9 @@ Modely učené každý január len na minulosti: recesia, pád akcií a akcie ho
 ::: {.code-tab .gen data-name="Príprava"}
 ```{.python}
 import io
-import json
 import pandas as pd
 import zipfile
-RAW = "raw"                                                 # stiahnuté súbory: K. French, R. Shiller, FRED, IB01 (Yahoo)
+RAW = "raw"                                                 # stiahnuté súbory: K. French, R. Shiller, FRED
 
 
 def fred_rada(n):
@@ -5188,13 +5166,11 @@ def tabulka(subor, hlavicka):
 
 
 def load():
-    """denne: trh, pokladničné poukážky a IB01 (pred 2019 poukážky mínus TER 0,07 %)"""
+    """denne: trh a IB01: od 2000 predpoklad 4,3 % ročne, pred 2000 (len učenie) pokladničné poukážky mínus TER 0,07 %"""
     d = tabulka("ff_factors_daily.zip", ",Mkt-RF")[["Mkt-RF", "RF"]]
     d["Mkt"] = d.pop("Mkt-RF") + d["RF"]
-    s = pd.Series(json.load(open(f"{RAW}/ib01.json")))
-    s.index = pd.to_datetime(s.index)
-    p = s.reindex(s.index.union(d.index)).ffill().reindex(d.index)
-    d["CASH"] = p.pct_change(fill_method=None).fillna(d["RF"] - 0.0007 / 252)
+    pevny = 1.043 ** (pd.Series(d.index).diff().dt.days.fillna(0).to_numpy() / 365) - 1
+    d["CASH"] = (d["RF"] - 0.0007 / 252).where(d.index < "2000-01-01", pevny)
     return d
 ```
 :::
@@ -5215,7 +5191,7 @@ from sklearn.metrics import roc_auc_score
 from sklearn.neural_network import MLPClassifier
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
-IB01 = 0.047                                                                    # money outside stocks earns a fixed rate a year (assumption)
+IB01 = 0.043                                                                    # money outside stocks earns a fixed rate a year (assumption)
 COST, FIRST, START = 0.001, 1970, "1953-04"                                     # before 1953 there is no monthly 10-year rate and the Fed held rates fixed
 SETS = {"len krivka": ["spread"], "krivka + jej pohyb": ["spread", "min12", "chg12"],
         "krivka + úvery + trh": ["spread", "min12", "chg12", "credit", "ma10"], "len trh": ["ma10", "mom12", "vol"]}
@@ -5248,7 +5224,7 @@ def panel(df=None, c=None, lag=1):
     m = df.index.to_period("M")
     mon = lambda s: np.expm1(np.log1p(s).groupby(m).sum())
     P = pd.DataFrame({"mkt": mon(df["Mkt"])}).loc[START:]
-    P["cash"] = P["rf"] = (1 + IB01) ** (1 / 12) - 1
+    P["cash"] = P["rf"] = (1 + IB01) ** (P.index.days_in_month / 365) - 1
     lvl = (1 + df["Mkt"]).cumprod()
     last = lvl.groupby(m).last()
     s = spread(c).loc[START:]
@@ -5480,7 +5456,7 @@ Deväť začiatkov inverzie od 1966: po siedmich prišla do 24 mesiacov recesia,
 ## Inverzia: natrénované pravidlá
 
 ::: {.try}
-[Skutočné dáta: FRED, CRSP]{.datakind .real} **Zmeňte:** obdobie, cieľ učenia, mapu · učí sa každý január len na minulosti · mimo akcií IB01, predpoklad 4,7 % p. a. · Náhoda < 5 % = načasovanie lepšie než šťastie
+[Skutočné dáta: FRED, CRSP]{.datakind .real} `<button type="button" class="exp-btn" data-exp="w-invr">Karta experimentu</button>`{=html} **Prieskumný výsledok:** každý január učenie len na minulosti, metodika však vznikla so znalosťou výsledkov · IB01 4,3 % p. a. (predpoklad)
 :::
 
 ::: {#w-invr .widget}
@@ -5495,10 +5471,9 @@ Parametre pravidiel a jeden neurón sa každý január učia znova na minulosti 
 ::: {.code-tab .gen data-name="Príprava"}
 ```{.python}
 import io
-import json
 import pandas as pd
 import zipfile
-RAW = "raw"                                                 # stiahnuté súbory: K. French, R. Shiller, FRED, IB01 (Yahoo)
+RAW = "raw"                                                 # stiahnuté súbory: K. French, R. Shiller, FRED
 
 
 def fred_rada(n):
@@ -5534,13 +5509,11 @@ def tabulka(subor, hlavicka):
 
 
 def load():
-    """denne: trh, pokladničné poukážky a IB01 (pred 2019 poukážky mínus TER 0,07 %)"""
+    """denne: trh a IB01: od 2000 predpoklad 4,3 % ročne, pred 2000 (len učenie) pokladničné poukážky mínus TER 0,07 %"""
     d = tabulka("ff_factors_daily.zip", ",Mkt-RF")[["Mkt-RF", "RF"]]
     d["Mkt"] = d.pop("Mkt-RF") + d["RF"]
-    s = pd.Series(json.load(open(f"{RAW}/ib01.json")))
-    s.index = pd.to_datetime(s.index)
-    p = s.reindex(s.index.union(d.index)).ffill().reindex(d.index)
-    d["CASH"] = p.pct_change(fill_method=None).fillna(d["RF"] - 0.0007 / 252)
+    pevny = 1.043 ** (pd.Series(d.index).diff().dt.days.fillna(0).to_numpy() / 365) - 1
+    d["CASH"] = (d["RF"] - 0.0007 / 252).where(d.index < "2000-01-01", pevny)
     return d
 ```
 :::
@@ -5561,7 +5534,7 @@ from sklearn.metrics import roc_auc_score
 from sklearn.neural_network import MLPClassifier
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
-IB01 = 0.047                                                                    # money outside stocks earns a fixed rate a year (assumption)
+IB01 = 0.043                                                                    # money outside stocks earns a fixed rate a year (assumption)
 COST, FIRST, START = 0.001, 1970, "1953-04"                                     # before 1953 there is no monthly 10-year rate and the Fed held rates fixed
 SETS = {"len krivka": ["spread"], "krivka + jej pohyb": ["spread", "min12", "chg12"],
         "krivka + úvery + trh": ["spread", "min12", "chg12", "credit", "ma10"], "len trh": ["ma10", "mom12", "vol"]}
@@ -5594,7 +5567,7 @@ def panel(df=None, c=None, lag=1):
     m = df.index.to_period("M")
     mon = lambda s: np.expm1(np.log1p(s).groupby(m).sum())
     P = pd.DataFrame({"mkt": mon(df["Mkt"])}).loc[START:]
-    P["cash"] = P["rf"] = (1 + IB01) ** (1 / 12) - 1
+    P["cash"] = P["rf"] = (1 + IB01) ** (P.index.days_in_month / 365) - 1
     lvl = (1 + df["Mkt"]).cumprod()
     last = lvl.groupby(m).last()
     s = spread(c).loc[START:]
@@ -5820,7 +5793,7 @@ if __name__ == "__main__":
 </details>
 
 ::: {.notes}
-Všetky výsledky sú mimo vzorky: v januári sa vyberú parametre na údajoch od 1953 po minulý rok a platia dvanásť mesiacov. Od 2000: kúp a drž 888 zo 100, inverzia a trh pod priemerom 1285 (učenie na rast) alebo 1346 (Sharpe), prepad −39 % alebo −29 % namiesto −50 %; náhoda 5 % alebo 4 %. Celý náskok je z rokov 2000–2009, v rokoch 2010–2026 vyhralo kúp a drž (924 oproti 726). Samotná inverzia je od 2000 horšia než kúp a drž (777 a 369). Neurón prehral tiež: má málo udalostí, deväť inverzií. Porovnávame šesť metód a dva ciele, takže jedna hodnota pod 5 % nie je dôkaz. IB01 je pevná sadzba 4,7 % p. a., čo je predpoklad: v rokoch 2009–2021 boli skutočné krátke sadzby blízko nuly, pri skutočných sadzbách vychádza spojené pravidlo od 2000 nižšie (1230 a 1256). Mapy sú prvý a druhý polčas pri pevných hranicách, len na porovnanie. Naučené v 2026 = hranica krivky a K.
+Parametre sa vyberajú len z minulosti, ale metodika bola prerobená po pohľade na výsledky, preto to nie je slepý test: v januári sa vyberú parametre na údajoch od 1953 po minulý rok a platia dvanásť mesiacov. Od 2000: kúp a drž 888 zo 100, inverzia a trh pod priemerom 1273 (učenie na rast) alebo 1329 (Sharpe), prepad −40 % alebo −29 % namiesto −50 %; náhoda 5 % alebo 4 %. Celý náskok je z rokov 2000–2009, v rokoch 2010–2026 vyhralo kúp a drž (924 oproti 726). Samotná inverzia je od 2000 horšia než kúp a drž (795 a 357). Neurón prehral tiež: má málo udalostí, deväť inverzií. Porovnávame šesť metód a dva ciele, takže jedna hodnota pod 5 % nie je dôkaz. IB01 je pevná sadzba 4,3 % p. a., čo je predpoklad: v rokoch 2009–2021 boli skutočné krátke sadzby blízko nuly, pri skutočných sadzbách vychádza spojené pravidlo od 2000 nižšie (1230 a 1256). Mapy sú prvý a druhý polčas pri pevných hranicách, len na porovnanie. Naučené v 2026 = hranica krivky a K.
 :::
 
 ## Kedy historický výsledok klame
@@ -6449,7 +6422,7 @@ Návrh; zadanie predmetu môže byť iné. Kód zo zásuviek prednášky stačí
 - S&P Dow Jones Indices: [S&P U.S. Indices Methodology](https://www.spglobal.com/spdji/en/methodology/article/sp-us-indices-methodology/) (Index Objective), [The 500](https://www.spglobal.com/spdji/en/landing/investment-themes/the-500/) a [Icons: The S&P 500 and The Dow](https://www.spglobal.com/spdji/en/research-insights/index-literacy/the-sp-500-and-the-dow/) (čítané 28. 11. 2026).
 - STOXX: [STOXX Europe 600](https://stoxx.com/index/sxxp/) a [factsheet](https://stoxx.com/index/SXXP/factsheet/) (údaje k 30. 10. 2026; čítané 28. 11. 2026).
 - Schwab Asset Management: [Schwab U.S. Dividend Equity ETF (SCHD)](https://www.schwabassetmanagement.com/products/schd) (pozície fondu k 25. 11. 2026; čítané 28. 11. 2026).
-- IB01: iShares \$ Treasury Bond 0–1yr UCITS ETF (Acc), ISIN IE00BGSF1X88, od 20. 2. 2019, TER 0,07 % ([justETF](https://www.justetf.com/en/etf-profile.html?isin=IE00BGSF1X88), čítané 29. 11. 2026); ceny Yahoo Finance.
+- IB01: iShares \$ Treasury Bond 0–1yr UCITS ETF (Acc), ISIN IE00BGSF1X88, vznik 20. 2. 2019, TER 0,07 %, priemerný výnos do splatnosti **4,30 % k 27. 11. 2026** ([BlackRock](https://www.ishares.com/uk/individual/en/products/307243/ishares-treasury-bond-0-1yr-ucits-etf), čítané 29. 11. 2026); v grafoch predpoklad, nie história.
 - Články o sieťach: Zhang, Zohren, Roberts ([arXiv:2005.13665](https://arxiv.org/abs/2005.13665)); Lim, Zohren, Roberts ([1904.04912](https://arxiv.org/abs/1904.04912)); Wood a kol. ([2112.08534](https://arxiv.org/abs/2112.08534)); Gu, Kelly, Xiu ([NBER 25398](https://www.nber.org/papers/w25398)); Kelly, Malamud, Zhou ([NBER 30217](https://www.nber.org/papers/w30217)).
 - Výnosová krivka: Bauer, Mertens, [FRBSF Economic Letter 2018-07](https://www.frbsf.org/research-and-insights/publications/economic-letter/2018/03/economic-forecasts-with-yield-curve/); FRED (GS10, TB3MS, BAA, AAA, USREC); Fama a French (2019) podľa [B. Carlsona](https://awealthofcommonsense.com/2019/08/you-probably-cant-use-the-yield-curve-to-time-the-market/).
 - K. R. French: [Data Library](https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html), 10 Industry Portfolios a Factors [Daily], Portfolios Formed on E/P, databáza CRSP 9/2026 (stiahnuté 29. 11. 2026).
@@ -6457,6 +6430,8 @@ Návrh; zadanie predmetu môže byť iné. Kód zo zásuviek prednášky stačí
 - Yahoo Finance: denné ceny 18 akcií (a 29. 11. 2026 fondov SPY a 9 sektorov S&P 500) z chart API, upravené o splity a dividendy, stiahnuté 26. 11. 2026 (neoficiálne rozhranie).
 
 ::: {.muted}
+[]{#manifest-line}
+
 Definície a vzorce (výnos, volatilita, Markowitz, DCF, Monte Carlo) sú učebnicové; modelové firmy a syntetické dáta sú vymyslené.
 :::
 
@@ -6925,21 +6900,14 @@ PRAVIDLA = {
 ::: {.code-tab data-name="ib01 a ďalšie"}
 ```{.python}
 def ib01(dni):
-    """denný výnos peňazí mimo akcie: IB01 od 25. 2. 2019 (Yahoo), predtým pokladničné poukážky (K. French) mínus TER 0,07 % ročne"""
-    import io
-    import zipfile
-    url = "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/F-F_Research_Data_Factors_daily_CSV.zip"
-    z = zipfile.ZipFile(io.BytesIO(urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})).read()))
-    radky = [x.split(",") for x in z.read(z.namelist()[0]).decode("latin1").splitlines() if x[:8].strip().isdigit() and x.count(",") == 4]
-    rf = pd.Series({pd.Timestamp(x[0].strip()): float(x[4]) / 100 for x in radky}).reindex(dni).ffill() - 0.0007 / 252
-    p = stiahni("IB01.L", "2019-02-25")["close"]
-    return p.reindex(p.index.union(dni)).ffill().reindex(dni).pct_change(fill_method=None).fillna(rf)
+    """denný výnos peňazí mimo akcie: IB01, predpoklad pevných 4,3 % ročne, úročené za kalendárne dni"""
+    return pd.Series(1.043 ** (pd.Series(dni).diff().dt.days.fillna(0).to_numpy() / 365) - 1, index=dni)
 
 
 def backtest(c, poz, od, do, naklad=0.001, hotovost=[]):
     """pozícia zo záveru dňa t platí v dni t+1; zvyšok je v IB01; poplatok 0,1 % z obchodu s akciou aj s IB01"""
     if not hotovost:
-        hotovost.append(ib01(c.index))                       # stiahne sa raz
+        hotovost.append(ib01(c.index))
     r = c.pct_change().loc[od:do].iloc[1:]
     p = poz.shift(1).loc[r.index]
     zmena = p.diff().abs()
@@ -6950,7 +6918,7 @@ def backtest(c, poz, od, do, naklad=0.001, hotovost=[]):
 def vykon(rs):
     eq = pd.concat([pd.Series([1.0]), (1 + rs).cumprod()], ignore_index=True)
     return {"výnos p.a.": eq.iloc[-1] ** (252 / len(rs)) - 1,
-            "Sharpe": rs.mean() / rs.std() * np.sqrt(252),
+            "Sharpe": (rs.mean() - (1.043 ** (1 / 252) - 1)) / rs.std() * np.sqrt(252),      # nad IB01 4,3 % ročne
             "max. prepad": (eq / eq.cummax() - 1).min()}
 ```
 :::
@@ -6989,7 +6957,7 @@ Súbor 18 akcií: raz za mesiac kúpiť $k$ akcií s najvyšším výnosom za 12
 :::
 
 ::: {.after .fragment}
-[Znamená:]{.yes} od 2007 malo momentum vyšší výnos než 1/N v 5 z 27 nastavení (k = 1 až 9; 12, 6 alebo 3 mesiace), menší prepad v 2 a vyšší Sharpeov pomer v 1 (0,890 oproti 0,889); pri k = 5 a 12 mesiacoch 13,6 % oproti 15,5 % p. a. [Nevyplýva:]{.no} že momentum nefunguje inde: je to 18 dnešných veľkých firiem, ktoré prežili.
+[Znamená:]{.yes} od 2007 malo momentum vyšší výnos než 1/N v 6 z 27 nastavení (k = 1 až 9; 12, 6 alebo 3 mesiace), menší prepad v 2 a vyšší Sharpeov pomer v 1 (0,67 oproti 0,65, nad 4,3 %); pri k = 5 a 12 mesiacoch 13,4 % oproti 15,4 % p. a. [Nevyplýva:]{.no} že momentum nefunguje inde: je to 18 dnešných veľkých firiem, ktoré prežili.
 :::
 
 <details class="code-drawer"><summary>Kód: momentum naprieč</summary>
@@ -7025,7 +6993,7 @@ def stiahni(ticker, start="2006-01-01", end="2026-10-31"):
 def vykon(rs):
     eq = pd.concat([pd.Series([1.0]), (1 + rs).cumprod()], ignore_index=True)
     return {"výnos p.a.": eq.iloc[-1] ** (252 / len(rs)) - 1,
-            "Sharpe": rs.mean() / rs.std() * np.sqrt(252),
+            "Sharpe": (rs.mean() - (1.043 ** (1 / 252) - 1)) / rs.std() * np.sqrt(252),      # nad IB01 4,3 % ročne
             "max. prepad": (eq / eq.cummax() - 1).min()}
 ```
 :::
@@ -7039,20 +7007,27 @@ def momentum_naprieč(ceny, k=5, L=252, skip=21, od="2007", naklad=0.001):
     """raz za 21 dní kúpiť k akcií s najvyšším výnosom za L dní (bez posledných skip dní), rovnaké váhy"""
     C = pd.DataFrame(ceny).ffill().dropna()
     first = max(L, C.index.get_loc(C.loc[od:].index[0]))
-    drzim, rm, rw = [], [], []
-    for i in range(first, len(C) - 1):
-        if (i - first) % 21 == 0:
-            skore = C.iloc[i - skip] / C.iloc[i - L] - 1
-            nove = list(skore.nlargest(k).index)
-            obrat = len(set(nove) - set(drzim)) / k
-            rm.append(-naklad * 2 * obrat)              # poplatok za predaj aj nákup
-            drzim = nove
-        else:
-            rm.append(0.0)
-        r_dna = C.iloc[i + 1] / C.iloc[i] - 1
-        rm[-1] = (1 + rm[-1]) * (1 + r_dna[drzim].mean()) - 1
-        rw.append(r_dna.mean())                         # 1/N všetkých akcií
-    return pd.Series(rm, index=C.index[first + 1:]), pd.Series(rw, index=C.index[first + 1:])
+    rada = C.to_numpy()
+
+    def beh(vahy):
+        w, r = np.zeros(C.shape[1]), []
+        for i in range(first, len(C) - 1):
+            poplatok = 0.0
+            if (i - first) % 21 == 0:
+                nove = vahy(i)
+                poplatok, w = naklad * np.abs(nove - w).sum(), nove      # nákup aj predaj
+            rast = w * rada[i + 1] / rada[i]
+            r.append((1 - poplatok) * rast.sum() - 1)
+            w = rast / rast.sum()                                        # medzi obchodmi váhy menia ceny
+        return pd.Series(r, index=C.index[first + 1:])
+
+    def najlepsie(i):
+        poradie = np.argsort(-(rada[i - skip] / rada[i - L]), kind="stable")[:k]
+        w = np.zeros(C.shape[1])
+        w[poradie] = 1 / k
+        return w
+
+    return beh(najlepsie), beh(lambda i: np.full(C.shape[1], 1 / C.shape[1]))
 ```
 :::
 
@@ -7070,7 +7045,7 @@ print(pd.DataFrame({"momentum k=5": vykon(rm), "1/N všetkých 18": vykon(rw)}).
 </details>
 
 ::: {.notes}
-Na 18 dnešných veľkých akciách od 2007 momentum s k = 5 prehralo s 1/N (13,6 % oproti 15,5 % p.a.); skúsiť iné k, obdobie a dĺžku merania. Aj tu platí skreslenie preživších.
+Obe portfóliá majú rovnaké termíny, náklady a drift váh, Sharpe je nad 4,3 %. Na 18 dnešných veľkých akciách od 2007 momentum s k = 5 prehralo s 1/N (13,4 % oproti 15,4 % p.a.); skúsiť iné k, obdobie a dĺžku merania. Aj tu platí skreslenie preživších.
 :::
 
 ## Ďalšie metódy z výkazov
@@ -9135,7 +9110,7 @@ Sivá zóna je test, model ju pri odhade nevidel; chyba testu je priemerná abso
 :::
 
 ::: {.after .fragment}
-[Znamená:]{.yes} vo vybraných príkladoch malo pravidlo vyšší výnos aj menší prepad (momentum na PFE: −30 % oproti −59 %). [Nevyplýva:]{.no} že by sme ich vybrali vopred: SMA 50/200 na AAPL 2007–2026 zarobila menej (20,5 % oproti 28,2 % p. a.) pri takmer rovnakom prepade.
+[Znamená:]{.yes} vo vybraných príkladoch malo pravidlo vyšší výnos aj menší prepad (momentum na PFE: −31 % oproti −59 %). [Nevyplýva:]{.no} že by sme ich vybrali vopred: SMA 50/200 na AAPL 2007–2026 zarobila menej (21,3 % oproti 28,2 % p. a.) pri takmer rovnakom prepade.
 :::
 
 <details class="code-drawer"><summary>Kód: pravidlo na akcii</summary>
@@ -9199,6 +9174,22 @@ PRAVIDLA = {
 }
 
 
+def ib01(dni):
+    """denný výnos peňazí mimo akcie: IB01, predpoklad pevných 4,3 % ročne, úročené za kalendárne dni"""
+    return pd.Series(1.043 ** (pd.Series(dni).diff().dt.days.fillna(0).to_numpy() / 365) - 1, index=dni)
+
+
+def backtest(c, poz, od, do, naklad=0.001, hotovost=[]):
+    """pozícia zo záveru dňa t platí v dni t+1; zvyšok je v IB01; poplatok 0,1 % z obchodu s akciou aj s IB01"""
+    if not hotovost:
+        hotovost.append(ib01(c.index))
+    r = c.pct_change().loc[od:do].iloc[1:]
+    p = poz.shift(1).loc[r.index]
+    zmena = p.diff().abs()
+    zmena.iloc[0] = abs(p.iloc[0])
+    return p * r + (1 - p) * hotovost[0].reindex(r.index) - 2 * naklad * zmena, r
+
+
 def stiahni(ticker, start="2006-01-01", end="2026-10-31"):
     """Denné ceny z Yahoo Finance (chart API), upravené o splity a dividendy."""
     p1, p2 = (int(datetime.fromisoformat(d).replace(tzinfo=timezone.utc).timestamp()) for d in (start, end))
@@ -9214,33 +9205,10 @@ def stiahni(ticker, start="2006-01-01", end="2026-10-31"):
                          "low": df["low"] * k, "close": df["adj"]})
 
 
-def ib01(dni):
-    """denný výnos peňazí mimo akcie: IB01 od 25. 2. 2019 (Yahoo), predtým pokladničné poukážky (K. French) mínus TER 0,07 % ročne"""
-    import io
-    import zipfile
-    url = "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/F-F_Research_Data_Factors_daily_CSV.zip"
-    z = zipfile.ZipFile(io.BytesIO(urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})).read()))
-    radky = [x.split(",") for x in z.read(z.namelist()[0]).decode("latin1").splitlines() if x[:8].strip().isdigit() and x.count(",") == 4]
-    rf = pd.Series({pd.Timestamp(x[0].strip()): float(x[4]) / 100 for x in radky}).reindex(dni).ffill() - 0.0007 / 252
-    p = stiahni("IB01.L", "2019-02-25")["close"]
-    return p.reindex(p.index.union(dni)).ffill().reindex(dni).pct_change(fill_method=None).fillna(rf)
-
-
-def backtest(c, poz, od, do, naklad=0.001, hotovost=[]):
-    """pozícia zo záveru dňa t platí v dni t+1; zvyšok je v IB01; poplatok 0,1 % z obchodu s akciou aj s IB01"""
-    if not hotovost:
-        hotovost.append(ib01(c.index))                       # stiahne sa raz
-    r = c.pct_change().loc[od:do].iloc[1:]
-    p = poz.shift(1).loc[r.index]
-    zmena = p.diff().abs()
-    zmena.iloc[0] = abs(p.iloc[0])
-    return p * r + (1 - p) * hotovost[0].reindex(r.index) - 2 * naklad * zmena, r
-
-
 def vykon(rs):
     eq = pd.concat([pd.Series([1.0]), (1 + rs).cumprod()], ignore_index=True)
     return {"výnos p.a.": eq.iloc[-1] ** (252 / len(rs)) - 1,
-            "Sharpe": rs.mean() / rs.std() * np.sqrt(252),
+            "Sharpe": (rs.mean() - (1.043 ** (1 / 252) - 1)) / rs.std() * np.sqrt(252),      # nad IB01 4,3 % ročne
             "max. prepad": (eq / eq.cummax() - 1).min()}
 ```
 :::
@@ -9549,7 +9517,7 @@ Posunúť stupne voľnosti z 30 na 4: pri 4 stupňoch je pohyb nad 3σ asi päť
 :::
 
 ::: {.try}
-[Skutočné dáta: test naslepo 2007–2026]{.datakind .real} **Zmeňte:** vklad, dlhopis, výnos, obdobie · každý rok nové učenie len na minulosti, 10 sietí, mesačne
+[Skutočné dáta: walk-forward 2007–2026]{.datakind .real} `<button type="button" class="exp-btn" data-exp="w-spnn">Karta experimentu</button>`{=html} **Zmeňte:** vklad, IB01, obdobie · každý rok nové učenie len na minulosti, 10 sietí, mesačne
 :::
 
 ::: {#w-spnn .widget}
@@ -9703,7 +9671,7 @@ METODIKY = {
 }
 
 
-def simuluj(ceny, od, do, metodika, dlhopis=0.2, istota=0.03, hranica=0.05, naklad=0.001, vklad=100_000):
+def simuluj(ceny, od, do, metodika, dlhopis=0.2, istota=0.043, hranica=0.05, naklad=0.001, vklad=100_000):
     """od: posledný obchodný deň pred obdobím; váhy z dát do predošlého dňa, obchod pri zatváracej cene"""
     kedy, vahy = METODIKY[metodika]
     C, dni = ceny.to_numpy(), ceny.index
@@ -9738,7 +9706,7 @@ def simuluj(ceny, od, do, metodika, dlhopis=0.2, istota=0.03, hranica=0.05, nakl
     r = h.pct_change().dropna()
     return {"koniec": v, "p. a.": (1 + r).prod() ** (252 / len(r)) - 1, "volatilita": r.std() * np.sqrt(252),
             "CVaR": -r.nsmallest(int(np.ceil(0.05 * len(r)))).mean(), "prepad": (h / h.cummax().clip(lower=vklad) - 1).min(),
-            "Sharpe": r.mean() / r.std() * np.sqrt(252), "obrat": obrat / (len(r) / 252), "náklady": poplatky}
+            "Sharpe": (r.mean() - ((1 + istota) ** (1 / 252) - 1)) / r.std() * np.sqrt(252), "obrat": obrat / (len(r) / 252), "náklady": poplatky}
 ```
 :::
 
@@ -9747,7 +9715,7 @@ def simuluj(ceny, od, do, metodika, dlhopis=0.2, istota=0.03, hranica=0.05, nakl
 import numpy as np
 import pandas as pd
 import torch
-H, ISTOTA, NAKLAD, GAMA, SIETI = 21, 0.03, 0.001, 5.0, 10
+H, ISTOTA, NAKLAD, GAMA, SIETI = 21, 0.043, 0.001, 5.0, 10
 ```
 :::
 
@@ -9837,7 +9805,7 @@ print(pd.DataFrame({m: simuluj(ceny, "2007-01-01", "2026-12-31", m)
 </details>
 
 ::: {.notes}
-Sieť sa neučí predpovedať cenu, ale rovno váhy: maximalizuje výnos − riziko − náklady. Dáta: denné okná 9 sektorov, každý rok učenie na všetkom pred testom (od 2000, prvý test 2007), 10 sietí s rôznym štartom, výsledok je ich priemer. Nastavenie (16 neurónov, γ = 5, 21 dní) bolo zvolené raz a podľa testu sa nemenilo. Výsledok: sieť skončila pod kúp a drž aj pod pevným pomerom, stratila v roku 2008 a v roku 2009 bola v dlhopise, takže zmeškala návrat trhu. Denných okien sú tisíce, ale prekrývajú sa a trhových režimov je len niekoľko: pred rokom 2008 sieť takú krízu nevidela, po nej držala veľa dlhopisu. Jedna sada dát a jedna architektúra, nie dôkaz, že siete nefungujú.
+Sieť sa neučí predpovedať cenu, ale rovno váhy: maximalizuje výnos − riziko − náklady. Dáta: denné okná 9 sektorov, každý rok učenie na všetkom pred testom (od 2000, prvý test 2007), 10 sietí s rôznym štartom, výsledok je ich priemer. Nastavenie (16 neurónov, γ = 5, 21 dní) bolo zvolené raz a podľa testu sa nemenilo. Výsledok: sieť skončila pod kúp a drž aj pod pevným pomerom, stratila v roku 2008 a v roku 2009 bola v IB01, takže zmeškala návrat trhu. Denných okien sú tisíce, ale prekrývajú sa a trhových režimov je len niekoľko: pred rokom 2008 sieť takú krízu nevidela, po nej držala veľa IB01. Jedna sada dát a jedna architektúra, nie dôkaz, že siete nefungujú.
 :::
 
 ## Optimálne váhy stoja na odhadoch
@@ -9965,21 +9933,21 @@ for podiel in (0.0, 0.4, 1.0):
 Posúvať podiel strát za sebou od 0 do 100 %: čísla volatility a konca stoja, prepad rastie. Preto sa k σ pridáva prepad, VaR a CVaR; ďalej ťažké chvosty.
 :::
 
-## Keď sa učí zlý cieľ: výnos − riziko
+## Iný cieľ učenia: výnos − riziko
 
 ::: {.tags}
 [nadstavba]{.tag .extra title="Voliteľná časť: hlavný výklad ju nepotrebuje"}
 :::
 
 ::: {.try}
-[Skutočné dáta: CRSP, učenie 1928–1999]{.datakind .real} **Otázka:** Ktorá architektúra prekonala benchmark po roku 2000 po nákladoch a aké riziko pri tom podstúpila?
+[Skutočné dáta: CRSP, učenie 1928–1999]{.datakind .real} `<button type="button" class="exp-btn" data-exp="w-arch">Karta experimentu</button>`{=html} **Otázka:** Aké portfóliá vyjdú, keď sieť trestá riziko? Cieľ je iný než na slajde Siete na váhy, preto aj výsledok
 :::
 
 ::: {#w-arch .widget}
 :::
 
 ::: {.after .fragment}
-[Znamená:]{.yes} siete mali menšiu volatilitu než S&P 500, najmä vďaka IB01 (časti mimo akcií); GRU aj LSTM majú Sharpe tesne nad 1/10. [Nevyplýva:]{.no} víťaz: rozdiely sú v rozsahu seedov a po výbere z grafu to nie je nezávislý test.
+[Znamená:]{.yes} siete mali menšiu volatilitu než S&P 500, najmä vďaka IB01 (časti mimo akcií); GRU, LSTM aj Transformer majú Sharpe nad IB01 tesne nad 1/10. [Nevyplýva:]{.no} víťaz: rozdiely sú v rozsahu seedov a po výbere z grafu to nie je nezávislý test.
 :::
 
 <details class="code-drawer"><summary>Kód: architektúry</summary>
@@ -10033,17 +10001,14 @@ def load(end=None):
     df = ind.join(fac[["Mkt-RF", "RF"]], how="inner")
     df["Mkt"] = df.pop("Mkt-RF") + df["RF"]
     if end is None:
-        df["CASH"] = cash(df)                                                   # IB01 drží len simulácia; učenie sa končí v roku 1999
+        df["CASH"] = cash(df)                                                   # IB01: od 2000 pevných 4,3 % ročne
     return df.loc[:end]
 
 
 def cash(df):
-    """denný výnos peňazí mimo akcií: IB01 od 26. 2. 2019, predtým sadzba pokladničných poukážok mínus TER 0,07 % ročne"""
-    s = pd.Series(json.load(open(os.path.join(RAW, "ib01.json"))))
-    s.index = pd.to_datetime(s.index)
-    p = s.reindex(s.index.union(df.index)).ffill().reindex(df.index)            # sviatky v Londýne: posledná známa cena
-    r = p.pct_change(fill_method=None)
-    return r.fillna(df["RF"] - 0.0007 / 252)
+    """denný výnos peňazí mimo akcií: IB01, od 2000 predpoklad 4,3 % ročne; pred 2000 (len učenie) pokladničné poukážky mínus TER 0,07 %"""
+    pevny = 1.043 ** (pd.Series(df.index).diff().dt.days.fillna(0).to_numpy() / 365) - 1
+    return (df["RF"] - 0.0007 / 252).where(df.index < "2000-01-01", pevny)
 
 
 def inputs(df, idx):
@@ -10274,7 +10239,7 @@ if __name__ == "__main__":
     select()                                             # výber nastavení a učenie: len dáta do 31. 12. 1999
     df, fin = load(), torch.load(os.path.join(RAW, "frozen.pt"), weights_only=True)
     me = month_ends(df)
-    W, rf = weights(df, fin, me), df["RF"].to_numpy()
+    W, rf = weights(df, fin, me), df["CASH"].to_numpy()
     for a in ARCH:                                       # priemer váh 10 sietí, test od 2000
         w = np.mean([x for (b, _), x in W.items() if b == a], 0)
         print(a, stats(*simulate(df, dict(zip(me, w)), me[0], len(df) - 1), rf[me[0] + 1:]))
@@ -10284,8 +10249,8 @@ if __name__ == "__main__":
 </details>
 
 ::: {.notes}
-Ponaučenie: siete splnili zadaný cieľ (menej rizika), ale nie ten, podľa ktorého ich hodnotíme (konečná hodnota po nákladoch). Opravená verzia je v hlavnej časti.
-Dáta: denné výnosy 10 odvetví amerického trhu z CRSP (K. French) od 1926 vrátane zaniknutých a vyradených firiem, s dividendami; nie je to presne zloženie S&P 500, ale celý americký trh po odvetviach. Cieľ všetkých sietí: ročný výnos − 5/2 · rozptyl − náklady 0,1 % z obratu; váhy 10 odvetví a IB01 (od 2. 2019 skutočný fond, predtým mesačné pokladničné poukážky mínus TER 0,07 %; siete sa učili s pokladničnými poukážkami, lebo IB01 pred 2000 neexistoval); obchod posledný deň mesiaca, váhy z dát do predošlého dňa. Výber nastavenia a počtu epoch: učenie do 1959, 1969, 1979 a 1989, validácia vždy ďalších 10 rokov; potom učenie na 1928–1999, 10 seedov, priemer váh, zmrazené. Na validácii boli siete takmer rovnaké (užitok 0,084 až 0,086, jednoduché 1/10 malo 0,082), naučili sa hlavne držať časť mimo akcií (v IB01); TCN ostala skoro pri rovnakých váhach. MLP má obrat 4,8× za rok a najnižší výnos. Pôvodná verzia učenia so zastavením len na 90. rokoch sa nič nenaučila a bola nahradená ešte pred otvorením rokov 2000+. Porovnávacia ukážka: viac modelov na rovnakom období zvyšuje riziko náhodného víťaza; na potvrdenie by boli potrebné roky po septembri 2026. Transformer je pridaný na ukážku, 72 rokov je len asi 860 neprekrývajúcich sa mesiacov. Náklad 0,1 % je predpoklad, v minulosti boli náklady vyššie.
+Siete splnili svoj cieľ: menej rizika. Model nie je pokazený, optimalizoval inú funkciu než ukážka v hlavnej časti (rast); rozdielny trest za riziko dáva rozdielne portfóliá.
+Dáta: denné výnosy 10 odvetví amerického trhu z CRSP (K. French) od 1926 vrátane zaniknutých a vyradených firiem, s dividendami; nie je to presne zloženie S&P 500, ale celý americký trh po odvetviach. Cieľ všetkých sietí: ročný výnos − 5/2 · rozptyl − náklady 0,1 % z obratu; váhy 10 odvetví a IB01 (od 2000 predpoklad 4,3 % ročne; siete sa učili do 1999 s pokladničnými poukážkami); obchod posledný deň mesiaca, váhy z dát do predošlého dňa. Výber nastavenia a počtu epoch: učenie do 1959, 1969, 1979 a 1989, validácia vždy ďalších 10 rokov; potom učenie na 1928–1999, 10 seedov, priemer váh, zmrazené. Na validácii boli siete takmer rovnaké (užitok 0,084 až 0,086, jednoduché 1/10 malo 0,082), naučili sa hlavne držať časť mimo akcií (v IB01); TCN ostala skoro pri rovnakých váhach. MLP má obrat 4,8× za rok a najnižší výnos. Pôvodná verzia učenia so zastavením len na 90. rokoch sa nič nenaučila a bola nahradená ešte pred otvorením rokov 2000+. Porovnávacia ukážka: viac modelov na rovnakom období zvyšuje riziko náhodného víťaza; na potvrdenie by boli potrebné roky po septembri 2026. Transformer je pridaný na ukážku, 72 rokov je len asi 860 neprekrývajúcich sa mesiacov. Náklad 0,1 % je predpoklad, v minulosti boli náklady vyššie.
 :::
 
 ## P/E a EPS: váhy podľa vlastnej histórie firmy
@@ -10314,7 +10279,6 @@ P/E firmy oproti jej vlastnej histórii, kontrola rastu EPS, limity váh, zápor
 ::: {.code-tab .gen data-name="Príprava"}
 ```{.python}
 import io
-import json
 import numpy as np
 import os
 import pandas as pd
@@ -10325,12 +10289,9 @@ H, BLOCK, LEN, GAMMA, COST, STEP = 21, 5, 52, 5.0, 0.001, 5
 
 
 def cash(df):
-    """denný výnos peňazí mimo akcií: IB01 od 26. 2. 2019, predtým sadzba pokladničných poukážok mínus TER 0,07 % ročne"""
-    s = pd.Series(json.load(open(os.path.join(RAW, "ib01.json"))))
-    s.index = pd.to_datetime(s.index)
-    p = s.reindex(s.index.union(df.index)).ffill().reindex(df.index)            # sviatky v Londýne: posledná známa cena
-    r = p.pct_change(fill_method=None)
-    return r.fillna(df["RF"] - 0.0007 / 252)
+    """denný výnos peňazí mimo akcií: IB01, od 2000 predpoklad 4,3 % ročne; pred 2000 (len učenie) pokladničné poukážky mínus TER 0,07 %"""
+    pevny = 1.043 ** (pd.Series(df.index).diff().dt.days.fillna(0).to_numpy() / 365) - 1
+    return (df["RF"] - 0.0007 / 252).where(df.index < "2000-01-01", pevny)
 
 
 def table(name, header):
@@ -10351,7 +10312,7 @@ def load(end=None):
     df = ind.join(fac[["Mkt-RF", "RF"]], how="inner")
     df["Mkt"] = df.pop("Mkt-RF") + df["RF"]
     if end is None:
-        df["CASH"] = cash(df)                                                   # IB01 drží len simulácia; učenie sa končí v roku 1999
+        df["CASH"] = cash(df)                                                   # IB01: od 2000 pevných 4,3 % ročne
     return df.loc[:end]
 
 
@@ -10564,17 +10525,17 @@ def firm_test(start="2015-12-31"):
 ```{.python}
 df, t = load(), shiller()
 me = month_ends(df)
-print("index:", stats(*simulate(df, index_weights(df, me, t)[0], me[0], len(df) - 1), df["RF"].to_numpy()[me[0] + 1:]))
+print("index:", stats(*simulate(df, index_weights(df, me, t)[0], me[0], len(df) - 1), df["CASH"].to_numpy()[me[0] + 1:]))
 runs, adj, i0 = firm_test()[8], firm_test()[2], firm_test()[4]
 for k, (vs, obrat) in runs.items():
-    print("firmy:", k, stats(vs, obrat, df["RF"].reindex(adj.index[i0 + 1:]).fillna(0).to_numpy()))
+    print("firmy:", k, stats(vs, obrat, 1.043 ** (pd.Series(adj.index[i0:]).diff().dt.days.to_numpy()[1:] / 365) - 1))
 ```
 :::
 
 </details>
 
 ::: {.notes}
-Firmy: EPS za 12 mesiacov z podaní SEC podľa dátumu zverejnenia (použije sa až deň po podaní), upravené o splity po podaní; história P/E najviac 20 rokov, aspoň 5. Strojovo čitateľné podania sa začínajú v roku 2009, preto 20-ročná história firiem pred rokom 2000 neexistuje vo voľných dátach; test firiem je od 2016 a označený samostatne. Skóre 1,5 − percentil P/E; ak EPS nerastie, najviac 1; EPS ≤ 0: P/E nepoužiteľné, skóre 0,5; EPS neznáme alebo staršie než 200 dní (GOOGL do 2019): neutrálne 1. Váhy 2 až 10 %, mesačne, náklad 0,1 %. Index: P/E indexu S&P (Shiller, od 1871), celých 20 rokov histórie pred 2000, zisk štvrťroka najskôr 3 mesiace po jeho konci; podiel akcií 40 až 100 % (pri percentile 0 sto, pri 1 štyridsať), pri klesajúcom EPS najviac 70 %, zvyšok v IB01; akcie ako 1/10 odvetví. Shillerove zisky sú konečné hodnoty, prvé zverejnenia sa mohli mierne líšiť. Rady 2000+ sa na ladenie nepoužili.
+Firmy: EPS za 12 mesiacov z podaní SEC podľa dátumu zverejnenia (použije sa až deň po podaní), upravené o splity po podaní; história P/E najviac 20 rokov, aspoň 5. Strojovo čitateľné podania sa začínajú v roku 2009, preto 20-ročná história firiem pred rokom 2000 neexistuje vo voľných dátach; test firiem je od 2016 a označený samostatne. Skóre 1,5 − percentil P/E; ak EPS nerastie, najviac 1; EPS ≤ 0: P/E nepoužiteľné, skóre 0,5; EPS neznáme alebo staršie než 200 dní (GOOGL do 2019): neutrálne 1. Váhy 2 až 10 %, mesačne, náklad 0,1 %. Index: P/E indexu S&P (Shiller, od 1871), celých 20 rokov histórie pred 2000, zisk štvrťroka najskôr 3 mesiace po jeho konci; podiel akcií 40 až 100 % (pri percentile 0 sto, pri 1 štyridsať), pri klesajúcom EPS najviac 70 %, zvyšok v IB01 (4,3 % p. a., predpoklad); akcie ako 1/10 odvetví. Shillerove zisky sú konečné hodnoty, prvé zverejnenia sa mohli mierne líšiť. Pravidlo sa podľa výsledkov neladilo; zloženie 18 firiem je dnešné, takže v ňom je skreslenie preživších.
 :::
 
 ## LLM agenti
@@ -10652,4 +10613,22 @@ for t, d in data.items():
 
 ::: {.notes}
 LLM ako agenti; hlavné riziko je únik budúcnosti z tréningových dát.
+:::
+
+## Zdroje a overenie pre jazykový model
+
+::: {.tags}
+[nadstavba]{.tag .extra title="Voliteľná časť: hlavný výklad ju nepotrebuje"}
+:::
+
+Ku každému slajdu: dáta, výpočet, spôsob overenia a limity. Text sa dá posúvať, skopírovať tlačidlom a je v HTML ako obyčajný text.
+
+::: {.llm}
+```{.text #zdroje-llm}
+{{< include zdroje-llm.md >}}
+```
+:::
+
+::: {.notes}
+Pre kontrolu alebo ďalšie spracovanie jazykovým modelom: súbor zdroje-llm.md. Pri zmene experimentu treba upraviť aj tento text.
 :::

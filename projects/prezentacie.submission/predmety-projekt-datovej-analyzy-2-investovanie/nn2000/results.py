@@ -23,7 +23,7 @@ def main(talk):
     nets = {a: np.mean([w for (b, _), w in raw.items() if b == a], 0) for a in ARCH}
     sig_w, sig = pe.index_weights(df, me, pe.shiller())
     ten = np.r_[np.full(10, 0.1), 0.0]
-    rf = df["RF"].to_numpy()
+    rf = df["CASH"].to_numpy()
     s = open(os.path.join(talk, "data-sp500.js"), encoding="utf-8").read().strip()
     j = json.loads(s[len("window.SP500 = "):].rstrip(";"))
     spy = pd.Series(j["c"]["SPY"], index=pd.to_datetime(j["d"]))
@@ -61,7 +61,7 @@ def main(talk):
     # firms
     F, close, adj, eps, i0, i1, me18, res, runs = pe.firm_test()
     days = close.index[i0:i1 + 1]
-    r18 = df["RF"].reindex(days[1:]).fillna(0).to_numpy()
+    r18 = 1.043 ** (pd.Series(days).diff().dt.days.to_numpy()[1:] / 365) - 1
     keep = list(range(0, len(days) - 1, 5)) + [len(days) - 1]
     runs = dict(runs)
     runs["S&P 500 (SPY)"] = (0.999 * spy.reindex(days).ffill().to_numpy() / spy.loc[days[0]], 0.0)

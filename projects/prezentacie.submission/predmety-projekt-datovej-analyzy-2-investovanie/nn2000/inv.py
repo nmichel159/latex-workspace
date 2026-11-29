@@ -20,7 +20,7 @@ from sklearn.preprocessing import StandardScaler
 from articles import curve
 from nets import RAW, load
 
-IB01 = 0.047                                                                    # money outside stocks earns a fixed rate a year (assumption)
+IB01 = 0.043                                                                    # money outside stocks earns a fixed rate a year (assumption)
 COST, FIRST, START = 0.001, 1970, "1953-04"                                     # before 1953 there is no monthly 10-year rate and the Fed held rates fixed
 SETS = {"len krivka": ["spread"], "krivka + jej pohyb": ["spread", "min12", "chg12"],
         "krivka + úvery + trh": ["spread", "min12", "chg12", "credit", "ma10"], "len trh": ["ma10", "mom12", "vol"]}
@@ -45,7 +45,7 @@ def panel(df=None, c=None, lag=1):
     m = df.index.to_period("M")
     mon = lambda s: np.expm1(np.log1p(s).groupby(m).sum())
     P = pd.DataFrame({"mkt": mon(df["Mkt"])}).loc[START:]
-    P["cash"] = P["rf"] = (1 + IB01) ** (1 / 12) - 1
+    P["cash"] = P["rf"] = (1 + IB01) ** (P.index.days_in_month / 365) - 1
     lvl = (1 + df["Mkt"]).cumprod()
     last = lvl.groupby(m).last()
     s = spread(c).loc[START:]

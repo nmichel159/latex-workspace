@@ -1,5 +1,5 @@
 #%% Dáta
-# K. French Data Library: 10 odvetví a faktory (CRSP, denne od 1926); R. Shiller; FRED; IB01 (Yahoo). Súbory sú v priečinku raw/.
+# K. French Data Library: 10 odvetví a faktory (CRSP, denne od 1926); R. Shiller; FRED. Súbory sú v priečinku raw/.
 import io
 import json
 import zipfile
@@ -24,13 +24,11 @@ def tabulka(subor, hlavicka):
 
 
 def nacitaj():
-    """denné celkové výnosy: 10 odvetví, trh, pokladničné poukážky a IB01 (pred 2019 poukážky mínus TER 0,07 %)"""
+    """denné celkové výnosy: 10 odvetví, trh a IB01: od 2000 predpoklad 4,3 % ročne, pred 2000 (len učenie) poukážky mínus TER 0,07 %"""
     d = tabulka("ff_ind10_daily.zip", ",NoDur").join(tabulka("ff_factors_daily.zip", ",Mkt-RF")[["Mkt-RF", "RF"]], how="inner")
     d["Mkt"] = d.pop("Mkt-RF") + d["RF"]
-    s = pd.Series(json.load(open(RAW + "ib01.json")))
-    s.index = pd.to_datetime(s.index)
-    p = s.reindex(s.index.union(d.index)).ffill().reindex(d.index)
-    d["IB01"] = p.pct_change(fill_method=None).fillna(d["RF"] - 0.0007 / 252)
+    pevny = 1.043 ** (pd.Series(d.index).diff().dt.days.fillna(0).to_numpy() / 365) - 1
+    d["IB01"] = (d["RF"] - 0.0007 / 252).where(d.index < "2000-01-01", pevny)
     return d
 
 
@@ -270,7 +268,7 @@ def otestuj(d, meno, vstup, seedov=5):
             w.append(siet(norma(VSTUPY[vstup](d, D, np.array(konce) - 1))).numpy())         # váhy z dát do predošlého dňa
     W = dict(zip(konce, np.mean(w, 0)))
     v, obrat = simuluj(d, W, konce[0], len(d) - 1)
-    r, rf = v[1:] / v[:-1] - 1, d["RF"].to_numpy()[konce[0] + 1:]
+    r, rf = v[1:] / v[:-1] - 1, d["IB01"].to_numpy()[konce[0] + 1:]
     return {"koniec zo 100": 100 * v[-1] / v[0], "volatilita": r.std(ddof=1) * 252 ** 0.5, "prepad": (v / np.maximum.accumulate(v) - 1).min(),
             "Sharpe": (r - rf).mean() / (r - rf).std(ddof=1) * 252 ** 0.5, "obrat za rok": obrat / (len(r) / 252)}
 

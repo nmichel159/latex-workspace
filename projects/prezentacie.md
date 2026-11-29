@@ -302,6 +302,15 @@ P/E and inversion reworked on 2026-11-29 (night, owner's request; supersede slid
   again each January, growth or Sharpe, chance by time shifts; `inv.py check`. IB01 on these two slides is a fixed 4.7 % a year (owner's
   request, labelled as an assumption). 2000-2026 from 100: buy and hold 888, inversion AND trend 1285 (growth) / 1346 (Sharpe), with the
   actual cash rate 1230 / 1256; the whole lead is from 2000-2009; inversion alone loses.
+- Consistency pass of 2026-11-29 (owner's brief; where they differ, the owner's later "4.3 % everywhere" wins over the brief's historical IB01): IB01 is a fixed
+  4.3 % a year in every simulation and rule (YTM of 27 Nov 2026, BlackRock, checked), accrued by calendar days; before 2000, where it only serves training,
+  T-bills less the TER. The Sharpe ratio is above 4.3 % wherever IB01 is held, r_f = 0 in stock-only comparisons. Momentum against 1/N: same dates, costs, drift.
+  Experiment cards (`EXP` in `algos.js`, button "Karta experimentu") on slides 57, 59, 61, 111, 114; results from 2000 called exploratory.
+  Retraining gave all 60 networks frozen in 1999 bit for bit; the 2009/2019 ones differ, because their cash changed. `manifest.py` (write, check) ties data
+  files to programs and inputs; run `check` before a build. `raw/` exists locally, not in git. Limits: rules and portfolios on 18 stocks trade at the same
+  close as the signal (a day later: small changes, in the notes of slides 27 and 51); survivorship; Yahoo not downloaded again. `data-ib01.js` is archived.
+- Slide 117 (`zdroje-llm.md`): sources, assumptions, verification and limits per slide, plain text for a language model. `verify.py`: second implementation
+  of the charts, 192 comparisons, 0 differences (1.5 min; needs `raw/` and `verify-js.json`); not yet tried with a planted defect.
 - Algorithm cards: `algos.js` (texts `D`, places `MAP`): a click on a name in the first column of 16 tables opens its description; the texts
   state parameters of the code (windows, costs, trained limits), so a change of an experiment must be repeated there.
 - Tables sort by a click on a column (`sortTable` in `widgets.js`), also after a redraw.

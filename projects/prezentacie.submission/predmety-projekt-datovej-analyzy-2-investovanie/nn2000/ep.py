@@ -45,7 +45,7 @@ def data():
     df = load()
     m = df.index.to_period("M")
     mon = lambda s: np.expm1(np.log1p(s).groupby(m).sum())
-    M = pd.DataFrame({"mkt": mon(df["Mkt"]), "cash": mon(df["CASH"]), "rf": mon(df["RF"])})
+    M = pd.DataFrame({"mkt": mon(df["Mkt"]), "cash": mon(df["CASH"]), "rf": mon(df["CASH"])})
     idx = R.index.intersection(M.index)
     return R.loc[idx], ep, M.loc[idx]
 
@@ -219,7 +219,7 @@ def main(talk):
         out["maps"][str(b)] = {"x": [q * 10 for q in XS], "y": [q * 10 for q in YS], **{p: [[round(res[(b, x, y)][p] - base[p], 4) if (b, x, y) in res else None for y in YS] for x in XS] for p in ("train", "test")}}
     corr = [(v["train"] - base["train"], v["test"] - base["test"]) for v in res.values()]
     out["corr"] = float(np.corrcoef(np.array(corr).T)[0, 1])
-    for p, (a, b) in {"1952–1999 (učenie)": (1952, 1999), "2000–2026 (test)": (2000, 2026), "2000–2009": (2000, 2009), "2010–2019": (2010, 2019), "2020–2026": (2020, 2026)}.items():
+    for p, (a, b) in {"1952–1999 (učenie)": (1952, 1999), "2000–2026 (po vývoji)": (2000, 2026), "2000–2009": (2000, 2009), "2010–2019": (2010, 2019), "2020–2026": (2020, 2026)}.items():
         s = np.flatnonzero((yr >= a) & (yr <= b))
         MONTH = mo[s]
         L, T = {}, {}

@@ -13,8 +13,8 @@ for _t in ("Korelácia a riziko portfólia", "Optimalizácia: Markowitz", "Backt
     PREFER[(_t, "R")] = "Výnos a volatilita"
 for _t in ("P/E a EPS: váhy podľa vlastnej histórie firmy",):
     for _n in ("load", "RAW", "COST", "month_ends", "simulate", "stats"):
-        PREFER[(_t, _n)] = "Keď sa učí zlý cieľ: výnos − riziko"
-    PREFER[("Keď sa učí zlý cieľ: výnos − riziko", "load")] = "Keď sa učí zlý cieľ: výnos − riziko"
+        PREFER[(_t, _n)] = "Iný cieľ učenia: výnos − riziko"
+    PREFER[("Iný cieľ učenia: výnos − riziko", "load")] = "Iný cieľ učenia: výnos − riziko"
 PREFER[("S&P 500: rebalansovanie neurónovou sieťou", "ceny")] = "S&P 500: porovnanie všetkých metodík"
 
 HIDDEN = {"Spoločné dáta": '''import io
@@ -24,7 +24,7 @@ import zipfile
 import numpy as np
 import pandas as pd
 
-RAW = "raw"                                                 # stiahnuté súbory: K. French, R. Shiller, FRED, IB01 (Yahoo)
+RAW = "raw"                                                 # stiahnuté súbory: K. French, R. Shiller, FRED
 
 
 def tabulka(subor, hlavicka):
@@ -39,13 +39,11 @@ def tabulka(subor, hlavicka):
 
 
 def load():
-    """denne: trh, pokladničné poukážky a IB01 (pred 2019 poukážky mínus TER 0,07 %)"""
+    """denne: trh a IB01: od 2000 predpoklad 4,3 % ročne, pred 2000 (len učenie) pokladničné poukážky mínus TER 0,07 %"""
     d = tabulka("ff_factors_daily.zip", ",Mkt-RF")[["Mkt-RF", "RF"]]
     d["Mkt"] = d.pop("Mkt-RF") + d["RF"]
-    s = pd.Series(json.load(open(f"{RAW}/ib01.json")))
-    s.index = pd.to_datetime(s.index)
-    p = s.reindex(s.index.union(d.index)).ffill().reindex(d.index)
-    d["CASH"] = p.pct_change(fill_method=None).fillna(d["RF"] - 0.0007 / 252)
+    pevny = 1.043 ** (pd.Series(d.index).diff().dt.days.fillna(0).to_numpy() / 365) - 1
+    d["CASH"] = (d["RF"] - 0.0007 / 252).where(d.index < "2000-01-01", pevny)
     return d
 
 
