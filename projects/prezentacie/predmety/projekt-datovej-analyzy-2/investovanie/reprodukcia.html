@@ -19,21 +19,21 @@ T = projects/prezentacie/predmety/projekt-datovej-analyzy-2/investovanie
  4. python S/nn2000/fetch_firms.py               EPS zo SEC a ceny 18 firiem
  5. python S/sp500/fetch.py                      SPY a 9 sektorov (Yahoo) -&gt; T/data-sp500.js
  6. python S/nn2000/growth.py select             výber počtu epoch, len dáta pred rokom 2000 -&gt; growth.json
- 7. python S/nn2000/growth.py final              učenie sietí slajdu 49 -&gt; raw/growth.pt (najdlhší krok, rádovo desiatky minút)
- 8. python S/nn2000/growth_results.py T          -&gt; T/data-articles.js (slajd 49)
- 9. python S/nn2000/nets.py                      výber a učenie sietí slajdu 102 -&gt; raw/frozen.pt, select.json (asi 23 minút)
-10. python S/nn2000/results.py T                 -&gt; T/data-nn2000.js (slajdy 102, 103)
-11. python S/nn2000/ep.py T                      -&gt; T/data-ep.js (slajdy 50, 51; pod minútu)
-12. python S/nn2000/inv.py T                     -&gt; T/data-inv.js (slajdy 52, 53; asi 7 minút)
-13. python S/sp500/nn.py T ; node S/sp500/weights.js T     -&gt; T/data-sp500.js (slajdy 47, 48, 99; asi 1 minúta)
-14. python T/prebuild.py &lt;cache&gt;                 18 akcií a CNN na sviečkach (slajdy 23 až 27, 71, 72, 97)
-15. node T/precompute.js &lt;cache&gt;/widget-cache.json &lt;cache&gt;/data-cache.json     pravidlá a portfóliá 18 akcií (25, 45)
+ 7. python S/nn2000/growth.py final              učenie sietí slajdu 44 -&gt; raw/growth.pt (najdlhší krok, rádovo desiatky minút)
+ 8. python S/nn2000/growth_results.py T          -&gt; T/data-articles.js (slajd 44)
+ 9. python S/nn2000/nets.py                      výber a učenie sietí slajdu 87 -&gt; raw/frozen.pt, select.json (asi 23 minút)
+10. python S/nn2000/results.py T                 -&gt; T/data-nn2000.js (slajdy 87, 88)
+11. python S/nn2000/ep.py T                      -&gt; T/data-ep.js (slajdy 45, 46; pod minútu)
+12. python S/nn2000/inv.py T                     -&gt; T/data-inv.js (slajdy 47, 48; asi 7 minút)
+13. python S/sp500/nn.py T ; node S/sp500/weights.js T     -&gt; T/data-sp500.js (slajdy 41, 42, 85; asi 1 minúta)
+14. python T/prebuild.py &lt;cache&gt;                 18 akcií a CNN na sviečkach (slajdy 21 až 24, 61, 72, 83)
+15. node T/precompute.js &lt;cache&gt;/widget-cache.json &lt;cache&gt;/data-cache.json     pravidlá a portfóliá 18 akcií (23, 39)
 16. python S/verify.py T ; python S/manifest.py T check    kontrola
 Kontroly pohľadu do budúcnosti: python growth.py check | ep.py check | inv.py check | nn.py T --check.
 Zdroje priebežne revidujú históriu, nové stiahnutie preto nemusí dať presne tie isté čísla. Hashe vstupov použitých v prezentácii sú v manifest.js.
 
 ## 3. Ako sa trénovali neurónové siete
-### Slajd 49 (growth.py; ten istý postup v jednom súbore: siete.py)
+### Slajd 44 (growth.py; ten istý postup v jednom súbore: siete.py)
 Dáta: 10 odvetví CRSP denne, učenie 1936–1999. Vzorka každých 5 dní; cieľ = výnos 21 dní od zatvorenia dňa t+1.
 Vstupy A (výnosy): 4 kanály × 52 päťdňových blokov (výnos a volatilita odvetvia, výnos a volatilita trhu).
 Vstupy B (články + P/E): 12 kanálov × 21 krokov po 5 dní: výnosy za 1, 21, 63, 126, 252 dní delené volatilitou, MACD (8/24, 16/48, 32/96), percentil P/E trhu (20 rokov), rast EPS, krivka, sadzba.
@@ -45,17 +45,17 @@ Optimalizátor Adam, lr 0,005, orezanie gradientu 1,0; dávky = bloky 260 vzorie
 Výber epoch (1 až 25): učenie do 1959, 1969, 1979, 1989, validácia ďalších 10 rokov, 2 seedy, kĺzavý priemer 3 epoch. Vybrané epochy (výnosy / články): MLP 17/6, CNN 17/9, TCN 11/7, LSTM 24/18, GRU 25/18, Transformer 9/4.
 Konečné siete: 5 seedov (torch 1000 + s, poradie blokov s), priemer váh. „Zmrazené“ = do 1999; „doučené“ = znova do 2009 a 2019.
 Obchod posledný deň mesiaca, vstupy do predošlého dňa, náklad 0,1 % z obratu.
-### Slajd 102 (nets.py)
+### Slajd 87 (nets.py)
 Vstupy A, učenie 1928–1999. Strata: −[ročný priemer − 5/2 · rozptyl − náklady]. Adam, lr 0,001, weight decay 0,001, orezanie 1,0, bloky 260. Mriežka: šírka 8/16, dropout 0/0,2, epochy 1 až 40, rovnaké 4 validačné desaťročia; konečných 10 seedov (100 až 109).
-### Slajd 51 (ep.py)
+### Slajd 46 (ep.py)
 11 skupín podľa E/P a IB01, mesačne, učenie 1957–1999. Lineárna sieť alebo MLP s 16 neurónmi tanh; strata −(rast − náklady); Adam, lr 0,01, weight decay 0,001, celá história naraz; epochy 1 až 60 na troch validačných desaťročiach (4 seedy), vybrané 60 a 60; 10 seedov.
-### Slajd 99 (nn.py)
+### Slajd 85 (nn.py)
 9 sektorov a IB01, 18 príznakov (9 vlastných a ich priemer za trh). Sektor: 16 neurónov tanh, dropout 0,1; IB01: 8 neurónov. Strata −[priemer − 5/2 · rozptyl − náklady]. Adam, lr 0,005, weight decay 0,001, najviac 300 epoch, zastavenie po 30 bez zlepšenia. Pre každý rok 2007–2026 učenie na 80 % a validácia na 20 % staršej histórie s medzerou 21 dní; 10 seedov (1000 · rok + s).
-### Slajd 53 (inv.py, neurón)
+### Slajd 48 (inv.py, neurón)
 Podiel akcií = sigmoid(a + b·x), BFGS najviac 100 krokov, dva začiatky, trest 0,01; každý január nové učenie od 1953; cieľ rast alebo Sharpe po nákladoch.
-### Slajd 52 (inv.py, modely)
+### Slajd 47 (inv.py, modely)
 Logit C = 1; MLP 4 neuróny, alpha = 1, lbfgs, 3 seedy; každý január od 1970. Označenie recesie a pádu sa použije až po 25 mesiacoch, porovnanie s IB01 po 13. Náhoda: 100 (logit) a 40 (MLP) časových posunov vstupov.
-### Slajdy 26, 71, 97 (prebuild.py)
+### Slajdy 60, 61, 83 (prebuild.py)
 CNN na obrázkoch 20 sviečok; učenie do 2017, validácia 2018, test od 2019; nastavenie v kóde.
 
 ## 4. Čo tu nie je
@@ -96,12 +96,13 @@ kody_slajdov/slajd_003.py
 kody_slajdov/slajd_004.py
 kody_slajdov/slajd_005.py
 kody_slajdov/slajd_007.py
+kody_slajdov/slajd_008.py
 kody_slajdov/slajd_009.py
 kody_slajdov/slajd_010.py
 kody_slajdov/slajd_011.py
 kody_slajdov/slajd_012.py
-kody_slajdov/slajd_013.py
 kody_slajdov/slajd_014.py
+kody_slajdov/slajd_015.py
 kody_slajdov/slajd_016.py
 kody_slajdov/slajd_017.py
 kody_slajdov/slajd_018.py
@@ -110,9 +111,9 @@ kody_slajdov/slajd_020.py
 kody_slajdov/slajd_021.py
 kody_slajdov/slajd_022.py
 kody_slajdov/slajd_023.py
-kody_slajdov/slajd_024.py
 kody_slajdov/slajd_025.py
 kody_slajdov/slajd_026.py
+kody_slajdov/slajd_027.py
 kody_slajdov/slajd_028.py
 kody_slajdov/slajd_029.py
 kody_slajdov/slajd_030.py
@@ -122,26 +123,26 @@ kody_slajdov/slajd_033.py
 kody_slajdov/slajd_034.py
 kody_slajdov/slajd_035.py
 kody_slajdov/slajd_036.py
-kody_slajdov/slajd_037.py
 kody_slajdov/slajd_038.py
 kody_slajdov/slajd_039.py
 kody_slajdov/slajd_040.py
 kody_slajdov/slajd_041.py
-kody_slajdov/slajd_043.py
+kody_slajdov/slajd_042.py
 kody_slajdov/slajd_044.py
 kody_slajdov/slajd_045.py
 kody_slajdov/slajd_046.py
 kody_slajdov/slajd_047.py
 kody_slajdov/slajd_048.py
 kody_slajdov/slajd_049.py
-kody_slajdov/slajd_050.py
 kody_slajdov/slajd_051.py
 kody_slajdov/slajd_052.py
 kody_slajdov/slajd_053.py
 kody_slajdov/slajd_054.py
 kody_slajdov/slajd_055.py
 kody_slajdov/slajd_056.py
+kody_slajdov/slajd_057.py
 kody_slajdov/slajd_058.py
+kody_slajdov/slajd_059.py
 kody_slajdov/slajd_060.py
 kody_slajdov/slajd_061.py
 kody_slajdov/slajd_062.py
@@ -171,21 +172,6 @@ kody_slajdov/slajd_085.py
 kody_slajdov/slajd_086.py
 kody_slajdov/slajd_087.py
 kody_slajdov/slajd_088.py
-kody_slajdov/slajd_089.py
-kody_slajdov/slajd_090.py
-kody_slajdov/slajd_091.py
-kody_slajdov/slajd_092.py
-kody_slajdov/slajd_094.py
-kody_slajdov/slajd_095.py
-kody_slajdov/slajd_096.py
-kody_slajdov/slajd_097.py
-kody_slajdov/slajd_098.py
-kody_slajdov/slajd_099.py
-kody_slajdov/slajd_100.py
-kody_slajdov/slajd_101.py
-kody_slajdov/slajd_102.py
-kody_slajdov/slajd_103.py
-kody_slajdov/slajd_104.py
 
 =====SUBOR: projects/prezentacie.submission/predmety-projekt-datovej-analyzy-2-investovanie/nn2000/fetch.py=====
 """Downloads the raw data of the architecture comparison into raw/ (kept out of git):
@@ -3083,10 +3069,10 @@ for mode, years in (("zmrazené 1999", [1999]), ("doučené 2009 a 2019", [1999,
             p = invest(W)
             m, n = measures(p, ib.iloc[min(W) + 1:].to_numpy()), arch + ("" if kind == "výnosy" else " + P/E a krivka")
             for q, tol in (("end", 2e-2), ("vol", 1e-4), ("mdd", 1e-4), ("sharpe", 1e-3)):
-                check(f"49 {mode} {n} {q}", m[q], art["modes"][mode]["stats"]["2000–2026"][n][q], tol)
+                check(f"44 {mode} {n} {q}", m[q], art["modes"][mode]["stats"]["2000–2026"][n][q], tol)
 me = [i for i in range(len(days) - 1) if days[i].month != days[i + 1].month and days[i] &gt;= pd.Timestamp("1999-12-31")]
 p = invest({i: np.append(np.full(10, 0.1), 0.0) for i in me})
-check("49 1/10 end", p[-1] / p[0], art["modes"]["zmrazené 1999"]["stats"]["2000–2026"]["1/10 mesačne"]["end"], 1e-3)
+check("44 1/10 end", p[-1] / p[0], art["modes"]["zmrazené 1999"]["stats"]["2000–2026"]["1/10 mesačne"]["end"], 1e-3)
 
 # 2. P/E groups (slides 58, 59): monthly, rules written as money per decile
 ep = js("data-ep.js")
@@ -3117,8 +3103,8 @@ def group_rule(w):
 S = ep["periods"]["2000–2026 (po vývoji)"]["stats"]
 for n, w in (("Rovnako v každej z 10 skupín", [1] * 10), ("Kúp 20 % najlacnejších, predaj 20 % najdrahších", [0, 0, 1, 1, 1, 1, 1, 1, 2, 2]), ("Len 20 % najlacnejších", [0] * 8 + [1, 1]),
              ("20 % najdrahších", [1, 1] + [0] * 8), ("Natrénované hranice", [0] * 5 + [1] * 3 + [3, 3]), ("Natrénované: len najlacnejšie", [0] * 9 + [1])):
-    check(f"50/51 {n} end", group_rule(w), S[n]["end"], 0.02)
-check("50/51 market end", 0.999 * float((1 + mkt["2000":]).prod()), S["Trh (všetky firmy)"]["end"], 1e-2)
+    check(f"45/46 {n} end", group_rule(w), S[n]["end"], 0.02)
+check("45/46 market end", 0.999 * float((1 + mkt["2000":]).prod()), S["Trh (všetky firmy)"]["end"], 1e-2)
 
 # 3. inverted curve (slides 60, 61): rules, training each January, own loops
 inv = js("data-inv.js")
@@ -3169,9 +3155,9 @@ for name, kind, KS in (("Inverzia → IB01 na K mesiacov", "inv", (1, 3, 6, 12, 
             diff += list(best) != list(inv["par"][goal][name][str(y)])
             final.update({m: P[best][m] for m in months if m.year == y})
         r = play(final, 2000, 2026)
-        check(f"53 {name} / {goal} end", float(np.prod(1 + r)), inv["periods"]["2000–2026"]["goal"][goal]["stats"][name]["end"], 1e-2)
-        check(f"53 {name} / {goal} years with other parameters", diff, 0, 0)
-check("53 buy and hold end", float(np.prod(1 + M[M.index.year &gt;= 2000])), inv["periods"]["2000–2026"]["goal"]["Sharpe"]["stats"]["Kúp a drž"]["end"], 1e-3)
+        check(f"48 {name} / {goal} end", float(np.prod(1 + r)), inv["periods"]["2000–2026"]["goal"][goal]["stats"][name]["end"], 1e-2)
+        check(f"48 {name} / {goal} years with other parameters", diff, 0, 0)
+check("48 buy and hold end", float(np.prod(1 + M[M.index.year &gt;= 2000])), inv["periods"]["2000–2026"]["goal"]["Sharpe"]["stats"]["Kúp a drž"]["end"], 1e-3)
 # the table of slide 60, states of the curve
 rec = fr("USREC")
 rec.index = rec.index.to_period("M")
@@ -3180,8 +3166,8 @@ flag = lambda m, k: any(curve.get(m - 1 - j, 1) &lt; 0 for j in range(k))
 now = [m for m in X if flag(m, 1)]
 calm = [m for m in X if not flag(m, 18)]
 yes = lambda m: max(rec[m + j] for j in range(1, 13))
-check("52 recession within 12 months, inverted now", np.mean([yes(m) for m in now]), inv["rate"]["inverzia práve teraz"]["rec"], 2e-3)
-check("52 recession within 12 months, normal", np.mean([yes(m) for m in calm]), inv["rate"]["normálna krivka"]["rec"], 2e-3)
+check("47 recession within 12 months, inverted now", np.mean([yes(m) for m in now]), inv["rate"]["inverzia práve teraz"]["rec"], 2e-3)
+check("47 recession within 12 months, normal", np.mean([yes(m) for m in calm]), inv["rate"]["normálna krivka"]["rec"], 2e-3)
 
 # 4. S&amp;P 500 sectors (slides 56, 111): euro amounts, all schedules and the network, from 2000 and 2007
 sp = js("data-sp500.js")
@@ -3213,7 +3199,7 @@ def sector(sched, src, y0, share=0.2, rate=0.043, band=0.05):
 
 for y0, d0 in refs.items():
     for n, (sched, src, want) in d0.items():
-        check(f"48/99 {n} from {y0}", sector(sched, src, int(y0)), want, 1.0)
+        check(f"42/85 {n} from {y0}", sector(sched, src, int(y0)), want, 1.0)
 
 # weights themselves: momentum, trend, volatility target and inverse volatility at some dates, from prices only
 for i in (int(k) for k in list(sp["w"]["Momentum"])[10::60]):
@@ -3221,17 +3207,17 @@ for i in (int(k) for k in list(sp["w"]["Momentum"])[10::60]):
     o = np.argsort(-(P[-1 - 21] / P[-1 - 249]), kind="stable")
     w = np.zeros(9)
     w[o] = [2 * (8 - r) / 72 for r in range(9)]
-    check(f"47 momentum weights {D[i].date()}", np.abs(w - sp["w"]["Momentum"][str(i)]).max(), 0, 2e-5)
-    check(f"47 trend weights {D[i].date()}", np.abs((P[-1] &gt; P[-200:].mean(0)) / 9 - sp["w"]["Trend SMA 200"][str(i)]).max(), 0, 2e-5)
+    check(f"41 momentum weights {D[i].date()}", np.abs(w - sp["w"]["Momentum"][str(i)]).max(), 0, 2e-5)
+    check(f"41 trend weights {D[i].date()}", np.abs((P[-1] &gt; P[-200:].mean(0)) / 9 - sp["w"]["Trend SMA 200"][str(i)]).max(), 0, 2e-5)
     r = P[1:] / P[:-1] - 1
     s = 1 / r[-249:].std(0, ddof=1)
-    check(f"47 inverse volatility weights {D[i].date()}", np.abs(s / s.sum() - sp["w"]["Inverzná volatilita"][str(i)]).max(), 0, 2e-4)
+    check(f"41 inverse volatility weights {D[i].date()}", np.abs(s / s.sum() - sp["w"]["Inverzná volatilita"][str(i)]).max(), 0, 2e-4)
     cov = np.cov(r.T)
     w = np.array(sp["w"]["Risk parity"][str(i)])
-    check(f"47 risk parity: equal contributions {D[i].date()}", np.ptp(w * (cov @ w)) / (w @ cov @ w), 0, 2e-3)
+    check(f"41 risk parity: equal contributions {D[i].date()}", np.ptp(w * (cov @ w)) / (w @ cov @ w), 0, 2e-3)
     w = np.array(sp["w"]["Min. rozptyl"][str(i)])
     g = cov @ w
-    check(f"47 minimum variance: optimality {D[i].date()}", (g[w &gt; 1e-3].max() - g.min()) / (w @ cov @ w), 0, 2e-2)
+    check(f"41 minimum variance: optimality {D[i].date()}", (g[w &gt; 1e-3].max() - g.min()) / (w @ cov @ w), 0, 2e-2)
 
 # 5. eighteen stocks (slides 27, 51): rules and portfolios from the cached prices
 wc = json.load(open(os.path.join(CACHE, "widget-cache.json"), encoding="utf-8"))
@@ -3247,9 +3233,9 @@ for t in ("AAPL", "JPM", "INTC", "KO"):
     s = (q * r[t] + (1 - q) * c).reindex(q.index) - cst
     v = np.r_[1, (1 + s).cumprod()]
     w = wc["scan"]["2007–2026"][t]["SMA 50/200"]["s"]
-    check(f"25 {t} SMA 50/200 return", v[-1] ** (252 / len(s)) - 1, w[0], 2e-4)
-    check(f"25 {t} SMA 50/200 Sharpe", (s.mean() - (1.043 ** (1 / 252) - 1)) / s.std() * 252 ** 0.5, w[2], 2e-3)
-    check(f"25 {t} SMA 50/200 drawdown", min(v / np.maximum.accumulate(v) - 1), w[3], 2e-4)
+    check(f"23 {t} SMA 50/200 return", v[-1] ** (252 / len(s)) - 1, w[0], 2e-4)
+    check(f"23 {t} SMA 50/200 Sharpe", (s.mean() - (1.043 ** (1 / 252) - 1)) / s.std() * 252 ** 0.5, w[2], 2e-3)
+    check(f"23 {t} SMA 50/200 drawdown", min(v / np.maximum.accumulate(v) - 1), w[3], 2e-4)
 R = r.iloc[1:].to_numpy()
 idx = r.index[1:]
 first = max(756, int(np.flatnonzero(idx.year &gt;= 2008)[0]))
@@ -3264,8 +3250,8 @@ for n, f in (("1/N", lambda X: np.full(18, 1 / 18)), ("Inverzná volatilita", la
         v = pots.sum()
         path.append(v)
     pa = np.array(path)
-    check(f"45 {n} return p.a.", pa[-1] ** (252 / (len(pa) - 1)) - 1, wc["pf"]["3 roky"][n]["perf"][0], 3e-4)
-    check(f"45 {n} drawdown", min(pa / np.maximum.accumulate(pa) - 1), wc["pf"]["3 roky"][n]["perf"][3], 3e-4)
+    check(f"39 {n} return p.a.", pa[-1] ** (252 / (len(pa) - 1)) - 1, wc["pf"]["3 roky"][n]["perf"][0], 3e-4)
+    check(f"39 {n} drawdown", min(pa / np.maximum.accumulate(pa) - 1), wc["pf"]["3 roky"][n]["perf"][3], 3e-4)
 
 print(len(fails), "failures", fails)
 sys.exit(len(fails) &gt; 0)
@@ -3631,13 +3617,13 @@ MK = "Optimalizácia: Markowitz"
 PREFER = {(None, "S"): MK, (None, "mu"): MK, (None, "markowitz"): MK,
           ("Portfólio podľa cieľa, horizontu a tolerancie straty", "max_sharpe"): "Maximálny Sharpeov pomer ako QP",
           ("Backtest: test portfólia v čase", "max_sharpe"): "Maximálny Sharpeov pomer ako QP",
-          (None, "max_sharpe"): "Robustné portfóliá: bez odhadu μ", (None, "R"): "Porovnanie metód na 18 akciách",
+          (None, "max_sharpe"): "Portfóliá bez odhadu μ", (None, "R"): "Porovnanie metód na 18 akciách",
           (None, "backtest"): "Ďalšie pravidlá z grafu", (None, "ceny"): "S&amp;P 500: porovnanie všetkých metodík",
           (None, "load"): "Spoločné dáta", (None, "RAW"): "Spoločné dáta", (None, "curve"): "Spoločné dáta", (None, "signals"): "Spoločné dáta"}
 for _t in ("Korelácia a riziko portfólia", "Optimalizácia: Markowitz", "Backtest: test portfólia v čase", "Minimálny rozptyl: Lagrangeove multiplikátory",
            "Averzia k riziku", "LP: priemerná absolútna odchýlka (MAD)", "LP: CVaR (podmienená hodnota v riziku)", "Dualita: koľko stojí ďalší výnos",
            "Celé čísla: najviac K akcií", "Scenáre „čo ak“", "Portfólio podľa cieľa, horizontu a tolerancie straty", "Maximálny Sharpeov pomer ako QP",
-           "Optimálne váhy stoja na odhadoch", "Volatilita nie je celé riziko", "Ťažké chvosty"):
+           "Optimálne váhy stoja na odhadoch", "Miery rizika: prepad, VaR, CVaR", "Ťažké chvosty"):
     PREFER[(_t, "R")] = "Výnos a volatilita"
 for _t in ("P/E a EPS: váhy podľa vlastnej histórie firmy",):
     for _n in ("load", "RAW", "COST", "month_ends", "simulate", "stats"):
@@ -3734,7 +3720,7 @@ print(f"výnos {vynos(25.0, 27.0, 0.5):.1%}")                # (27 − 25 + 0,5)
 zisk_firmy = 30e6
 print(f"na podiel pripadá zisk {podiel * zisk_firmy / 1e3:.0f} tis. €")
 '''),
-"Príbeh firmy 2: prví investori": ("Kód: hodnota firmy v kole", "Hodnota firmy pred investíciou a po nej, nové akcie a podiel investora.", '''
+"Príbeh firmy: prví investori": ("Kód: hodnota firmy v kole", "Hodnota firmy pred investíciou a po nej, nové akcie a podiel investora.", '''
 def kolo(akcie, pre_money, investicia):
     """pre-money: hodnota pred vkladom; nové akcie sa predajú za tú istú cenu"""
     cena = pre_money / akcie
@@ -3746,7 +3732,7 @@ cena, nove, podiel, post = kolo(akcie=1_000_000, pre_money=400_000, investicia=1
 print(f"cena akcie {cena:.2f} €, nové akcie {nove:,.0f}, podiel investora {podiel:.0%}, post-money {post:,.0f} €")
 print(f"zakladatelia: {1 - podiel:.0%} firmy v hodnote {(1 - podiel) * post:,.0f} €")
 '''),
-"Príbeh firmy 4: IPO, nové alebo existujúce akcie": ("Kód: komu idú peniaze", "Rozdelí výnos z IPO na peniaze pre firmu a pre predávajúcich akcionárov.", '''
+"Príbeh firmy: IPO": ("Kód: komu idú peniaze", "Rozdelí výnos z IPO na peniaze pre firmu a pre predávajúcich akcionárov.", '''
 def ipo(cena, nove, existujuce, akcie_pred, provizia=0.06):
     """provízia upisovateľa z predanej sumy (zvolená)"""
     firma = nove * cena * (1 - provizia)
@@ -3759,7 +3745,7 @@ def ipo(cena, nove, existujuce, akcie_pred, provizia=0.06):
 for meno, (n, e) in {"len nové akcie": (5e6, 0), "len existujúce": (0, 5e6), "zmiešané": (3e6, 2e6)}.items():
     print(meno, {k: round(v, 3) for k, v in ipo(20, n, e, 20e6).items()})
 '''),
-"Príbeh firmy 5: burza a sekundárny trh": ("Kód: kniha pokynov", "Trhový nákup prejde knihou pokynov; priemerná cena a spread.", '''
+"Príbeh firmy: burza": ("Kód: kniha pokynov", "Trhový nákup prejde knihou pokynov; priemerná cena a spread.", '''
 predaj = [(100.05, 200), (100.10, 300), (100.20, 500)]      # ask: cena, počet akcií (ilustračné)
 nakup = [(99.95, 250), (99.90, 400)]                        # bid
 
@@ -4251,7 +4237,7 @@ for n, p in siet.named_parameters():
     print(f"  {n:24s} {tuple(p.shape)}")
 print("výstup pre jeden obrázok 2 × 32 × 60:", tuple(siet(torch.zeros(1, 2, 32, 60)).shape))
 '''),
-"Strojové učenie: rozozná sieť vzor?": ("Kód: matica zámen", "Matica zámen, presnosť a úplnosť tried z predpovedí (čísla zo snímky).", '''
+"CNN: rozpoznanie vzorov": ("Kód: matica zámen", "Matica zámen, presnosť a úplnosť tried z predpovedí (čísla zo snímky).", '''
 import numpy as np
 import pandas as pd
 
@@ -4275,7 +4261,7 @@ torch.manual_seed(0)
 siet = SviecokCNN(2).eval()
 with torch.no_grad():
     p = torch.softmax(siet(torch.tensor(np.asarray(x)[None], dtype=torch.float32)), 1)[0]
-print(f"P(pokles) {p[0]:.2f}, P(rast) {p[1]:.2f} (nenaučená sieť; učenie je na slajde Dáta a učenie bez pohľadu do budúcnosti)")
+print(f"P(pokles) {p[0]:.2f}, P(rast) {p[1]:.2f} (nenaučená sieť; učenie je na slajde CNN: učenie a validácia)")
 '''),
 "Risk parity a HRP: ako vzniknú váhy": ("Kód: príspevky k riziku", "Váhy risk parity a HRP a podiel každej akcie na riziku portfólia.", '''
 # používa risk_parity, hrp, inverzna_volatilita a R (denné výnosy 18 akcií)
@@ -4333,7 +4319,7 @@ for odchylka in (0.0, 0.1, 0.2, 0.3):
             n = podiel(n, odchylka)
         print(f"odchýlka ceny {odchylka:.1f}, začiatok {n0:.0%} -&gt; ustálený podiel fundamentalistov {n:.0%}")
 '''),
-"Kalibrácia: nájde model skryté parametre?": ("Kód: hľadanie na mriežke", "Dáta so skrytými parametrami, mriežka a účelová funkcia MSM; odhad a skutočnosť.", '''
+"Kalibrácia: odhad skrytých parametrov": ("Kód: hľadanie na mriežke", "Dáta so skrytými parametrami, mriežka a účelová funkcia MSM; odhad a skutočnosť.", '''
 # používa agentovy_trh a momenty
 import numpy as np
 
@@ -4364,7 +4350,7 @@ for t, meno, od, do in PRIKLADY:
     print(f"{t:4s} {od}–{do} {meno:18s} výnos {s['výnos p.a.']:+.1%} / {b['výnos p.a.']:+.1%}, Sharpe {s['Sharpe']:.2f} / {b['Sharpe']:.2f}, "
           f"prepad {s['max. prepad']:.1%} / {b['max. prepad']:.1%}, v akcii {poz.shift(1).loc[rs.index].mean():.0%}")
 '''),
-"Strojové učenie: predpovie sieť smer?": ("Kód: hodnotenie smeru", "Presnosť, tip väčšiny a AUC z pravdepodobností; na umelých dátach so slabým signálom.", '''
+"CNN: predpoveď smeru": ("Kód: hodnotenie smeru", "Presnosť, tip väčšiny a AUC z pravdepodobností; na umelých dátach so slabým signálom.", '''
 import numpy as np
 
 
@@ -6736,6 +6722,35 @@ window.MANIFEST = {
     return html`&lt;div class="row"&gt;${line}${cur}&lt;/div&gt;&lt;div&gt;${stat("Kellyho páka L*:", best.toFixed(2))}${stat("Rast pri L:", `${(100 * g(L)).toFixed(1)} % p. a.`)}${stat("Max. prepad:", `${(100 * worst(P[0])).toFixed(0)} % → ${(100 * worst(P[1])).toFixed(0)} %`)}${stat("Vynulovanie pri poklese:", L &gt; 1 ? `${(100 / L).toFixed(0)} %` : "–")}&lt;/div&gt;`;
   });
 
+  // ---------- risk measures of one stock, number of stocks, fund costs ----------
+  widgets["w-risk"] = () =&gt; mount("w-risk", {
+    t: Inputs.select(DATA &amp;&amp; DATA.all ? Object.keys(DATA.all.c) : [], {label: "Akcia", value: "AAPL"}), a: range([90, 99], 1, 95, "Hladina (%)")
+  }, ({t, a}) =&gt; {
+    if (!DATA || !DATA.all) return html`&lt;span class="stat"&gt;skutočné dáta nie sú v tomto súbore&lt;/span&gt;`;
+    const c = DATA.all.c[t], r = d3.range(1, c.length).map(i =&gt; c[i] / c[i - 1] - 1), v = -d3.quantile(r, 1 - a / 100), cv = -d3.mean(r.filter(x =&gt; x &lt;= -v)); let p = 0;
+    const dd = c.map((x, i) =&gt; { p = Math.max(p, x); return {x: new Date(DATA.all.d[i]), y: 100 * (x / p - 1)}; });
+    const h = plot({width: 560, height: 250, grid: true, x: {label: "Denný výnos (%)", domain: [-12, 12]}, y: {label: "Počet dní"}, marks: [Plot.rectY(r.filter(x =&gt; Math.abs(x) &lt; 0.12), Plot.binX({y: "count"}, {x: x =&gt; 100 * x, fill: x =&gt; x &lt;= -v ? red : "#8fb3d6", thresholds: 80})), Plot.ruleX([-100 * v], {stroke: red, strokeWidth: 2}), Plot.ruleX([-100 * cv], {stroke: "#111", strokeDasharray: "4,3", strokeWidth: 2})]});
+    const e = plot({width: 560, height: 250, grid: true, x: {label: "Dátum"}, y: {label: "Prepad DD (%)"}, marks: [Plot.areaY(dd, {x: "x", y: "y", fill: red, fillOpacity: 0.35})]});
+    const m = -d3.min(dd, q =&gt; q.y) / 100;
+    return html`&lt;div class="row"&gt;${h}${e}&lt;/div&gt;&lt;div&gt;${stat(`VaR ${a} % (červená):`, (100 * v).toFixed(2) + " %")}${stat(`CVaR ${a} % (čiarkovaná):`, (100 * cv).toFixed(2) + " %")}${stat("Max. prepad:", (100 * m).toFixed(1) + " %")}${stat("Na dohnanie:", "+" + (100 / (1 - m) - 100).toFixed(0) + " %")}&lt;/div&gt;`;
+  });
+  widgets["w-divn"] = () =&gt; mount("w-divn", {s: range([10, 60], 5, 30, "σ akcie (%)"), rho: range([0, 0.9], 0.05, 0.3, "Korelácia ρ"), N: range([1, 100], 1, 20, "Počet akcií N")}, ({s, rho, N}) =&gt; {
+    const f = (n, q) =&gt; s * Math.sqrt(1 / n + (1 - 1 / n) * q), K = [...new Set([0, 0.3, 0.6, rho])].sort(), col = ["#8fb3d6", blue, "#6b4fb3", red];
+    const rows = K.flatMap(q =&gt; d3.range(1, 101).map(n =&gt; ({n, y: f(n, q), k: `ρ = ${q}`})));
+    return [plot({width: 1150, height: 270, grid: true, x: {label: "Počet akcií N", type: "log"}, y: {label: "Volatilita portfólia (%)", zero: true}, color: {legend: true, domain: K.map(q =&gt; `ρ = ${q}`), range: K.map((q, i) =&gt; q === rho ? red : col[i % 3])}, marks: [Plot.line(rows, {x: "n", y: "y", stroke: "k", strokeWidth: 2}), Plot.ruleY([s * Math.sqrt(rho)], {stroke: red, strokeDasharray: "4,3"}), Plot.dot([{n: N, y: f(N, rho)}], {x: "n", y: "y", fill: red, r: 6})]}),
+      html`&lt;div&gt;${stat("σ portfólia:", f(N, rho).toFixed(1) + " %")}${stat("Dolná hranica σ√ρ:", (s * Math.sqrt(rho)).toFixed(1) + " %")}${stat("Odstránené riziko:", (100 - 100 * f(N, rho) / s).toFixed(0) + " %")}&lt;/div&gt;`];
+  });
+  widgets["w-ter"] = () =&gt; mount("w-ter", {r: range([0, 12], 0.5, 7, "Výnos (% p. a.)"), a: range([0, 1], 0.01, 0.07, "TER A (%)"), b: range([0, 3], 0.05, 1.5, "TER B (%)"), T: range([5, 40], 1, 30, "Roky")}, ({r, a, b, T}) =&gt; {
+    const f = (c, t) =&gt; 100 * Math.pow((1 + r / 100) * (1 - c / 100), t), K = [["bez nákladu", 0, "#9aa5b3"], [`TER ${a} %`, a, blue], [`TER ${b} %`, b, red]];
+    return [plot({width: 1150, height: 150, grid: true, x: {label: "Roky"}, y: {label: "Hodnota 100"}, color: {legend: true, domain: K.map(k =&gt; k[0]), range: K.map(k =&gt; k[2])}, marks: [Plot.line(K.flatMap(([k, c]) =&gt; d3.range(0, T + 1).map(t =&gt; ({t, y: f(c, t), k}))), {x: "t", y: "y", stroke: "k", strokeWidth: 2})]}),
+      html`&lt;div&gt;${K.slice(1).map(([k, c]) =&gt; stat(`${k}:`, `${f(c, T).toFixed(0)} (−${(100 - 100 * f(c, T) / f(0, T)).toFixed(0)} %)`))}&lt;/div&gt;`];
+  });
+
+  widgets["w-roe"] = () =&gt; mount("w-roe", {g: range([20, 250], 5, 120, "EBIT dobrý rok"), b: range([-50, 120], 5, 20, "EBIT zlý rok"), i: range([1, 12], 0.5, 5, "Úrok i (%)"), d: range([0, 90], 1, 40, "Podiel dlhu (%)")}, ({g, b, i, d}) =&gt; {
+    const roe = (e, q) =&gt; { const D = 10 * q, x = e - i / 100 * D; return 100 * (x &gt; 0 ? 0.8 * x : x) / (1000 - D); }, K = [["dobrý rok", g, green], ["zlý rok", b, red]];
+    return [plot({width: 1150, height: 270, grid: true, x: {label: "Podiel dlhu na financovaní (%)"}, y: {label: "ROE (%)"}, color: {legend: true, domain: K.map(q =&gt; q[0]), range: K.map(q =&gt; q[2])}, marks: [Plot.ruleY([0]), Plot.ruleX([d], {strokeDasharray: "4,3"}), Plot.line(K.flatMap(([k, e]) =&gt; d3.range(0, 91).map(q =&gt; ({q, y: roe(e, q), k}))), {x: "q", y: "y", stroke: "k", strokeWidth: 2.2, clip: true}), Plot.dot(K, {x: () =&gt; d, y: q =&gt; roe(q[1], d), fill: q =&gt; q[2], r: 6})]}),
+      html`&lt;div&gt;${K.map(([k, e]) =&gt; stat(`ROE ${k}:`, roe(e, d).toFixed(1) + " %"))}${stat("D/E:", (d / (100 - d)).toFixed(2))}${K.map(([k, e]) =&gt; stat(`Krytie ${k}:`, d ? (e / (i / 100 * 10 * d)).toFixed(2) + "×" : "–"))}&lt;/div&gt;`];
+  });
   widgets["w-pfcmp"] = () =&gt; mount("w-pfcmp", {
     look: Inputs.select(PF ? Object.keys(PF) : [], {label: "Okno odhadu", value: "3 roky"}),
     m: wide(Inputs.select(Object.keys(PF_COLORS), {label: "Váhy v čase", value: "HRP"}), "auto")
@@ -7233,8 +7248,8 @@ print(f"výnos {vynos(25.0, 27.0, 0.5):.1%}")                # (27 − 25 + 0,5)
 zisk_firmy = 30e6
 print(f"na podiel pripadá zisk {podiel * zisk_firmy / 1e3:.0f} tis. €")
 =====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_009.py=====
-# slajd 9: Príbeh firmy 2: prví investori
+=====SUBOR: kody_slajdov/slajd_008.py=====
+# slajd 8: Príbeh firmy: prví investori
 
 def kolo(akcie, pre_money, investicia):
     """pre-money: hodnota pred vkladom; nové akcie sa predajú za tú istú cenu"""
@@ -7247,8 +7262,8 @@ cena, nove, podiel, post = kolo(akcie=1_000_000, pre_money=400_000, investicia=1
 print(f"cena akcie {cena:.2f} €, nové akcie {nove:,.0f}, podiel investora {podiel:.0%}, post-money {post:,.0f} €")
 print(f"zakladatelia: {1 - podiel:.0%} firmy v hodnote {(1 - podiel) * post:,.0f} €")
 =====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_010.py=====
-# slajd 10: Príbeh firmy 3: rast a riedenie podielov
+=====SUBOR: kody_slajdov/slajd_009.py=====
+# slajd 9: Príbeh firmy: riedenie podielov
 
 import pandas as pd
 
@@ -7269,8 +7284,8 @@ def cap_table(nove=(0.25, 0.50, 0.20), rast=4.0, akcie0=1_000_000, cena0=0.10):
 print(cap_table().round(3))
 print(cap_table(rast=0.5).round(3))          # klesajúca cena: menší podiel aj nižšia hodnota
 =====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_011.py=====
-# slajd 11: Príbeh firmy 4: IPO, nové alebo existujúce akcie
+=====SUBOR: kody_slajdov/slajd_010.py=====
+# slajd 10: Príbeh firmy: IPO
 
 def ipo(cena, nove, existujuce, akcie_pred, provizia=0.06):
     """provízia upisovateľa z predanej sumy (zvolená)"""
@@ -7284,8 +7299,8 @@ def ipo(cena, nove, existujuce, akcie_pred, provizia=0.06):
 for meno, (n, e) in {"len nové akcie": (5e6, 0), "len existujúce": (0, 5e6), "zmiešané": (3e6, 2e6)}.items():
     print(meno, {k: round(v, 3) for k, v in ipo(20, n, e, 20e6).items()})
 =====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_012.py=====
-# slajd 12: Príbeh firmy 5: burza a sekundárny trh
+=====SUBOR: kody_slajdov/slajd_011.py=====
+# slajd 11: Príbeh firmy: burza
 
 predaj = [(100.05, 200), (100.10, 300), (100.20, 500)]      # ask: cena, počet akcií (ilustračné)
 
@@ -7317,23 +7332,8 @@ def limitny_nakup(kniha, pocet, limit):
 
 print("limit 100,10 €:", limitny_nakup(predaj, 900, 100.10))    # zvyšok čaká v knihe
 =====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_013.py=====
-# slajd 13: Prečo cena akcie kolíše
-
-def cena(zisk, rast, sadzba):
-    """Gordonov vzorec: súčasná hodnota ziskov rastúcich navždy (zjednodušenie: celý zisk sa vypláca)"""
-    return zisk * (1 + rast) / (sadzba - rast)
-
-
-p0 = cena(5.0, 0.03, 0.08)
-print(f"očakávaný zisk 5,00: cena {p0:.1f}")
-for meno, args in {"zisk 5,50 (o 10 % lepší)": (5.5, 0.03, 0.08), "rekord 5,20, ale rast len 2 %": (5.2, 0.02, 0.08),
-                   "sadzba 9 % namiesto 8 %": (5.0, 0.03, 0.09)}.items():
-    p = cena(*args)
-    print(f"{meno}: cena {p:.1f} ({p / p0 - 1:+.0%})")
-=====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_014.py=====
-# slajd 14: Výnos a volatilita
+=====SUBOR: kody_slajdov/slajd_012.py=====
+# slajd 12: Výnos a volatilita
 
 # Dáta pre všetky príklady: jedna cena a denné výnosy 4 akcií A–D (syntetické).
 import numpy as np
@@ -7358,8 +7358,8 @@ mu = R.mean() * 252                      # ročný očakávaný výnos
 sigma = R.std() * np.sqrt(252)           # ročná volatilita
 print(pd.DataFrame({"μ": mu, "σ": sigma}).round(3))
 =====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_016.py=====
-# slajd 16: Fundamentálna analýza: výkazy, kvalita a dlh
+=====SUBOR: kody_slajdov/slajd_014.py=====
+# slajd 14: Fundamentálna analýza: výkazy, kvalita a dlh
 
 vysledovka = {"tržby": 1200.0, "tržby vlani": 1100.0, "EBIT": 180.0, "úroky": 30.0, "čistý zisk": 120.0}     # mil. €
 suvaha = {"aktíva": 1500.0, "vlastný kapitál": 700.0, "dlh": 500.0, "obežné aktíva": 420.0, "krátkodobé záväzky": 280.0}
@@ -7378,8 +7378,8 @@ ukazovatele = {
 for k, v in ukazovatele.items():
     print(f"{k:18s} {v:8.3f}")
 =====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_017.py=====
-# slajd 17: Kvalita a dlh na príklade
+=====SUBOR: kody_slajdov/slajd_015.py=====
+# slajd 15: Dlh a návratnosť kapitálu
 
 import pandas as pd
 
@@ -7401,8 +7401,8 @@ for p in (0.0, 0.4, 0.7):
                             "ROE zlý rok": zly["ROE"], "krytie zlý rok": zly["krytie"]}
 print(pd.DataFrame(tab).round(3))
 =====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_018.py=====
-# slajd 18: Oceňovanie: tri prístupy k hodnote akcie
+=====SUBOR: kody_slajdov/slajd_016.py=====
+# slajd 16: Oceňovanie: tri prístupy k hodnote akcie
 
 import numpy as np
 
@@ -7426,8 +7426,8 @@ print(f"násobky: {nasobok(2.0, [14, 16, 17, 19, 25]):.1f} €")
 print(f"DCF:     {dcf(100, 0.06, 5, 0.02, 0.09, 300, 60):.1f} €")
 print(f"Gordon:  {gordon(1.0, 0.02, 0.08):.1f} €")
 =====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_019.py=====
-# slajd 19: Násobky: ukazovatele ocenenia
+=====SUBOR: kody_slajdov/slajd_017.py=====
+# slajd 17: Násobky: ukazovatele ocenenia
 
 import pandas as pd
 firma = {"cena": 50.0, "akcie_mil": 200, "cisty_zisk": 400.0, "vlastny_kapital": 2500.0,
@@ -7446,8 +7446,8 @@ ukazovatele = {
 }
 print(pd.Series(ukazovatele).round(3))
 =====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_020.py=====
-# slajd 20: DCF: hodnota z budúcich peňažných tokov
+=====SUBOR: kody_slajdov/slajd_018.py=====
+# slajd 18: DCF: hodnota z budúcich peňažných tokov
 
 import numpy as np
 fcf0, rast, wacc, g, T = 100.0, 0.08, 0.09, 0.02, 5         # mil. €, vymyslené
@@ -7462,8 +7462,8 @@ for i in range(T):
     print(f"rok {t[i]}: FCF {fcf[i]:6.1f}, súčasná hodnota {fcf[i] * diskont[i]:6.1f}")
 print(f"TV {tv:.0f}, dnes {tv * diskont[-1]:.0f} ({tv * diskont[-1] / ev:.0%} EV), EV {ev:.0f}, akcia {hodnota:.2f} €")
 =====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_021.py=====
-# slajd 21: DCF: kalkulačka
+=====SUBOR: kody_slajdov/slajd_019.py=====
+# slajd 19: DCF: kalkulačka
 
 import numpy as np
 
@@ -7487,8 +7487,8 @@ citlivost = pd.DataFrame(
     index=[f"g {g:.0%}" for g in (0.0, 0.01, 0.02, 0.03)]).round(2)
 print(citlivost)
 =====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_022.py=====
-# slajd 22: Prečo metódy ocenenia dávajú rôzne odhady
+=====SUBOR: kody_slajdov/slajd_020.py=====
+# slajd 20: Ocenenie štyrmi metódami
 
 import numpy as np
 # vymyslená firma ako v grafe (mil. €, na akciu v €)
@@ -7524,8 +7524,8 @@ def odhady(wacc=0.09, g=0.02, pe=17, ev_ebitda=9, vyplata=0.5):
 for metoda, (dolna, stredna, horna) in odhady().items():
     print(f"{metoda:38s} {dolna:6.1f} {stredna:6.1f} {horna:6.1f} €")
 =====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_023.py=====
-# slajd 23: Vlastnosti výnosov: Apple (AAPL)
+=====SUBOR: kody_slajdov/slajd_021.py=====
+# slajd 21: Vlastnosti výnosov: Apple (AAPL)
 
 import json
 import time
@@ -7564,9 +7564,9 @@ print(pd.DataFrame({"r": [r.autocorr(k) for k in oneskorenia],
 prepad = df["close"] / df["close"].cummax() - 1
 print(f"max. prepad {prepad.min():.1%} ({prepad.idxmin().date()})")
 =====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_024.py=====
-# slajd 24: Kĺzavé priemery: pravidlo oproti kúp a drž
-# potrebuje: slajd 14, Výnos a volatilita
+=====SUBOR: kody_slajdov/slajd_022.py=====
+# slajd 22: Kĺzavé priemery: pravidlo oproti kúp a drž
+# potrebuje: slajd 12, Výnos a volatilita
 
 import pandas as pd
 rychly, pomaly = 10, 50
@@ -7582,10 +7582,10 @@ df["strategia"] = (1 + df["drzim"] * df["vynos"] + (1 - df["drzim"]) * ib01_mode
 df["kup_a_drz"] = (1 + df["vynos"]).cumprod()
 print(df[["kup_a_drz", "strategia"]].iloc[-1].round(3))
 =====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_025.py=====
-# slajd 25: Kde pravidlá fungovali: 18 akcií × 8 pravidiel
-# potrebuje: slajd 23, Vlastnosti výnosov: Apple (AAPL)
-# potrebuje: slajd 66, Ďalšie pravidlá z grafu
+=====SUBOR: kody_slajdov/slajd_023.py=====
+# slajd 23: Osem pravidiel na 18 akciách
+# potrebuje: slajd 21, Vlastnosti výnosov: Apple (AAPL)
+# potrebuje: slajd 56, Ďalšie pravidlá z grafu
 
 import pandas as pd
 TICKERY = ["AAPL", "MSFT", "AMZN", "GOOGL", "JPM", "XOM", "JNJ", "PG", "KO",
@@ -7605,61 +7605,9 @@ for od, do in OBDOBIA:
 # v koľkých z 18 akcií bolo pravidlo lepšie ako kúp a drž
 print(pd.DataFrame(riadky).groupby(["obdobie", "pravidlo"]).sum())
 =====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_026.py=====
-# slajd 26: Strojové učenie: sviečkový graf ako obrázok
-
-import numpy as np
-
-
-DNI, VYSKA = 20, 32                                 # 20 sviečok, 32 riadkov, 3 pixely na deň
-
-
-def obrazok(okno):
-    """okno: pole (20, 4) s O, H, L, C -&gt; obrázok (2, 32, 60); kanál 0 rastúce, kanál 1 klesajúce sviečky"""
-    lo, hi = np.log(okno[:, 2].min()), np.log(okno[:, 1].max())
-    y = lambda p: int(round((np.log(p) - lo) / (hi - lo + 1e-12) * (VYSKA - 1)))
-    img = np.zeros((2, VYSKA, 3 * DNI), np.uint8)
-    for d, (o, h, l, c) in enumerate(okno):
-        k, x = (0 if c &gt;= o else 1), 3 * d
-        img[k, y(l):y(h) + 1, x + 1] = 1            # knôt
-        a, b = sorted((y(o), y(c)))
-        img[k, a:b + 1, x:x + 3] = 1                # telo
-    return img[:, ::-1, :].copy()                   # vysoká cena hore
-
-
-import torch
-import torch.nn as nn
-
-
-class SviecokCNN(nn.Module):
-    """3 konvolučné vrstvy (lokálne tvary sviečok) + lineárna vrstva (poloha tvarov v okne)"""
-    def __init__(self, triedy):
-        super().__init__()
-        self.konv = nn.Sequential(
-            nn.Conv2d(2, 16, (5, 3), padding=(2, 1)), nn.ReLU(), nn.MaxPool2d((2, 1)),
-            nn.Conv2d(16, 32, (5, 3), padding=(2, 1)), nn.ReLU(), nn.MaxPool2d((2, 1)),
-            nn.Conv2d(32, 64, (3, 3), padding=1), nn.ReLU(), nn.MaxPool2d((2, 2)))
-        self.hlava = nn.Sequential(nn.Flatten(), nn.Dropout(0.3), nn.Linear(64 * 4 * 30, triedy))
-
-    def forward(self, x):
-        return self.hlava(self.konv(x))
-=====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_028.py=====
-# slajd 28: Cieľ, horizont a schopnosť zniesť stratu
-
-import numpy as np
-from scipy.stats import norm
-for prepad in (0.1, 0.2, 0.3, 0.5):
-    print(f"po prepade {prepad:.0%} treba na dohnanie +{1 / (1 - prepad) - 1:.0%}")
-mu, sigma = 0.07, 0.16                                      # zvolené: ročný očakávaný log-výnos a volatilita
-for H in (1, 5, 10, 20):
-    p_strata = norm.cdf(0, mu * H, sigma * np.sqrt(H))
-    p5 = np.exp(norm.ppf(0.05, mu * H, sigma * np.sqrt(H)))
-    print(f"H = {H:2d} r.: P(strata) {p_strata:.0%}, 5. percentil hodnoty 100 €: {100 * p5:.0f} €")
-=====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_029.py=====
-# slajd 29: Korelácia a riziko portfólia
-# potrebuje: slajd 14, Výnos a volatilita
+=====SUBOR: kody_slajdov/slajd_025.py=====
+# slajd 25: Korelácia a riziko portfólia
+# potrebuje: slajd 12, Výnos a volatilita
 
 import numpy as np
 korelacia = R.corr()
@@ -7670,9 +7618,9 @@ priemer = (R.std() * np.sqrt(252)).mean()
 print(korelacia.round(2))
 print(f"volatilita portfólia 1/N {sigma_p:.1%} oproti priemeru volatilít {priemer:.1%}")
 =====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_030.py=====
-# slajd 30: Volatilita nie je celé riziko
-# potrebuje: slajd 14, Výnos a volatilita
+=====SUBOR: kody_slajdov/slajd_026.py=====
+# slajd 26: Miery rizika: prepad, VaR, CVaR
+# potrebuje: slajd 12, Výnos a volatilita
 
 import numpy as np
 prepad = prices / prices.cummax() - 1                 # DD_t
@@ -7684,11 +7632,11 @@ print(f"VaR95 {var95:.2%}, CVaR95 {cvar95:.2%}")
 for d in (0.2, 0.3, 0.5):
     print(f"pokles {d:.0%} dožene rast o {1 / (1 - d) - 1:.0%}")
 =====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_031.py=====
-# slajd 31: Súbor 18 akcií a ich zhluky
-# potrebuje: slajd 45, Porovnanie metód na 18 akciách
-# potrebuje: slajd 23, Vlastnosti výnosov: Apple (AAPL)
-# potrebuje: slajd 41, Robustné portfóliá: bez odhadu μ
+=====SUBOR: kody_slajdov/slajd_027.py=====
+# slajd 27: Súbor 18 akcií a ich zhluky
+# potrebuje: slajd 39, Porovnanie metód na 18 akciách
+# potrebuje: slajd 21, Vlastnosti výnosov: Apple (AAPL)
+# potrebuje: slajd 36, Portfóliá bez odhadu μ
 
 import numpy as np
 import pandas as pd
@@ -7708,8 +7656,8 @@ for od, do in [("2007", "2012"), ("2020", "2026")]:
 w = pd.Series(hrp(np.cov(R.loc["2020":"2026"].to_numpy(), rowvar=False) * 252), index=R.columns)
 print("najväčšie váhy HRP:", w.nlargest(4).round(2).to_dict())
 =====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_032.py=====
-# slajd 32: Akciový index a ETF: od trhu k fondu
+=====SUBOR: kody_slajdov/slajd_028.py=====
+# slajd 28: Akciový index a ETF: od trhu k fondu
 
 def po_rokoch(vklad, vynos, ter, roky):
     return vklad * ((1 + vynos) * (1 - ter)) ** roky
@@ -7721,8 +7669,8 @@ for ter in (0.0, 0.0007, 0.002, 0.005, 0.015):
     v = po_rokoch(vklad, vynos, ter, roky)
     print(f"TER {ter:.2%}: {v:9,.0f} €, chýba {1 - v / bez:.1%}")
 =====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_033.py=====
-# slajd 33: S&amp;P 500, STOXX Europe 600 a SCHD
+=====SUBOR: kody_slajdov/slajd_029.py=====
+# slajd 29: S&amp;P 500, STOXX Europe 600 a SCHD
 
 import numpy as np
 
@@ -7742,24 +7690,8 @@ print("bez stropu", (np.array(kap) / sum(kap)).round(3))
 w = vahy_so_stropom(kap, 0.20)
 print("strop 20 %", w.round(3), "súčet", w.sum().round(6))
 =====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_034.py=====
-# slajd 34: Čo sa deje s firmami v indexe v čase?
-
-import numpy as np
-rng = np.random.default_rng(4)
-kap = np.exp(rng.normal(3.5, 0.8, 30))
-index = set(np.argsort(-kap)[:10])
-for rok in range(1, 9):
-    kap *= np.exp(rng.normal(0.05, 0.30, 30))
-    zanik = rng.random(30) &lt; 0.02                           # 2 % firiem ročne zanikne, nahradí ich nová malá firma
-    kap[zanik] = np.exp(rng.normal(2.5, 0.5, zanik.sum()))
-    novy = set(np.argsort(-kap)[:10])
-    print(f"rok {rok}: vyradené {sorted(int(x) for x in index - novy)}, zaradené {sorted(int(x) for x in novy - index)}, "
-          f"top 3 majú {np.sort(kap[list(novy)])[-3:].sum() / kap[list(novy)].sum():.0%} indexu")
-    index = novy
-=====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_035.py=====
-# slajd 35: Tri spôsoby váženia na modelovom trhu
+=====SUBOR: kody_slajdov/slajd_030.py=====
+# slajd 30: Tri spôsoby váženia na modelovom trhu
 
 import numpy as np
 
@@ -7801,8 +7733,8 @@ for p in ["kapitalizačné", "rovnaké", "dividendový výber"]:
     print(f"{p:18s} top 5 {np.sort(w)[-5:].sum():.1%}  efektívny počet {1 / (w**2).sum():5.1f}  "
           f"najväčšie odvetvie {ODVETVIA[odv.argmax()]} {odv.max():.0%}  volatilita {volatilita(w, s, idio):.1%}")
 =====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_036.py=====
-# slajd 36: Diverzifikácia: firmy, odvetvia, regióny
+=====SUBOR: kody_slajdov/slajd_031.py=====
+# slajd 31: Diverzifikácia: firmy, odvetvia, regióny
 
 import numpy as np
 sigma = 0.30                                    # každá akcia (vymyslené čísla)
@@ -7815,8 +7747,8 @@ S20 = sigma**2 * (rho * np.ones((N, N)) + (1 - rho) * np.eye(N))
 w20 = np.ones(N) / N
 print(f"w'Σw: {np.sqrt(w20 @ S20 @ w20):.1%}")
 =====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_037.py=====
-# slajd 37: Váhy, koncentrácia a náklady
+=====SUBOR: kody_slajdov/slajd_032.py=====
+# slajd 32: Váhy, koncentrácia a náklady
 
 import numpy as np
 from scipy.stats import norm
@@ -7856,9 +7788,9 @@ print("váhy:", w.round(3))
 print({k: round(float(v), 3) for k, v in portfolio(w).items()})
 print({k: round(float(v), 3) for k, v in portfolio(np.ones(4) / 4).items()})   # benchmark 1/N
 =====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_038.py=====
-# slajd 38: Optimalizácia: Markowitz
-# potrebuje: slajd 14, Výnos a volatilita
+=====SUBOR: kody_slajdov/slajd_033.py=====
+# slajd 33: Optimalizácia: Markowitz
+# potrebuje: slajd 12, Výnos a volatilita
 
 import numpy as np
 from scipy.optimize import minimize
@@ -7882,8 +7814,8 @@ for r_min in np.linspace(mu.min(), mu.max(), 20):
     hranica.append((np.sqrt(w @ S @ w), mu @ w))
 print(np.round(markowitz(mu, S, np.median(mu)), 3))
 =====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_039.py=====
-# slajd 39: Dve akcie: efektívna hranica a max Sharpe
+=====SUBOR: kody_slajdov/slajd_034.py=====
+# slajd 34: Dve akcie: efektívna hranica a max Sharpe
 
 import numpy as np
 
@@ -7905,13 +7837,13 @@ s1, s2, rho = 0.18, 0.32, 0.2
 w_vzorec = (s2**2 - rho * s1 * s2) / (s1**2 + s2**2 - 2 * rho * s1 * s2)
 print(f"vzorec: {w_vzorec:.3f}")
 =====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_040.py=====
-# slajd 40: Portfólio podľa cieľa, horizontu a tolerancie straty
-# potrebuje: slajd 14, Výnos a volatilita
-# potrebuje: slajd 38, Optimalizácia: Markowitz
-# potrebuje: slajd 81, LP: CVaR (podmienená hodnota v riziku)
-# potrebuje: slajd 80, LP: priemerná absolútna odchýlka (MAD)
-# potrebuje: slajd 76, Maximálny Sharpeov pomer ako QP
+=====SUBOR: kody_slajdov/slajd_035.py=====
+# slajd 35: Portfólio podľa cieľa, horizontu a tolerancie straty
+# potrebuje: slajd 12, Výnos a volatilita
+# potrebuje: slajd 33, Optimalizácia: Markowitz
+# potrebuje: slajd 69, LP: CVaR (podmienená hodnota v riziku)
+# potrebuje: slajd 68, LP: priemerná absolútna odchýlka (MAD)
+# potrebuje: slajd 65, Maximálny Sharpeov pomer ako QP
 
 # všetky metódy na tých istých dátach R (štyri akcie)
 import numpy as np
@@ -7942,8 +7874,8 @@ tab["výnos"] = [mu @ w for w in metody.values()]
 tab["σ"] = [np.sqrt(w @ S @ w) for w in metody.values()]
 print(tab.round(3))
 =====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_041.py=====
-# slajd 41: Robustné portfóliá: bez odhadu μ
+=====SUBOR: kody_slajdov/slajd_036.py=====
+# slajd 36: Portfóliá bez odhadu μ
 
 import numpy as np
 
@@ -8024,27 +7956,11 @@ METODY = {
     "HRP": lambda mu, S: hrp(S),
 }
 =====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_043.py=====
-# slajd 43: Ako poctivo testovať na historických dátach
-
-def posuvne_okna(n, okno, test, medzera=0, rozsirujuce=False):
-    """indexy učenia a testu; test je vždy neskôr než učenie"""
-    zaciatok = okno
-    while zaciatok + medzera + test &lt;= n:
-        a = 0 if rozsirujuce else zaciatok - okno
-        yield range(a, zaciatok), range(zaciatok + medzera, zaciatok + medzera + test)
-        zaciatok += test
-
-
-for uc, te in posuvne_okna(n=1500, okno=756, test=126, medzera=21):
-    print(f"učenie {uc.start:4d}–{uc.stop - 1:4d}, test {te.start:4d}–{te.stop - 1:4d}")
-    assert uc.stop + 21 &lt;= te.start                         # žiadny prekryv ani únik budúcnosti
-=====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_044.py=====
-# slajd 44: Backtest: test portfólia v čase
-# potrebuje: slajd 38, Optimalizácia: Markowitz
-# potrebuje: slajd 76, Maximálny Sharpeov pomer ako QP
-# potrebuje: slajd 14, Výnos a volatilita
+=====SUBOR: kody_slajdov/slajd_038.py=====
+# slajd 38: Backtest: test portfólia v čase
+# potrebuje: slajd 33, Optimalizácia: Markowitz
+# potrebuje: slajd 65, Maximálny Sharpeov pomer ako QP
+# potrebuje: slajd 12, Výnos a volatilita
 
 import numpy as np
 
@@ -8119,10 +8035,10 @@ r_1n = backtest(R, strategie["1/N"], cesta_von=True).pct_change().dropna().to_nu
 print(f"Sharpe min. rozptyl {sharpe(r_mv):.2f}, 1/N {sharpe(r_1n):.2f}; "
       f"95 % interval rozdielu {np.round(bootstrap_rozdiel(r_mv, r_1n), 2)}")
 =====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_045.py=====
-# slajd 45: Porovnanie metód na 18 akciách
-# potrebuje: slajd 41, Robustné portfóliá: bez odhadu μ
-# potrebuje: slajd 23, Vlastnosti výnosov: Apple (AAPL)
+=====SUBOR: kody_slajdov/slajd_039.py=====
+# slajd 39: Porovnanie metód na 18 akciách
+# potrebuje: slajd 36, Portfóliá bez odhadu μ
+# potrebuje: slajd 21, Vlastnosti výnosov: Apple (AAPL)
 
 import numpy as np
 
@@ -8161,9 +8077,9 @@ TICKERY = ["AAPL", "MSFT", "AMZN", "GOOGL", "JPM", "XOM", "JNJ", "PG", "KO",
 R = pd.DataFrame({t: stiahni(t)["close"] for t in TICKERY}).pct_change().dropna()   # stiahni zo slajdu Vlastnosti výnosov
 print(porovnaj_metody(R).round(3))
 =====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_046.py=====
-# slajd 46: Ako rebalansovať portfólio
-# potrebuje: slajd 23, Vlastnosti výnosov: Apple (AAPL)
+=====SUBOR: kody_slajdov/slajd_040.py=====
+# slajd 40: Rebalansovanie: drift a obchod
+# potrebuje: slajd 21, Vlastnosti výnosov: Apple (AAPL)
 
 import numpy as np
 
@@ -8196,9 +8112,9 @@ print(f"váha A {a / (a + b):.1%}, predať z A {a - 0.6 * (a + b):.0f} €")
 ceny = pd.DataFrame({t: stiahni(t)["close"] for t in ["MSFT", "KO"]}).dropna().loc["2009":]
 print(pd.DataFrame({p: rebalansuj(ceny, p) for p in ["štvrťročne", "hranica", "kúp a drž"]}).T.round(3))
 =====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_047.py=====
-# slajd 47: S&amp;P 500: ako funguje každá metodika
-# potrebuje: slajd 41, Robustné portfóliá: bez odhadu μ
+=====SUBOR: kody_slajdov/slajd_041.py=====
+# slajd 41: S&amp;P 500: obchody každej metodiky
+# potrebuje: slajd 36, Portfóliá bez odhadu μ
 
 import numpy as np
 
@@ -8253,11 +8169,11 @@ def jeden_obchod(pred, ciel, naklad=0.001):
 
 print(jeden_obchod(np.array([70_000.0, 30_000.0]), np.array([0.6, 0.4])))
 =====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_048.py=====
-# slajd 48: S&amp;P 500: porovnanie všetkých metodík
-# potrebuje: slajd 47, S&amp;P 500: ako funguje každá metodika
-# potrebuje: slajd 41, Robustné portfóliá: bez odhadu μ
-# potrebuje: slajd 23, Vlastnosti výnosov: Apple (AAPL)
+=====SUBOR: kody_slajdov/slajd_042.py=====
+# slajd 42: S&amp;P 500: porovnanie všetkých metodík
+# potrebuje: slajd 41, S&amp;P 500: obchody každej metodiky
+# potrebuje: slajd 36, Portfóliá bez odhadu μ
+# potrebuje: slajd 21, Vlastnosti výnosov: Apple (AAPL)
 
 import numpy as np
 import pandas as pd
@@ -8305,8 +8221,8 @@ def simuluj(ceny, od, do, metodika, dlhopis=0.2, istota=0.043, hranica=0.05, nak
 ceny = pd.DataFrame({t: stiahni(t, "1998-12-01")["close"] for t in SEKTORY}).dropna()
 print(pd.DataFrame({m: simuluj(ceny, "2000-01-01", "2026-12-31", m) for m in METODIKY}).T.round(3))
 =====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_049.py=====
-# slajd 49: Siete na váhy: výsledky od roku 2000
+=====SUBOR: kody_slajdov/slajd_044.py=====
+# slajd 44: Siete na váhy: výsledky od roku 2000
 
 # dáta v priečinku raw/: K. French (10 odvetví a faktory, CRSP denne od 1926),
 # R. Shiller a FRED
@@ -8596,8 +8512,8 @@ if __name__ == "__main__":
     torch.set_num_threads(1)
     print(otestuj(nacitaj(), "TCN", "články"))              # ďalšie: otestuj(d, "LSTM", "výnosy") atď.
 =====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_050.py=====
-# slajd 50: P/E: kúp lacných 20 %, predaj drahých 20 %
+=====SUBOR: kody_slajdov/slajd_045.py=====
+# slajd 45: P/E: kúp lacných 20 %, predaj drahých 20 %
 # potrebuje: Spoločné dáta
 
 import io
@@ -8862,8 +8778,8 @@ if __name__ == "__main__":
     else:
         main(".")
 =====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_051.py=====
-# slajd 51: P/E: natrénované hranice a sieť
+=====SUBOR: kody_slajdov/slajd_046.py=====
+# slajd 46: P/E: natrénované hranice a sieť
 # potrebuje: Spoločné dáta
 
 import io
@@ -9128,8 +9044,8 @@ if __name__ == "__main__":
     else:
         main(".")
 =====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_052.py=====
-# slajd 52: Inverzná krivka: predpovedá pád akcií?
+=====SUBOR: kody_slajdov/slajd_047.py=====
+# slajd 47: Inverzná krivka: predpoveď recesie a pádu
 # potrebuje: Spoločné dáta
 
 import json
@@ -9376,8 +9292,8 @@ def main(talk):
 if __name__ == "__main__":
     main(".")
 =====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_053.py=====
-# slajd 53: Inverzia: natrénované pravidlá
+=====SUBOR: kody_slajdov/slajd_048.py=====
+# slajd 48: Inverzia: natrénované pravidlá
 # potrebuje: Spoločné dáta
 
 import json
@@ -9624,42 +9540,8 @@ def main(talk):
 if __name__ == "__main__":
     main(".")
 =====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_054.py=====
-# slajd 54: Kedy historický výsledok klame
-
-import numpy as np
-rng = np.random.default_rng(0)
-dni = 252 * 5
-for N in (1, 10, 100, 576):                                 # 576 = 8 pravidiel × 18 akcií × 4 obdobia
-    naj, potom = [], []
-    for _ in range(200 if N &lt; 576 else 60):
-        r = rng.normal(0, 0.01, (2, N, dni))                # výnosy s nulovým priemerom: minulosť a budúcnosť
-        sh = r.mean(2) / r.std(2) * 252**0.5
-        k = sh[0].argmax()
-        naj.append(sh[0, k])
-        potom.append(sh[1, k])
-    print(f"najlepšia z {N:3d}: Sharpe v minulosti {np.mean(naj):.2f}, na nových dátach {np.mean(potom):+.2f}")
-=====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_055.py=====
-# slajd 55: Monte Carlo: budúcnosť ako rozdelenie
-
-import numpy as np
-rng = np.random.default_rng(1)
-mu, sigma, V0, vklad, roky, N = 0.06, 0.16, 10_000.0, 100.0, 10, 20_000     # predpoklady
-dt, V = 1 / 12, np.full(N, V0)
-cesty = [V.copy()]
-for _ in range(roky * 12):
-    V = V * np.exp((mu - sigma**2 / 2) * dt + sigma * np.sqrt(dt) * rng.standard_normal(N)) + vklad
-    cesty.append(V.copy())
-cesty = np.array(cesty)
-for rok in (1, 5, 10):
-    p = np.percentile(cesty[rok * 12], [5, 25, 50, 75, 95])
-    print(f"rok {rok:2d}: 5. {p[0]:,.0f}, 25. {p[1]:,.0f}, medián {p[2]:,.0f}, 75. {p[3]:,.0f}, 95. {p[4]:,.0f}")
-vlozene = V0 + vklad * roky * 12
-print(f"P(menej než vložené {vlozene:,.0f}) = {(cesty[-1] &lt; vlozene).mean():.1%}")
-=====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_056.py=====
-# slajd 56: Monte Carlo: simulácia
+=====SUBOR: kody_slajdov/slajd_049.py=====
+# slajd 49: Monte Carlo: simulácia
 
 import numpy as np
 
@@ -9687,48 +9569,8 @@ print("P(menej než vložené):", (konec &lt; vlozene).mean())
 konec_t = monte_carlo(rozdelenie="t")[:, -1]
 print("t-rozdelenie, percentily 5/50/95:", np.percentile(konec_t, [5, 50, 95]).round(0))
 =====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_058.py=====
-# slajd 58: Jeden postup pre akciové portfólio
-# potrebuje: slajd 45, Porovnanie metód na 18 akciách
-# potrebuje: slajd 23, Vlastnosti výnosov: Apple (AAPL)
-# potrebuje: slajd 41, Robustné portfóliá: bez odhadu μ
-
-import numpy as np
-strop, okno, krok, naklad = 0.15, 756, 21, 0.001            # 1. cieľ a obmedzenia
-X = R.to_numpy()                                            # 2. súbor akcií
-
-
-def vahy(metoda, hist):
-    """4.–6. stratégia, limit váhy na akciu"""
-    w = metoda(hist.mean(0) * 252, np.cov(hist, rowvar=False) * 252)
-    for _ in range(50):
-        w = np.minimum(w, strop)
-        w = w + (1 - w.sum()) * (w &lt; strop) * w / max(w[w &lt; strop].sum(), 1e-12)
-    return w
-
-
-def test(metoda):
-    """7.–8. posuvné okno: učenie len na minulosti, náklady z obratu"""
-    h, v, obrat = None, [], 0.0
-    for t in range(okno, len(X)):
-        if (t - okno) % krok == 0:
-            w = vahy(metoda, X[t - okno:t])
-            s = 1.0 if h is None else h.sum()
-            o = 1.0 if h is None else np.abs(w - h / s).sum()
-            h, obrat = s * (1 - naklad * o) * w, obrat + (0 if not v else o)
-        h = h * (1 + X[t])
-        v.append(h.sum())
-    v = np.array(v)
-    r = v[1:] / v[:-1] - 1
-    return {"výnos p.a.": v[-1] ** (252 / len(v)) - 1, "volatilita": r.std() * 252**0.5,
-            "prepad": (v / np.maximum.accumulate(v) - 1).min(), "obrat": obrat / (len(v) / 252)}
-
-
-for m in ("1/N", "Risk parity", "Min. rozptyl"):            # 3. benchmark 1/N, 9. vyhodnotenie súborom mier
-    print(m, {k: round(float(x), 3) for k, x in test(METODY[m]).items()})
-=====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_060.py=====
-# slajd 60: Dlhé historické rady: príprava dát
+=====SUBOR: kody_slajdov/slajd_051.py=====
+# slajd 51: Dlhé historické rady: príprava dát
 
 import numpy as np
 import pandas as pd
@@ -9749,22 +9591,8 @@ print(spojeny.round(1).to_dict())
 r_rok = 0.06
 print("mesačná sadzba:", round((1 + r_rok) ** (1 / 12) - 1, 6), "(nie 0,06 / 12 =", 0.005, ")")
 =====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_061.py=====
-# slajd 61: Štatistika z grafu: trend + šum
-
-import numpy as np
-rng = np.random.default_rng(2)
-t = np.arange(250)
-f = 100 + 0.12 * t                                          # skutočný trend
-y = f + rng.normal(0, 3, 250)
-y[200] += 60                                                # jeden prudký skok
-a1 = np.polyfit(t, y, 1)                                    # najmenšie štvorce
-sklony = [(y[j] - y[i]) / (j - i) for i in range(0, 250, 2) for j in range(i + 1, 250)]
-print(f"skutočný sklon 0.120, najmenšie štvorce {a1[0]:.3f}, medián sklonov {np.median(sklony):.3f}")
-print(f"predĺženie o 100 dní: priamka {np.polyval(a1, 350):.1f}, skutočný trend {100 + 0.12 * 350:.1f}")
-=====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_062.py=====
-# slajd 62: Najmenšie štvorce: priamka a parabola
+=====SUBOR: kody_slajdov/slajd_052.py=====
+# slajd 52: Najmenšie štvorce: priamka a parabola
 
 import numpy as np
 rng = np.random.default_rng(3)
@@ -9778,9 +9606,9 @@ print(f"priamka a = {a:.2f}, b = {b:.3f}; parabola {koef.round(5)}")
 for s in (200, 300, 600):
     print(f"t = {s}: priamka {a + b * s:.1f}, parabola {koef @ [1, s, s**2]:.1f}, skutočnosť {50 + 0.2 * s:.1f}")
 =====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_063.py=====
-# slajd 63: Lineárne programovanie: súčet absolútnych odchýlok
-# potrebuje: slajd 14, Výnos a volatilita
+=====SUBOR: kody_slajdov/slajd_053.py=====
+# slajd 53: Lineárne programovanie: súčet absolútnych odchýlok
+# potrebuje: slajd 12, Výnos a volatilita
 
 import numpy as np
 
@@ -9815,9 +9643,9 @@ a1, b1 = l1_trend(t, y)
 a_k, b_k, z = minimax_kanal(t, y)
 print(f"L1: y = {a1:.2f} + {b1:.4f} t;  kanál: ±{z:.2f}")
 =====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_064.py=====
-# slajd 64: Mediánová metóda (Theil–Sen)
-# potrebuje: slajd 14, Výnos a volatilita
+=====SUBOR: kody_slajdov/slajd_054.py=====
+# slajd 54: Mediánová metóda (Theil–Sen)
+# potrebuje: slajd 12, Výnos a volatilita
 
 import numpy as np
 from scipy.stats import theilslopes
@@ -9828,9 +9656,9 @@ i, j = np.triu_indices(len(y), k=1)
 b_med = np.median((y[j] - y[i]) / (t[j] - t[i]))
 a_med = np.median(y - b_med * t)
 =====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_065.py=====
-# slajd 65: Rozptyl: pásma okolo kĺzavého priemeru
-# potrebuje: slajd 14, Výnos a volatilita
+=====SUBOR: kody_slajdov/slajd_055.py=====
+# slajd 55: Rozptyl: pásma okolo kĺzavého priemeru
+# potrebuje: slajd 12, Výnos a volatilita
 
 import pandas as pd
 w, k = 20, 2.0
@@ -9842,9 +9670,9 @@ df["dolne"] = df["priemer"] - k * df["sigma"]
 mimo = (df["cena"] &gt; df["horne"]) | (df["cena"] &lt; df["dolne"])
 print("dní mimo pásma:", int(mimo.sum()))
 =====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_066.py=====
-# slajd 66: Ďalšie pravidlá z grafu
-# potrebuje: slajd 23, Vlastnosti výnosov: Apple (AAPL)
+=====SUBOR: kody_slajdov/slajd_056.py=====
+# slajd 56: Ďalšie pravidlá z grafu
+# potrebuje: slajd 21, Vlastnosti výnosov: Apple (AAPL)
 
 import numpy as np
 
@@ -9929,10 +9757,10 @@ for meno, pravidlo in PRAVIDLA.items():
 tab["kúp a drž"] = vykon(r)
 print(pd.DataFrame(tab).T.round(3))
 =====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_067.py=====
-# slajd 67: Momentum naprieč akciami
-# potrebuje: slajd 23, Vlastnosti výnosov: Apple (AAPL)
-# potrebuje: slajd 66, Ďalšie pravidlá z grafu
+=====SUBOR: kody_slajdov/slajd_057.py=====
+# slajd 57: Momentum naprieč akciami
+# potrebuje: slajd 21, Vlastnosti výnosov: Apple (AAPL)
+# potrebuje: slajd 56, Ďalšie pravidlá z grafu
 
 import pandas as pd
 
@@ -9971,8 +9799,8 @@ rm, rw = momentum_naprieč(ceny, k=5)
 print(pd.DataFrame({"momentum k=5": vykon(rm), "1/N všetkých 18": vykon(rw)}).T.round(3))
 # pozor: 18 dnešných veľkých firiem je výber po fakte (skreslenie preživších)
 =====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_068.py=====
-# slajd 68: Ďalšie metódy z výkazov
+=====SUBOR: kody_slajdov/slajd_058.py=====
+# slajd 58: Ďalšie metódy z výkazov
 
 def rezidualny_zisk(kapital, roe, r, rast, roky):
     """hodnota = účtovný kapitál + súčasná hodnota ziskov nad požadovaný výnos (zisk sa zadržiava tempom rast)"""
@@ -9998,8 +9826,8 @@ print("skóre kvality:", skore({"roa": 0.08, "cfo": 190, "zisk": 120, "dlh": 500
 bezpecnostna_rezerva = 0.25
 print("kúpiť pod:", round(32.0 * (1 - bezpecnostna_rezerva), 2), "€ pri odhade 32 €")
 =====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_069.py=====
-# slajd 69: Neurónová sieť v skratke
+=====SUBOR: kody_slajdov/slajd_059.py=====
+# slajd 59: Neurónová sieť v skratke
 
 import numpy as np
 rng = np.random.default_rng(0)
@@ -10036,20 +9864,47 @@ for krok in range(2001):
     g = spat(z, p)
     W1, b1, W2, b2 = W1 - g[0], b1 - g[1], W2 - g[2], b2 - g[3]
 =====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_070.py=====
-# slajd 70: Strojové učenie: architektúra siete
-# potrebuje: slajd 26, Strojové učenie: sviečkový graf ako obrázok
+=====SUBOR: kody_slajdov/slajd_060.py=====
+# slajd 60: Strojové učenie: sviečkový graf ako obrázok
+
+import numpy as np
+
+
+DNI, VYSKA = 20, 32                                 # 20 sviečok, 32 riadkov, 3 pixely na deň
+
+
+def obrazok(okno):
+    """okno: pole (20, 4) s O, H, L, C -&gt; obrázok (2, 32, 60); kanál 0 rastúce, kanál 1 klesajúce sviečky"""
+    lo, hi = np.log(okno[:, 2].min()), np.log(okno[:, 1].max())
+    y = lambda p: int(round((np.log(p) - lo) / (hi - lo + 1e-12) * (VYSKA - 1)))
+    img = np.zeros((2, VYSKA, 3 * DNI), np.uint8)
+    for d, (o, h, l, c) in enumerate(okno):
+        k, x = (0 if c &gt;= o else 1), 3 * d
+        img[k, y(l):y(h) + 1, x + 1] = 1            # knôt
+        a, b = sorted((y(o), y(c)))
+        img[k, a:b + 1, x:x + 3] = 1                # telo
+    return img[:, ::-1, :].copy()                   # vysoká cena hore
+
 
 import torch
-for meno, tried in {"vzory": 5, "smer": 2}.items():
-    siet = SviecokCNN(tried)
-    print(meno, "parametrov:", sum(p.numel() for p in siet.parameters()))
-for n, p in siet.named_parameters():
-    print(f"  {n:24s} {tuple(p.shape)}")
-print("výstup pre jeden obrázok 2 × 32 × 60:", tuple(siet(torch.zeros(1, 2, 32, 60)).shape))
+import torch.nn as nn
+
+
+class SviecokCNN(nn.Module):
+    """3 konvolučné vrstvy (lokálne tvary sviečok) + lineárna vrstva (poloha tvarov v okne)"""
+    def __init__(self, triedy):
+        super().__init__()
+        self.konv = nn.Sequential(
+            nn.Conv2d(2, 16, (5, 3), padding=(2, 1)), nn.ReLU(), nn.MaxPool2d((2, 1)),
+            nn.Conv2d(16, 32, (5, 3), padding=(2, 1)), nn.ReLU(), nn.MaxPool2d((2, 1)),
+            nn.Conv2d(32, 64, (3, 3), padding=1), nn.ReLU(), nn.MaxPool2d((2, 2)))
+        self.hlava = nn.Sequential(nn.Flatten(), nn.Dropout(0.3), nn.Linear(64 * 4 * 30, triedy))
+
+    def forward(self, x):
+        return self.hlava(self.konv(x))
 =====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_071.py=====
-# slajd 71: Strojové učenie: rozozná sieť vzor?
+=====SUBOR: kody_slajdov/slajd_061.py=====
+# slajd 61: CNN: rozpoznanie vzorov
 
 import numpy as np
 import pandas as pd
@@ -10061,26 +9916,10 @@ tab["F1"] = 2 * tab["úplnosť"] * tab["presnosť triedy"] / (tab["úplnosť"] +
 print(f"celková presnosť {presnost:.1%}, vyvážená presnosť {tab['úplnosť'].mean():.1%}")
 print(tab.round(2))
 =====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_072.py=====
-# slajd 72: Čo vidí sieť na grafe Apple
-# potrebuje: slajd 23, Vlastnosti výnosov: Apple (AAPL)
-# potrebuje: slajd 26, Strojové učenie: sviečkový graf ako obrázok
-
-import numpy as np
-import torch
-d = stiahni("AAPL")
-x = obrazok(d[["open", "high", "low", "close"]].to_numpy()[-20:])
-print("vstup", x.shape, "podiel zafarbených bodov", float((x &gt; 0).mean().round(3)))
-torch.manual_seed(0)
-siet = SviecokCNN(2).eval()
-with torch.no_grad():
-    p = torch.softmax(siet(torch.tensor(np.asarray(x)[None], dtype=torch.float32)), 1)[0]
-print(f"P(pokles) {p[0]:.2f}, P(rast) {p[1]:.2f} (nenaučená sieť; učenie je na slajde Dáta a učenie bez pohľadu do budúcnosti)")
-=====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_073.py=====
-# slajd 73: PCA: čo hýbe akciami spolu
-# potrebuje: slajd 45, Porovnanie metód na 18 akciách
-# potrebuje: slajd 23, Vlastnosti výnosov: Apple (AAPL)
+=====SUBOR: kody_slajdov/slajd_062.py=====
+# slajd 62: PCA: spoločný pohyb akcií
+# potrebuje: slajd 39, Porovnanie metód na 18 akciách
+# potrebuje: slajd 21, Vlastnosti výnosov: Apple (AAPL)
 
 # R: denné výnosy 18 akcií (kód slajdu Porovnanie metód na 18 akciách)
 
@@ -10093,11 +9932,11 @@ print("podiel rozptylu prvých 3 komponentov:", (vl_cisla[:3] / vl_cisla.sum()).
 k1 = vl_vektory[:, 0] * np.sign(vl_vektory[:, 0].sum())                  # 1. komponent = „trh“
 print(dict(zip(R.columns, k1.round(2))))
 =====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_074.py=====
-# slajd 74: Prevzorkovanie: aké stabilné sú váhy?
-# potrebuje: slajd 45, Porovnanie metód na 18 akciách
-# potrebuje: slajd 23, Vlastnosti výnosov: Apple (AAPL)
-# potrebuje: slajd 41, Robustné portfóliá: bez odhadu μ
+=====SUBOR: kody_slajdov/slajd_063.py=====
+# slajd 63: Prevzorkovanie váh (bootstrap)
+# potrebuje: slajd 39, Porovnanie metód na 18 akciách
+# potrebuje: slajd 21, Vlastnosti výnosov: Apple (AAPL)
+# potrebuje: slajd 36, Portfóliá bez odhadu μ
 
 import numpy as np
 
@@ -10117,10 +9956,10 @@ V = prevzorkuj(R, max_sharpe)
 print("smerodajná odchýlka váh max Sharpe:", V.std(0).mean().round(3))
 print("priemerné (prevzorkované) váhy:", dict(zip(R.columns, V.mean(0).round(2))))
 =====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_075.py=====
-# slajd 75: Minimálny rozptyl: Lagrangeove multiplikátory
-# potrebuje: slajd 14, Výnos a volatilita
-# potrebuje: slajd 38, Optimalizácia: Markowitz
+=====SUBOR: kody_slajdov/slajd_064.py=====
+# slajd 64: Minimálny rozptyl: Lagrangeove multiplikátory
+# potrebuje: slajd 12, Výnos a volatilita
+# potrebuje: slajd 33, Optimalizácia: Markowitz
 
 # min w'Sw  s.t. 1'w = 1  (krátke pozície povolené):  L = w'Sw - g (1'w - 1)
 # dL/dw = 2 S w - g 1 = 0  =&gt;  w = S^-1 1 / (1' S^-1 1),  rozptyl = 1 / (1' S^-1 1)
@@ -10135,10 +9974,10 @@ res = minimize(lambda w: w @ S @ w, jedna / len(mu), method="SLSQP", options={"f
                constraints=[{"type": "eq", "fun": lambda w: w.sum() - 1}])
 print("SLSQP: ", res.x.round(4))
 =====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_076.py=====
-# slajd 76: Maximálny Sharpeov pomer ako QP
-# potrebuje: slajd 14, Výnos a volatilita
-# potrebuje: slajd 38, Optimalizácia: Markowitz
+=====SUBOR: kody_slajdov/slajd_065.py=====
+# slajd 65: Maximálny Sharpeov pomer ako QP
+# potrebuje: slajd 12, Výnos a volatilita
+# potrebuje: slajd 33, Optimalizácia: Markowitz
 
 import numpy as np
 
@@ -10158,10 +9997,10 @@ def max_sharpe(mu, S, rf=0.02):
 w_t = max_sharpe(mu, S)
 print("max Sharpe váhy:", w_t.round(3), " Sharpe:", ((mu @ w_t - 0.02) / np.sqrt(w_t @ S @ w_t)).round(2))
 =====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_077.py=====
-# slajd 77: Averzia k riziku
-# potrebuje: slajd 14, Výnos a volatilita
-# potrebuje: slajd 38, Optimalizácia: Markowitz
+=====SUBOR: kody_slajdov/slajd_066.py=====
+# slajd 66: Averzia k riziku
+# potrebuje: slajd 12, Výnos a volatilita
+# potrebuje: slajd 33, Optimalizácia: Markowitz
 
 import numpy as np
 
@@ -10182,8 +10021,8 @@ for lam in (1, 5, 20, 100):
     w = averzia(mu, S, lam)
     print(f"λ = {lam:3}: váhy {w.round(2)}  výnos {mu @ w:.3f}  σ {np.sqrt(w @ S @ w):.3f}")
 =====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_078.py=====
-# slajd 78: Podmienenosť Σ a zmrštenie
+=====SUBOR: kody_slajdov/slajd_067.py=====
+# slajd 67: Podmienenosť Σ a zmrštenie
 
 # samostatný príklad
 import numpy as np
@@ -10211,30 +10050,9 @@ for delta in (0.0, 0.2, 0.5):
     print(f"δ = {delta}: číslo podmienenosti {np.linalg.cond(Sd):8.0f}  "
           f"najväčšia |váha| {np.abs(w).max():.2f}  skutočná σ {np.sqrt(w @ skutocna @ w) * 0.01 * np.sqrt(252):.3f}")
 =====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_079.py=====
-# slajd 79: Risk parity a HRP: ako vzniknú váhy
-# potrebuje: slajd 45, Porovnanie metód na 18 akciách
-# potrebuje: slajd 23, Vlastnosti výnosov: Apple (AAPL)
-# potrebuje: slajd 41, Robustné portfóliá: bez odhadu μ
-
-import numpy as np
-import pandas as pd
-cov = np.cov(R.loc["2020":].to_numpy(), rowvar=False) * 252
-
-
-def prispevky(w, S):
-    """podiel akcie na rozptyle: w_i (S w)_i / w'S w"""
-    return w * (S @ w) / (w @ S @ w)
-
-
-tab = pd.DataFrame({m: prispevky(f(cov), cov) for m, f in {"risk parity": risk_parity, "HRP": hrp, "inverzná vol.": inverzna_volatilita,
-                                                           "1/N": lambda S: np.full(len(S), 1 / len(S))}.items()}, index=R.columns)
-print(tab.round(3).to_string())
-print("rozptyl príspevkov:", tab.std().round(4).to_dict())    # risk parity: všetky rovnaké
-=====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_080.py=====
-# slajd 80: LP: priemerná absolútna odchýlka (MAD)
-# potrebuje: slajd 14, Výnos a volatilita
+=====SUBOR: kody_slajdov/slajd_068.py=====
+# slajd 68: LP: priemerná absolútna odchýlka (MAD)
+# potrebuje: slajd 12, Výnos a volatilita
 
 import numpy as np
 
@@ -10261,9 +10079,9 @@ def mad_portfolio(R, r_min):
 
 print("MAD váhy:", np.round(mad_portfolio(R, np.median(R.mean())), 3))
 =====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_081.py=====
-# slajd 81: LP: CVaR (podmienená hodnota v riziku)
-# potrebuje: slajd 14, Výnos a volatilita
+=====SUBOR: kody_slajdov/slajd_069.py=====
+# slajd 69: LP: CVaR (podmienená hodnota v riziku)
+# potrebuje: slajd 12, Výnos a volatilita
 
 import numpy as np
 
@@ -10290,9 +10108,9 @@ def cvar_portfolio(R, r_min, alfa=0.95):
 w_c, var95, cvar95 = cvar_portfolio(R, np.median(R.mean()))
 print("CVaR váhy:", w_c.round(3), f" VaR95 {var95:.4f}  CVaR95 {cvar95:.4f}")
 =====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_082.py=====
-# slajd 82: Dualita: koľko stojí ďalší výnos
-# potrebuje: slajd 14, Výnos a volatilita
+=====SUBOR: kody_slajdov/slajd_070.py=====
+# slajd 70: Dualita: koľko stojí ďalší výnos
+# potrebuje: slajd 12, Výnos a volatilita
 
 # HiGHS vracia duálne ceny ohraničení (res.ineqlin.marginals)
 import numpy as np
@@ -10319,9 +10137,9 @@ for q in (0.5, 0.75, 0.9):                            # cieľ: kvantil priemern�
     print(f"cieľ {r0:.5f}: CVaR {cvar0:.4f}, duálna cena {cena:.2f}, (ΔCVaR / Δcieľ) {(cvar1 - cvar0) / 1e-7:.2f}")
 # cena 0 = ohraničenie neaktívne; čím vyšší cieľ, tým drahšia je ďalšia jednotka výnosu
 =====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_083.py=====
-# slajd 83: Celé čísla: najviac K akcií
-# potrebuje: slajd 14, Výnos a volatilita
+=====SUBOR: kody_slajdov/slajd_071.py=====
+# slajd 71: Celé čísla: najviac K akcií
+# potrebuje: slajd 12, Výnos a volatilita
 
 import numpy as np
 
@@ -10357,59 +10175,9 @@ def mad_najviac_K(R, r_min, K, l=0.05):
 for K in (4, 2, 1):
     print(f"K = {K}:", mad_najviac_K(R, np.median(R.mean()), K).round(3) + 0.0)
 =====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_084.py=====
-# slajd 84: Rozhodnutie s horizontom H: vyhodnotenie v čase
-
-import numpy as np
-
-
-import pandas as pd
-
-
-def vyhodnot_rozhodnutia(vysledok, pravidlo, roky, H):
-    """vysledok(rok): skutočne lepšia voľba pri štarte v roku 'rok' (známa až v roku rok + H);
-    pravidlo(rok, zname): rada, ktorá smie použiť len štarty 'zname', ktorých výsledok je už známy"""
-    riadky = []
-    for rok in roky:
-        zname = [r for r in roky if r + H &lt;= rok]
-        riadky.append((rok, vysledok(rok), pravidlo(rok, zname)))
-    tab = pd.DataFrame(riadky, columns=["rok", "skutočnosť", "rada"]).set_index("rok")
-    return tab, (tab["skutočnosť"] == tab["rada"]).mean()
-
-
-# príklad: dve akciové stratégie na H rokov (vymyslené ročné výnosy so spoločným pohybom trhu)
-rng = np.random.default_rng(3)
-vsetky = np.arange(1950, 2026)
-trh = rng.normal(0.07, 0.16, len(vsetky))
-rovnake = pd.Series(trh + rng.normal(0.01, 0.04, len(vsetky)), index=vsetky)          # 1/N
-pokojne = pd.Series(0.7 * trh + rng.normal(0.015, 0.03, len(vsetky)), index=vsetky)   # min. rozptyl
-H = 10
-starty = [r for r in vsetky if r + H &lt;= vsetky[-1]]
-
-
-def vysledok(rok):
-    obdobie = range(rok, rok + H)
-    return "1/N" if (1 + rovnake[obdobie]).prod() &gt; (1 + pokojne[obdobie]).prod() else "min. rozptyl"
-
-
-def vzdy_1n(rok, zname):
-    return "1/N"
-
-
-def vacsina_znamych(rok, zname):
-    if not zname:
-        return "1/N"
-    return pd.Series([vysledok(r) for r in zname]).mode()[0]
-
-
-for meno, pravidlo in [("vždy 1/N", vzdy_1n), ("väčšina známych výsledkov", vacsina_znamych)]:
-    tab, p = vyhodnot_rozhodnutia(vysledok, pravidlo, starty, H)
-    print(f"{meno}: pravda v {p:.0%} z {len(tab)} štartov")
-print(f"nezávislých období je však len asi {len(starty) // H}: susedné štarty zdieľajú {H - 1} z {H} rokov")
-=====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_085.py=====
-# slajd 85: Monte Carlo: varianty a úskalia
-# potrebuje: slajd 14, Výnos a volatilita
+=====SUBOR: kody_slajdov/slajd_072.py=====
+# slajd 72: Monte Carlo: varianty
+# potrebuje: slajd 12, Výnos a volatilita
 
 # mesačné výnosy z histórie (s dátumami: prices.resample("ME").last().pct_change())
 import numpy as np
@@ -10420,10 +10188,10 @@ tahy = rng.choice(mesacne.to_numpy(), size=(10_000, 15 * 12), replace=True)
 konec_boot = 10_000 * np.prod(1 + tahy, axis=1)
 print("bootstrap medián:", np.median(konec_boot).round(0))
 =====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_086.py=====
-# slajd 86: Scenáre „čo ak“
-# potrebuje: slajd 14, Výnos a volatilita
-# potrebuje: slajd 38, Optimalizácia: Markowitz
+=====SUBOR: kody_slajdov/slajd_073.py=====
+# slajd 73: Scenáre „čo ak“
+# potrebuje: slajd 12, Výnos a volatilita
+# potrebuje: slajd 33, Optimalizácia: Markowitz
 
 import numpy as np
 
@@ -10453,8 +10221,8 @@ scenare = {
 print(pd.DataFrame({k: portfolio_mc(w, m, C, sok=s) for k, (m, C, s) in scenare.items()},
                    index=["5 %", "medián", "95 %"]).round(3))
 =====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_087.py=====
-# slajd 87: Agentové populácie: kto obchoduje
+=====SUBOR: kody_slajdov/slajd_074.py=====
+# slajd 74: Agentové populácie: kto obchoduje
 
 import numpy as np
 rng = np.random.default_rng(1)
@@ -10474,8 +10242,8 @@ for n_f in (0.9, 0.5, 0.1):
         p.append(krok(p[-1], p[-2], n_f)[0])
     print(f"podiel fundamentalistov {n_f:.0%}: denná volatilita {np.diff(p).std():.2%}, najväčšia odchýlka od hodnoty {np.abs(p).max():.1%}")
 =====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_088.py=====
-# slajd 88: Ako sa mení zloženie populácie
+=====SUBOR: kody_slajdov/slajd_075.py=====
+# slajd 75: Ako sa mení zloženie populácie
 
 import numpy as np
 
@@ -10495,8 +10263,8 @@ for odchylka in (0.0, 0.1, 0.2, 0.3):
             n = podiel(n, odchylka)
         print(f"odchýlka ceny {odchylka:.1f}, začiatok {n0:.0%} -&gt; ustálený podiel fundamentalistov {n:.0%}")
 =====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_089.py=====
-# slajd 89: Stabilita: pohľad dynamických systémov
+=====SUBOR: kody_slajdov/slajd_076.py=====
+# slajd 76: Stabilita: pohľad dynamických systémov
 
 # samostatný príklad
 import numpy as np
@@ -10512,8 +10280,8 @@ for n_f in (1.0, 0.5, 0.1, 0.0):
     print(f"n_f = {n_f}: max |koreň| = {koren_max(n_f):.5f}")
 # stabilné práve vtedy, keď n_f &gt; 0, lam n_c chi &lt; 1 a lam n_f phi &lt; 2 + 2 lam n_c chi
 =====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_090.py=====
-# slajd 90: Agentové populácie: simulácia
+=====SUBOR: kody_slajdov/slajd_077.py=====
+# slajd 77: Agentové populácie: simulácia
 
 import numpy as np
 import pandas as pd
@@ -10552,9 +10320,9 @@ def momenty(cena):
 for a_n in (0.0, 1.3, 2.5):
     print(f"stádovitosť {a_n}:", momenty(agentovy_trh(a_n=a_n)["cena"]).round(3))
 =====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_091.py=====
-# slajd 91: Kalibrácia: simulované momenty (MSM)
-# potrebuje: slajd 90, Agentové populácie: simulácia
+=====SUBOR: kody_slajdov/slajd_078.py=====
+# slajd 78: Kalibrácia: simulované momenty (MSM)
+# potrebuje: slajd 77, Agentové populácie: simulácia
 
 # "dáta": model so skrytými parametrami (pri skutočných dátach: momenty skutočných výnosov)
 import numpy as np
@@ -10585,9 +10353,9 @@ print("odhad (stádovitosť, sila trendu):", np.round(odhad, 2), " skutočnosť:
 # plochá J v smere sily trendu: z týchto momentov sa tento parameter určiť nedá
 print(pd.Series(hodnoty, index=pd.MultiIndex.from_tuples(mriezka)).unstack().round(1))
 =====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_092.py=====
-# slajd 92: Kalibrácia: nájde model skryté parametre?
-# potrebuje: slajd 90, Agentové populácie: simulácia
+=====SUBOR: kody_slajdov/slajd_079.py=====
+# slajd 79: Kalibrácia: odhad skrytých parametrov
+# potrebuje: slajd 77, Agentové populácie: simulácia
 
 import numpy as np
 skryte = (1.25, 2.25)
@@ -10604,10 +10372,10 @@ print("skutočnosť", skryte, "odhad", naj)
 for k in sorted(J, key=J.get)[:5]:
     print(k, round(J[k], 2))                                # v smere chi je J takmer plochá
 =====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_094.py=====
-# slajd 94: Trend: učenie na minulosti, test na budúcnosti
-# potrebuje: slajd 63, Lineárne programovanie: súčet absolútnych odchýlok
-# potrebuje: slajd 14, Výnos a volatilita
+=====SUBOR: kody_slajdov/slajd_080.py=====
+# slajd 80: Trend: učenie na minulosti, test na budúcnosti
+# potrebuje: slajd 53, Lineárne programovanie: súčet absolútnych odchýlok
+# potrebuje: slajd 12, Výnos a volatilita
 
 import numpy as np
 import pandas as pd
@@ -10633,10 +10401,10 @@ def porovnaj(t, y, podiel=0.75):
 
 print(porovnaj(t, y))
 =====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_095.py=====
-# slajd 95: Pravidlá na jednej akcii: trend, momentum, návrat k priemeru
-# potrebuje: slajd 66, Ďalšie pravidlá z grafu
-# potrebuje: slajd 23, Vlastnosti výnosov: Apple (AAPL)
+=====SUBOR: kody_slajdov/slajd_081.py=====
+# slajd 81: Pravidlá na jednej akcii: trend, momentum, návrat k priemeru
+# potrebuje: slajd 56, Ďalšie pravidlá z grafu
+# potrebuje: slajd 21, Vlastnosti výnosov: Apple (AAPL)
 
 PRIKLADY = [("JPM", "RSI 14: návrat", "2007", "2012"), ("INTC", "SMA 50/200", "2020", "2026"), ("PFE", "Momentum 12–1", "2020", "2026"),
             ("CAT", "Cena nad SMA 200", "2007", "2012"), ("XOM", "RSI 14: návrat", "2013", "2019"),
@@ -10649,9 +10417,9 @@ for t, meno, od, do in PRIKLADY:
     print(f"{t:4s} {od}–{do} {meno:18s} výnos {s['výnos p.a.']:+.1%} / {b['výnos p.a.']:+.1%}, Sharpe {s['Sharpe']:.2f} / {b['Sharpe']:.2f}, "
           f"prepad {s['max. prepad']:.1%} / {b['max. prepad']:.1%}, v akcii {poz.shift(1).loc[rs.index].mean():.0%}")
 =====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_096.py=====
-# slajd 96: Dáta a učenie bez pohľadu do budúcnosti
-# potrebuje: slajd 26, Strojové učenie: sviečkový graf ako obrázok
+=====SUBOR: kody_slajdov/slajd_082.py=====
+# slajd 82: CNN: učenie a validácia
+# potrebuje: slajd 60, Strojové učenie: sviečkový graf ako obrázok
 
 # ceny = {t: stiahni(t) for t in ["AAPL", "MSFT", "JPM"]}; X, yv, ys, dat, _ = dataset(ceny)
 # uc, va = dat &lt; "2018-01-01", (dat &gt;= "2018-01-01") &amp; (dat &lt; "2019-01-01")
@@ -10731,8 +10499,8 @@ def pravdepodobnosti(model, X):
 def presnost(model, X, y):
     return float((pravdepodobnosti(model, X).argmax(1) == y).mean())
 =====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_097.py=====
-# slajd 97: Strojové učenie: predpovie sieť smer?
+=====SUBOR: kody_slajdov/slajd_083.py=====
+# slajd 83: CNN: predpoveď smeru
 
 import numpy as np
 
@@ -10750,9 +10518,9 @@ for meno, sila in {"žiadny signál": 0.0, "slabý signál": 0.2, "silný signá
     p = 1 / (1 + np.exp(-(sila * (2 * y - 1) + rng.standard_normal(len(y)))))
     print(f"{meno}: presnosť {((p &gt; 0.5) == y).mean():.1%}, vždy rast {y.mean():.1%}, AUC {auc(y, p):.3f}")
 =====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_098.py=====
-# slajd 98: Ťažké chvosty
-# potrebuje: slajd 14, Výnos a volatilita
+=====SUBOR: kody_slajdov/slajd_084.py=====
+# slajd 84: Ťažké chvosty
+# potrebuje: slajd 12, Výnos a volatilita
 # potrebuje: slajd 3, Špeciálna kategória: meny a kryptomeny
 
 import numpy as np
@@ -10769,12 +10537,12 @@ for meno, x in [("normálne", normal), ("t (3 st. v.)", student)]:
 # odhad stupňov voľnosti t-rozdelenia z dát
 df_hat, loc, scale = stats.t.fit(r_c)
 =====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_099.py=====
-# slajd 99: S&amp;P 500: rebalansovanie neurónovou sieťou
-# potrebuje: slajd 48, S&amp;P 500: porovnanie všetkých metodík
-# potrebuje: slajd 23, Vlastnosti výnosov: Apple (AAPL)
-# potrebuje: slajd 47, S&amp;P 500: ako funguje každá metodika
-# potrebuje: slajd 41, Robustné portfóliá: bez odhadu μ
+=====SUBOR: kody_slajdov/slajd_085.py=====
+# slajd 85: S&amp;P 500: rebalansovanie neurónovou sieťou
+# potrebuje: slajd 42, S&amp;P 500: porovnanie všetkých metodík
+# potrebuje: slajd 21, Vlastnosti výnosov: Apple (AAPL)
+# potrebuje: slajd 41, S&amp;P 500: obchody každej metodiky
+# potrebuje: slajd 36, Portfóliá bez odhadu μ
 
 import numpy as np
 import pandas as pd
@@ -10855,21 +10623,8 @@ METODIKY["Neurónová sieť"] = ("M", lambda P: W[riadok[tuple(np.round(P[-1], 6
 print(pd.DataFrame({m: simuluj(ceny, "2007-01-01", "2026-12-31", m)
                     for m in ["Kúp a drž", "Mesačne (pevný pomer)", "Trend SMA 200", "Neurónová sieť"]}).T.round(3))
 =====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_100.py=====
-# slajd 100: Optimálne váhy stoja na odhadoch
-# potrebuje: slajd 14, Výnos a volatilita
-
-import numpy as np
-import pandas as pd
-T = len(R) / 252                                        # roky dát
-tab = pd.DataFrame({"skutočné μ": mu_d * 252, "odhad μ̂": R.mean() * 252,
-                    "skutočná σ": vol_d * np.sqrt(252), "odhad σ̂": R.std() * np.sqrt(252),
-                    "chyba μ̂ (σ/√T)": vol_d * np.sqrt(252) / np.sqrt(T)}, index=R.columns)
-print(tab.round(3))
-print("skutočný pomer μ/σ:", (mu_d * 252 / (vol_d * np.sqrt(252))).round(2))
-=====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_101.py=====
-# slajd 101: Rovnaká volatilita, iný prepad
+=====SUBOR: kody_slajdov/slajd_086.py=====
+# slajd 86: Rovnaká volatilita, iný prepad
 
 import numpy as np
 rng_o = np.random.default_rng(7)
@@ -10892,8 +10647,8 @@ for podiel in (0.0, 0.4, 1.0):
     print(f"straty za sebou {podiel:.0%}: σ {x.std(ddof=1) * np.sqrt(252):.1%} p.a., "
           f"koniec {100 * hodnota[-1]:.1f}, max. prepad {prepad:.1%}")
 =====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_102.py=====
-# slajd 102: Iný cieľ učenia: výnos − riziko
+=====SUBOR: kody_slajdov/slajd_087.py=====
+# slajd 87: Iný cieľ učenia: výnos − riziko
 
 # dáta: K. French Data Library, 10 Industry Portfolios [Daily] a F-F Research Data Factors [Daily] (CRSP), zip súbory v raw/
 import io
@@ -11157,9 +10912,9 @@ if __name__ == "__main__":
         w = np.mean([x for (b, _), x in W.items() if b == a], 0)
         print(a, stats(*simulate(df, dict(zip(me, w)), me[0], len(df) - 1), rf[me[0] + 1:]))
 =====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_103.py=====
-# slajd 103: P/E a EPS: váhy podľa vlastnej histórie firmy
-# potrebuje: slajd 102, Iný cieľ učenia: výnos − riziko
+=====SUBOR: kody_slajdov/slajd_088.py=====
+# slajd 88: P/E a EPS: váhy podľa vlastnej histórie firmy
+# potrebuje: slajd 87, Iný cieľ učenia: výnos − riziko
 
 import json
 import os
@@ -11320,39 +11075,5 @@ print("index:", stats(*simulate(df, index_weights(df, me, t)[0], me[0], len(df) 
 runs, adj, i0 = firm_test()[8], firm_test()[2], firm_test()[4]
 for k, (vs, obrat) in runs.items():
     print("firmy:", k, stats(vs, obrat, 1.043 ** (pd.Series(adj.index[i0:]).diff().dt.days.to_numpy()[1:] / 365) - 1))
-=====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_104.py=====
-# slajd 104: LLM agenti
-
-import numpy as np
-
-
-def analytik_vykazov(d):                                    # v praxi: volanie jazykového modelu s výkazmi
-    return np.clip((18 - d["pe"]) / 10, -1, 1), f"P/E {d['pe']}"
-
-
-def technik(d):
-    return (1.0 if d["cena"] &gt; d["sma200"] else -1.0), "cena oproti SMA 200"
-
-
-def riadenie_rizika(d):
-    return min(1.0, 0.15 / d["vol"]), f"volatilita {d['vol']:.0%}"
-
-
-def manazer(data):
-    """spojí názory, ohraničí váhy, zvyšok nechá mimo akcií"""
-    vahy = {}
-    for t, d in data.items():
-        (a, _), (b, _), (r, _) = analytik_vykazov(d), technik(d), riadenie_rizika(d)
-        vahy[t] = float(np.clip(0.5 + 0.25 * (a + b), 0, 1) * r / len(data))
-    return vahy
-
-
-data = {"A": {"pe": 12, "cena": 110, "sma200": 100, "vol": 0.18}, "B": {"pe": 35, "cena": 95, "sma200": 100, "vol": 0.40},
-        "C": {"pe": 17, "cena": 60, "sma200": 55, "vol": 0.22}}     # vymyslené; model nesmie poznať testované obdobie
-w = manazer(data)
-print({k: round(v, 3) for k, v in w.items()}, "mimo akcií", round(1 - sum(w.values()), 3))
-for t, d in data.items():
-    print(t, [f(d)[1] for f in (analytik_vykazov, technik, riadenie_rizika)])
 =====KONIEC=====
 </pre>

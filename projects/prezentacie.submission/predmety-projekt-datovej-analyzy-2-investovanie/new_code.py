@@ -3,13 +3,13 @@ MK = "Optimalizácia: Markowitz"
 PREFER = {(None, "S"): MK, (None, "mu"): MK, (None, "markowitz"): MK,
           ("Portfólio podľa cieľa, horizontu a tolerancie straty", "max_sharpe"): "Maximálny Sharpeov pomer ako QP",
           ("Backtest: test portfólia v čase", "max_sharpe"): "Maximálny Sharpeov pomer ako QP",
-          (None, "max_sharpe"): "Robustné portfóliá: bez odhadu μ", (None, "R"): "Porovnanie metód na 18 akciách",
+          (None, "max_sharpe"): "Portfóliá bez odhadu μ", (None, "R"): "Porovnanie metód na 18 akciách",
           (None, "backtest"): "Ďalšie pravidlá z grafu", (None, "ceny"): "S&P 500: porovnanie všetkých metodík",
           (None, "load"): "Spoločné dáta", (None, "RAW"): "Spoločné dáta", (None, "curve"): "Spoločné dáta", (None, "signals"): "Spoločné dáta"}
 for _t in ("Korelácia a riziko portfólia", "Optimalizácia: Markowitz", "Backtest: test portfólia v čase", "Minimálny rozptyl: Lagrangeove multiplikátory",
            "Averzia k riziku", "LP: priemerná absolútna odchýlka (MAD)", "LP: CVaR (podmienená hodnota v riziku)", "Dualita: koľko stojí ďalší výnos",
            "Celé čísla: najviac K akcií", "Scenáre „čo ak“", "Portfólio podľa cieľa, horizontu a tolerancie straty", "Maximálny Sharpeov pomer ako QP",
-           "Optimálne váhy stoja na odhadoch", "Volatilita nie je celé riziko", "Ťažké chvosty"):
+           "Optimálne váhy stoja na odhadoch", "Miery rizika: prepad, VaR, CVaR", "Ťažké chvosty"):
     PREFER[(_t, "R")] = "Výnos a volatilita"
 for _t in ("P/E a EPS: váhy podľa vlastnej histórie firmy",):
     for _n in ("load", "RAW", "COST", "month_ends", "simulate", "stats"):
@@ -106,7 +106,7 @@ print(f"výnos {vynos(25.0, 27.0, 0.5):.1%}")                # (27 − 25 + 0,5)
 zisk_firmy = 30e6
 print(f"na podiel pripadá zisk {podiel * zisk_firmy / 1e3:.0f} tis. €")
 '''),
-"Príbeh firmy 2: prví investori": ("Kód: hodnota firmy v kole", "Hodnota firmy pred investíciou a po nej, nové akcie a podiel investora.", '''
+"Príbeh firmy: prví investori": ("Kód: hodnota firmy v kole", "Hodnota firmy pred investíciou a po nej, nové akcie a podiel investora.", '''
 def kolo(akcie, pre_money, investicia):
     """pre-money: hodnota pred vkladom; nové akcie sa predajú za tú istú cenu"""
     cena = pre_money / akcie
@@ -118,7 +118,7 @@ cena, nove, podiel, post = kolo(akcie=1_000_000, pre_money=400_000, investicia=1
 print(f"cena akcie {cena:.2f} €, nové akcie {nove:,.0f}, podiel investora {podiel:.0%}, post-money {post:,.0f} €")
 print(f"zakladatelia: {1 - podiel:.0%} firmy v hodnote {(1 - podiel) * post:,.0f} €")
 '''),
-"Príbeh firmy 4: IPO, nové alebo existujúce akcie": ("Kód: komu idú peniaze", "Rozdelí výnos z IPO na peniaze pre firmu a pre predávajúcich akcionárov.", '''
+"Príbeh firmy: IPO": ("Kód: komu idú peniaze", "Rozdelí výnos z IPO na peniaze pre firmu a pre predávajúcich akcionárov.", '''
 def ipo(cena, nove, existujuce, akcie_pred, provizia=0.06):
     """provízia upisovateľa z predanej sumy (zvolená)"""
     firma = nove * cena * (1 - provizia)
@@ -131,7 +131,7 @@ def ipo(cena, nove, existujuce, akcie_pred, provizia=0.06):
 for meno, (n, e) in {"len nové akcie": (5e6, 0), "len existujúce": (0, 5e6), "zmiešané": (3e6, 2e6)}.items():
     print(meno, {k: round(v, 3) for k, v in ipo(20, n, e, 20e6).items()})
 '''),
-"Príbeh firmy 5: burza a sekundárny trh": ("Kód: kniha pokynov", "Trhový nákup prejde knihou pokynov; priemerná cena a spread.", '''
+"Príbeh firmy: burza": ("Kód: kniha pokynov", "Trhový nákup prejde knihou pokynov; priemerná cena a spread.", '''
 predaj = [(100.05, 200), (100.10, 300), (100.20, 500)]      # ask: cena, počet akcií (ilustračné)
 nakup = [(99.95, 250), (99.90, 400)]                        # bid
 
@@ -623,7 +623,7 @@ for n, p in siet.named_parameters():
     print(f"  {n:24s} {tuple(p.shape)}")
 print("výstup pre jeden obrázok 2 × 32 × 60:", tuple(siet(torch.zeros(1, 2, 32, 60)).shape))
 '''),
-"Strojové učenie: rozozná sieť vzor?": ("Kód: matica zámen", "Matica zámen, presnosť a úplnosť tried z predpovedí (čísla zo snímky).", '''
+"CNN: rozpoznanie vzorov": ("Kód: matica zámen", "Matica zámen, presnosť a úplnosť tried z predpovedí (čísla zo snímky).", '''
 import numpy as np
 import pandas as pd
 
@@ -647,7 +647,7 @@ torch.manual_seed(0)
 siet = SviecokCNN(2).eval()
 with torch.no_grad():
     p = torch.softmax(siet(torch.tensor(np.asarray(x)[None], dtype=torch.float32)), 1)[0]
-print(f"P(pokles) {p[0]:.2f}, P(rast) {p[1]:.2f} (nenaučená sieť; učenie je na slajde Dáta a učenie bez pohľadu do budúcnosti)")
+print(f"P(pokles) {p[0]:.2f}, P(rast) {p[1]:.2f} (nenaučená sieť; učenie je na slajde CNN: učenie a validácia)")
 '''),
 "Risk parity a HRP: ako vzniknú váhy": ("Kód: príspevky k riziku", "Váhy risk parity a HRP a podiel každej akcie na riziku portfólia.", '''
 # používa risk_parity, hrp, inverzna_volatilita a R (denné výnosy 18 akcií)
@@ -705,7 +705,7 @@ for odchylka in (0.0, 0.1, 0.2, 0.3):
             n = podiel(n, odchylka)
         print(f"odchýlka ceny {odchylka:.1f}, začiatok {n0:.0%} -> ustálený podiel fundamentalistov {n:.0%}")
 '''),
-"Kalibrácia: nájde model skryté parametre?": ("Kód: hľadanie na mriežke", "Dáta so skrytými parametrami, mriežka a účelová funkcia MSM; odhad a skutočnosť.", '''
+"Kalibrácia: odhad skrytých parametrov": ("Kód: hľadanie na mriežke", "Dáta so skrytými parametrami, mriežka a účelová funkcia MSM; odhad a skutočnosť.", '''
 # používa agentovy_trh a momenty
 import numpy as np
 
@@ -736,7 +736,7 @@ for t, meno, od, do in PRIKLADY:
     print(f"{t:4s} {od}–{do} {meno:18s} výnos {s['výnos p.a.']:+.1%} / {b['výnos p.a.']:+.1%}, Sharpe {s['Sharpe']:.2f} / {b['Sharpe']:.2f}, "
           f"prepad {s['max. prepad']:.1%} / {b['max. prepad']:.1%}, v akcii {poz.shift(1).loc[rs.index].mean():.0%}")
 '''),
-"Strojové učenie: predpovie sieť smer?": ("Kód: hodnotenie smeru", "Presnosť, tip väčšiny a AUC z pravdepodobností; na umelých dátach so slabým signálom.", '''
+"CNN: predpoveď smeru": ("Kód: hodnotenie smeru", "Presnosť, tip väčšiny a AUC z pravdepodobností; na umelých dátach so slabým signálom.", '''
 import numpy as np
 
 

@@ -7,7 +7,7 @@
   const NETRUN = ["Rovnaká sieť sa použije na každé z 10 odvetví a každému dá jedno skóre. Skóre dostane aj IB01.", "Softmax zmení 11 skóre na váhy: všetky sú kladné a dajú spolu 100 %.",
     "Učí sa priamo na cieľ: priemerný log-výnos portfólia za 21 dní mínus 0,1 % z obratu. Adam, bloky asi 5 rokov v časovom poradí.", "Zmrazené siete sa učia na 1936–1999, doučené navyše znova po rokoch 2009 a 2019. Počet epoch sa vybral na validácii 1960–1999, rok 2000+ sa pri výbere nepoužil.",
     "Použije sa priemer váh 5 sietí s rôznym náhodným začiatkom. Obchod je posledný deň mesiaca."];
-  const net = (n, idea, how, rem) => [n, idea, [NETIN, how, ...NETRUN], null, rem];
+  const net = (n, idea, how, rem) => [n, idea, [how, ...NETRUN], null, rem];
   const OLD = ["Vstup: 52 päťdňových blokov (výnos a volatilita odvetvia a trhu), výstup: softmax váhy 10 odvetví a IB01.", "Cieľ učenia: ročný priemerný výnos − 5/2 · rozptyl − náklady 0,1 % z obratu.",
     "Veľkosť siete, dropout a počet epoch sa vybrali na rokoch pred 2000, učenie 1928–1999, priemer 10 seedov."];
   const FALLNET = "Výstup je pravdepodobnosť udalosti, nie váha portfólia. Model sa každý január od 1970 učí znova len na mesiacoch, ktorých výsledok už bol v tom čase známy.";
@@ -19,7 +19,7 @@
   const EPCOST = "Náklad 0,1 % z každej zmeny váh a 0,2 % ročne (v júli) za výmenu firiem v skupinách (predpoklady).";
   const SECT = "Deväť sektorových fondov S&P 500 a IB01 s pevným výnosom (4,3 % ročne, dá sa zmeniť). Náklad je 0,1 % z obratu.";
   // experiments with training: the same ten questions for each
-  const Q = ["Vesmír a zdroj dát", "Vstupy", "Cieľ učenia (loss)", "Učenie a validácia", "Ako vznikajú váhy", "Ako často sa obchoduje", "Náklady a hotovosť", "Benchmark", "Čo výsledok znamená", "Čo z neho nemožno vyvodiť"];
+  const Q = ["Vesmír a zdroj dát", "Vstupy", "Cieľ učenia (loss)", "Učenie a validácia", "Ako vznikajú váhy", "Ako často sa obchoduje", "Náklady a hotovosť", "Benchmark"];
   const CASH43 = "0,1 % z obratu vrátane obchodov s IB01. IB01 od 2000: pevných 4,3 % ročne (predpoklad). ";
   const EXP = {
     "w-art": ["Siete na váhy: rast po nákladoch", ["10 odvetví amerického trhu, CRSP (K. French), celkové výnosy aj so zaniknutými firmami; nie je to zloženie S&P 500.", "Výnosy a volatility 260 dní, alebo vstupy z článkov (výnosy, MACD) s percentilom P/E, rastom EPS, výnosovou krivkou a sadzbou.", "Priemerný log-výnos portfólia − 0,1 % z obratu (rast).", "Validácia 1960–1999 po desaťročiach na výber epoch, potom učenie 1936–1999. Cieľ sa zmenil po otvorení výsledkov 2000+.", "Softmax z 11 skóre (10 odvetví a IB01), priemer 5 seedov, bez krátkych pozícií.", "Posledný deň mesiaca, váhy z dát do predošlého dňa.", CASH43 + "Učenie do 1999 používa pokladničné poukážky mínus TER.", "1/10 odvetví mesačne a SPY s dividendami.", "Prieskumný historický výsledok po vývoji: TCN + P/E a krivka skončila od 2000 vyššie než oba benchmarky, s väčším kolísaním.", "Nie je to slepý test ani dôkaz. Z 12 kombinácií niektorá vyhrá náhodou, rozsah seedov je široký a 78 % býva v jednom odvetví. Treba nové roky."]],
@@ -51,13 +51,13 @@
     spnn: ["Neurónová sieť (S&P 500)", "Malá sieť sama určí váhy sektorov a IB01.", ["Vstup pre každý sektor: výnosy za 21, 63, 126, 250 dní, volatilita za 21, 63, 250 dní, vzdialenosť od priemeru 200 dní a od ročného maxima, plus priemer týchto čísel cez všetky sektory.", "Vrstva 16 neurónov (tanh, dropout 10 %) dá každému sektoru skóre. Druhá malá sieť dá skóre IB01.", "Softmax zmení skóre na váhy so súčtom 100 %.", "Cieľ: ročný priemer − 5/2 · rozptyl − náklady 0,1 % z obratu.", "Pre každý rok 2007–2026 sa učí znova len na starších dátach (posledná pätina na zastavenie), 10 sietí, použije sa priemer váh.", "Pri obchode sa výsledné váhy sektorov prenásobia podielom akcií z posuvníka."], null, "Cieľ trestá rozptyl, preto je sieť opatrná; to nie je to isté ako najvyšší konečný majetok."],
     nnworst: ["10 sietí: najhoršia", "Z desiatich sietí tá, ktorá v teste dopadla najhoršie.", ["Desať sietí má rovnaké dáta aj nastavenie, líši sa len náhodný začiatok.", "Každá sa otestuje sama.", "Riadok ukazuje najslabšiu."], null, "Rozdiel oproti najlepšej hovorí, koľko vo výsledku robí náhoda."],
     nnbest: ["10 sietí: najlepšia", "Z desiatich sietí tá, ktorá v teste dopadla najlepšie.", ["Desať sietí má rovnaké dáta aj nastavenie, líši sa len náhodný začiatok.", "Každá sa otestuje sama.", "Riadok ukazuje najlepšiu."], null, "Vopred sa nedá vedieť, ktorá to bude. Nie je to stratégia, ktorú by sa dalo použiť."],
-    mlp: net("MLP (viacvrstvová sieť)", "Základná neurónová sieť: všetky vstupy vidí naraz ako jeden dlhý zoznam čísel.", "Dve vrstvy po 16 neurónov s funkciou tanh. Každý neurón spočíta vážený súčet všetkých vstupov.", "Nevie, že vstupy sú usporiadané v čase; poradie sa musí naučiť sama."),
+    mlp: net("MLP (viacvrstvová sieť)", "Základná neurónová sieť: všetky čísla okna vstúpia naraz, každý neurón z nich spočíta vážený súčet.", "Dve vrstvy po 16 neurónov s funkciou tanh. Každý neurón spočíta vážený súčet všetkých vstupov.", "Nevie, že vstupy sú usporiadané v čase; poradie sa musí naučiť sama."),
     cnn: net("CNN (konvolučná sieť)", "Filtre sa posúvajú po čase a hľadajú krátke tvary, napríklad prudký pokles a odraz.", "16 filtrov dĺžky 5 → ReLU → z dvojíc sa berie maximum → 16 filtrov dĺžky 3 (variant bez P/E v slajde o inom cieli dĺžky 5) → priemer cez celý čas.", "Priemer cez čas znamená, že sieť nerozlišuje, či sa tvar objavil včera alebo pred rokom."),
     tcn: net("TCN (časová konvolučná sieť)", "Konvolúcia, ktorá vidí len minulosť a má čoraz dlhší dosah.", "Štyri vrstvy filtrov dĺžky 3 s rozostupmi 1, 2, 4 a 8 krokov. Spolu dosiahnu 31 krokov dozadu. Výstup je z posledného kroku.", "Vidí blízku minulosť podrobne a vzdialenejšiu hrubšie."),
     lstm: net("LSTM", "Sieť s pamäťou: číta okno krok po kroku a rozhoduje, čo si zapamätať a čo zabudnúť.", "16 pamäťových buniek. Vstupná brána pustí nové, zabúdacia zmaže staré, výstupná určí, čo sa použije. Výsledok je stav po poslednom kroku.", "Učí sa pomaly a na zašumených cenách si ľahko zapamätá náhodu."),
     gru: net("GRU", "Jednoduchšia sestra LSTM s dvoma bránami a menej parametrami.", "16 buniek. Aktualizačná brána určí, koľko starého stavu ostane, resetovacia, koľko z neho vstúpi do nového návrhu. Výsledok je stav po poslednom kroku.", "Menej parametrov ako LSTM, preto menšie riziko preučenia."),
     trf: net("Transformer", "Každý krok sa pozrie na všetky ostatné a sám si vyberie, ktoré sú dôležité (pozornosť).", "Vstup sa prevedie na 16 čísel a pridá sa naučená poloha v čase. Jedna vrstva s dvoma hlavami pozornosti, normalizácia a priemer cez čas.", "Potrebuje veľa dát; denné ceny majú slabý signál, preto tu nemusí vyhrať."),
-    pefeat: ["Sieť + P/E a krivka", "Rovnaká architektúra ako v riadku bez prípony, ale so vstupmi odporúčanými v článkoch a s P/E, ziskom a úrokovou krivkou.", ["Okno: 21 krokov po 5 dní.", "8 cenových vstupov odvetvia: výnosy za 1, 21, 63, 126 a 252 dní delené volatilitou a 3 signály MACD (rýchly mínus pomalý priemer).", "4 spoločné vstupy: percentil P/E trhu v posledných 20 rokoch, rast EPS, krivka 10 rokov − 3 mesiace, krátka sadzba. Len hodnoty v tom čase známe.", ...NETRUN], null, "Ako pracuje samotná architektúra, je v popise riadku bez prípony."],
+    pefeat: ["Sieť + P/E a krivka", "Rovnaká architektúra ako v riadku bez prípony, ale so vstupmi odporúčanými v článkoch a s P/E, ziskom a úrokovou krivkou.", ["8 cenových vstupov odvetvia: výnosy za 1, 21, 63, 126 a 252 dní delené volatilitou a 3 signály MACD (rýchly mínus pomalý priemer).", "4 spoločné vstupy: percentil P/E trhu v posledných 20 rokoch, rast EPS, krivka 10 rokov − 3 mesiace, krátka sadzba. Len hodnoty v tom čase známe.", ...NETRUN], null, "Ako pracuje samotná architektúra, je v popise riadku bez prípony."],
     m110: ["1/10 mesačne", "Rovnaký diel v každom z 10 odvetví, obnovovaný každý mesiac.", ["Posledný deň mesiaca sa každé odvetvie vráti na 10 %.", "Platí sa 0,1 % z obratu."], null, "Benchmark pre siete: majú rovnaké odvetvia, ale váhy si volia."],
     h110: ["Kúp a drž 1/10", "Na začiatku 10 % do každého odvetvia a potom už nič.", ["Nákup rovnakých dielov na konci roka 1999.", "Ďalej váhy menia len ceny."], null, "Žiadne ďalšie náklady; víťazné odvetvia majú čoraz väčší diel."],
     peidx: ["P/E a EPS (index)", "Keď je celý trh drahý oproti vlastnej minulosti, drží sa menej akcií.", ["Koniec mesiaca: P/E = priemerná cena minulého mesiaca / zisk štvrťroka, ktorý skončil aspoň pred 3 mesiacmi.", "Percentil p: aká časť P/E za posledných 20 rokov bola nižšia.", "Podiel akcií = 100 % − 60 % · p, teda 40 až 100 %.", "Ak zisk (EPS) za rok klesol, podiel je najviac 70 %. Ak je zisk záporný, presne 70 %.", "Akciová časť je rovnako v 10 odvetviach, zvyšok v IB01."], "P/E je vyššie než 90 % histórie → akcie 46 %.", "Pravidlo bolo určené vopred, nič sa v ňom neučilo. Drahý trh však môže rásť roky."],
@@ -93,7 +93,76 @@
     qual: ["Skórovanie kvality", "Firma dostáva body za zdravé čísla a vyberú sa najlepšie.", ["Za každé kritérium bod alebo poradie: ziskovosť, nízke zadlženie, rastúca marža.", "Body sa sčítajú.", "Vyberie sa najlepšia časť firiem."], null, "Kvalita nehovorí, či cena už nie je príliš vysoká."],
     mos: ["Bezpečnostná rezerva", "Odhad hodnoty je neistý, preto sa kupuje len s veľkou zľavou.", ["Odhadne sa hodnota (DCF, násobky).", "Určí sa zľava.", "Kupuje sa len pod cenou hodnota · (1 − zľava)."], "Hodnota 100, zľava 30 % → kúpiť pod 70.", "Väčšia rezerva znamená menej príležitostí."]
   };
-  const W7 = [[/^1\/N/, "n1"], [/^(Min\. rozptyl \+)/, "shrink"], [/^(Min\. rozptyl|Minimálny rozptyl)/, "minvar"], [/^Max Sharpe/, "maxsh"], [/^Inverzná vol/, "invvol"], [/^Risk parity/, "rp"], [/^HRP/, "hrp"]];
+  // F: formula of the algorithm; G: [input, output, when it trades]; V: numbers of the example as bars [label, value, unit]
+  const PX = "ceny akcií za okno odhadu", M21 = "každých 21 dní (18 akcií) alebo koniec mesiaca (S&P 500)", ME = "posledný deň mesiaca, dáta do predošlého dňa", DAY = "zmena signálu; obchod zo záveru dňa, náklad 0,1 %";
+  const NETG = ["výnosy a volatilita odvetvia a trhu, 52 blokov po 5 dní", "váhy 10 odvetví a IB01, súčet 100 %", ME], EPG = ["E/P všetkých firiem USA v júni", "váhy 10 skupín firiem", "mesačný návrat na váhy, zloženie skupín raz ročne"];
+  const INVG = ["sadzby 10 r. a 3 mes. (priemer predošlého mesiaca), cena trhu", "akcie alebo IB01", "koniec mesiaca, 0,1 % predaj a 0,1 % nákup"], AUCG = ["krivka, jej pohyb, úvery, trh podľa riadku", "pravdepodobnosť udalosti 0 až 1", "neobchoduje, len predpovedá"];
+  const X = {
+    n1: ["wᵢ = 1 / N", ["počet akcií N", "rovnaké váhy", M21], [["každá z 18", 5.6, "%"]]],
+    invvol: ["wᵢ = (1/σᵢ) / Σⱼ (1/σⱼ)", [PX, "váhy, súčet 100 %", M21], [["σ = 10 %", 66.7, "%"], ["σ = 20 %", 33.3, "%"]]],
+    rp: ["wᵢ · (Σw)ᵢ = rovnaké pre všetky i", [PX, "váhy, súčet 100 %", M21], [["podiel rizika A", 33.3, "%"], ["podiel rizika B", 33.3, "%"], ["podiel rizika C", 33.3, "%"]]],
+    hrp: ["dᵢⱼ = √((1 − ρᵢⱼ)/2),   α = 1 − V₁ / (V₁ + V₂)", [PX, "váhy, súčet 100 %", M21], [["vetva s rozptylom 1", 75, "%"], ["vetva s rozptylom 3", 25, "%"]]],
+    minvar: ["min wᵀΣw,   Σwᵢ = 1,   w ≥ 0", [PX, "váhy, súčet 100 %", M21], [["σ = 10 %", 80, "%"], ["σ = 20 %", 20, "%"]]],
+    shrink: ["Σ_δ = ½ Σ + ½ · (tr Σ / n) · I,   min wᵀΣ_δ w", [PX, "váhy, súčet 100 %", M21], null],
+    maxsh: ["max (μᵀw − r_f) / √(wᵀΣw),   Σwᵢ = 1,   w ≥ 0", [PX, "váhy, súčet 100 %", M21], null],
+    hold2: ["wᵢ,ₜ₊₁ = wᵢ,ₜ (1 + rᵢ) / (1 + r_p)", ["začiatočné váhy", "váhy menia len ceny", "len na začiatku"], [["A po raste o 100 %", 75, "%"], ["B bez zmeny", 25, "%"]]],
+    rq: ["koniec štvrťroka:  w → w*", ["aktuálne váhy", "cieľové váhy", "posledný deň štvrťroka"], [["A pred", 66, "%"], ["A po", 60, "%"]]],
+    rband: ["obchod, keď  maxᵢ |wᵢ − wᵢ*| > h", ["denné váhy, hranica h", "cieľové váhy", "deň prekročenia hranice"], [["cieľ", 60, "%"], ["horná hranica", 70, "%"], ["dnes: obchod", 72, "%"]]],
+    rqb: ["koniec štvrťroka a  maxᵢ |wᵢ − wᵢ*| > h", ["váhy na konci štvrťroka", "cieľové váhy", "najviac 4× za rok"], [["koniec júna: nič", 3, "p. b."], ["koniec septembra: obchod", 6, "p. b."], ["hranica", 5, "p. b."]]],
+    spy: ["V_T = V₀ · P_T / P₀  (cena s dividendami)", ["cena fondu SPY", "hodnota indexu S&P 500", "len na začiatku"], null],
+    yearly: ["koniec roka:  w → w*", ["aktuálne váhy", "cieľové váhy", "posledný deň roka"], [["každý z 9 sektorov", 8.9, "%"], ["IB01", 20, "%"]]],
+    qtr: ["koniec štvrťroka:  w → w*", ["aktuálne váhy", "cieľové váhy", "posledný deň štvrťroka"], [["každý z 9 sektorov", 8.9, "%"], ["IB01", 20, "%"]]],
+    monthly: ["koniec mesiaca:  w → w*", ["aktuálne váhy", "cieľové váhy", "posledný deň mesiaca"], [["každý z 9 sektorov", 8.9, "%"], ["IB01", 20, "%"]]],
+    mom: ["mᵢ = P(t−21) / P(t−249),   w₍ₖ₎ = (9 − k) / 36", ["ceny 250 dní", "váhy podľa poradia", ME], [["1. najlepší", 22.2, "%"], ["2.", 19.4, "%"], ["5.", 11.1, "%"], ["8.", 2.8, "%"], ["9. najhorší", 0, "%"]]],
+    contra: ["mᵢ = P(t−21) / P(t−249),   w od najhoršieho: (9 − k) / 36", ["ceny 250 dní", "váhy podľa poradia", ME], [["najhorší", 22.2, "%"], ["stredný", 11.1, "%"], ["najlepší", 0, "%"]]],
+    volt: ["podiel akcií = min(1, 12 % / σ₆₀)", ["výnosy 60 dní", "podiel akcií, zvyšok IB01", ME], [["σ = 12 %", 100, "%"], ["σ = 16 %", 75, "%"], ["σ = 24 %", 50, "%"]]],
+    sma: ["wᵢ = 1/9, ak  P > SMA₂₀₀,  inak IB01", ["ceny 200 dní", "sektor áno / nie", ME], [["nad priemerom", 5, "z 9"], ["pod priemerom", 4, "z 9"]]],
+    spnn: ["w = softmax(s(x)),   max 12·r̄ − 5/2·Var − náklady", ["18 príznakov každého sektora", "váhy sektorov a IB01", ME], null],
+    nnworst: ["min z 10 sietí", ["10 sietí s rôznym seedom", "najnižší koniec", "rovnako ako sieť"], null],
+    nnbest: ["max z 10 sietí", ["10 sietí s rôznym seedom", "najvyšší koniec", "rovnako ako sieť"], null],
+    mlp: ["h = tanh(W₂ · tanh(W₁x + b₁) + b₂)", NETG, [["vstupy", 208, ""], ["1. vrstva", 16, ""], ["2. vrstva", 16, ""]]],
+    cnn: ["hₜ = ReLU(Σₖ wₖ xₜ₊ₖ + b)", NETG, [["dĺžka okna", 52, ""], ["filtre", 16, ""]]],
+    tcn: ["h[t] = ReLU( Σk  w[k] · x[t − d·k] ),   d = 1, 2, 4, 8", NETG, [["dosah po 1. vrstve", 3, "krokov"], ["po 2.", 7, "krokov"], ["po 3.", 15, "krokov"], ["po 4.", 31, "krokov"]]],
+    lstm: ["cₜ = fₜ⊙cₜ₋₁ + iₜ⊙c̃ₜ,   hₜ = oₜ⊙tanh(cₜ)", NETG, [["brány", 3, ""], ["bunky", 16, ""]]],
+    gru: ["hₜ = (1 − zₜ)⊙hₜ₋₁ + zₜ⊙h̃ₜ", NETG, [["brány", 2, ""], ["bunky", 16, ""]]],
+    trf: ["softmax(QKᵀ / √d) · V", NETG, [["hlavy", 2, ""], ["šírka", 16, ""]]],
+    pefeat: ["w = softmax(s(f_θ(x))),   max priemer ln(1 + wᵀy) − náklady", ["8 cenových a 4 makro vstupy, 21 krokov po 5 dní", "váhy 10 odvetví a IB01", ME], [["cenové vstupy", 8, ""], ["P/E, EPS, krivka, sadzba", 4, ""]]],
+    old: ["max 12·r̄ − 5/2·Var(r) − náklady", NETG, null],
+    m110: ["wᵢ = 1 / 10", ["10 odvetví", "rovnaké váhy", "posledný deň mesiaca"], [["každé odvetvie", 10, "%"]]],
+    h110: ["w₀ = 1/10, potom len drift", ["10 odvetví", "váhy menia ceny", "len na začiatku"], null],
+    peidx: ["podiel akcií = 1 − 0,6 · q,   q = percentil P/E za 20 rokov", ["cena a zisk indexu S&P (Shiller)", "podiel akcií 40 až 100 %", "koniec mesiaca"], [["q = 0 (lacný trh)", 100, "%"], ["q = 0,5", 70, "%"], ["q = 1 (drahý trh)", 40, "%"]]],
+    epmkt: ["wᵢ = Kᵢ / Σⱼ Kⱼ", ["všetky firmy USA", "kapitalizačné váhy", "len na začiatku"], null],
+    epeq: ["w = 1/10 každej skupine", EPG, [["každá skupina", 10, "%"]]],
+    ep2020: ["lacné 20 % : 2,   stred : 1,   drahé 20 % : 0", EPG, [["lacných 20 %", 40, "%"], ["stredných 60 %", 60, "%"], ["drahých 20 %", 0, "%"]]],
+    epcheap: ["lacné 20 % : 1,   ostatné : 0", EPG, [["2 najlacnejšie skupiny", 100, "%"], ["ostatné", 0, "%"]]],
+    epexp: ["drahé 20 % : 1,   ostatné : 0", EPG, [["2 najdrahšie skupiny", 100, "%"], ["ostatné", 0, "%"]]],
+    epfit: ["max rast(x, y, b) na 1951–1999", EPG, [["lacných 20 % (váha 3)", 66.7, "%"], ["stredných 30 % (váha 1)", 33.3, "%"], ["drahých 50 %", 0, "%"]]],
+    epfitc: ["max rast(x) na 1951–1999", EPG, [["10 % najlacnejších", 100, "%"], ["ostatné", 0, "%"]]],
+    epnet: ["w = softmax(s₁, …, s₁₁, s_IB01)", ["E/P, jeho percentil, výnosy, volatilita, makro", "váhy 11 skupín a IB01", "mesačne"], null],
+    logit: ["p = 1 / (1 + e^−(a + b₁x₁ + … + bₖxₖ))", AUCG, [["a + bᵀx = −2", 12, "%"], ["a + bᵀx = 0", 50, "%"], ["a + bᵀx = 2", 88, "%"]]],
+    imlp: ["p = σ(vᵀ · ReLU(Wx + b) + c),   4 neuróny", AUCG, null],
+    ihold: ["podiel akcií = 1", ["cena trhu USA", "100 % akcie", "len na začiatku"], null],
+    iinv: ["IB01, ak  min(sₜ, …, sₜ₋ₖ₊₁) < h", INVG, [["mesiace v IB01 po inverzii (K)", 12, "mes."]]],
+    iend: ["signál: sₜ₋₁ < h ≤ sₜ;  potom K mesiacov IB01", INVG, null],
+    iand: ["IB01, ak  min(s) za K mesiacov < h  a  trh < SMA₁₀", INVG, null],
+    itrend: ["akcie, ak  Pₜ ≥ priemer(Pₜ₋ₖ₊₁, …, Pₜ)", ["mesačná cena trhu", "akcie alebo IB01", "koniec mesiaca"], [["cena", 95, ""], ["priemer 10 mes.", 100, ""]]],
+    ineu: ["podiel akcií = 1 / (1 + e^−(a + b₁s + b₂·min₁₂ s))", ["krivka s a jej minimum za 12 mesiacov", "podiel akcií 0 až 100 %", "koniec mesiaca"], null],
+    ineut: ["podiel akcií = 1 / (1 + e^−(a + bᵀ(s, min₁₂ s, odchýlka od SMA₁₀)))", ["krivka, jej minimum, trend", "podiel akcií 0 až 100 %", "koniec mesiaca"], null],
+    pefirm: ["skóre = 1,5 − q,   wᵢ = skóreᵢ / Σ skóre,   2 % ≤ wᵢ ≤ 10 %", ["P/E a EPS firmy známe v deň rozhodnutia", "váhy 18 firiem", "koniec mesiaca"], [["q = 0 (najlacnejšia)", 1.5, ""], ["q = 0,5", 1, ""], ["q = 1 (najdrahšia)", 0.5, ""]]],
+    m118: ["wᵢ = 1 / 18", ["18 firiem", "rovnaké váhy", "koniec mesiaca"], [["každá firma", 5.6, "%"]]],
+    s50: ["drž, ak  SMA₅₀ > SMA₂₀₀", ["200 denných cien", "akcia alebo IB01", DAY], null],
+    s200: ["drž, ak  P > SMA₂₀₀", ["200 denných cien", "akcia alebo IB01", DAY], null],
+    brk: ["kúp: P > max₅₅,   predaj: P < min₂₀", ["55 denných cien", "akcia alebo IB01", DAY], null],
+    m121: ["drž, ak  P(t−21) > P(t−252)", ["252 denných cien", "akcia alebo IB01", "kontrola každých 21 dní"], null],
+    boll: ["kúp: P < SMA₂₀ − 2σ,   predaj: P > SMA₂₀", ["20 denných cien", "akcia alebo IB01", DAY], null],
+    rsi: ["RSI = 100 − 100 / (1 + Ū / D̄)", ["14 denných zmien ceny", "akcia alebo IB01", DAY], [["kúp pod", 30, ""], ["predaj nad", 55, ""]]],
+    v15: ["podiel = min(1, 15 % / σ₂₀)", ["20 denných výnosov", "podiel akcie, zvyšok IB01", "každý deň"], [["σ = 15 %", 100, "%"], ["σ = 30 %", 50, "%"], ["σ = 60 %", 25, "%"]]],
+    resid: ["V = B₀ + Σₜ (ROE − r) · Bₜ₋₁ / (1 + r)ᵗ", ["kapitál B, ROE, požadovaný výnos r", "hodnota firmy", "neobchoduje"], null],
+    sotp: ["V = Σ EBITDAₖ · násobokₖ − čistý dlh", ["EBITDA a násobok každej divízie", "hodnota firmy", "neobchoduje"], null],
+    qual: ["skóre = Σ body za splnené podmienky", ["výkazy firmy", "poradie firiem", "neobchoduje"], null],
+    mos: ["kúp, ak  P < V · (1 − zľava)", ["odhad hodnoty V, cena P", "kúpiť / nekúpiť", "pod hraničnou cenou"], [["hodnota V", 100, "€"], ["kúpna hranica pri zľave 30 %", 70, "€"]]]
+  };
+  const W7 = [[/^1\/N/, "n1"], [/^(Min\. rozptyl \+|Zmrštenie)/, "shrink"], [/^(Min\. rozptyl|Minimálny rozptyl)/, "minvar"], [/^Max Sharpe/, "maxsh"], [/^Inverzná vol/, "invvol"], [/^Risk parity/, "rp"], [/^HRP/, "hrp"]];
   const SP = [[/^S&P 500/, "spy"], [/^Kúp a drž/, "hold2"], [/^Ročne/, "yearly"], [/^Štvrťročne/, "qtr"], [/^Mesačne/, "monthly"], [/^Kvartál/, "rqb"], [/^Hranica/, "rband"], [/^Momentum/, "mom"], [/^Protitrend/, "contra"], [/^Cielená/, "volt"], [/^Trend SMA/, "sma"], [/^Neurónová sieť/, "spnn"], [/najhoršia/, "nnworst"], [/najlepšia/, "nnbest"], ...W7];
   const BENCH = [[/SPY/, "spy"], [/^Kúp a drž 1\/10/, "h110"], [/^1\/10/, "m110"], [/^P\/E a EPS/, "peidx"]];
   const MAP = {
@@ -104,7 +173,7 @@
     "w-inv": [[/, logit/, "logit"], [/, MLP/, "imlp"]],
     "w-invr": [[/^Kúp/, "ihold"], [/ A trh/, "iand"], [/^Inverzia/, "iinv"], [/^Po skončení/, "iend"], [/^Trend/, "itrend"], [/krivka \+ trend/, "ineut"], [/^Neurón/, "ineu"]],
     "w-pe": [[/SPY/, "spy"], [/index/, "peidx"], [/^P\/E/, "pefirm"], [/^1\/18/, "m118"], [/^Kúp a drž 1\/10/, "h110"], [/^1\/10/, "m110"], [/^Kúp a drž/, "hold2"]],
-    "Robustné portfóliá": W7, "Backtest:": W7, "Vyhodnotenie:": W7,
+    "Portfóliá bez odhadu": W7, "Backtest:": W7, "Vyhodnotenie:": W7,
     "Ďalšie pravidlá z grafu": [[/^SMA 50/, "s50"], [/^Cena nad/, "s200"], [/^Prielom/, "brk"], [/^Momentum/, "m121"], [/^Bollinger/, "boll"], [/^RSI/, "rsi"], [/^Cielená/, "v15"]],
     "Ďalšie metódy z výkazov": [[/^Reziduálny/, "resid"], [/^Súčet/, "sotp"], [/^Skórovanie/, "qual"], [/^Bezpečnostná/, "mos"]]
   };
@@ -130,18 +199,23 @@
   const open = td => {
     close();
     back = td;
-    const k = find(td), [title, idea, steps, ex, rem] = D[k], name = td.textContent.trim(), a = el("div", "algo-card");
+    const k = find(td), [title, idea, steps, ex] = D[k], name = td.textContent.trim(), a = el("div", "algo-card");
     const x = el("button", "algo-x", "×"); x.type = "button"; x.title = "Zavrieť (Esc)"; x.onclick = close;
     const sw = td.querySelector(".sw"), h = el("div", "algo-t", k === "old" || k === "pefeat" || k === "epnet" ? name : title);
     if (sw) h.prepend(sw.cloneNode());
     const ol = el("ol");
     const S = [...steps];
     const arch = (k === "pefeat" || k === "old") && D[ARCHTXT[name.split(" ")[0]]];
-    if (arch) S.splice(k === "old" ? 1 : 3, 0, arch[1] + " " + arch[2][1].replace(" (variant bez P/E v slajde o inom cieli dĺžky 5)", "").replace("dĺžky 3 →", k === "old" ? "dĺžky 5 →" : "dĺžky 3 →"));
+    if (arch) S.splice(k === "old" ? 1 : 0, 0, arch[1] + " " + arch[2][0].replace(" (variant bez P/E v slajde o inom cieli dĺžky 5)", "").replace("dĺžky 3 →", k === "old" ? "dĺžky 5 →" : "dĺžky 3 →"));
     for (const s of S) ol.append(el("li", "", s.replace(" (variant bez P/E v slajde o inom cieli dĺžky 5)", "")));
-    a.append(x, h, el("div", "algo-i", idea), el("div", "algo-h", "Ako pracuje"), ol);
-    if (ex) a.append(el("div", "algo-h", "Príklad"), el("div", "algo-e", ex));
-    if (rem) a.append(el("div", "algo-h", "Na čo si dať pozor"), el("div", "", rem));
+    const [form, io, bars] = X[k];
+    a.append(x, h, el("div", "algo-i", idea), el("div", "algo-f", form));
+    const g = el("div", "algo-io");
+    [["Vstup", io[0]], ["Výstup", io[1]], ["Kedy obchoduje", io[2]]].forEach(([t, v]) => { const c = el("div"); c.append(el("b", "", t), el("span", "", v)); g.append(c); });
+    a.append(g, el("div", "algo-h", "Postup"), ol);
+    if (bars || ex) a.append(el("div", "algo-h", "Príklad"));
+    if (bars) { const m = Math.max(...bars.map(b => b[1])), t = el("div", "algo-b"); for (const [l, v, u] of bars) { const r = el("i"); r.style.width = `${Math.max(0.5, 100 * v / m)}%`; const w = el("div"); w.append(r); t.append(el("span", "", l), w, el("b", "", `${String(v).replace(".", ",")} ${u}`)); } a.append(t); }
+    if (ex) a.append(el("div", "algo-e", ex));
     box = el("div", "algo-box"); box.append(a); a.setAttribute("role", "dialog"); a.setAttribute("aria-label", title);
     box.addEventListener("click", e => { if (e.target === box) close(); });
     for (const n of ["wheel", "touchstart", "touchmove"]) box.addEventListener(n, e => e.stopPropagation());
@@ -152,7 +226,7 @@
     close(); back = b;
     const [title, rows] = EXP[b.dataset.exp], c = el("div", "algo-card exp"), x = el("button", "algo-x", "×"), dl = el("dl");
     x.type = "button"; x.title = "Zavrieť (Esc)"; x.onclick = close;
-    Q.forEach((q, i) => dl.append(el("dt", "", q), el("dd", "", rows[i])));
+    Q.forEach((q, i) => rows[i] && dl.append(el("dt", "", q), el("dd", "", rows[i])));
     c.append(x, el("div", "algo-t", title), dl); c.setAttribute("role", "dialog"); c.setAttribute("aria-label", title);
     box = el("div", "algo-box"); box.append(c);
     box.addEventListener("click", e => { if (e.target === box) close(); });
@@ -177,6 +251,6 @@
     new MutationObserver(l => { if (l.some(q => q.target.closest && q.target.closest(".widget"))) mark(document); }).observe(document.documentElement, {childList: true, subtree: true});
     if (window.Reveal && Reveal.on) Reveal.on("slidechanged", close);
   };
-  window.ALGO = {D, MAP, EXP};
+  window.ALGO = {D, MAP, EXP, X};
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();

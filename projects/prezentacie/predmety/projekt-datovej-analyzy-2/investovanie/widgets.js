@@ -1872,6 +1872,35 @@
     return html`<div class="row">${line}${cur}</div><div>${stat("Kellyho páka L*:", best.toFixed(2))}${stat("Rast pri L:", `${(100 * g(L)).toFixed(1)} % p. a.`)}${stat("Max. prepad:", `${(100 * worst(P[0])).toFixed(0)} % → ${(100 * worst(P[1])).toFixed(0)} %`)}${stat("Vynulovanie pri poklese:", L > 1 ? `${(100 / L).toFixed(0)} %` : "–")}</div>`;
   });
 
+  // ---------- risk measures of one stock, number of stocks, fund costs ----------
+  widgets["w-risk"] = () => mount("w-risk", {
+    t: Inputs.select(DATA && DATA.all ? Object.keys(DATA.all.c) : [], {label: "Akcia", value: "AAPL"}), a: range([90, 99], 1, 95, "Hladina (%)")
+  }, ({t, a}) => {
+    if (!DATA || !DATA.all) return html`<span class="stat">skutočné dáta nie sú v tomto súbore</span>`;
+    const c = DATA.all.c[t], r = d3.range(1, c.length).map(i => c[i] / c[i - 1] - 1), v = -d3.quantile(r, 1 - a / 100), cv = -d3.mean(r.filter(x => x <= -v)); let p = 0;
+    const dd = c.map((x, i) => { p = Math.max(p, x); return {x: new Date(DATA.all.d[i]), y: 100 * (x / p - 1)}; });
+    const h = plot({width: 560, height: 250, grid: true, x: {label: "Denný výnos (%)", domain: [-12, 12]}, y: {label: "Počet dní"}, marks: [Plot.rectY(r.filter(x => Math.abs(x) < 0.12), Plot.binX({y: "count"}, {x: x => 100 * x, fill: x => x <= -v ? red : "#8fb3d6", thresholds: 80})), Plot.ruleX([-100 * v], {stroke: red, strokeWidth: 2}), Plot.ruleX([-100 * cv], {stroke: "#111", strokeDasharray: "4,3", strokeWidth: 2})]});
+    const e = plot({width: 560, height: 250, grid: true, x: {label: "Dátum"}, y: {label: "Prepad DD (%)"}, marks: [Plot.areaY(dd, {x: "x", y: "y", fill: red, fillOpacity: 0.35})]});
+    const m = -d3.min(dd, q => q.y) / 100;
+    return html`<div class="row">${h}${e}</div><div>${stat(`VaR ${a} % (červená):`, (100 * v).toFixed(2) + " %")}${stat(`CVaR ${a} % (čiarkovaná):`, (100 * cv).toFixed(2) + " %")}${stat("Max. prepad:", (100 * m).toFixed(1) + " %")}${stat("Na dohnanie:", "+" + (100 / (1 - m) - 100).toFixed(0) + " %")}</div>`;
+  });
+  widgets["w-divn"] = () => mount("w-divn", {s: range([10, 60], 5, 30, "σ akcie (%)"), rho: range([0, 0.9], 0.05, 0.3, "Korelácia ρ"), N: range([1, 100], 1, 20, "Počet akcií N")}, ({s, rho, N}) => {
+    const f = (n, q) => s * Math.sqrt(1 / n + (1 - 1 / n) * q), K = [...new Set([0, 0.3, 0.6, rho])].sort(), col = ["#8fb3d6", blue, "#6b4fb3", red];
+    const rows = K.flatMap(q => d3.range(1, 101).map(n => ({n, y: f(n, q), k: `ρ = ${q}`})));
+    return [plot({width: 1150, height: 270, grid: true, x: {label: "Počet akcií N", type: "log"}, y: {label: "Volatilita portfólia (%)", zero: true}, color: {legend: true, domain: K.map(q => `ρ = ${q}`), range: K.map((q, i) => q === rho ? red : col[i % 3])}, marks: [Plot.line(rows, {x: "n", y: "y", stroke: "k", strokeWidth: 2}), Plot.ruleY([s * Math.sqrt(rho)], {stroke: red, strokeDasharray: "4,3"}), Plot.dot([{n: N, y: f(N, rho)}], {x: "n", y: "y", fill: red, r: 6})]}),
+      html`<div>${stat("σ portfólia:", f(N, rho).toFixed(1) + " %")}${stat("Dolná hranica σ√ρ:", (s * Math.sqrt(rho)).toFixed(1) + " %")}${stat("Odstránené riziko:", (100 - 100 * f(N, rho) / s).toFixed(0) + " %")}</div>`];
+  });
+  widgets["w-ter"] = () => mount("w-ter", {r: range([0, 12], 0.5, 7, "Výnos (% p. a.)"), a: range([0, 1], 0.01, 0.07, "TER A (%)"), b: range([0, 3], 0.05, 1.5, "TER B (%)"), T: range([5, 40], 1, 30, "Roky")}, ({r, a, b, T}) => {
+    const f = (c, t) => 100 * Math.pow((1 + r / 100) * (1 - c / 100), t), K = [["bez nákladu", 0, "#9aa5b3"], [`TER ${a} %`, a, blue], [`TER ${b} %`, b, red]];
+    return [plot({width: 1150, height: 150, grid: true, x: {label: "Roky"}, y: {label: "Hodnota 100"}, color: {legend: true, domain: K.map(k => k[0]), range: K.map(k => k[2])}, marks: [Plot.line(K.flatMap(([k, c]) => d3.range(0, T + 1).map(t => ({t, y: f(c, t), k}))), {x: "t", y: "y", stroke: "k", strokeWidth: 2})]}),
+      html`<div>${K.slice(1).map(([k, c]) => stat(`${k}:`, `${f(c, T).toFixed(0)} (−${(100 - 100 * f(c, T) / f(0, T)).toFixed(0)} %)`))}</div>`];
+  });
+
+  widgets["w-roe"] = () => mount("w-roe", {g: range([20, 250], 5, 120, "EBIT dobrý rok"), b: range([-50, 120], 5, 20, "EBIT zlý rok"), i: range([1, 12], 0.5, 5, "Úrok i (%)"), d: range([0, 90], 1, 40, "Podiel dlhu (%)")}, ({g, b, i, d}) => {
+    const roe = (e, q) => { const D = 10 * q, x = e - i / 100 * D; return 100 * (x > 0 ? 0.8 * x : x) / (1000 - D); }, K = [["dobrý rok", g, green], ["zlý rok", b, red]];
+    return [plot({width: 1150, height: 270, grid: true, x: {label: "Podiel dlhu na financovaní (%)"}, y: {label: "ROE (%)"}, color: {legend: true, domain: K.map(q => q[0]), range: K.map(q => q[2])}, marks: [Plot.ruleY([0]), Plot.ruleX([d], {strokeDasharray: "4,3"}), Plot.line(K.flatMap(([k, e]) => d3.range(0, 91).map(q => ({q, y: roe(e, q), k}))), {x: "q", y: "y", stroke: "k", strokeWidth: 2.2, clip: true}), Plot.dot(K, {x: () => d, y: q => roe(q[1], d), fill: q => q[2], r: 6})]}),
+      html`<div>${K.map(([k, e]) => stat(`ROE ${k}:`, roe(e, d).toFixed(1) + " %"))}${stat("D/E:", (d / (100 - d)).toFixed(2))}${K.map(([k, e]) => stat(`Krytie ${k}:`, d ? (e / (i / 100 * 10 * d)).toFixed(2) + "×" : "–"))}</div>`];
+  });
   widgets["w-pfcmp"] = () => mount("w-pfcmp", {
     look: Inputs.select(PF ? Object.keys(PF) : [], {label: "Okno odhadu", value: "3 roky"}),
     m: wide(Inputs.select(Object.keys(PF_COLORS), {label: "Váhy v čase", value: "HRP"}), "auto")

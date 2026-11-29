@@ -311,6 +311,10 @@ P/E and inversion reworked on 2026-11-29 (night, owner's request; supersede slid
   close as the signal (a day later: small changes, in the notes of slides 27 and 51); survivorship; Yahoo not downloaded again. `data-ib01.js` is archived.
 - Slide 106 (`zdroje-llm.md`): sources, assumptions, verification and limits per slide, plain text for a language model. `verify.py`: second implementation
   of the charts, 192 comparisons, 0 differences (1.5 min; needs `raw/` and `verify-js.json`); not yet tried with a planted defect.
+- Facts only (2026-11-29, owner): 92 slides, 81 drawers; on the slides only theory, formulas, code and charts. Observations ("Znamená/Nevyplýva"), hints and
+  cautions went to the speaker notes, 17 slides removed, a theory slide for the networks and the charts `w-risk`, `w-divn`, `w-ter`, `w-roe` added. The cards
+  behind the question mark have a formula, input, output, trade, steps and an example (`X` in `algos.js`). Before: `archives/.../2026-11-29-before-facts/`.
+  Slide numbers below are the former ones; those in `zdroje-llm.md` and `REPRODUKCIA.md` are current.
 - Shortened on 2026-11-29 (owner: fewer slides, shorter texts, charts first): 108 slides, 95 drawers; 13 text slides removed and the method cards cut to
   question, principle, limits (the cut lines are in the notes of the slides); new slides 2-5 (ways to invest, currencies and crypto, options, leverage);
   sources, reproduction and thanks at the end. Before: `archives/.../2026-11-29-before-shortening/`. Slide numbers in older entries are the former ones.
