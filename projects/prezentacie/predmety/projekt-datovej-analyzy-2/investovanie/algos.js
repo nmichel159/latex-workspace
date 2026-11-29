@@ -174,7 +174,7 @@
     "w-invr": [[/^Kúp/, "ihold"], [/ A trh/, "iand"], [/^Inverzia/, "iinv"], [/^Po skončení/, "iend"], [/^Trend/, "itrend"], [/krivka \+ trend/, "ineut"], [/^Neurón/, "ineu"]],
     "w-pe": [[/SPY/, "spy"], [/index/, "peidx"], [/^P\/E/, "pefirm"], [/^1\/18/, "m118"], [/^Kúp a drž 1\/10/, "h110"], [/^1\/10/, "m110"], [/^Kúp a drž/, "hold2"]],
     "Portfóliá bez odhadu": W7, "Backtest:": W7, "Vyhodnotenie:": W7,
-    "Ďalšie pravidlá z grafu": [[/^SMA 50/, "s50"], [/^Cena nad/, "s200"], [/^Prielom/, "brk"], [/^Momentum/, "m121"], [/^Bollinger/, "boll"], [/^RSI/, "rsi"], [/^Cielená/, "v15"]],
+    "Pravidlá z grafu": [[/^SMA 50/, "s50"], [/^Cena nad/, "s200"], [/^Prielom/, "brk"], [/^Momentum/, "m121"], [/^Bollinger/, "boll"], [/^RSI/, "rsi"], [/^Cielená/, "v15"]],
     "Ďalšie metódy z výkazov": [[/^Reziduálny/, "resid"], [/^Súčet/, "sotp"], [/^Skórovanie/, "qual"], [/^Bezpečnostná/, "mos"]]
   };
   MAP["w-eptr"] = MAP["w-ep"];

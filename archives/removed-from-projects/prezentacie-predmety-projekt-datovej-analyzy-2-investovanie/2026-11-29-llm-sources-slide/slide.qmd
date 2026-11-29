@@ -1,0 +1,16 @@
+
+## Zdroje a overenie pre jazykový model
+
+::: {.tags}
+[nadstavba]{.tag .extra title="Voliteľná časť: hlavný výklad ju nepotrebuje"}
+:::
+
+::: {.llm}
+```{.text #zdroje-llm}
+{{< include zdroje-llm.md >}}
+```
+:::
+
+::: {.notes}
+Pre kontrolu alebo ďalšie spracovanie jazykovým modelom: súbor zdroje-llm.md. Pri zmene experimentu treba upraviť aj tento text.
+:::

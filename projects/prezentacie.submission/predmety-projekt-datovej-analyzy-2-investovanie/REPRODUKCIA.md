@@ -1,5 +1,5 @@
 # REPRODUKCIA: ako vznikli všetky výsledky a neurónové siete
-Tento text obsahuje úplné zdrojové kódy. Každý súbor sa začína riadkom `=====SUBOR: cesta=====`. Rozbalenie do priečinkov:
+Tento text obsahuje úplné kódy, dáta sa stiahnu kódmi z ich zdrojov (kroky 1 až 6). Každý súbor sa začína riadkom `=====SUBOR: cesta=====`. Rozbalenie do priečinkov:
     import os, re, sys
     t = open("reprodukcia.txt", encoding="utf-8").read()
     for f, x in re.findall(r"^=====SUBOR: (.+?)=====\n(.*?)^=====KONIEC=====$", t, re.S | re.M):
@@ -11,28 +11,26 @@ Windows 11, Python 3.13.5, numpy 2.2.5, pandas 3.0.1, torch 2.10.0 (CPU), scikit
 S = projects/prezentacie.submission/predmety-projekt-datovej-analyzy-2-investovanie
 T = projects/prezentacie/predmety/projekt-datovej-analyzy-2/investovanie
 
-## 2. Poradie spustenia (z koreňa rozbaleného priečinka)
- 1. python S/nn2000/fetch.py                     K. French (odvetvia, faktory), Shiller, zoznam SEC
- 2. python S/nn2000/fetch_rest.py                FRED a K. French E/P
- 3. S/nn2000/shiller_csv.ps1                     shiller.xls -> shiller.csv (treba Excel)
- 4. python S/nn2000/fetch_firms.py               EPS zo SEC a ceny 18 firiem
- 5. python S/sp500/fetch.py                      SPY a 9 sektorov (Yahoo) -> T/data-sp500.js
- 6. python S/nn2000/growth.py select             výber počtu epoch, len dáta pred rokom 2000 -> growth.json
- 7. python S/nn2000/growth.py final              učenie sietí slajdu 44 -> raw/growth.pt (najdlhší krok, rádovo desiatky minút)
- 8. python S/nn2000/growth_results.py T          -> T/data-articles.js (slajd 44)
- 9. python S/nn2000/nets.py                      výber a učenie sietí slajdu 87 -> raw/frozen.pt, select.json (asi 23 minút)
-10. python S/nn2000/results.py T                 -> T/data-nn2000.js (slajdy 87, 88)
-11. python S/nn2000/ep.py T                      -> T/data-ep.js (slajdy 45, 46; pod minútu)
-12. python S/nn2000/inv.py T                     -> T/data-inv.js (slajdy 47, 48; asi 7 minút)
-13. python S/sp500/nn.py T ; node S/sp500/weights.js T     -> T/data-sp500.js (slajdy 41, 42, 85; asi 1 minúta)
-14. python T/prebuild.py <cache>                 18 akcií a CNN na sviečkach (slajdy 21 až 24, 61, 72, 83)
-15. node T/precompute.js <cache>/widget-cache.json <cache>/data-cache.json     pravidlá a portfóliá 18 akcií (23, 39)
-16. python S/verify.py T ; python S/manifest.py T check    kontrola
-Kontroly pohľadu do budúcnosti: python growth.py check | ep.py check | inv.py check | nn.py T --check.
-Zdroje priebežne revidujú históriu, nové stiahnutie preto nemusí dať presne tie isté čísla. Hashe vstupov použitých v prezentácii sú v manifest.js.
+## 2. Zopakovanie výsledkov (z koreňa rozbaleného priečinka)
+ 1. python S/nn2000/fetch.py                 K. French: 10 odvetví a faktory denne; Shiller
+ 2. python S/nn2000/fetch_rest.py            FRED a K. French E/P
+ 3. S/nn2000/shiller_csv.ps1                 shiller.xls -> shiller.csv (Excel)
+ 4. python S/sp500/fetch.py                  Yahoo: SPY a 9 sektorov -> T/data-sp500.js
+ 5. python S/nn2000/growth.py select         výber počtu epoch -> growth.json
+ 6. python S/nn2000/growth.py final          učenie sietí -> raw/growth.pt (rádovo desiatky minút)
+ 7. python S/nn2000/growth_results.py T     výsledky sietí -> T/data-articles.js (slajd 67; asi pol minúty)
+ 8. python S/nn2000/ep.py T                 učenie hraníc a sietí P/E -> T/data-ep.js (slajdy 68, 69; asi pol minúty)
+ 9. python S/nn2000/inv.py T                učenie modelov a pravidiel -> T/data-inv.js (slajdy 70, 71; asi 7 minút)
+10. node S/sp500/weights.js T               váhy metodík S&P 500 (slajdy 64, 65)
+11. python T/prebuild.py cache              Yahoo: 18 akcií, učenie CNN na sviečkach (slajdy 26 až 36, 39 až 41); prepínač --retrain učí znova
+12. node T/precompute.js cache/widget-cache.json cache/data-cache.json     pravidlá a portfóliá 18 akcií (slajdy 35, 62)
+13. python S/manifest.py T check            porovná hashe programov, vstupov a výsledkov s prezentáciou
+Kontroly: verify.py T (druhá implementácia), growth.py check, ep.py check, inv.py check.
+CNN na sviečkach (prebuild.py) sa učí vo viacerých vláknach, jej čísla sa pri novom učení mierne líšia. Ceny fondov z Yahoo sa pri novom stiahnutí líšia najviac o 0,02 %.
+Zdroje históriu občas revidujú: pri inom vydaní databázy sa čísla môžu líšiť. Použité: CRSP 9/2026 (K. French), Yahoo do 30. 10. 2026, FRED a Shiller k 29. 11. 2026; hashe vstupov sú v manifest.js.
 
 ## 3. Ako sa trénovali neurónové siete
-### Slajd 44 (growth.py; ten istý postup v jednom súbore: siete.py)
+### Slajd 67 (growth.py; ten istý postup v jednom súbore: siete.py)
 Dáta: 10 odvetví CRSP denne, učenie 1936–1999. Vzorka každých 5 dní; cieľ = výnos 21 dní od zatvorenia dňa t+1.
 Vstupy A (výnosy): 4 kanály × 52 päťdňových blokov (výnos a volatilita odvetvia, výnos a volatilita trhu).
 Vstupy B (články + P/E): 12 kanálov × 21 krokov po 5 dní: výnosy za 1, 21, 63, 126, 252 dní delené volatilitou, MACD (8/24, 16/48, 32/96), percentil P/E trhu (20 rokov), rast EPS, krivka, sadzba.
@@ -44,21 +42,18 @@ Optimalizátor Adam, lr 0,005, orezanie gradientu 1,0; dávky = bloky 260 vzorie
 Výber epoch (1 až 25): učenie do 1959, 1969, 1979, 1989, validácia ďalších 10 rokov, 2 seedy, kĺzavý priemer 3 epoch. Vybrané epochy (výnosy / články): MLP 17/6, CNN 17/9, TCN 11/7, LSTM 24/18, GRU 25/18, Transformer 9/4.
 Konečné siete: 5 seedov (torch 1000 + s, poradie blokov s), priemer váh. „Zmrazené“ = do 1999; „doučené“ = znova do 2009 a 2019.
 Obchod posledný deň mesiaca, vstupy do predošlého dňa, náklad 0,1 % z obratu.
-### Slajd 87 (nets.py)
-Vstupy A, učenie 1928–1999. Strata: −[ročný priemer − 5/2 · rozptyl − náklady]. Adam, lr 0,001, weight decay 0,001, orezanie 1,0, bloky 260. Mriežka: šírka 8/16, dropout 0/0,2, epochy 1 až 40, rovnaké 4 validačné desaťročia; konečných 10 seedov (100 až 109).
-### Slajd 46 (ep.py)
+### Slajd 69 (ep.py)
 11 skupín podľa E/P a IB01, mesačne, učenie 1957–1999. Lineárna sieť alebo MLP s 16 neurónmi tanh; strata −(rast − náklady); Adam, lr 0,01, weight decay 0,001, celá história naraz; epochy 1 až 60 na troch validačných desaťročiach (4 seedy), vybrané 60 a 60; 10 seedov.
-### Slajd 85 (nn.py)
-9 sektorov a IB01, 18 príznakov (9 vlastných a ich priemer za trh). Sektor: 16 neurónov tanh, dropout 0,1; IB01: 8 neurónov. Strata −[priemer − 5/2 · rozptyl − náklady]. Adam, lr 0,005, weight decay 0,001, najviac 300 epoch, zastavenie po 30 bez zlepšenia. Pre každý rok 2007–2026 učenie na 80 % a validácia na 20 % staršej histórie s medzerou 21 dní; 10 seedov (1000 · rok + s).
-### Slajd 48 (inv.py, neurón)
+### Slajd 71 (inv.py, neurón)
 Podiel akcií = sigmoid(a + b·x), BFGS najviac 100 krokov, dva začiatky, trest 0,01; každý január nové učenie od 1953; cieľ rast alebo Sharpe po nákladoch.
-### Slajd 47 (inv.py, modely)
+### Slajd 70 (inv.py, modely)
 Logit C = 1; MLP 4 neuróny, alpha = 1, lbfgs, 3 seedy; každý január od 1970. Označenie recesie a pádu sa použije až po 25 mesiacoch, porovnanie s IB01 po 13. Náhoda: 100 (logit) a 40 (MLP) časových posunov vstupov.
-### Slajdy 60, 61, 83 (prebuild.py)
+### Slajdy 38, 40, 41 (prebuild.py)
 CNN na obrázkoch 20 sviečok; učenie do 2017, validácia 2018, test od 2019; nastavenie v kóde.
 
-## 4. Čo tu nie je
-Surové vstupy (raw/, asi 100 MB) a uložené váhy sietí: vstupy stiahnu kroky 1 až 5, váhy vytvoria kroky 6 až 9. Výsledné dáta grafov (data-*.js) sú vložené priamo v tomto HTML.
+## 4. Odkiaľ sú dáta
+K. French: https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html (10 Industry Portfolios [Daily], F-F Research Data Factors [Daily], Portfolios Formed on E/P)
+FRED: https://fred.stlouisfed.org (GS10, TB3MS, BAA, AAA, USREC) · Shiller: https://shillerdata.com/ · Yahoo chart API: https://query1.finance.yahoo.com/v8/finance/chart/
 Kódy slajdov nižšie: riadok „potrebuje“ hovorí, z ktorých slajdov sú chýbajúce funkcie a premenné. Na slajde samotnom je v záložke Príprava všetko potrebné.
 
 ## 5. Súbory

@@ -4,17 +4,13 @@ PREFER = {(None, "S"): MK, (None, "mu"): MK, (None, "markowitz"): MK,
           ("Portfólio podľa cieľa, horizontu a tolerancie straty", "max_sharpe"): "Maximálny Sharpeov pomer ako QP",
           ("Backtest: test portfólia v čase", "max_sharpe"): "Maximálny Sharpeov pomer ako QP",
           (None, "max_sharpe"): "Portfóliá bez odhadu μ", (None, "R"): "Porovnanie metód na 18 akciách",
-          (None, "backtest"): "Ďalšie pravidlá z grafu", (None, "ceny"): "S&P 500: porovnanie všetkých metodík",
+          (None, "backtest"): "Pravidlá z grafu", (None, "ceny"): "S&P 500: porovnanie všetkých metodík",
           (None, "load"): "Spoločné dáta", (None, "RAW"): "Spoločné dáta", (None, "curve"): "Spoločné dáta", (None, "signals"): "Spoločné dáta"}
 for _t in ("Korelácia a riziko portfólia", "Optimalizácia: Markowitz", "Backtest: test portfólia v čase", "Minimálny rozptyl: Lagrangeove multiplikátory",
            "Averzia k riziku", "LP: priemerná absolútna odchýlka (MAD)", "LP: CVaR (podmienená hodnota v riziku)", "Dualita: koľko stojí ďalší výnos",
            "Celé čísla: najviac K akcií", "Scenáre „čo ak“", "Portfólio podľa cieľa, horizontu a tolerancie straty", "Maximálny Sharpeov pomer ako QP",
            "Optimálne váhy stoja na odhadoch", "Miery rizika: prepad, VaR, CVaR", "Ťažké chvosty"):
     PREFER[(_t, "R")] = "Výnos a volatilita"
-for _t in ("P/E a EPS: váhy podľa vlastnej histórie firmy",):
-    for _n in ("load", "RAW", "COST", "month_ends", "simulate", "stats"):
-        PREFER[(_t, _n)] = "Iný cieľ učenia: výnos − riziko"
-    PREFER[("Iný cieľ učenia: výnos − riziko", "load")] = "Iný cieľ učenia: výnos − riziko"
 PREFER[("S&P 500: rebalansovanie neurónovou sieťou", "ceny")] = "S&P 500: porovnanie všetkých metodík"
 
 HIDDEN = {"Spoločné dáta": '''import io
@@ -787,7 +783,7 @@ for t, d in data.items():
 '''),
 }
 
-NEW["Špeciálna kategória: meny a kryptomeny"] = ("Kód: meny a krypto", "Výnos v cudzej mene a simulácia dvoch cien s rovnakým očakávaným výnosom a rôznou volatilitou.", '''import numpy as np
+NEW["Meny a kryptomeny"] = ("Kód: meny a krypto", "Výnos v cudzej mene a simulácia dvoch cien s rovnakým očakávaným výnosom a rôznou volatilitou.", '''import numpy as np
 i_cudz, s0, s1 = 0.04, 1.10, 1.05                           # úrok v cudzej mene, kurz na začiatku a konci (zvolené)
 print(f"výnos v domácej mene: {(1 + i_cudz) * s1 / s0 - 1:+.2%}")
 rng = np.random.default_rng(1)
@@ -826,4 +822,14 @@ for L in (0.5, 1, 2, 3, 5):
     r = L * ((mu / 252) + sigma / np.sqrt(252) * z) - (L - 1) * rf / 252
     v = np.cumprod(1 + r, axis=1)
     print(f"L = {L}: rast vzorec {g(L):+.2%}, simulácia (medián) {np.log(np.median(v[:, -1])) / 10:+.2%}, vynulovanie pri poklese {1 / L:.0%}")
+''')
+NEW["Deriváty: základ"] = ("Kód: deriváty", "Cena forwardu, put-call parita a výplaty derivátov pri splatnosti.", '''import numpy as np
+S0, K, r, T = 100.0, 105.0, 0.043, 0.5
+F = S0 * np.exp(r * T)
+print(f"forward na {T} roka: {F:.2f}")
+for ST in (80.0, 100.0, 120.0):
+    print(f"S_T = {ST:.0f}: forward {ST - F:+.2f}, call {max(ST - K, 0):.2f}, put {max(K - ST, 0):.2f}, CFD s pákou 5: {5 * (ST / S0 - 1):+.0%} vkladu")
+# parita bez modelu: call - put = akcia - diskontovaný strike, a to pri každej cene S_T
+ST = np.linspace(50, 150, 101)
+print("parita platí:", np.allclose(np.maximum(ST - K, 0) - np.maximum(K - ST, 0), ST - K))
 ''')

@@ -21,25 +21,6 @@ window.MANIFEST = {
     "growth.pt": "727d58023ac15fa8"
    }
   },
-  "data-nn2000.js": {
-   "data": "7f23abc14c1a0daf",
-   "programs": {
-    "results.py": "b8702cb08ebacc77",
-    "select.json": "2230f7a1e83a15c3",
-    "nets.py": "4d2d5e93186aa45b",
-    "pe.py": "4ecc6fab14875acd",
-    "articles.py": "9bb41cb1ae54351b"
-   },
-   "raw": {
-    "ff_ind10_daily.zip": "4c79bad80b6f4eee",
-    "ff_factors_daily.zip": "96c23b88e651cbff",
-    "shiller.csv": "42c256648350c6cf",
-    "fred_GS10.csv": "018e609eb98c52ec",
-    "fred_TB3MS.csv": "33fae406051a658c",
-    "frozen.pt": "6360bf4e36c8910a",
-    "firms.json": "94646a6749b3290f"
-   }
-  },
   "data-ep.js": {
    "data": "7064f91992dc87ca",
    "programs": {

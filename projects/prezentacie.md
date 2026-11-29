@@ -311,6 +311,10 @@ P/E and inversion reworked on 2026-11-29 (night, owner's request; supersede slid
   close as the signal (a day later: small changes, in the notes of slides 27 and 51); survivorship; Yahoo not downloaded again. `data-ib01.js` is archived.
 - Slide 106 (`zdroje-llm.md`): sources, assumptions, verification and limits per slide, plain text for a language model. `verify.py`: second implementation
   of the charts, 192 comparisons, 0 differences (1.5 min; needs `raw/` and `verify-js.json`); not yet tried with a planted defect.
+- The slide with sources for a language model and `zdroje-llm.md` removed on 2026-11-29 (owner); archived in `archives/.../2026-11-29-llm-sources-slide/`.
+- One story (2026-11-29, owner): no appendix; 76 slides in five sections (stock; ETF, currencies, derivatives; methods; risk and portfolio; testing and strategies);
+  removed: agents, MSM, old network and P/E-EPS experiments and others, `data-nn2000.js` archived in `archives/.../2026-11-29-before-one-story/`. The package on the
+  reproduction slide holds code and the way to download the data, not the data.
 - Facts only (2026-11-29, owner): 92 slides, 81 drawers; on the slides only theory, formulas, code and charts. Observations ("Znamená/Nevyplýva"), hints and
   cautions went to the speaker notes, 17 slides removed, a theory slide for the networks and the charts `w-risk`, `w-divn`, `w-ter`, `w-roe` added. The cards
   behind the question mark have a formula, input, output, trade, steps and an example (`X` in `algos.js`). Before: `archives/.../2026-11-29-before-facts/`.

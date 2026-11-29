@@ -9,8 +9,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(sys.argv[1])
 S, T = "projects/prezentacie.submission/predmety-projekt-datovej-analyzy-2-investovanie/", "projects/prezentacie/predmety/projekt-datovej-analyzy-2/investovanie/"
 FILES = [S + "nn2000/" + f for f in ("fetch.py", "fetch_rest.py", "shiller_csv.ps1", "fetch_firms.py", "nets.py", "pe.py", "articles.py", "growth.py", "growth_results.py", "growth.json",
-                                     "results.py", "ep.py", "inv.py", "siete.py", "siete_check.py")]
-FILES += [S + "sp500/" + f for f in ("fetch.py", "nn.py", "weights.js")] + [S + f for f in ("verify.py", "verify-js.json", "manifest.py", "code_tabs.py", "new_code.py")]
+                                     "ep.py", "inv.py", "siete.py", "siete_check.py")]
+FILES += [S + "sp500/" + f for f in ("fetch.py", "nn.py", "nn.json", "weights.js")] + [S + f for f in ("verify.py", "verify-js.json", "manifest.py", "code_tabs.py", "new_code.py")]
 FILES += [T + f for f in ("prebuild.py", "precompute.js", "manifest.js", "widgets.js")]
 A, B = "=====SUBOR: {}=====\n", "=====KONIEC=====\n"
 

@@ -635,3 +635,6 @@ $shadow: 0 6px 22px rgba(0, 40, 80, 0.10), 0 1px 3px rgba(0, 40, 80, 0.08);
 .reveal .try::before, .reveal .try > p::before { content: none !important; }
 .reveal .slides .widget { clear: both; }
 .reveal .try { min-height: 1.1em; }
+
+.reveal .slides section.dense table { font-size: 0.62em; }
+.reveal .slides section.dense table td, .reveal .slides section.dense table th { padding-top: 0.28em !important; padding-bottom: 0.28em !important; }

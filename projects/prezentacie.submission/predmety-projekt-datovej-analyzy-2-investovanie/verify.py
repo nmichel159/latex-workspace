@@ -12,6 +12,8 @@ import pandas as pd
 HERE = os.path.dirname(os.path.abspath(__file__))
 RAW, TALK = os.path.join(HERE, "nn2000", "raw"), sys.argv[1]
 CACHE = os.path.join(HERE, "..", "..", "..", "outputs", "prezentacie", "predmety", "projekt-datovej-analyzy-2", "investovanie", "cache")
+if not os.path.isdir(CACHE):
+    CACHE = "cache"                                                            # the unpacked package
 fails = []
 
 
@@ -85,10 +87,10 @@ for mode, years in (("zmrazené 1999", [1999]), ("doučené 2009 a 2019", [1999,
             p = invest(W)
             m, n = measures(p, ib.iloc[min(W) + 1:].to_numpy()), arch + ("" if kind == "výnosy" else " + P/E a krivka")
             for q, tol in (("end", 2e-2), ("vol", 1e-4), ("mdd", 1e-4), ("sharpe", 1e-3)):
-                check(f"44 {mode} {n} {q}", m[q], art["modes"][mode]["stats"]["2000–2026"][n][q], tol)
+                check(f"67 {mode} {n} {q}", m[q], art["modes"][mode]["stats"]["2000–2026"][n][q], tol)
 me = [i for i in range(len(days) - 1) if days[i].month != days[i + 1].month and days[i] >= pd.Timestamp("1999-12-31")]
 p = invest({i: np.append(np.full(10, 0.1), 0.0) for i in me})
-check("44 1/10 end", p[-1] / p[0], art["modes"]["zmrazené 1999"]["stats"]["2000–2026"]["1/10 mesačne"]["end"], 1e-3)
+check("67 1/10 end", p[-1] / p[0], art["modes"]["zmrazené 1999"]["stats"]["2000–2026"]["1/10 mesačne"]["end"], 1e-3)
 
 # 2. P/E groups (slides 58, 59): monthly, rules written as money per decile
 ep = js("data-ep.js")
@@ -119,8 +121,8 @@ def group_rule(w):
 S = ep["periods"]["2000–2026 (po vývoji)"]["stats"]
 for n, w in (("Rovnako v každej z 10 skupín", [1] * 10), ("Kúp 20 % najlacnejších, predaj 20 % najdrahších", [0, 0, 1, 1, 1, 1, 1, 1, 2, 2]), ("Len 20 % najlacnejších", [0] * 8 + [1, 1]),
              ("20 % najdrahších", [1, 1] + [0] * 8), ("Natrénované hranice", [0] * 5 + [1] * 3 + [3, 3]), ("Natrénované: len najlacnejšie", [0] * 9 + [1])):
-    check(f"45/46 {n} end", group_rule(w), S[n]["end"], 0.02)
-check("45/46 market end", 0.999 * float((1 + mkt["2000":]).prod()), S["Trh (všetky firmy)"]["end"], 1e-2)
+    check(f"68/69 {n} end", group_rule(w), S[n]["end"], 0.02)
+check("68/69 market end", 0.999 * float((1 + mkt["2000":]).prod()), S["Trh (všetky firmy)"]["end"], 1e-2)
 
 # 3. inverted curve (slides 60, 61): rules, training each January, own loops
 inv = js("data-inv.js")
@@ -171,9 +173,9 @@ for name, kind, KS in (("Inverzia → IB01 na K mesiacov", "inv", (1, 3, 6, 12, 
             diff += list(best) != list(inv["par"][goal][name][str(y)])
             final.update({m: P[best][m] for m in months if m.year == y})
         r = play(final, 2000, 2026)
-        check(f"48 {name} / {goal} end", float(np.prod(1 + r)), inv["periods"]["2000–2026"]["goal"][goal]["stats"][name]["end"], 1e-2)
-        check(f"48 {name} / {goal} years with other parameters", diff, 0, 0)
-check("48 buy and hold end", float(np.prod(1 + M[M.index.year >= 2000])), inv["periods"]["2000–2026"]["goal"]["Sharpe"]["stats"]["Kúp a drž"]["end"], 1e-3)
+        check(f"71 {name} / {goal} end", float(np.prod(1 + r)), inv["periods"]["2000–2026"]["goal"][goal]["stats"][name]["end"], 1e-2)
+        check(f"71 {name} / {goal} years with other parameters", diff, 0, 0)
+check("71 buy and hold end", float(np.prod(1 + M[M.index.year >= 2000])), inv["periods"]["2000–2026"]["goal"]["Sharpe"]["stats"]["Kúp a drž"]["end"], 1e-3)
 # the table of slide 60, states of the curve
 rec = fr("USREC")
 rec.index = rec.index.to_period("M")
@@ -182,8 +184,8 @@ flag = lambda m, k: any(curve.get(m - 1 - j, 1) < 0 for j in range(k))
 now = [m for m in X if flag(m, 1)]
 calm = [m for m in X if not flag(m, 18)]
 yes = lambda m: max(rec[m + j] for j in range(1, 13))
-check("47 recession within 12 months, inverted now", np.mean([yes(m) for m in now]), inv["rate"]["inverzia práve teraz"]["rec"], 2e-3)
-check("47 recession within 12 months, normal", np.mean([yes(m) for m in calm]), inv["rate"]["normálna krivka"]["rec"], 2e-3)
+check("70 recession within 12 months, inverted now", np.mean([yes(m) for m in now]), inv["rate"]["inverzia práve teraz"]["rec"], 2e-3)
+check("70 recession within 12 months, normal", np.mean([yes(m) for m in calm]), inv["rate"]["normálna krivka"]["rec"], 2e-3)
 
 # 4. S&P 500 sectors (slides 56, 111): euro amounts, all schedules and the network, from 2000 and 2007
 sp = js("data-sp500.js")
@@ -215,7 +217,7 @@ def sector(sched, src, y0, share=0.2, rate=0.043, band=0.05):
 
 for y0, d0 in refs.items():
     for n, (sched, src, want) in d0.items():
-        check(f"42/85 {n} from {y0}", sector(sched, src, int(y0)), want, 1.0)
+        check(f"65/85 {n} from {y0}", sector(sched, src, int(y0)), want, 1.0)
 
 # weights themselves: momentum, trend, volatility target and inverse volatility at some dates, from prices only
 for i in (int(k) for k in list(sp["w"]["Momentum"])[10::60]):
@@ -223,17 +225,17 @@ for i in (int(k) for k in list(sp["w"]["Momentum"])[10::60]):
     o = np.argsort(-(P[-1 - 21] / P[-1 - 249]), kind="stable")
     w = np.zeros(9)
     w[o] = [2 * (8 - r) / 72 for r in range(9)]
-    check(f"41 momentum weights {D[i].date()}", np.abs(w - sp["w"]["Momentum"][str(i)]).max(), 0, 2e-5)
-    check(f"41 trend weights {D[i].date()}", np.abs((P[-1] > P[-200:].mean(0)) / 9 - sp["w"]["Trend SMA 200"][str(i)]).max(), 0, 2e-5)
+    check(f"64 momentum weights {D[i].date()}", np.abs(w - sp["w"]["Momentum"][str(i)]).max(), 0, 2e-5)
+    check(f"64 trend weights {D[i].date()}", np.abs((P[-1] > P[-200:].mean(0)) / 9 - sp["w"]["Trend SMA 200"][str(i)]).max(), 0, 2e-5)
     r = P[1:] / P[:-1] - 1
     s = 1 / r[-249:].std(0, ddof=1)
-    check(f"41 inverse volatility weights {D[i].date()}", np.abs(s / s.sum() - sp["w"]["Inverzná volatilita"][str(i)]).max(), 0, 2e-4)
+    check(f"64 inverse volatility weights {D[i].date()}", np.abs(s / s.sum() - sp["w"]["Inverzná volatilita"][str(i)]).max(), 0, 2e-4)
     cov = np.cov(r.T)
     w = np.array(sp["w"]["Risk parity"][str(i)])
-    check(f"41 risk parity: equal contributions {D[i].date()}", np.ptp(w * (cov @ w)) / (w @ cov @ w), 0, 2e-3)
+    check(f"64 risk parity: equal contributions {D[i].date()}", np.ptp(w * (cov @ w)) / (w @ cov @ w), 0, 2e-3)
     w = np.array(sp["w"]["Min. rozptyl"][str(i)])
     g = cov @ w
-    check(f"41 minimum variance: optimality {D[i].date()}", (g[w > 1e-3].max() - g.min()) / (w @ cov @ w), 0, 2e-2)
+    check(f"64 minimum variance: optimality {D[i].date()}", (g[w > 1e-3].max() - g.min()) / (w @ cov @ w), 0, 2e-2)
 
 # 5. eighteen stocks (slides 27, 51): rules and portfolios from the cached prices
 wc = json.load(open(os.path.join(CACHE, "widget-cache.json"), encoding="utf-8"))
@@ -249,9 +251,9 @@ for t in ("AAPL", "JPM", "INTC", "KO"):
     s = (q * r[t] + (1 - q) * c).reindex(q.index) - cst
     v = np.r_[1, (1 + s).cumprod()]
     w = wc["scan"]["2007–2026"][t]["SMA 50/200"]["s"]
-    check(f"23 {t} SMA 50/200 return", v[-1] ** (252 / len(s)) - 1, w[0], 2e-4)
-    check(f"23 {t} SMA 50/200 Sharpe", (s.mean() - (1.043 ** (1 / 252) - 1)) / s.std() * 252 ** 0.5, w[2], 2e-3)
-    check(f"23 {t} SMA 50/200 drawdown", min(v / np.maximum.accumulate(v) - 1), w[3], 2e-4)
+    check(f"35 {t} SMA 50/200 return", v[-1] ** (252 / len(s)) - 1, w[0], 2e-4)
+    check(f"35 {t} SMA 50/200 Sharpe", (s.mean() - (1.043 ** (1 / 252) - 1)) / s.std() * 252 ** 0.5, w[2], 2e-3)
+    check(f"35 {t} SMA 50/200 drawdown", min(v / np.maximum.accumulate(v) - 1), w[3], 2e-4)
 R = r.iloc[1:].to_numpy()
 idx = r.index[1:]
 first = max(756, int(np.flatnonzero(idx.year >= 2008)[0]))
@@ -266,8 +268,8 @@ for n, f in (("1/N", lambda X: np.full(18, 1 / 18)), ("Inverzná volatilita", la
         v = pots.sum()
         path.append(v)
     pa = np.array(path)
-    check(f"39 {n} return p.a.", pa[-1] ** (252 / (len(pa) - 1)) - 1, wc["pf"]["3 roky"][n]["perf"][0], 3e-4)
-    check(f"39 {n} drawdown", min(pa / np.maximum.accumulate(pa) - 1), wc["pf"]["3 roky"][n]["perf"][3], 3e-4)
+    check(f"62 {n} return p.a.", pa[-1] ** (252 / (len(pa) - 1)) - 1, wc["pf"]["3 roky"][n]["perf"][0], 3e-4)
+    check(f"62 {n} drawdown", min(pa / np.maximum.accumulate(pa) - 1), wc["pf"]["3 roky"][n]["perf"][3], 3e-4)
 
 print(len(fails), "failures", fails)
 sys.exit(len(fails) > 0)
