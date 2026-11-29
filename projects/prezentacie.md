@@ -302,6 +302,8 @@ P/E and inversion reworked on 2026-11-29 (night, owner's request; supersede slid
   again each January, growth or Sharpe, chance by time shifts; `inv.py check`. IB01 on these two slides is a fixed 4.7 % a year (owner's
   request, labelled as an assumption). 2000-2026 from 100: buy and hold 888, inversion AND trend 1285 (growth) / 1346 (Sharpe), with the
   actual cash rate 1230 / 1256; the whole lead is from 2000-2009; inversion alone loses.
+- Algorithm cards: `algos.js` (texts `D`, places `MAP`): a click on a name in the first column of 16 tables opens its description; the texts
+  state parameters of the code (windows, costs, trained limits), so a change of an experiment must be repeated there.
 - Tables sort by a click on a column (`sortTable` in `widgets.js`), also after a redraw.
 - The firm P/E slide is in the appendix; the former slides, `data-bands.js` and `data-curve.js` are in
   `archives/.../2026-11-29-before-pe-inversion-rework/`. The drawers of `ep.py` and `inv.py` import `nets.py` and `articles.py`, which are not

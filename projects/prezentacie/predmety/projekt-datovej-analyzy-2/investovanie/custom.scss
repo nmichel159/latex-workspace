@@ -587,3 +587,23 @@ $shadow: 0 6px 22px rgba(0, 40, 80, 0.10), 0 1px 3px rgba(0, 40, 80, 0.08);
 .reveal table.pftab td:first-child { text-align: left; white-space: nowrap; }
 .reveal table.pftab tr.sel td { font-weight: 700; background: #fde7ee !important; }
 .reveal table.pftab .sw { display: inline-block; width: 0.8em; height: 0.8em; border-radius: 2px; margin-right: 0.4em; vertical-align: -0.1em; }
+
+/* ---------- description of an algorithm: click on its name in a table ---------- */
+.reveal table td.algo { cursor: pointer; }
+.reveal table td.algo::after { content: "?"; display: inline-block; box-sizing: border-box; width: 1.15em; height: 1.15em; margin-left: 0.4em; border-radius: 50%; background: #dbe9f7; color: $blue-dark; font: 700 0.8em/1.15em "Fira Sans", "Segoe UI", sans-serif; text-align: center; vertical-align: 0.06em; }
+.reveal table td.algo:hover::after, .reveal table td.algo:focus-visible::after { background: $red; color: #ffffff; }
+.reveal .algo-box { position: absolute; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; background: rgba(0, 30, 60, 0.38); }
+.reveal .algo-card { position: relative; box-sizing: border-box; width: min(820px, 92%); max-height: 90%; overflow: auto; padding: 24px 32px 26px; border-radius: 14px; border-left: 7px solid $red; background: #ffffff; box-shadow: 0 18px 60px rgba(0, 30, 60, 0.35); font: 19px/1.4 "Fira Sans", "Segoe UI", sans-serif; color: #1b2533; text-align: left; }
+.reveal .algo-t { margin-right: 40px; font-size: 27px; font-weight: 700; color: $blue-dark; }
+.reveal .algo-t .sw { display: inline-block; width: 18px; height: 18px; margin-right: 10px; border-radius: 3px; }
+.reveal .algo-i { margin-top: 5px; font-size: 20px; }
+.reveal .algo-h { margin-top: 13px; font-weight: 700; color: $blue; }
+.reveal .algo-card ol { display: block; margin: 3px 0 0; padding-left: 26px; }
+.reveal .algo-card li { margin: 3px 0; }
+.reveal .algo-e { padding: 5px 12px; border-radius: 7px; background: #eef5fc; }
+.reveal .algo-x { position: sticky; top: -8px; float: right; width: 36px; height: 36px; border: 0; border-radius: 50%; background: #eef2f7; color: $blue-dark; font: 700 24px/34px "Fira Sans", sans-serif; cursor: pointer; }
+.reveal .algo-x:hover { background: $red; color: #ffffff; }
+.reveal table td.algo:focus { outline: none; }
+.reveal table td.algo:focus-visible { outline: 2px solid #9fc3e8; outline-offset: -2px; }
+.reveal table:not(.pftab) td.algo { position: relative; }
+.reveal table:not(.pftab) td.algo::after { position: absolute; right: -5px; top: 50%; margin: 0; transform: translateY(-50%); }

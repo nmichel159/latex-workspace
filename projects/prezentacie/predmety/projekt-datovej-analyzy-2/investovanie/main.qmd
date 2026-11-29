@@ -27,6 +27,7 @@ format:
           <script src="data-articles.js"></script>
           <script src="data-ep.js"></script>
           <script src="data-inv.js"></script>
+          <script src="algos.js"></script>
           <script src="widgets.js"></script>
     include-in-header:
       - text: |
