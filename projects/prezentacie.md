@@ -354,6 +354,14 @@ P/E and inversion reworked on 2026-11-29 (night, owner's request; supersede slid
   the same day every other result chip became a card too (`stat()` renders `.stat.kc`, label above, value below;
   rows laid out in `custom.scss`); checked on all 31 chart tabs: no card under the code button or past the slide; `w-cap`
   height 1.75 -> 1.68.
+- Visual pass of 2026-11-30 (owner), 58 slides: new slide "Kedy v mesiaci nakupovať?" after the DCA slide (`w-timing`,
+  question cards first, answers on the next click; SPY with dividends, 100 $ a month 2000-01 to 2026-10: highest close
+  of the month 188 431 $, lowest 200 927 $, first day 194 029 $, every day 193 957 $, 32 200 $ paid in; drawer checked
+  against the cached prices). Fixes: words in formulas in the sans font (`mtext`), gap under tables, Studentovo t
+  named in `w-tails`, `w-front` zoomed on the data with labels "min. rozptyl" and "max Sharpe", thousands separators
+  in `w-cnn-train`, room for the Sharpe ramp in `w-build`, the 1/N band of `w-mix` as its own card, the win counts of
+  `w-scan` as cards, taller `w-ter` and `w-rebal`. Screenshots of every chart slide and tab; an automatic overlap check
+  run during slide transitions gave false alarms, the flagged slides were fine on screenshots.
 - Cards (2026-11-30, owner): `cards.js` holds a "?" card with a worked example for every content slide, rows of the tables and examples of `algos.js`.
   New: bonds and yield curve; agents (3 slides, 100 agents, parameters fitted to SPY moments by `agents_fit.py` (first fit rejected: its calm state did not hold at x = 0), 300-market fan chart with crash, panic and euphoria; the scenario
   strengths are assumptions). Order: two-stock frontier before Markowitz, the profile portfolio after the methods. Sources before: `archives/.../2026-11-30-before-cards/`.

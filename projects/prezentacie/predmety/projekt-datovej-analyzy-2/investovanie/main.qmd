@@ -102,7 +102,7 @@ Prehľad tried aktív. Samostatne nasledujú meny a kryptomeny, opcie a páka. C
 
 [01]{.secnum}
 
-[Akcia · investori · riedenie · IPO · burza · výnos a volatilita · pravidelný nákup]{.secline}
+[Akcia · investori · riedenie · IPO · burza · výnos a volatilita · pravidelný nákup · kedy nakupovať]{.secline}
 
 ::: {.notes}
 Časť 01, orientačne 14 minút: príbeh jednej modelovej firmy od nápadu po burzu a ako sa meria výnos akcie.
@@ -642,6 +642,80 @@ for ticker, koniec in [("SPY", "2010-12-31"), ("XLK", "2015-12-31")]:
 **Volatilita pri pravidelnom nákupe: skutočná akcia.** Tri cesty majú rovnaký začiatok a koniec, líšia sa len tým, čo je medzi nimi. Pri nákupe za rovnakú sumu sa pri nízkej cene kúpi viac akcií. Priamka leží nad hladkou krivkou, preto kupuje drahšie a vždy vyjde najhoršie. Skutočná cena porazí priamku pri všetkých skúšaných akciách, hladkú krivku nie vždy: AAPL od 2016 skutočná 64 993 $, hladká krivka 69 745 $, priamka 38 723 $; MSFT od 2006 skutočná 330 235 $, hladká 196 426 $, priamka 86 330 $. Kolísanie pomáha, keď cena dlho stojí nízko, škodí, keď väčšinu času leží nad krivkou. Ceny upravené o dividendy, bez poplatkov a daní. Kedy je čo lepšie: skutočná cena porazí hladkú krivku, keď je dlho pod ňou, typicky po prepade. Od roku 2006 (s krízou 2008) vyhrá v 15 z 18 akcií, od 2011 v 11, od 2016 v 7: v pokojnom raste sa výhoda stráca. Tesla v dátach prezentácie nie je.
 
 **DCA v kríze: nákupy od vrcholu v roku 2000.** S&P 500 od marca 2000 do konca 2010: celá suma naraz +1 %, mesačne +22 %, cena medzitým klesla o 45 % a v roku 2009 o 51 %. Technológie (XLK) do konca 2015: naraz −15 %, mesačne +105 %, prepad −80 %. Kto kupoval každý mesiac, kúpil veľa akcií lacno počas prepadu. Výhoda platí oproti vkladu naraz na vrchole; pri vklade naraz na dne by bolo poradie opačné.
+:::
+
+## Kedy v mesiaci nakupovať?
+
+<p class="quiz-lead">S&P 500 s dividendami, 100 $ každý mesiac od januára 2000 do októbra 2026. Ktorá stratégia skončí najvyššie a o koľko?</p>
+
+<div class="quiz">
+<div><i>1</i>Najhorší deň v mesiaci<span>kúpa pri najvyššej cene mesiaca</span></div>
+<div><i>2</i>Najlepší deň v mesiaci<span>kúpa pri najnižšej cene mesiaca</span></div>
+<div><i>3</i>Prvý obchodný deň<span>kúpa vždy na začiatku mesiaca</span></div>
+<div><i>4</i>Každý deň kúsok<span>mesačná suma rozdelená na všetky dni</span></div>
+</div>
+
+::: {.fragment}
+::: {#w-timing .widget}
+:::
+:::
+
+<details class="code-drawer"><summary>Kód: kedy v mesiaci</summary>
+
+::: {.drawer-what}
+Štyri spôsoby, ako minúť 100 $ mesačne na S&P 500 (SPY s dividendami) od roku 2000, a hodnota nakúpených akcií na konci; ceny sú denné zatváracie.
+:::
+
+::: {.code-tab .gen data-name="Príprava"}
+```{.python}
+from datetime import datetime, timezone
+import json
+import pandas as pd
+import urllib.request
+
+
+def stiahni(ticker, start="2006-01-01", end="2026-10-31"):
+    """Denné ceny z Yahoo Finance (chart API), upravené o splity a dividendy."""
+    p1, p2 = (int(datetime.fromisoformat(d).replace(tzinfo=timezone.utc).timestamp()) for d in (start, end))
+    url = (f"https://query1.finance.yahoo.com/v8/finance/chart/{ticker}"
+           f"?period1={p1}&period2={p2}&interval=1d&events=split%2Cdiv")
+    req = urllib.request.Request(url, headers={"User-Agent": "investovanie-prezentacia/1.0"})
+    r = json.load(urllib.request.urlopen(req, timeout=60))["chart"]["result"][0]
+    q, adj = r["indicators"]["quote"][0], r["indicators"]["adjclose"][0]["adjclose"]
+    df = pd.DataFrame({"open": q["open"], "high": q["high"], "low": q["low"], "close": q["close"], "adj": adj},
+                      index=pd.to_datetime(r["timestamp"], unit="s").normalize()).dropna()
+    k = df["adj"] / df["close"]                    # faktor dividend (splity sú už v cenách)
+    return pd.DataFrame({"open": df["open"] * k, "high": df["high"] * k,
+                         "low": df["low"] * k, "close": df["adj"]})
+```
+:::
+
+::: {.code-tab data-name="strategie"}
+```{.python}
+def strategie(ceny, vklad=100):
+    """počet akcií pri štyroch spôsoboch mesačného nákupu; ceny: denné zatváracie ceny s dátumom v indexe"""
+    m = ceny.groupby(ceny.index.to_period("M"))
+    return {"najhorší deň (najvyššia cena)": (vklad / m.max()).sum(),
+            "najlepší deň (najnižšia cena)": (vklad / m.min()).sum(),
+            "prvý obchodný deň": (vklad / m.first()).sum(),
+            "každý deň kúsok": m.apply(lambda x: (vklad / len(x) / x).sum()).sum()}
+```
+:::
+
+::: {.code-tab data-name="Výpočet"}
+```{.python}
+ceny = stiahni("SPY", start="2000-01-01")["close"]
+mesiacov = ceny.index.to_period("M").nunique()
+for meno, akcie in strategie(ceny).items():
+    hodnota = akcie * ceny.iloc[-1]
+    print(f"{meno:32s} {hodnota:10,.0f} $  ({hodnota / (100 * mesiacov) - 1:+.0%})")
+```
+:::
+
+</details>
+
+::: {.notes}
+Najprv nechať publikum tipovať, potom klik. Vložené 32 200 $ za 322 mesiacov. Najlepší deň 200 927 $, prvý deň 194 029 $, každý deň kúsok 193 957 $, najhorší deň 188 431 $: rozdiel medzi najhorším a najlepším načasovaním je len asi 6 %. Kto by trafil najvyšší deň každý mesiac, má stále takmer šesťnásobok vkladu; rozhoduje, že peniaze sú v trhu dlho. Zatváracie ceny dňa, bez poplatkov a daní; najlepší deň sa dá spoznať až po konci mesiaca.
 :::
 
 # ETF, meny a deriváty {.dark background-gradient="linear-gradient(135deg, #002a4d 0%, #005596 60%, #0a78c2 100%)"}

@@ -738,3 +738,20 @@ $shadow: 0 6px 22px rgba(0, 40, 80, 0.10), 0 1px 3px rgba(0, 40, 80, 0.08);
 .reveal .widget .stat.kc { flex: 1 1 0; min-width: 120px; display: flex; flex-direction: column; justify-content: center; margin: 0; padding: 5px 12px 6px 13px; border-radius: 10px; background: #ffffff; box-shadow: $shadow; border-left: 5px solid $blue; line-height: 1.15; font-size: 14px; }
 .reveal .widget .stat.kc .k-l { color: $muted; font-weight: 600; font-size: 14px; }
 .reveal .widget .stat.kc b { color: $blue-dark; font-size: 21px; font-weight: 700; margin-top: 1px; }
+
+/* ---------- words inside formulas in the text font, not the serif math font ---------- */
+.reveal math mtext { font-family: "Fira Sans", "Segoe UI", Arial, sans-serif; }
+/* a display formula right under a table keeps its distance */
+.reveal .slides section table + p { margin-top: 1em; }
+
+/* ---------- count of wins under the 18-stock heat map as small cards ---------- */
+.reveal .wins { font-size: 15px; color: $muted; gap: 6px 8px; align-items: center; margin-top: 8px; }
+.reveal .wins span { padding: 3px 10px; border-radius: 8px; background: #ffffff; box-shadow: $shadow; border-left: 4px solid $blue; color: $blue-dark; }
+.reveal .wins b { color: $red; margin-left: 4px; }
+
+/* ---------- question first, answer on the next click ---------- */
+.reveal .quiz-lead { font-size: 22px; color: $blue-dark; margin: 0 0 10px; }
+.reveal .quiz { display: flex; gap: 12px; margin: 0 0 14px; }
+.reveal .quiz > div { flex: 1; padding: 12px 16px; border-radius: 12px; background: #ffffff; box-shadow: $shadow; font-size: 21px; font-weight: 700; color: $blue-dark; line-height: 1.2; }
+.reveal .quiz > div span { display: block; margin-top: 3px; font-size: 17px; font-weight: 400; color: $muted; }
+.reveal .quiz > div i { display: inline-block; width: 32px; height: 32px; margin-right: 10px; border-radius: 50%; background: $blue; color: #ffffff; font-style: normal; text-align: center; line-height: 32px; font-size: 18px; }

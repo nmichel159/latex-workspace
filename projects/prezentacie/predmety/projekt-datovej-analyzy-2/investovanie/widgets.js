@@ -537,7 +537,7 @@
   const dateLabel = d => d.getUTCDate() !== 1 ? `${d.getUTCDate()}. ${d.getUTCMonth() + 1}. ${d.getUTCFullYear()}`
     : d.getUTCMonth() === 0 ? String(d.getUTCFullYear()) : `${d.getUTCMonth() + 1}/${d.getUTCFullYear()}`;
   // size of the charts of every widget: height factor (fitted to the slide by tmp/rebal/fit2.py) and width factor
-  const FIT = {"w-dca": [1.22, 1.1], "w-dcax": [1.25, 1.1], "w-beta": [1.5, 1.1], "w-cap": [1.68, 1.145], "w-ter": [1.75, 1.1], "w-index": [1.48, 1.145], "w-bond": [1.75, 1.1], "w-option": [1.22, 1.1], "w-lev": [1.36, 1.1], "w-fxc": [1.57, 1.1], "w-roe": [1.41, 1.1], "w-real": [1.32, 1.1], "w-tails": [1.12, 1.145], "w-fit": [1.28, 1.1], "w-ma": [1.32, 1.1], "w-strat": [1.06, 1.093], "w-scan": [1.2, 1.1], "w-xsmom": [1.44, 1.1], "w-cnn-train": [1.75, 1.123], "w-cnn-pat": [1.43, 1.397], "w-cnn-dir": [1.52, 1.259], "w-risk": [1.66, 1.1], "w-order": [1.62, 1.1], "w-hrp": [1.23, 1.114], "w-pca": [1.28, 1.1], "w-divn": [1.37, 1.1], "w-mix": [1.24, 1.1], "w-front": [1.27, 1.136], "w-build": [1.75, 1.1], "w-pfcmp": [1.35, 1.093], "w-rebal": [1.75, 1.013], "w-sphow": [0.84, 1.1], "w-spcmp": [0.9, 1.1], "w-art": [0.93, 1.1], "w-ep": [1.03, 1.072], "w-eptr": [0.76, 1.036], "w-inv": [0.96, 1.093], "w-invr": [0.9, 1.061], "w-mc": [1.45, 1.093], "w-abm": [1.02, 1.093], "w-abmf": [1.27, 1.1], "w-dcf": [0.89, 1.093], "w-valx": [1.01, 1.093], "w-val": [1.36, 1.093]};
+  const FIT = {"w-timing": [1.05, 1.1], "w-dca": [1.22, 1.1], "w-dcax": [1.25, 1.1], "w-beta": [1.5, 1.1], "w-cap": [1.68, 1.145], "w-ter": [2.3, 1.1], "w-index": [1.48, 1.145], "w-bond": [1.75, 1.1], "w-option": [1.22, 1.1], "w-lev": [1.36, 1.1], "w-fxc": [1.57, 1.1], "w-roe": [1.41, 1.1], "w-real": [1.32, 1.1], "w-tails": [1.12, 1.145], "w-fit": [1.28, 1.1], "w-ma": [1.32, 1.1], "w-strat": [1.06, 1.093], "w-scan": [1.2, 1.1], "w-xsmom": [1.44, 1.1], "w-cnn-train": [1.75, 1.123], "w-cnn-pat": [1.43, 1.397], "w-cnn-dir": [1.52, 1.259], "w-risk": [1.66, 1.1], "w-order": [1.62, 1.1], "w-hrp": [1.23, 1.114], "w-pca": [1.28, 1.1], "w-divn": [1.37, 1.1], "w-mix": [1.24, 1.1], "w-front": [1.27, 1.136], "w-build": [1.75, 1.1], "w-pfcmp": [1.35, 1.093], "w-rebal": [2.25, 1.013], "w-sphow": [0.84, 1.1], "w-spcmp": [0.9, 1.1], "w-art": [0.93, 1.1], "w-ep": [1.03, 1.072], "w-eptr": [0.76, 1.036], "w-inv": [0.96, 1.093], "w-invr": [0.9, 1.061], "w-mc": [1.45, 1.093], "w-abm": [1.02, 1.093], "w-abmf": [1.27, 1.1], "w-dcf": [0.89, 1.093], "w-valx": [1.01, 1.093], "w-val": [1.36, 1.093]};
   let CUR = "";
   function plot(o) {
     if (CUR !== "w-rent") { o.width = Math.round(o.width * (FIT[CUR]?.[1] ?? 1.1)); o.height = Math.round(o.height * (FIT[CUR]?.[0] ?? 1)); }
@@ -681,8 +681,8 @@
         marks: [Plot.line(rows, {x: "x", y: "d", stroke: "name", strokeWidth: 2.5})]
       }),
       html`<div>
-        ${stat("Špicatosť: normálne", exKurt(nS).toFixed(2))}${stat("t", exKurt(tS).toFixed(2))}
-        ${stat("P(|r| > 3σ): normálne", (100 * p3(nS)).toFixed(2) + " %")}${stat("t", (100 * p3(tS)).toFixed(2) + " %")}
+        ${stat("Špicatosť: normálne", exKurt(nS).toFixed(2))}${stat("Špicatosť: Studentovo t", exKurt(tS).toFixed(2))}
+        ${stat("P(|r| > 3σ): normálne", (100 * p3(nS)).toFixed(2) + " %")}${stat("P(|r| > 3σ): Studentovo t", (100 * p3(tS)).toFixed(2) + " %")}
       </div>`
     ];
   });
@@ -811,6 +811,25 @@
     ];
   });
 
+  // ---------- when in the month to buy: the same 100 $ every month into the S&P 500 (SPY with dividends) from 2000 ----------
+  widgets["w-timing"] = () => mount("w-timing", {}, () => {
+    if (!window.SP500) return html`<span class="stat">dáta nie sú v tomto súbore</span>`;
+    const S = window.SP500, i0 = S.d.findIndex(d => d >= "2000"), d = S.d.slice(i0), c = S.c.SPY.slice(i0), M = d3.groups(d3.range(d.length), i => d[i].slice(0, 7));
+    const last = c.at(-1), v = 100, n = M.length;
+    const K = [["Najhorší deň v mesiaci", "kúpa pri najvyššej cene mesiaca", red, ix => v / d3.max(ix, i => c[i])],
+               ["Najlepší deň v mesiaci", "kúpa pri najnižšej cene mesiaca", green, ix => v / d3.min(ix, i => c[i])],
+               ["Prvý obchodný deň", "kúpa vždy na začiatku mesiaca", blue, ix => v / c[ix[0]]],
+               ["Každý deň kúsok", "mesačná suma rozdelená na všetky dni", "#6b4fb3", ix => d3.sum(ix, i => v / ix.length / c[i])]];
+    const R = K.map(([l, sub, col, f]) => ({l, sub, col, end: last * d3.sum(M, ([, ix]) => f(ix))})), best = d3.max(R, r => r.end), worst = d3.min(R, r => r.end);
+    const usd = x => sk.format(",.0f")(x) + " $", pct = x => (x >= 0 ? "+" : "") + sk.format(",.0f")(100 * x) + " %";
+    return [
+      plot({width: 1100, height: 190, marginLeft: 190, marginRight: 70, x: {label: "Hodnota na konci ($)", grid: true, zero: true}, y: {label: null, domain: R.map(r => r.l)},
+        marks: [Plot.barX(R, {x: "end", y: "l", fill: r => r.col}), Plot.text(R, {x: "end", y: "l", text: r => usd(r.end), dx: 8, textAnchor: "start", fontSize: 14, fontWeight: 700})]}),
+      kpis(R.map(r => ({l: r.l, v: usd(r.end), s: `výnos ${pct(r.end / (n * v) - 1)}${r.end === best ? "" : ` · o ${sk.format(".1f")(100 * (1 - r.end / best))} % menej`}`, c: r.col, best: r.end === best}))),
+      takeaway(`Vložené ${usd(n * v)} za ${n} mesiacov. Aj kto by každý mesiac trafil najdrahší deň, má len o ${sk.format(".1f")(100 * (1 - worst / best))} % menej než neomylný jasnovidec: `, html`<b>dôležité je investovať pravidelne, nie trafiť deň</b>`, ".")
+    ];
+  });
+
   // ---------- beta of the 18 stocks against the S&P 500 (SPY with dividends), monthly ----------
   widgets["w-beta"] = () => mount("w-beta", {
     t: Inputs.select(DATA && DATA.all ? Object.keys(DATA.all.c) : [], {label: "Akcia", value: "AAPL"})
@@ -919,14 +938,16 @@
       sd: Math.sqrt(w * w * s1 * s1 + (1 - w) ** 2 * s2 * s2 + 2 * w * (1 - w) * rho * s1 * s2)
     }));
     const pMin = front.reduce((a, b) => b.sd < a.sd ? b : a);
-    const pTan = front.reduce((a, b) => (b.mu - rf) / b.sd > (a.mu - rf) / a.sd ? b : a);
+    const pTan = front.reduce((a, b) => (b.mu - rf) / b.sd > (a.mu - rf) / a.sd ? b : a), X = Math.ceil(1.15 * Math.max(s1, s2)), X0 = Math.floor(0.7 * pMin.sd);
+    const ys = [mu1, mu2], Y0 = Math.floor(Math.min(...ys) - 0.25 * Math.abs(mu2 - mu1) - 1), Y1 = Math.ceil(Math.max(...ys) + 0.25 * Math.abs(mu2 - mu1) + 1);
     return [
       plot({
         width: 1100, height: 290, grid: true,
-        x: {label: "Volatilita (% p.a.)", domain: [0, 42]}, y: {label: "Výnos (% p.a.)"},
+        x: {label: "Volatilita (% p.a.)", domain: [X0, X]}, y: {label: "Výnos (% p.a.)", domain: [Y0, Y1]},
         marks: [
-          Plot.line([{sd: 0, mu: rf}, {sd: 42, mu: rf + (pTan.mu - rf) / pTan.sd * 42}],
-                    {x: "sd", y: "mu", stroke: red, strokeDasharray: "6,4"}),
+          Plot.text([{...pMin, l: "min. rozptyl"}], {x: "sd", y: "mu", text: "l", dx: -12, textAnchor: "end", fontSize: 15, fill: blue, stroke: "white", strokeWidth: 4, paintOrder: "stroke"}),
+          Plot.text([{...pTan, l: "max Sharpe"}], {x: "sd", y: "mu", text: "l", dy: -16, fontSize: 15, fill: red, stroke: "white", strokeWidth: 4, paintOrder: "stroke"}),
+          Plot.line([{sd: 0, mu: rf}, {sd: X, mu: rf + (pTan.mu - rf) / pTan.sd * X}], {clip: true, x: "sd", y: "mu", stroke: red, strokeDasharray: "6,4"}),
           Plot.line(front, {x: "sd", y: "mu", stroke: blue, strokeWidth: 3}),
           Plot.dot([front[100], front[0]], {x: "sd", y: "mu", fill: "#333", r: 5}),
           Plot.text([{...front[100], l: "A"}, {...front[0], l: "B"}], {x: "sd", y: "mu", text: "l", dx: 12, fontSize: 16, fill: "#1b2533", stroke: "white", strokeWidth: 4, paintOrder: "stroke"}),
@@ -1231,7 +1252,7 @@
       marks: [Plot.line(rows(t), {x: "e", y: "v", stroke: "s", strokeWidth: 2.5}), Plot.dot(rows(t), {x: "e", y: "v", fill: "s"})]
     });
     return [html`<div class="row">${one("vzor", "Presnosť: vzory")}${one("smer", "Presnosť: smer o 5 dní")}</div>`,
-            html`<div>${stat("Obrázkov na učenie:", CNN.n.ucenie)}${stat("validácia:", CNN.n.validacia)}${stat("test:", CNN.n.test)}${stat("akcií:", CNN.n.akcie)}</div>`];
+            html`<div>${stat("Obrázkov na učenie:", sk.format(",")(CNN.n.ucenie))}${stat("validácia:", sk.format(",")(CNN.n.validacia))}${stat("test:", sk.format(",")(CNN.n.test))}${stat("akcií:", CNN.n.akcie)}</div>`];
   });
   widgets["w-cnn-pat"] = () => mount("w-cnn-pat", {}, () => {
     if (!CNN) return html`<span class="stat">výsledky siete nie sú v tomto súbore</span>`;
@@ -2091,7 +2112,7 @@
     const pct = v => sk.format(".1f")(100 * v) + " %";
     return [
       html`<div class="row">${plot({
-        width: 760, height: 205, grid: true,
+        width: 760, height: 205, grid: true, marginTop: 34,
         x: {label: "Volatilita (% p.a.)", domain: [9, 30]}, y: {label: "Výnos (% p.a.)", domain: [4.5, 13]},
         color: {scheme: "Blues", legend: true, label: "Sharpe", tickFormat: sk.format(".2f")},
         marks: [
@@ -2263,7 +2284,7 @@
                 Plot.line(B.band, {x: "t", y: "p50", stroke: "#333", strokeDasharray: "5,4"}),
                 Plot.line(B.band, {x: "t", y: "p05", stroke: "#999", strokeDasharray: "2,3"})]
       })}</div>`,
-      html`<div>${stat("Výnos po nákladoch / volatilita:", `${pct(P.m)} / ${pct(P.s)}`)}${stat("Najväčšia váha:", pct(P.maxW))}${stat("Efektívny počet:", sk.format(".1f")(P.effN))}${stat(`Po ${years} r. 5. percentil / medián:`, `${eur(P.band.at(-1).p05)} / ${eur(P.band.at(-1).p50)} (1/N ${eur(B.band.at(-1).p05)} / ${eur(B.band.at(-1).p50)})`)}</div>`
+      html`<div>${stat("Výnos po nákladoch / volatilita:", `${pct(P.m)} / ${pct(P.s)}`)}${stat("Najväčšia váha:", pct(P.maxW))}${stat("Efektívny počet:", sk.format(".1f")(P.effN))}${stat(`Po ${years} r. 5. percentil / medián:`, `${eur(P.band.at(-1).p05)} / ${eur(P.band.at(-1).p50)}`)}${stat("1/N: 5. percentil / medián:", `${eur(B.band.at(-1).p05)} / ${eur(B.band.at(-1).p50)}`)}</div>`
     ];
   });
 
