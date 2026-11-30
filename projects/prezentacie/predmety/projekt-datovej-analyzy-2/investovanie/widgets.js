@@ -526,7 +526,10 @@
   // Slovak numbers: decimal comma, thin space between thousands
   const sk = d3.formatLocale({decimal: ",", thousands: "\u00a0", grouping: [3], currency: ["", "\u00a0€"]});
   const skNum = v => String(v).replace(/(\d),(?=\d{3}\b)/g, "$1\u00a0").replace(/(\d)\.(\d)/g, "$1,$2").replace(/(^|[^\w])-(?=\d)/g, "$1−");
-  const stat = (label, value) => html`<span class="stat">${label} <b>${skNum(value)}</b></span>`;
+  const stat = (label, value) => html`<span class="stat kc"><span class="k-l">${String(label).replace(/:\s*$/, "")}</span><b>${skNum(value)}</b></span>`;   // a result card; a row of them is laid out by .kc in custom.scss
+  // result cards under a chart: {l: label, v: value, s: small line, c: colour of the series, best}; takeaway: one sentence
+  const kpis = items => html`<div class="kpis">${items.map(q => html`<div class=${"kpi" + (q.best ? " best" : "")} style=${`--c:${q.c}`}><div class="k-l">${q.l}</div><div class="k-v">${q.v}</div><div class="k-s">${q.s}</div></div>`)}</div>`;
+  const takeaway = (...parts) => html`<div class="takeaway">${parts}</div>`;
   const logLabel = d => {                                               // label 1, 2, 3, 5 × 10^k only; the other ticks stay unlabelled
     const m = d / 10 ** Math.floor(Math.log10(d) + 1e-9);
     return [1, 2, 3, 5].some(x => Math.abs(m - x) < 1e-6) ? sk.format("~g")(d) : "";
@@ -534,7 +537,7 @@
   const dateLabel = d => d.getUTCDate() !== 1 ? `${d.getUTCDate()}. ${d.getUTCMonth() + 1}. ${d.getUTCFullYear()}`
     : d.getUTCMonth() === 0 ? String(d.getUTCFullYear()) : `${d.getUTCMonth() + 1}/${d.getUTCFullYear()}`;
   // size of the charts of every widget: height factor (fitted to the slide by tmp/rebal/fit2.py) and width factor
-  const FIT = {"w-cap": [1.75, 1.145], "w-ter": [1.75, 1.1], "w-index": [1.48, 1.145], "w-bond": [1.75, 1.1], "w-option": [1.22, 1.1], "w-lev": [1.36, 1.1], "w-fxc": [1.57, 1.1], "w-roe": [1.41, 1.1], "w-real": [1.32, 1.1], "w-tails": [1.12, 1.145], "w-fit": [1.28, 1.1], "w-ma": [1.32, 1.1], "w-strat": [1.06, 1.093], "w-scan": [1.2, 1.1], "w-xsmom": [1.44, 1.1], "w-cnn-train": [1.75, 1.123], "w-cnn-pat": [1.43, 1.397], "w-cnn-dir": [1.52, 1.259], "w-risk": [1.66, 1.1], "w-order": [1.62, 1.1], "w-hrp": [1.23, 1.114], "w-pca": [1.28, 1.1], "w-divn": [1.37, 1.1], "w-mix": [1.24, 1.1], "w-front": [1.27, 1.136], "w-build": [1.75, 1.1], "w-pfcmp": [1.35, 1.093], "w-rebal": [1.75, 1.013], "w-sphow": [0.84, 1.1], "w-spcmp": [0.9, 1.1], "w-art": [0.93, 1.1], "w-ep": [1.03, 1.072], "w-eptr": [0.76, 1.036], "w-inv": [0.96, 1.093], "w-invr": [0.9, 1.061], "w-mc": [1.45, 1.093], "w-abm": [1.02, 1.093], "w-abmf": [1.27, 1.1], "w-dcf": [0.89, 1.093], "w-valx": [1.01, 1.093], "w-val": [1.36, 1.093]};
+  const FIT = {"w-dca": [1.22, 1.1], "w-dcax": [1.25, 1.1], "w-beta": [1.5, 1.1], "w-cap": [1.68, 1.145], "w-ter": [1.75, 1.1], "w-index": [1.48, 1.145], "w-bond": [1.75, 1.1], "w-option": [1.22, 1.1], "w-lev": [1.36, 1.1], "w-fxc": [1.57, 1.1], "w-roe": [1.41, 1.1], "w-real": [1.32, 1.1], "w-tails": [1.12, 1.145], "w-fit": [1.28, 1.1], "w-ma": [1.32, 1.1], "w-strat": [1.06, 1.093], "w-scan": [1.2, 1.1], "w-xsmom": [1.44, 1.1], "w-cnn-train": [1.75, 1.123], "w-cnn-pat": [1.43, 1.397], "w-cnn-dir": [1.52, 1.259], "w-risk": [1.66, 1.1], "w-order": [1.62, 1.1], "w-hrp": [1.23, 1.114], "w-pca": [1.28, 1.1], "w-divn": [1.37, 1.1], "w-mix": [1.24, 1.1], "w-front": [1.27, 1.136], "w-build": [1.75, 1.1], "w-pfcmp": [1.35, 1.093], "w-rebal": [1.75, 1.013], "w-sphow": [0.84, 1.1], "w-spcmp": [0.9, 1.1], "w-art": [0.93, 1.1], "w-ep": [1.03, 1.072], "w-eptr": [0.76, 1.036], "w-inv": [0.96, 1.093], "w-invr": [0.9, 1.061], "w-mc": [1.45, 1.093], "w-abm": [1.02, 1.093], "w-abmf": [1.27, 1.1], "w-dcf": [0.89, 1.093], "w-valx": [1.01, 1.093], "w-val": [1.36, 1.093]};
   let CUR = "";
   function plot(o) {
     if (CUR !== "w-rent") { o.width = Math.round(o.width * (FIT[CUR]?.[1] ?? 1.1)); o.height = Math.round(o.height * (FIT[CUR]?.[0] ?? 1)); }
@@ -747,6 +750,87 @@
         marks: [Plot.line(rows, {x: "t", y: "d", stroke: "k", strokeWidth: 2}), Plot.ruleY([0])]
       })}</div>`,
       html`<div>${stat("Volatilita p.a.:", `${pct(A.sd)} a ${pct(B.sd)}`)}${stat("Koniec:", `${sk.format(".0f")(A.end)} a ${sk.format(".0f")(B.end)}`)}${stat("Max. prepad:", `${pct(A.dd)} a ${pct(B.dd)}`)}${stat("Na dohnanie:", `${up(A.dd)} a ${up(B.dd)}`)}</div>`
+    ];
+  });
+
+  // ---------- regular buying (DCA) on a real stock: the real path vs a straight line and a smooth curve with the same start and end ----------
+  const monthEnd = (d, c) => { const m = new Map(); d.forEach((x, i) => m.set(x.slice(0, 7), c[i])); return m; };
+  widgets["w-dca"] = () => mount("w-dca", {
+    t: Inputs.select(DATA && DATA.all ? Object.keys(DATA.all.c) : [], {label: "Akcia", value: "AAPL"}),
+    od: range([2006, 2021], 1, 2016, "Od roku")
+  }, ({t, od}) => {
+    if (!DATA || !DATA.all) return html`<span class="stat">skutočné dáta nie sú v tomto súbore</span>`;
+    const M = [...monthEnd(DATA.all.d, DATA.all.c[t])].filter(([q]) => +q.slice(0, 4) >= od), T = M.length - 1, c = 100;
+    const real = M.map(q => q[1]), p0 = real[0], pT = real[T], date = k => new Date(M[k][0] + "-28");
+    const P = {"skutočná cena": real, "priamka": real.map((_, k) => p0 + (pT - p0) * k / T), "hladká krivka": real.map((_, k) => p0 * Math.pow(pT / p0, k / T))};
+    const names = Object.keys(P), col = {domain: [...names, "vložené"], range: [red, "#6b4fb3", blue, "#9aa5b3"]};
+    const buy = X => { let n = 0; const v = X.map((p, k) => { if (k < T) n += c / p; return n * p; }); return {n, v, end: n * pT, avg: T * c / n}; }, R = Object.fromEntries(names.map(k => [k, buy(P[k])]));
+    const below = d3.mean(real.slice(0, T), (p, i) => p < P["hladká krivka"][i]), pct = v => (v >= 0 ? "+" : "") + sk.format(",.0f")(100 * v) + " %";
+    const usd = v => sk.format(",.0f")(v) + " $", all = Object.keys(DATA.all.c), wins = all.filter(name => {
+      const q = [...monthEnd(DATA.all.d, DATA.all.c[name])].filter(([m]) => +m.slice(0, 4) >= od).map(m => m[1]), L = q.length - 1;
+      return d3.sum(q.slice(0, L), p => 1 / p) > d3.sum(q.slice(0, L), (p, k) => 1 / (q[0] * Math.pow(q[L] / q[0], k / L)));
+    }).length;
+    return [
+      html`<div class="row">${plot({width: 570, height: 235, grid: true, x: {label: null, type: "utc"}, y: {label: `Cena ${t} ($)`, zero: true}, color: {...col, legend: true},
+        marks: [Plot.line(names.flatMap(k => P[k].map((y, i) => ({x: date(i), y, k}))), {x: "x", y: "y", stroke: "k", strokeWidth: 2})]})}${plot({
+        width: 570, height: 235, grid: true, marginLeft: 60, x: {label: null, type: "utc"}, y: {label: "Hodnota nakúpených akcií ($)", zero: true}, color: {...col, legend: true},
+        marks: [Plot.line(real.map((_, i) => ({x: date(i), y: c * Math.min(i + 1, T), k: "vložené"})), {x: "x", y: "y", stroke: "k", strokeDasharray: "4,3"}),
+                Plot.line(names.flatMap(k => R[k].v.map((y, i) => ({x: date(i), y, k}))), {x: "x", y: "y", stroke: "k", strokeWidth: 2})]
+      })}</div>`,
+      kpis([{l: "Vložené", v: usd(T * c), s: `100 $ mesačne, ${T} mesiacov`, c: "#9aa5b3"},
+            ...names.map((k, i) => ({l: k[0].toUpperCase() + k.slice(1), v: usd(R[k].end), s: `priem. cena ${usd(R[k].avg)} · ${pct(R[k].end / (T * c) - 1)}`, c: col.range[i], best: R[k].end === d3.max(names, q => R[q].end)}))]),
+      takeaway(`Cena ${t} bola pod hladkou krivkou ${sk.format(".0f")(100 * below)} % mesiacov, preto skutočná cesta `, html`<b>${R[names[0]].end > R[names[2]].end ? "porazila" : "prehrala s"}</b>`,
+               ` krivkou. Od roku ${od} porazila skutočná cesta krivku v ${wins} z ${all.length} akcií.`)
+    ];
+  });
+
+  // ---------- DCA from the 2000 peak: monthly buying vs the whole sum at once ----------
+  const SPX = {"S&P 500 (SPY)": "SPY", "Technológie (XLK)": "XLK"};
+  widgets["w-dcax"] = () => mount("w-dcax", {
+    i: Inputs.select(Object.keys(SPX), {label: "Index"}),
+    y: range([2002, 2026], 1, 2010, "Do roku")
+  }, ({i, y}) => {
+    if (!window.SP500) return html`<span class="stat">dáta nie sú v tomto súbore</span>`;
+    const M = [...monthEnd(window.SP500.d, window.SP500.c[SPX[i]])].filter(([q]) => q >= "2000-03" && +q.slice(0, 4) <= y), T = M.length - 1, c = 100;
+    const P = M.map(q => q[1]), date = k => new Date(M[k][0] + "-28");
+    let n = 0, top = 0, dd = 0;
+    const rows = P.flatMap((p, k) => { if (k < T) n += c / p; top = Math.max(top, p); dd = Math.min(dd, p / top - 1); return [{x: date(k), y: n * p, k: "mesačne 100 $"}, {x: date(k), y: T * c * p / P[0], k: "všetko naraz na začiatku"}, {x: date(k), y: c * Math.min(k + 1, T), k: "vložené mesačne"}]; });
+    const dca = n * P[T] / (T * c) - 1, lump = P[T] / P[0] - 1, pct = v => (v >= 0 ? "+" : "") + sk.format(".0f")(100 * v) + " %", usd = v => sk.format(",.0f")(v) + " $";
+    const col = {domain: ["mesačne 100 $", "všetko naraz na začiatku", "vložené mesačne"], range: [red, blue, "#9aa5b3"]};
+    return [
+      html`<div class="row">${plot({width: 570, height: 235, grid: true, x: {label: null, type: "utc"}, y: {label: `${i}: cena (marec 2000 = 100)`, zero: true},
+        marks: [Plot.ruleY([100], {stroke: "#111", strokeDasharray: "4,3"}), Plot.line(P.map((p, k) => ({x: date(k), y: 100 * p / P[0]})), {x: "x", y: "y", stroke: blue, strokeWidth: 2})]})}${plot({
+        width: 570, height: 235, grid: true, marginLeft: 60, x: {label: null, type: "utc"}, y: {label: "Hodnota ($)", zero: true}, color: {...col, legend: true},
+        marks: [Plot.line(rows.filter(q => q.k === "vložené mesačne"), {x: "x", y: "y", stroke: "k", strokeDasharray: "4,3"}), Plot.line(rows.filter(q => q.k !== "vložené mesačne"), {x: "x", y: "y", stroke: "k", strokeWidth: 2})]})}</div>`,
+      kpis([{l: "Vložené", v: usd(T * c), s: `marec 2000 až ${y}, ${T} mesiacov`, c: "#9aa5b3"},
+            {l: "Všetko naraz na začiatku", v: usd(T * c * (1 + lump)), s: `výnos ${pct(lump)}`, c: blue, best: lump > dca},
+            {l: "Mesačne 100 $ (DCA)", v: usd(T * c * (1 + dca)), s: `výnos ${pct(dca)}`, c: red, best: dca > lump},
+            {l: "Najväčší prepad ceny", v: sk.format(".0f")(100 * dd) + " %", s: "od vrcholu v marci 2000", c: "#9aa5b3"}]),
+      takeaway(`Kto vložil všetko na vrchole, mal po ${sk.format(".0f")(T / 12)} rokoch ${pct(lump)}; kto kupoval každý mesiac, `, html`<b>${pct(dca)}</b>`,
+               dca > lump ? ": počas prepadu kúpil veľa akcií lacno." : ": tentoraz bol vklad naraz lepší.")
+    ];
+  });
+
+  // ---------- beta of the 18 stocks against the S&P 500 (SPY with dividends), monthly ----------
+  widgets["w-beta"] = () => mount("w-beta", {
+    t: Inputs.select(DATA && DATA.all ? Object.keys(DATA.all.c) : [], {label: "Akcia", value: "AAPL"})
+  }, ({t}) => {
+    if (!DATA || !DATA.all || !window.SP500) return html`<span class="stat">skutočné dáta nie sú v tomto súbore</span>`;
+    const M = monthEnd(window.SP500.d, window.SP500.c.SPY), ret = m => { const k = [...m.keys()]; return new Map(k.slice(1).map((q, i) => [q, m.get(q) / m.get(k[i]) - 1])); };
+    const rm = ret(M), fit = name => {
+      const rs = ret(monthEnd(DATA.all.d, DATA.all.c[name])), P = [...rs].filter(([q]) => rm.has(q)).map(([q, y]) => ({q, x: rm.get(q), y}));
+      const mx = d3.mean(P, p => p.x), my = d3.mean(P, p => p.y), b = d3.sum(P, p => (p.x - mx) * (p.y - my)) / d3.sum(P, p => (p.x - mx) ** 2), a = my - b * mx;
+      const r2 = 1 - d3.sum(P, p => (p.y - a - b * p.x) ** 2) / d3.sum(P, p => (p.y - my) ** 2);
+      return {name, P, b, a, r2};
+    };
+    const all = Object.keys(DATA.all.c).map(fit).sort((u, v) => v.b - u.b), F = all.find(f => f.name === t), xs = d3.extent(F.P, p => p.x);
+    return [
+      html`<div class="row">${plot({width: 560, height: 260, grid: true, x: {label: "Mesačný výnos S&P 500 (%)"}, y: {label: `Mesačný výnos ${t} (%)`}, marks: [
+        Plot.ruleX([0]), Plot.ruleY([0]), Plot.dot(F.P, {x: p => 100 * p.x, y: p => 100 * p.y, r: 2.5, fill: blue, fillOpacity: 0.55}),
+        Plot.line(xs.map(x => ({x: 100 * x, y: 100 * (F.a + F.b * x)})), {x: "x", y: "y", stroke: red, strokeWidth: 2.5})]})}${plot({
+        width: 560, height: 260, grid: true, marginLeft: 52, x: {label: "Beta β", zero: true}, y: {label: null, domain: all.map(f => f.name)}, marks: [
+        Plot.barX(all, {x: "b", y: "name", fill: f => f.name === t ? red : "#8fb3d6"}), Plot.ruleX([1], {stroke: "#111", strokeDasharray: "4,3"})]})}</div>`,
+      html`<div>${stat("β:", sk.format(".2f")(F.b))}${stat("α p.a.:", sk.format(".1f")(1200 * F.a) + " %")}${stat("R² (podiel trhového rizika):", sk.format(".0f")(100 * F.r2) + " %")}${stat("Mesiace:", F.P.length)}</div>`
     ];
   });
 
@@ -1852,8 +1936,8 @@
     const dd = c.map((x, i) => { p = Math.max(p, x); return {x: new Date(DATA.all.d[i]), y: 100 * (x / p - 1)}; });
     const h = plot({width: 560, height: 250, grid: true, x: {label: "Denný výnos (%)", domain: [-12, 12]}, y: {label: "Počet dní"}, marks: [Plot.rectY(r.filter(x => Math.abs(x) < 0.12), Plot.binX({y: "count"}, {x: x => 100 * x, fill: x => x <= -v ? red : "#8fb3d6", thresholds: 80})), Plot.ruleX([-100 * v], {stroke: red, strokeWidth: 2}), Plot.ruleX([-100 * cv], {stroke: "#111", strokeDasharray: "4,3", strokeWidth: 2})]});
     const e = plot({width: 560, height: 250, grid: true, x: {label: "Dátum"}, y: {label: "Prepad DD (%)"}, marks: [Plot.areaY(dd, {x: "x", y: "y", fill: red, fillOpacity: 0.35})]});
-    const m = -d3.min(dd, q => q.y) / 100;
-    return html`<div class="row">${h}${e}</div><div>${stat(`VaR ${a} % (červená):`, (100 * v).toFixed(2) + " %")}${stat(`CVaR ${a} % (čiarkovaná):`, (100 * cv).toFixed(2) + " %")}${stat("Max. prepad:", (100 * m).toFixed(1) + " %")}${stat("Na dohnanie:", "+" + (100 / (1 - m) - 100).toFixed(0) + " %")}</div>`;
+    const m = -d3.min(dd, q => q.y) / 100, down = Math.sqrt(d3.mean(r, x => Math.min(x, 0) ** 2) * 252), cagr = Math.pow(c.at(-1) / c[0], 252 / r.length) - 1;
+    return html`<div class="row">${h}${e}</div><div>${stat(`VaR ${a} % (červená):`, (100 * v).toFixed(2) + " %")}${stat(`CVaR ${a} % (čiarkovaná):`, (100 * cv).toFixed(2) + " %")}${stat("Max. prepad:", (100 * m).toFixed(1) + " %")}${stat("Na dohnanie:", "+" + (100 / (1 - m) - 100).toFixed(0) + " %")}${stat("Sortino a Calmar:", `${sk.format(".2f")(d3.mean(r) * 252 / down)} a ${sk.format(".2f")(cagr / m)}`)}</div>`;
   });
   widgets["w-divn"] = () => mount("w-divn", {s: range([10, 60], 5, 30, "σ akcie (%)"), rho: range([0, 0.9], 0.05, 0.3, "Korelácia ρ"), N: range([1, 100], 1, 20, "Počet akcií N")}, ({s, rho, N}) => {
     const f = (n, q) => s * Math.sqrt(1 / n + (1 - 1 / n) * q), K = [...new Set([0, 0.3, 0.6, rho])].sort(), col = ["#8fb3d6", blue, "#6b4fb3", red];

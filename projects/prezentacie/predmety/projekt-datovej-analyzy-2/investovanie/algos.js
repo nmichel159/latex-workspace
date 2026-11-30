@@ -283,7 +283,11 @@
       if (M.length < 2) { M[0].classList.add("on"); continue; }
       const bar = el("div", "tabbar");
       let B = [];
-      const set = k => { M.forEach((m, n) => m.classList.toggle("on", n === k)); B.forEach((b, n) => b.classList.toggle("on", n === k)); bar.querySelectorAll(".tabq").forEach(b => { b.hidden = +b.dataset.k !== k; }); };
+      // fragments of a hidden tab are no steps: the clicker steps only through the shown tab, from its first step
+      M.forEach(m => m.querySelectorAll(".fragment").forEach(f => f.classList.add("tabfrag")));
+      const set = k => { M.forEach((m, n) => m.querySelectorAll(".tabfrag").forEach(f => { f.classList.toggle("fragment", n === k); f.classList.remove("visible", "current-fragment"); }));
+        if (window.Reveal && Reveal.isReady && Reveal.isReady()) { Reveal.syncFragments(); if (Reveal.getCurrentSlide() === s) { const i = Reveal.getIndices(s); Reveal.slide(i.h, i.v || 0, -1); } }
+        M.forEach((m, n) => m.classList.toggle("on", n === k)); B.forEach((b, n) => b.classList.toggle("on", n === k)); bar.querySelectorAll(".tabq").forEach(b => { b.hidden = +b.dataset.k !== k; }); };
       B = M.map((m, k) => { const b = el("button", "", m.dataset.name); b.type = "button"; b.tabIndex = -1; b.onclick = () => { set(k); b.blur(); }; bar.append(b); return b; });
       s.querySelector("h2").after(bar); set(0);
     }

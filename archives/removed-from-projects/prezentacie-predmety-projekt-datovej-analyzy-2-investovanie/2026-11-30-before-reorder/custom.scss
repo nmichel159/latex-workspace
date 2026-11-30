@@ -1,0 +1,723 @@
+/*-- scss:defaults --*/
+$blue: #005596;
+$blue-dark: #00335c;
+$blue-light: #e8f0f8;
+$red: #fa004b;
+$ink: #1b2533;
+$muted: #677487;
+
+$body-bg: #f4f7fb;
+$body-color: $ink;
+$link-color: $red;
+$presentation-heading-color: $blue-dark;
+$presentation-heading-font: "Fira Sans", "Segoe UI", Arial, sans-serif;
+$presentation-heading-font-weight: 600;
+$presentation-font-size-root: 32px;
+$presentation-h1-font-size: 2.4em;
+$presentation-h2-font-size: 1.3em;
+$font-family-sans-serif: "Fira Sans", "Segoe UI", Arial, sans-serif;
+$presentation-line-height: 1.35;
+
+/*-- scss:rules --*/
+@import url("https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;600&display=swap");
+
+$shadow: 0 6px 22px rgba(0, 40, 80, 0.10), 0 1px 3px rgba(0, 40, 80, 0.08);
+
+.reveal { font-weight: 400; }
+.reveal strong { color: $blue-dark; font-weight: 600; }
+.reveal .progress { color: $red; height: 4px; }
+.reveal .slide-number { background: transparent; color: $muted; font-size: 14px; }
+.reveal .footer { color: $muted; font-size: 14px; letter-spacing: 0.04em; }
+
+/* ---------- regular slides ---------- */
+.reveal .slides section > h2 {
+  position: relative;
+  padding-left: 0.7em;
+  margin-bottom: 0.7em;
+  letter-spacing: -0.01em;
+}
+.reveal .slides section > h2::before {
+  content: "";
+  position: absolute; left: 0; top: 0.12em; bottom: 0.12em;
+  width: 0.22em; border-radius: 3px;
+  background: linear-gradient(180deg, $red, darken($red, 12%));
+}
+.reveal .slides section > h2::after {
+  content: "";
+  position: absolute; left: 0.7em; right: 0; bottom: -0.3em; height: 2px;
+  background: linear-gradient(90deg, rgba(0, 85, 150, 0.35), rgba(0, 85, 150, 0));
+}
+
+.reveal ul li::marker { color: $red; }
+.reveal ol li::marker { color: $blue; font-weight: 600; }
+.reveal ul, .reveal ol { margin-left: 1.1em; }
+.reveal li { margin: 0.18em 0; }
+
+/* ---------- section slides ---------- */
+.reveal .slides section.dark h1,
+.reveal .slides section.dark h2,
+.reveal .slides section.dark p,
+.reveal .slides section.dark li { color: #ffffff; }
+.reveal .slides section.dark > h2::after { display: none; }
+
+.reveal .slides section.dark h1 {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-bottom: 0.2em;
+}
+.reveal .secnum {
+  display: block;
+  font-size: 3.2em; font-weight: 300; line-height: 1;
+  color: rgba(255, 255, 255, 0.25);
+  margin-bottom: 0.1em;
+}
+.reveal .secline {
+  display: inline-block;
+  border-top: 5px solid $red;
+  padding-top: 0.6em;
+  font-size: 0.85em;
+  color: rgba(255, 255, 255, 0.85) !important;
+  letter-spacing: 0.02em;
+}
+
+/* ---------- title slide ---------- */
+#title-slide { text-align: left; }
+#title-slide::before {
+  content: "PROJEKT DÁTOVEJ ANALÝZY 2";
+  display: inline-block;
+  margin-bottom: 1.1em;
+  padding: 0.3em 0.9em;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  font-size: 0.55em; font-weight: 600; letter-spacing: 0.18em;
+}
+#title-slide .title {
+  color: #ffffff; font-size: 2.9em; font-weight: 700; letter-spacing: -0.02em;
+  margin-bottom: 0.15em;
+}
+#title-slide .title::after {
+  content: ""; display: block; width: 140px; height: 7px; margin-top: 0.25em;
+  background: $red; border-radius: 4px;
+}
+#title-slide .subtitle { color: rgba(255, 255, 255, 0.88); font-size: 1.05em; font-weight: 300; max-width: 52%; }
+#title-slide .quarto-title-authors { justify-content: flex-start; margin-top: 2.2em; }
+#title-slide .quarto-title-author-name { color: #ffffff; font-weight: 600; }
+#title-slide .quarto-title-affiliation,
+#title-slide .quarto-title-author-email { color: rgba(255, 255, 255, 0.75); font-size: 0.8em; }
+#title-slide p.date { color: rgba(255, 255, 255, 0.75); }
+
+/* ---------- cards, boxes, stats ---------- */
+.reveal .box, .reveal .warn {
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: $shadow;
+  padding: 0.55em 1em 0.55em 1.1em;
+  margin: 0.6em 0;
+  position: relative;
+  overflow: hidden;
+}
+.reveal .box::before, .reveal .warn::before {
+  content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 6px;
+}
+.reveal .box::before { background: $blue; }
+.reveal .warn::before { background: $red; }
+.reveal .box ul, .reveal .warn ul { margin-top: 0; margin-bottom: 0; }
+
+.reveal .columns { gap: 1.2em; display: flex; }
+.reveal .columns > .column {
+  background: #ffffff; border-radius: 14px; box-shadow: $shadow;
+  padding: 0.6em 1em; box-sizing: border-box;
+}
+
+.reveal .stat {
+  display: inline-block;
+  margin: 0.25em 0.5em 0.25em 0;
+  padding: 0.3em 0.8em;
+  border-radius: 999px;
+  background: #ffffff;
+  box-shadow: $shadow;
+  font-size: 0.72em;
+  color: $muted;
+}
+.reveal .stat b { color: $blue; font-weight: 700; }
+
+.reveal .key { color: $red; font-weight: 600; }
+.reveal .muted { color: $muted; font-size: 0.78em; }
+
+/* ---------- tables ---------- */
+.reveal table {
+  font-size: 0.7em;
+  border-collapse: separate; border-spacing: 0;
+  background: #ffffff; border-radius: 12px; overflow: hidden;
+  box-shadow: $shadow;
+  margin: 0.4em 0;
+}
+.reveal table th {
+  background: linear-gradient(180deg, $blue, darken($blue, 6%));
+  color: #ffffff; font-weight: 600;
+  border: none !important; padding: 0.45em 0.8em !important;
+}
+.reveal table td { border: none !important; padding: 0.38em 0.8em !important; }
+.reveal table th strong { color: #ffffff; }
+.reveal table tbody tr:nth-child(even) td { background: $blue-light; }
+
+/* ---------- code drawers (hidden until opened) ---------- */
+.reveal .slides section:has(> details.code-drawer) { height: 100%; }
+.reveal details.code-drawer {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+}
+.reveal details.code-drawer > summary {
+  list-style: none;
+  cursor: pointer;
+  display: inline-block;
+  float: right;
+  padding: 0.25em 0.9em;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 85, 150, 0.35);
+  background: #ffffff;
+  color: $blue;
+  font-size: 0.48em;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  box-shadow: 0 2px 8px rgba(0, 40, 80, 0.10);
+  opacity: 0.75;
+  transition: opacity 0.15s;
+}
+.reveal details.code-drawer > summary::-webkit-details-marker { display: none; }
+.reveal details.code-drawer > summary::before { content: "</>  "; font-family: Consolas, monospace; }
+.reveal details.code-drawer > summary:hover { opacity: 1; }
+.reveal details.code-drawer[open] {
+  left: 0;
+  top: 2.4em;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  border-radius: 14px;
+  box-shadow: 0 18px 50px rgba(0, 30, 60, 0.28);
+  border-top: 5px solid $blue;
+  padding: 0.35em 0.4em 0.4em;
+}
+.reveal details.code-drawer[open] > summary {
+  align-self: flex-end;
+  opacity: 1;
+  background: $blue;
+  color: #ffffff;
+  margin-bottom: 0.2em;
+}
+.reveal details.code-drawer[open] > summary::before { content: "✕  "; font-family: inherit; }
+.reveal details.code-drawer[open] { overflow: hidden; bottom: 0.5em; }
+/* placed against the panel, not by flex: browsers wrap the content of <details> in a block of its own */
+.reveal details.code-drawer[open] .code-copy-outer-scaffold {
+  position: absolute;
+  top: 98px; bottom: 8px; left: 8px; right: 8px;
+  display: flex;
+}
+.reveal details.code-drawer div.sourceCode {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  border: none;
+  background: #fafcff;
+  border-radius: 10px;
+  overflow: hidden;
+  display: flex;
+}
+.reveal details.code-drawer pre.sourceCode {
+  font-size: 0.6em;
+  flex: 1;
+  margin: 0;
+  max-height: none;
+  height: 100%;
+  overflow: auto;
+  box-shadow: none;
+  background: transparent;
+}
+.reveal details.code-drawer pre code {
+  font-family: "Fira Code", Consolas, "Cascadia Mono", monospace;
+  font-size: 1em;
+  line-height: 1.45;
+  max-height: none;
+  overflow: visible;
+  padding: 0.5em 0.9em;
+}
+.reveal details.code-drawer .code-copy-button {
+  opacity: 1 !important;
+  background: $red !important;
+  color: #ffffff !important;
+  border-radius: 8px;
+  padding: 0.25em 0.6em;
+  top: -38px !important;
+  right: 8px !important;
+}
+.reveal details.code-drawer .code-copy-button::after {
+  content: " Kopírovať";
+  font-family: "Fira Sans", "Segoe UI", sans-serif;
+  font-size: 15px;
+}
+.reveal details.code-drawer .code-copy-button > .bi::before { color: #ffffff; }
+.reveal details.code-drawer .code-copy-button.code-copy-button-checked { background: $blue !important; }
+.reveal details.code-drawer .code-copy-button.code-copy-button-checked::after { content: " Skopírované"; }
+
+/* ---------- process flow ---------- */
+.reveal .flow > p {
+  display: flex;
+  align-items: stretch;
+  gap: 1.6em;
+  margin: 0.4em 0 0.8em;
+}
+.reveal .flow .step {
+  flex: 1;
+  position: relative;
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: $shadow;
+  border-top: 4px solid $blue;
+  padding: 0.5em 0.6em;
+  text-align: center;
+  font-size: 0.62em;
+  line-height: 1.35;
+  color: $muted;
+}
+.reveal .flow .step strong { display: inline-block; margin-bottom: 0.15em; font-size: 1.15em; }
+.reveal .flow .step.hl { border-top-color: $red; }
+.reveal .flow .step:not(:last-child)::after {
+  content: "→";
+  position: absolute;
+  right: -1.25em;
+  top: 50%;
+  transform: translateY(-50%);
+  color: $red;
+  font-size: 1.6em;
+  font-weight: 700;
+}
+
+/* ---------- math display ---------- */
+.reveal .math.display { color: $blue-dark; }
+/* the browser's math font leaves no gap between a sum and its upper limit, nor around a fraction bar */
+.reveal math munderover > :nth-child(3) { padding-bottom: 0.2em; }
+.reveal math mfrac > :nth-child(1) { padding-bottom: 0.08em; }
+.reveal math mfrac > :nth-child(2) { padding-top: 0.08em; }
+
+/* ---------- interactive parts ---------- */
+.reveal .widget .ctl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.15em 1.2em;
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: $shadow;
+  padding: 0.45em 0.9em;
+  margin-bottom: 0.5em;
+}
+.reveal form {
+  font-size: 0.62em; margin: 0;
+  --label-width: 192px; --input-width: 146px;
+  font-family: "Fira Sans", "Segoe UI", Arial, sans-serif;
+}
+/* controls fill their column */
+.reveal .ctl form { width: 100%; }
+.reveal .ctl form.auto { --label-width: auto; }
+.reveal .ctl form.span { grid-column: span 2; }
+.reveal form label { color: $muted; }
+.reveal form input[type="number"] { width: 4.6em; flex-shrink: 0; }
+.reveal form input[type="range"] { accent-color: $red; }
+.reveal form input[type="number"], .reveal form select {
+  border: 1px solid #d5deea; border-radius: 6px; padding: 1px 4px; font-size: 1em;
+}
+
+.reveal svg[class^="plot-"], .reveal figure[class^="plot-"] {
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: $shadow;
+  padding: 8px 10px 4px;
+  font-family: "Fira Sans", "Segoe UI", Arial, sans-serif;
+  max-width: 100%;
+}
+.reveal figure[class^="plot-"] > svg { box-shadow: none; padding: 0; }
+/* Plot draws legends at 10 px; match the 13 px of the axes */
+.reveal [class^="plot-"][class*="-swatches"], .reveal svg[class^="plot-"][class$="-ramp"] { font-size: 13px; }
+.reveal figure[class^="plot-"] { margin: 0; }
+
+.reveal .cell-output-display svg[aria-roledescription^="flowchart"] {
+  width: 100% !important; max-width: none !important; height: auto !important;
+}
+.reveal .cell-output-display:has(svg[aria-roledescription^="flowchart"]) {
+  background: #ffffff; border-radius: 14px; box-shadow: $shadow; padding: 0.4em 0.6em;
+}
+
+/* ---------- builder rows, closing slide ---------- */
+.reveal .widget .out .row { display: flex; gap: 0.8em; align-items: flex-start; }
+.reveal .slides section.closing > h2 {
+  margin-top: 4.2em;
+  font-size: 2.3em;
+  padding-left: 0;
+}
+.reveal .slides section.closing > h2::before { display: none; }
+.reveal .slides section.closing .secline { font-size: 1em; }
+
+/* ---------- course tags (ADUIb) ---------- */
+.reveal .slides section > div.tags, .reveal .slides section .mtab > div.tags {
+  position: absolute;
+  top: 0.2em;
+  right: 0;
+  margin: 0;
+  z-index: 5;
+}
+.reveal .slides section > div.tags p, .reveal .slides section .mtab > div.tags p { margin: 0; display: flex; gap: 0.3em; }
+.reveal .tag {
+  display: inline-block;
+  padding: 0.12em 0.6em;
+  border-radius: 999px;
+  font-size: 0.55em;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1.4;
+  color: #ffffff;
+  cursor: help;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.reveal table .tag { font-size: 0.85em; margin-left: 0.2em; }
+.reveal .tag.stat { background: $blue; }
+.reveal .tag.opt { background: $red; }
+.reveal .tag.lin { background: #6a4fb3; }
+.reveal .tag.sim { background: #1f9e74; }
+.reveal .tag.inf { background: #d17a00; }
+.reveal .tag.ext { background: #ffffff; color: #00335c; box-shadow: inset 0 0 0 1.5px #00335c; }
+.reveal .tag.extra { background: $muted; }
+
+/* ---------- hints for interactive parts, sources, story figures ---------- */
+.reveal .try { font-size: 0.6em; color: #4f5b6b; margin: 0.1em 0 0.3em; }
+.reveal .try p { margin: 0; }
+.reveal .try::before { content: "▸ "; color: $red; font-weight: 700; float: left; margin-right: 0.3em; }
+.reveal .try strong { color: $blue-dark; }
+.reveal .src { font-size: 0.58em; color: #4f5b6b; margin-top: 0.4em; }
+
+/* ---------- introduction of a demo slide in smaller print; compact result chips under a chart ---------- */
+.reveal .lead { font-size: 0.72em; line-height: 1.3; margin: 0 0 0.2em; }
+.reveal .lead p { margin: 0; }
+.reveal .widget .stat { font-size: 0.64em; margin: 0.15em 0.4em 0.1em 0; padding: 0.2em 0.7em; }
+
+/* ---------- method card: the six questions of a method ---------- */
+.reveal .method ul {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 0.32em 0.6em;
+  margin: 0.35em 0 0.5em; padding: 0; width: 100%;
+}
+.reveal .method li {
+  list-style: none; margin: 0; background: #ffffff; border-radius: 10px; box-shadow: $shadow;
+  padding: 0.3em 0.75em 0.34em; font-size: 0.7em; line-height: 1.3; border-left: 5px solid $blue;
+}
+.reveal .method.tight li { font-size: 0.62em; }
+.reveal .method li > strong:first-child { color: $blue; }
+.reveal .method li:last-child { border-left-color: $red; }
+.reveal .method li:last-child > strong:first-child { color: $red; }
+/* approaches compared on the same six rows */
+.reveal .cmp table { font-size: 0.66em; width: 100%; }
+.reveal .cmp table td:first-child { font-weight: 600; color: $blue-dark; white-space: nowrap; }
+.reveal .cmp table tr:last-child td:first-child { color: $red; }
+
+/* ---------- after a demo: what the result means and what it does not ---------- */
+.reveal .after {
+  font-size: 0.56em; background: #ffffff; border-radius: 10px; box-shadow: $shadow;
+  padding: 0.28em 0.9em 0.28em 1.05em; margin: 0.4em 0 0; position: relative; overflow: hidden;
+}
+/* keep the takeaway clear of the code button in the bottom right corner */
+.reveal .slides section:has(> details.code-drawer) .after { margin-right: var(--drawer-w, 280px); }
+/* map of methods: compact table */
+.reveal .map table { font-size: 0.56em; width: 100%; }
+.reveal .map table td, .reveal .map table th { padding: 0.22em 0.6em !important; }
+.reveal .box.small, .reveal .warn.small { font-size: 0.72em; padding: 0.4em 1em 0.4em 1.2em; margin: 0.4em 0; }
+.reveal .warn.small { font-size: 0.86em; }
+.reveal .compact { font-size: 0.86em; }
+.reveal .after::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: #1f9e74; }
+.reveal .after p { margin: 0; }
+.reveal .after .yes { color: #157a55; font-weight: 700; }
+.reveal .after .no { color: $red; font-weight: 700; margin-left: 0.3em; }
+
+/* the running footer would lie under the takeaway of a demo slide */
+.reveal:has(.slides > section.stack.present > section.present .widget) .footer { visibility: hidden; }
+
+/* ---------- data badge: real or model data in the chart ---------- */
+.reveal .datakind {
+  float: right; margin: 0 0 0 0.8em; padding: 0.04em 0.7em; border-radius: 999px;
+  font-size: 0.95em; font-weight: 600; white-space: nowrap;
+}
+.reveal .datakind.real { background: #e2f4ec; color: #126b48; }
+.reveal .datakind.model { background: #fff1d6; color: #8a5800; }
+.reveal .datakind.dyn:empty { display: none; }
+
+/* ---------- what a code drawer computes ---------- */
+.reveal details.code-drawer .drawer-what { position: absolute; top: 48px; left: 14px; right: 160px; font-size: 0.56em; line-height: 1.25; color: #4f5b6b; margin: 0; }
+.reveal details.code-drawer .drawer-what p { margin: 0; }
+.reveal .tag.optional { background: #ffffff; color: $muted; box-shadow: inset 0 0 0 1.5px $muted; }
+.reveal .kind {
+  display: inline-block; margin-left: 0.3em; padding: 0.05em 0.55em; border-radius: 999px;
+  font-size: 0.62em; font-weight: 600; vertical-align: 0.15em; background: $blue-light; color: $blue-dark;
+}
+.reveal .kind.fund { background: #fde7ee; color: #c4003b; }
+.reveal .cards3 > .column { font-size: 0.78em; }
+.reveal .cards3 > .column ul { margin-top: 0.3em; }
+.reveal .src p { margin: 0; }
+.reveal .story {
+  background: #ffffff; border-radius: 14px; box-shadow: $shadow;
+  padding: 0.35em 0.6em; margin: 0.2em 0 0.55em;
+}
+.reveal .story svg { display: block; width: 100%; height: auto; }
+.reveal .story text { font-family: "Fira Sans", "Segoe UI", Arial, sans-serif; }
+.reveal .ask { color: $blue-dark; font-weight: 600; }
+.reveal .ask::before { content: "? "; color: $red; font-weight: 700; }
+
+/* ---------- side card next to a chart ---------- */
+.reveal .sidecard {
+  background: #ffffff; border-radius: 12px; box-shadow: $shadow;
+  padding: 0.5em 0.8em; font-size: 0.62em; min-width: 15em;
+}
+.reveal .sidecard .kv { display: flex; justify-content: space-between; gap: 1em; padding: 0.18em 0; border-bottom: 1px solid #eef2f7; }
+.reveal .sidecard .kv span { color: $muted; }
+.reveal .sidecard .kv b { color: $blue-dark; }
+
+.reveal .wins { font-size: 0.55em; color: $muted; margin-top: 0.2em; display: flex; flex-wrap: wrap; column-gap: 0.9em; padding-right: 11em; }
+.reveal .wins span { white-space: nowrap; }
+.reveal .wins b { color: $blue; }
+
+/* ---------- rebalancing slide: three rules, example and steps above the chart ---------- */
+.reveal .rebal { display: grid; gap: 0.45em; font-size: 0.6em; line-height: 1.28; margin: 0 0 0.35em; }
+.reveal .rebal.three { grid-template-columns: repeat(3, 1fr); }
+.reveal .rebal.two { grid-template-columns: 0.95fr 1.05fr; }
+.reveal .rebal > div { background: #ffffff; border-radius: 10px; box-shadow: $shadow; padding: 0.3em 0.75em; border-left: 5px solid $blue; }
+.reveal .rebal.three > div:nth-child(2) { border-left-color: #1f9e74; }
+.reveal .rebal.three > div:nth-child(3) { border-left-color: $red; }
+.reveal .rebal p { margin: 0; }
+.reveal #w-rebal5 .ctl, .reveal #w-rebal .ctl { grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 0.25em 0.9em; margin-bottom: 0.35em; }
+.reveal #w-rebal .row > :first-child { flex: 0 0 auto; }
+.reveal #w-rebal table.pftab { font-size: 0.5em; }
+.reveal #w-rebal5 .row > :first-child { flex: 0 0 auto; }
+.reveal #w-rebal5 .row + .row { margin-top: 0.4em; }
+.reveal #w-rebal5 table.pftab { font-size: 0.48em; line-height: 1.1; width: 100%; }
+.reveal #w-rebal5 table.pftab th, .reveal #w-rebal5 table.pftab td { padding: 0.2em 0.36em !important; }
+.reveal #w-rebal table.pftab tbody td:nth-child(2) { font-weight: 700; }
+
+.reveal #w-sphow .ctl, .reveal #w-spcmp .ctl { padding: 0.2em 0.9em; margin-bottom: 0.3em; }
+.reveal #w-sphow .row > :first-child, .reveal #w-spcmp .row > :first-child { flex: 0 0 auto; }
+.reveal #w-sphow .rule { font-size: 0.62em; margin: 0 0 0.3em; display: flex; justify-content: space-between; gap: 1em; }
+.reveal #w-sphow .rule .nav { white-space: nowrap; }
+.reveal #w-sphow .rule button { font: inherit; border: 1px solid #d5deea; background: #ffffff; border-radius: 6px; padding: 0 0.6em; cursor: pointer; }
+.reveal #w-sphow table.pftab { font-size: 0.47em; flex: 1; line-height: 1.1; }
+.reveal #w-sphow table.pftab td { padding: 0.15em 0.5em !important; white-space: nowrap; }
+.reveal #w-sphow form input[type="number"]:only-child, .reveal #w-spcmp form input[type="number"]:only-child { width: 8em; }
+.reveal #w-sphow td.buy { color: #157a55; font-weight: 700; }
+.reveal #w-sphow td.sell { color: $red; font-weight: 700; }
+.reveal #w-sphow .row { margin-bottom: 0.3em; }
+.reveal #w-spcmp table.pftab { font-size: 0.43em; flex: 1; }
+.reveal #w-spcmp table.pftab th { padding: 0.25em 0.3em !important; }
+.reveal #w-spcmp table.pftab td { padding: 0.2em 0.3em !important; white-space: nowrap; }
+.reveal #w-spnn .ctl { grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 0.2em 0.9em; margin-bottom: 0.3em; }
+.reveal #w-spnn .row { margin-bottom: 0.3em; }
+.reveal #w-spnn .row > :not(table) { flex: 0 0 auto; }
+.reveal #w-spnn table.pftab { font-size: 0.43em; flex: 1; }
+.reveal #w-spnn table.pftab th, .reveal #w-spnn table.pftab td { padding: 0.25em 0.35em !important; white-space: nowrap; }
+.reveal #w-spnn form input[type="number"]:only-child { width: 7em; }
+.reveal #w-spcmp b.top { color: #157a55; }
+
+.reveal #w-arch .ctl, .reveal #w-pe .ctl { padding: 0.2em 0.9em; margin-bottom: 0.3em; }
+.reveal #w-arch .row, .reveal #w-pe .row { margin-bottom: 0.3em; }
+.reveal #w-pe .row > :not(table) { flex: 0 0 auto; }
+.reveal #w-arch table.pftab { font-size: 0.43em; line-height: 1.1; width: 100%; }
+.reveal #w-arch table.pftab th, .reveal #w-arch table.pftab td { padding: 0.13em 0.4em !important; white-space: nowrap; }
+.reveal #w-pe table.pftab { font-size: 0.42em; flex: 1; }
+.reveal #w-pe table.pftab th, .reveal #w-pe table.pftab td { padding: 0.3em 0.3em !important; white-space: nowrap; }
+
+.reveal #w-art .row { margin-bottom: 0.3em; }
+.reveal #w-art table.pftab { font-size: 0.4em; line-height: 1.05; width: 100%; }
+.reveal #w-art table.pftab th, .reveal #w-art table.pftab td { padding: 0.06em 0.4em !important; white-space: nowrap; }
+
+/* the list of sources fits on one slide */
+.reveal section#zdroje li { font-size: 0.86em; margin-bottom: 0.15em; }
+
+.reveal #w-ep .ctl, .reveal #w-eptr .ctl, .reveal #w-invr .ctl, .reveal #w-art .ctl { padding: 0.15em 0.9em; margin-bottom: 0.3em; }
+.reveal #w-ep .ctl, .reveal #w-eptr .ctl, .reveal #w-invr .ctl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.reveal #w-ep .row, .reveal #w-eptr .row, .reveal #w-invr .row, .reveal #w-inv .row { margin-bottom: 0.3em; gap: 0.5em; }
+.reveal #w-ep .row > :not(table), .reveal #w-eptr .row > :not(table), .reveal #w-invr .row > :not(table), .reveal #w-inv .row > :not(table) { flex: 0 0 auto; }
+.reveal #w-ep table.pftab, .reveal #w-eptr table.pftab, .reveal #w-invr table.pftab { font-size: 0.47em; line-height: 1.15; flex: 1; }
+.reveal #w-inv table.pftab { font-size: 0.45em; line-height: 1.15; flex: 1; }
+.reveal #w-ep table.pftab td, .reveal #w-eptr table.pftab td, .reveal #w-invr table.pftab td, .reveal #w-inv table.pftab td { padding: 0.16em 0.5em !important; white-space: nowrap; }
+.reveal :is(#w-inv, #w-invr) td.buy { color: #157a55; font-weight: 700; }
+.reveal #w-eptr .note { font-size: 0.5em; color: #4f5b6b; }
+.reveal #w-eptr figure h2, .reveal #w-invr figure h2 { font-size: 13px; margin: 0; padding: 0; border: 0; color: #003a66; }
+.reveal #w-eptr figure h2::before, .reveal #w-eptr figure h2::after, .reveal #w-invr figure h2::before, .reveal #w-invr figure h2::after { display: none; }
+/* sortable tables and code split into tabs */
+.reveal table.sortable thead th { cursor: pointer; }
+.reveal table.sortable thead th.desc::after { content: " ▼"; font-size: 0.75em; }
+.reveal table.sortable thead th.asc::after { content: " ▲"; font-size: 0.75em; }
+.reveal details.code-drawer .tab-bar { position: absolute; top: 12px; left: 12px; right: 250px; display: flex; flex-wrap: wrap; gap: 5px; }
+.reveal details.code-drawer:not([open]) .tab-bar { display: none; }
+.reveal details.code-drawer .tab-bar button { font: 600 15px "Fira Sans", "Segoe UI", sans-serif; padding: 4px 11px; border: 1px solid #c9d6e6; border-radius: 8px; background: #f4f8fc; color: $blue-dark; cursor: pointer; }
+.reveal details.code-drawer .tab-bar button.on { background: $blue; border-color: $blue; color: #ffffff; }
+.reveal details.code-drawer .tab-bar button.copy-all { background: #ffffff; border-color: $red; color: $red; }
+.reveal details.code-drawer.has-tabs .drawer-what { top: var(--what-top, 48px); right: 150px; font-size: 0.52em; line-height: 1.2; }
+.reveal details.code-drawer.has-tabs[open] .code-copy-outer-scaffold { top: var(--code-top, 98px); }
+.reveal details.code-drawer .code-copy-button > .bi { display: none; }
+.reveal details.code-drawer .code-tab.gen pre { background: #fffdf5; }
+/* the text at the bottom of a slide keeps clear of the code button */
+.reveal .slides section:has(> details.code-drawer) > .src, .reveal .slides section:has(> details.code-drawer) > .muted:last-of-type { margin-right: var(--drawer-w, 280px); }
+/* drop-down list of the curves of a chart */
+.reveal .pick { position: relative; }
+.reveal .pick-btn { position: absolute; top: 4px; right: 12px; z-index: 12; font: 600 12.5px "Fira Sans", "Segoe UI", sans-serif; padding: 2px 9px; border: 1px solid #c9d6e6; border-radius: 7px; background: #f4f8fc; color: $blue-dark; cursor: pointer; }
+.reveal .pick-list { position: absolute; top: 30px; right: 12px; z-index: 30; max-height: 330px; overflow: auto; background: #ffffff; border: 1px solid #c9d6e6; border-radius: 9px; box-shadow: 0 10px 30px rgba(0, 30, 60, 0.22); padding: 6px 12px 6px 8px; text-align: left; }
+.reveal .pick-list[hidden] { display: none; }
+.reveal .pick-list label { display: flex; align-items: center; gap: 7px; font: 14px "Fira Sans", "Segoe UI", sans-serif; color: #1b2533; padding: 1px 0; white-space: nowrap; cursor: pointer; }
+.reveal .pick-list input { accent-color: $red; width: 15px; height: 15px; margin: 0; }
+.reveal .pick-list .sw { display: inline-block; width: 12px; height: 12px; border-radius: 2px; }
+.reveal .pick-list .sw[hidden] { display: none; }
+.reveal .pick-all { display: flex; gap: 6px; margin-bottom: 4px; }
+.reveal .pick-all button { font: 12.5px "Fira Sans", "Segoe UI", sans-serif; border: 1px solid #c9d6e6; border-radius: 6px; background: #f4f8fc; cursor: pointer; padding: 1px 8px; }
+.reveal details.code-drawer .code-tab { display: none; }
+.reveal details.code-drawer .code-tab.on { display: block; }
+
+/* ---------- portfolio comparison table ---------- */
+.reveal table.pftab { font-size: 0.5em; margin: 0; align-self: flex-start; }
+.reveal table.pftab th { padding: 0.3em 0.5em !important; }
+.reveal table.pftab td { padding: 0.25em 0.5em !important; text-align: right; }
+.reveal table.pftab td:first-child { text-align: left; white-space: nowrap; }
+.reveal table.pftab tr.sel td { font-weight: 700; background: #fde7ee !important; }
+.reveal table.pftab .sw { display: inline-block; width: 0.8em; height: 0.8em; border-radius: 2px; margin-right: 0.4em; vertical-align: -0.1em; }
+
+/* ---------- description of an algorithm: click on its name in a table ---------- */
+.reveal table td.algo { cursor: pointer; }
+.reveal table td.algo::after { content: "?"; display: inline-block; box-sizing: border-box; width: 1.15em; height: 1.15em; margin-left: 0.4em; border-radius: 50%; background: #dbe9f7; color: $blue-dark; font: 700 0.8em/1.15em "Fira Sans", "Segoe UI", sans-serif; text-align: center; vertical-align: 0.06em; }
+.reveal table td.algo:hover::after, .reveal table td.algo:focus-visible::after { background: $red; color: #ffffff; }
+.reveal .algo-box { position: absolute; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; background: rgba(0, 30, 60, 0.38); }
+.reveal .algo-card { position: relative; box-sizing: border-box; width: min(820px, 92%); max-height: 90%; overflow: auto; padding: 24px 32px 26px; border-radius: 14px; border-left: 7px solid $red; background: #ffffff; box-shadow: 0 18px 60px rgba(0, 30, 60, 0.35); font: 19px/1.4 "Fira Sans", "Segoe UI", sans-serif; color: #1b2533; text-align: left; }
+.reveal .algo-t { margin-right: 40px; font-size: 27px; font-weight: 700; color: $blue-dark; }
+.reveal .algo-t .sw { display: inline-block; width: 18px; height: 18px; margin-right: 10px; border-radius: 3px; }
+.reveal .algo-i { margin-top: 5px; font-size: 20px; }
+.reveal .algo-h { margin-top: 13px; font-weight: 700; color: $blue; }
+.reveal .algo-card ol { display: block; margin: 3px 0 0; padding-left: 26px; }
+.reveal .algo-card li { margin: 3px 0; }
+.reveal .algo-e { padding: 5px 12px; border-radius: 7px; background: #eef5fc; }
+.reveal .algo-x { position: sticky; top: -8px; float: right; width: 36px; height: 36px; border: 0; border-radius: 50%; background: #eef2f7; color: $blue-dark; font: 700 24px/34px "Fira Sans", sans-serif; cursor: pointer; }
+.reveal .algo-x:hover { background: $red; color: #ffffff; }
+.reveal table td.algo:focus { outline: none; }
+.reveal table td.algo:focus-visible { outline: 2px solid #9fc3e8; outline-offset: -2px; }
+.reveal table:not(.pftab) td.algo { position: relative; }
+.reveal table:not(.pftab) td.algo::after { position: absolute; right: -5px; top: 50%; margin: 0; transform: translateY(-50%); }
+
+.reveal .exp-btn { padding: 1px 10px; border: 1px solid $red; border-radius: 9px; background: #ffffff; color: $red; font: 600 0.85em "Fira Sans", "Segoe UI", sans-serif; cursor: pointer; }
+.reveal .exp-btn:hover { background: $red; color: #ffffff; }
+.reveal .algo-card.exp { width: min(1120px, 94%); max-height: 94%; padding: 18px 26px 20px; font-size: 17px; line-height: 1.3; }
+.reveal .algo-card.exp dl { display: grid; grid-template-columns: 200px 1fr; gap: 5px 14px; margin: 8px 0 0; }
+.reveal .algo-card.exp dt { font-weight: 700; color: $blue; }
+.reveal .algo-card.exp dd { margin: 0; }
+
+.reveal .llm pre { max-height: 470px !important; overflow: auto !important; font-size: 15px !important; line-height: 1.35; }
+.reveal .llm pre code { max-height: none !important; white-space: pre-wrap !important; overflow-wrap: anywhere; overflow: visible !important; }
+
+.reveal .repro-bar { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+.reveal .repro-bar select { flex: 1; min-width: 0; font: 16px "Fira Sans", sans-serif; padding: 4px 8px; border: 1px solid #c9d6e6; border-radius: 8px; }
+.reveal .repro-bar button { font: 600 15px "Fira Sans", sans-serif; padding: 5px 12px; border: 1px solid $red; border-radius: 8px; background: #ffffff; color: $red; cursor: pointer; white-space: nowrap; }
+.reveal pre.repro-text { box-sizing: border-box; width: 100%; height: 455px; max-height: none; margin: 0; padding: 12px 16px; overflow: auto; border-radius: 10px; background: #ffffff; box-shadow: 0 4px 16px rgba(0, 30, 60, 0.1); font: 14px/1.4 Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; text-align: left; }
+
+.reveal .algo-f { margin-top: 10px; padding: 9px 16px; border-radius: 9px; background: #002a4d; color: #ffffff; font: 21px/1.35 Cambria, "Times New Roman", serif; text-align: center; }
+.reveal .algo-io { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+.reveal .algo-io > div { padding: 6px 11px; border-radius: 8px; background: #eef5fc; font-size: 16px; line-height: 1.25; }
+.reveal .algo-io b { display: block; color: $blue; font-size: 14px; }
+.reveal .algo-b { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 10px; align-items: center; margin: 4px 0 6px; font-size: 16px; }
+.reveal .algo-b i { display: block; height: 15px; border-radius: 4px; background: $blue; }
+.reveal .algo-card { font-size: 17px; line-height: 1.32; }
+.reveal .algo-card:not(.exp) { width: min(900px, 94%); max-height: 95%; }
+
+.reveal .try::before, .reveal .try > p::before { content: none !important; }
+.reveal .slides .widget { clear: both; }
+.reveal .try { min-height: 1.1em; }
+
+.reveal .slides section.dense table { font-size: 0.62em; }
+.reveal .slides section.dense table td, .reveal .slides section.dense table th { padding-top: 0.28em !important; padding-bottom: 0.28em !important; }
+
+.reveal h2 .card-btn { width: 1.25em; height: 1.25em; margin-left: 0.5em; padding: 0; border: 0; border-radius: 50%; background: #dbe9f7; color: $blue-dark; font: 700 0.55em/1.25em "Fira Sans", "Segoe UI", sans-serif; vertical-align: 0.2em; cursor: pointer; }
+.reveal h2 .card-btn:hover, .reveal h2 .card-btn:focus-visible { background: $red; color: #ffffff; }
+.reveal .algo-e + .algo-e { margin-top: 4px; }
+
+/* rent or mortgage: two columns of equal width, two rows of equal height */
+.reveal #w-rent .ctl { padding: 4px 20px; margin-bottom: 10px; }
+.reveal #w-rent .rent-grid { display: grid; grid-template-columns: 540px 720px; column-gap: 20px; row-gap: 12px; align-items: stretch; }
+.reveal #w-rent .rent-grid > figure, .reveal #w-rent .rent-grid > svg { margin: 0 !important; width: 100%; max-width: 540px; box-sizing: border-box; }
+.reveal #w-rent .rent-grid > table { margin: 0 !important; width: 100%; height: 100%; table-layout: auto; }
+.reveal #w-rent .rent-grid > table td, .reveal #w-rent .rent-grid > table th { padding: 2px 8px !important; line-height: 1.15; white-space: nowrap; }
+.reveal #w-rent .rent-grid > table:nth-of-type(2) td:first-child { text-align: left; }
+.reveal #w-rent .rent-grid > table { max-width: 720px; }
+.reveal #w-rent .rent-grid > table td, .reveal #w-rent .rent-grid > table th { vertical-align: middle !important; }
+.reveal #w-rent .rent-grid > table th:not(:first-child), .reveal #w-rent .rent-grid > table td:not(:first-child) { text-align: right !important; }
+.reveal #w-rent .rent-grid > table:last-child td, .reveal #w-rent .rent-grid > table:last-child th { padding-left: 4px !important; padding-right: 6px !important; }
+
+.reveal .strat-btn { padding: 3px 14px; border: 1px solid #b9d2ec; border-radius: 14px; background: #eef5fc; color: $blue-dark; font: 600 17px/1.3 "Fira Sans", "Segoe UI", sans-serif; cursor: pointer; }
+.reveal .strat-btn b { display: inline-block; width: 1.25em; height: 1.25em; margin-left: 0.3em; border-radius: 50%; background: #c9def5; line-height: 1.25em; text-align: center; }
+.reveal .strat-btn:hover, .reveal .strat-btn:focus-visible, .reveal .strat-btn:hover b { background: $red; color: #ffffff; }
+.reveal #w-rent { position: relative; }
+.reveal #w-rent .rent-top { position: absolute; top: 5px; right: 16px; display: flex; gap: 12px; }
+.reveal #w-rent .rent-foot { margin-top: 12px; }
+
+/* ---------- the style of the rent slide for all: math slides and chart slides ---------- */
+.reveal .slides section.math .mtab .mathcard { margin: 0 0 14px; padding: 10px 26px 12px; border-radius: 12px; background: #ffffff; box-shadow: 0 4px 18px rgba(0, 42, 77, 0.10); text-align: center; }
+.reveal .slides section.math .mtab .mathcard p { margin: 4px 0; font-size: 0.72em; color: #3a4a5c; }
+.reveal .slides section.math .mtab .mathcard math { font-size: 1.04em; color: $blue-dark; }
+.reveal .slides section.math .mtab .mathcard p math { font-size: 1em; color: inherit; }
+.reveal .slides section.math .mtab .mathcard p:first-child { font-size: 0.95em; }
+.reveal .slides section.math .mtab .example { margin-top: 16px; padding: 12px 26px; border-radius: 12px; background: #e9f2fb; font-size: 0.74em; }
+.reveal .slides section.math .mtab .example p { margin: 4px 0; }
+.reveal .slides section.math .mtab .example p:first-child { color: $blue; }
+.reveal .widget > .ctl { padding: 5px 20px; margin-bottom: 10px; }
+.reveal .widget > .ctl .expline { margin-left: auto; align-self: center; }
+.reveal .expline p { margin: 0; }
+.reveal .widget .out { margin-top: 0; }
+
+.reveal .slides section.math .mtab.two .mathcard { padding: 22px 26px 22px; margin-bottom: 20px; }
+.reveal .slides section.math .mtab.two .mathcard p { font-size: 0.84em; margin-top: 10px; }
+.reveal .slides section.math .mtab.two .mathcard p:first-child { font-size: 1.28em; }
+.reveal .slides section.math .mtab.two .example { font-size: 0.88em; padding: 18px 26px; }
+
+.reveal .widget .expline { font-size: 18px; grid-column: auto; justify-self: end; margin: 0; }
+.reveal .widget > .ctl .exp-btn { font-size: 17px; padding: 3px 14px; border-radius: 14px; }
+.reveal .widget .out .row { align-items: stretch; }
+.reveal #w-abmt table, .reveal #w-abmf table { width: 1278px; max-width: 1278px; }
+.reveal #w-abmt table td, .reveal #w-abmt table th { padding: 9px 12px !important; font-size: 20px; }
+.reveal #w-abmf table td { padding-top: 5px !important; padding-bottom: 5px !important; }
+.reveal #w-rebal table td, .reveal #w-rebal table th { font-size: 15px !important; padding: 8px 5px !important; }
+
+.reveal section.math .tabbar { display: flex; gap: 8px; margin: 0 0 16px; padding: 6px; border-radius: 12px; background: #ffffff; box-shadow: 0 4px 18px rgba(0, 42, 77, 0.10); }
+.reveal section.math .tabbar button { flex: 1; padding: 8px 12px; border: 0; border-radius: 9px; background: transparent; color: $blue-dark; font: 600 21px/1.3 "Fira Sans", "Segoe UI", sans-serif; cursor: pointer; }
+.reveal section.math .tabbar button:hover { background: #eef5fc; }
+.reveal section.math .tabbar button.on { background: $blue; color: #ffffff; }
+.reveal .slides section.math .mtab:not(.on) { display: none; }
+
+.reveal .slides section.math .mtab.two .mathcard { padding: 10px 26px 12px; margin-bottom: 12px; }
+.reveal .slides section.math .mtab.two .mathcard p { margin-top: 4px; font-size: 0.78em; }
+.reveal .slides section.math .mtab.two .mathcard p:first-child { font-size: 1.08em; }
+.reveal .slides section.math .mtab.two .example { margin-top: 10px; padding: 10px 26px; font-size: 0.8em; }
+.reveal section.math .tabbar { margin-bottom: 12px; padding: 4px; }
+.reveal section.math .tabbar button { padding: 5px 12px; font-size: 19px; }
+.reveal .slides section.math .mtab:not(.two) .mathcard { margin-bottom: 10px; padding: 5px 26px 7px; }
+.reveal .slides section.math .mtab:not(.two) .example { margin-top: 8px; padding: 8px 26px; }
+
+.reveal .slides section.math { height: 100%; }
+.reveal section.math .mtab.sl { position: static; }
+.reveal section.math .card-btn.tabq { float: right; width: 30px; height: 30px; margin: 0 0 0 12px; padding: 0; border: 0; border-radius: 50%; background: #dbe9f7; color: $blue-dark; font: 700 18px/30px "Fira Sans", "Segoe UI", sans-serif; cursor: pointer; }
+.reveal section.math .card-btn.tabq:hover { background: $red; color: #ffffff; }
+.reveal section.math .tabbar button { white-space: nowrap; }
+
+/* charts of one topic as tabs; the "?" of the shown tab stands at the end of the tab bar; .more is read in the "?" window */
+.reveal .slides .more { display: none; }
+.reveal .algo-card .algo-m { margin: 4px 0; font-size: 0.95em; line-height: 1.4; }
+.reveal .algo-card .algo-m ul { margin: 0 0 0 1.2em; }
+.reveal .algo-card .algo-m p { margin: 2px 0; }
+.reveal section.math .tabbar .tabq { flex: none; float: none; align-self: center; margin: 0 4px; }
+.reveal section.math .tabbar .tabq[hidden] { display: none; }
+.reveal section.charts .tabbar { margin-bottom: 8px; }
+.reveal .slides section.math .mtab.sl .cards3 { margin-top: 30px; }
+.reveal .charts #w-abmt table td, .reveal .charts #w-abmt table th { padding: 9px 8px !important; font-size: 18px; white-space: nowrap; }
+.reveal .slides section.math .mtab[data-name="Agenti: dlhý odhad"] .mathcard { margin-bottom: 6px; }

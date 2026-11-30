@@ -330,6 +330,30 @@ P/E and inversion reworked on 2026-11-29 (night, owner's request; supersede slid
 - Math and chart slides (2026-11-30, owner): 57 slides after step C, which loses no content: the eight slides of step B are back, charts of one topic are tabs of one slide (`{.math .charts}`, tab `{.mtab .sl .auto data-name data-card}`, which `code_tabs.py` takes as a unit with its own drawer), text slides are tabs of math slides, long texts lie in `::: {.more}` and are read in the "?" window, speaker notes of merged slides are joined (sources before in `2026-11-30-before-step-b/` and `-before-step-c/`); step A (text and formula slides merged into tabs; their code lies in `moved_code.py` and in the tab drawers, "Oceňovanie: tri prístupy" removed as a duplicate; sources before in `archives/.../2026-11-30-before-step-a/`; goal about 70, step by step); related formulas share one slide with tabs (tabs switch by mouse only since 2026-11-30; the clicker and arrow keys move between slides), chart slides hold no mathematics; every chart slide holds only the controls, charts and tables in the style of the rent slide, the formulas lie on the math slide before the group
   ("Matematika: ..."); data badges, source notes under tables and the manifest line on Sources removed; `FIT` in `widgets.js` = chart sizes measured in the browser.
   Sources before: `archives/.../2026-11-30-before-math-split/`.
+- Reorder of 2026-11-30 (owner): the five company-story slides became the math slide on dilution and two tab slides
+  ("Príbeh firmy: investori a riedenie", "Príbeh firmy: IPO a burza"); fragments of a hidden tab are no steps (`algos.js`,
+  class `tabfrag`). New divider 06 "Signály a simulácie" before the P/E and yield-curve math slide; the duplicate return
+  formula left the tab "Výnosy"; part numbers and slide names in the speaker notes corrected. State before:
+  `archives/.../2026-11-30-before-reorder/`.
+- Additions of 2026-11-30 (owner: volatility and regular buying at the start; other indicators by judgement), 57 slides:
+  tab "Volatilita a DCA" and slide "Volatilita pri pravidelnom nákupe" (`w-dca`, reworked the same day at the
+  owner's request: a real stock, default AAPL from 2016, 100 $ at every month end, against a straight line and a smooth
+  constant-growth curve with the same start and end; AAPL 2016: real 64 993 $, curve 69 745 $, line 38 723 $; the line
+  always loses, the real path beats the curve for MSFT, KO and INTC from 2006 but not for AAPL from 2016; drawer checked
+  against the cached prices; later the same day the slide got two tabs: "Akcie" with the share of months below the
+  curve and the count of the 18 stocks whose real path beats the curve, 15 from 2006, 11 from 2011, 7 from 2016;
+  "Kríza 2000" (`w-dcax`, SPY or XLK from the March 2000 peak, monthly 100 $ vs the whole sum at once: SPY to 2010
+  +22 % vs +1 %, XLK to 2015 +105 % vs −15 %, drawer checked); Tesla is not in the deck's data); tab "Beta a CAPM"
+  and chart tab "Beta voči S&P 500" on "Spoločný pohyb akcií" (`w-beta`, monthly 2006-2026 against SPY; β from 0.40 WMT
+  to 1.49 CAT, R² 11-50 %; drawer checked against the cached prices, same numbers); tab "Sortino a Calmar" and both
+  values in `w-risk`. Cards for the two new charts in `cards.js`. State before: `archives/.../2026-11-30-before-reorder/`
+  and git.
+- Result cards (2026-11-30, owner: the loose result chips under charts looked random): `kpis()` and `takeaway()` in
+  `widgets.js`, classes `.kpis`, `.kpi`, `.takeaway` in `custom.scss`; one card per series with the line colour, the
+  best one marked "najviac", and one sentence under them. Used on both tabs of "Volatilita pri pravidelnom nákupe";
+  the same day every other result chip became a card too (`stat()` renders `.stat.kc`, label above, value below;
+  rows laid out in `custom.scss`); checked on all 31 chart tabs: no card under the code button or past the slide; `w-cap`
+  height 1.75 -> 1.68.
 - Cards (2026-11-30, owner): `cards.js` holds a "?" card with a worked example for every content slide, rows of the tables and examples of `algos.js`.
   New: bonds and yield curve; agents (3 slides, 100 agents, parameters fitted to SPY moments by `agents_fit.py` (first fit rejected: its calm state did not hold at x = 0), 300-market fan chart with crash, panic and euphoria; the scenario
   strengths are assumptions). Order: two-stock frontier before Markowitz, the profile portfolio after the methods. Sources before: `archives/.../2026-11-30-before-cards/`.
@@ -436,6 +460,17 @@ Rebalancing slide and factual fixes of 2026-11-29 (owner's request; structure un
   to Yahoo Finance, which names the talk; a generic name is better. Not changed yet: an edit of `prebuild.py` starts a new
   training of the networks (their numbers are on the slides) and the new header would have to be tried on the network.
 - Same talk, `w-cnn-dir` and the notes: the network numbers come from one training run (one seed).
+- Same talk, slide "Podnájom alebo hypotéka" (checked 2026-11-30): Austria (renting 1.45 vs mortgage 0.74 mil. €) is not a
+  code error; the simulation reproduces in Python. Its rent rests on Numbeo alone (JST has no Austria): 3.6 % on average,
+  while the break-even rent is 5.1 %. Where both sources exist, Numbeo lies far below JST (DE 4.4 vs 6.5 %, CH 3.3 vs
+  6.6 %); with Austria's rent x 1.25 the gap nearly closes (1.22 vs 0.99), x 1.5 the mortgage wins (1.32 vs 1.08). Austrian
+  prices also grew least after DE and IT (x 2.8, flat 1996-2005). Second source found 2026-11-30 (web search, not
+  opened): Global Property Guide, Austria average gross yield 3.82 % in Q1 2026 (asking rents over asking prices), close
+  to Numbeo, so Austria's 2026 yield is below the 5.1 % edge. The 1996-2025 path is still Numbeo carried back by indices,
+  TODO(verify) against OeNB data. The model leaves out taxes, transaction costs and maintenance; estimated direction
+  only (not computed): capital gains tax on the renter's portfolio favours the mortgage, purchase costs and maintenance
+  favour renting. Hindsight choice of the S&P 500 is not an issue (owner: the property is chosen in hindsight too).
+  Nothing added to the talk (owner, 2026-11-30).
 - The button on "Where to Apply It" was not clicked in Edge or Chrome: the browser PDF viewer could not be driven here. If
   the viewer blocks the relative link, open `wind-farm-animation.html` directly.
 
