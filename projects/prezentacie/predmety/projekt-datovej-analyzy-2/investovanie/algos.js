@@ -299,8 +299,8 @@
       if (n < 4) continue;
       box.classList.add("carousel3d");
       const stage = el("div", "c3-stage"); box.append(stage); C.forEach(c => stage.append(c));
-      let pos = 0, x0 = 0, p0 = 0, drag = false;
-      const step = 380;                                                       // px of mouse travel per card
+      let pos = 0, x0 = 0, p0 = 0, drag = false, vel = 0, tPrev = 0, pPrev = 0;
+      const step = 170;                                                       // px of mouse travel per card; a fast flick spins on
       const draw = () => C.forEach((c, k) => {
         let d = ((k - pos) % n + n) % n; if (d > n / 2) d -= n;             // signed distance on the ring
         const a = Math.min(Math.abs(d), 2);
@@ -309,9 +309,9 @@
         c.classList.toggle("front", Math.abs(d) < 0.5);
       });
       const fit = () => { stage.style.height = `${Math.max(...C.map(c => c.offsetHeight)) + 24}px`; };
-      box.addEventListener("pointerdown", e => { drag = true; x0 = e.clientX; p0 = pos; box.classList.add("drag"); box.setPointerCapture(e.pointerId); e.preventDefault(); });
-      box.addEventListener("pointermove", e => { if (!drag) return; const k = box.getBoundingClientRect().width / box.offsetWidth || 1; pos = p0 - (e.clientX - x0) / k / step; draw(); });
-      const end = () => { if (!drag) return; drag = false; box.classList.remove("drag"); pos = Math.round(pos); draw(); };
+      box.addEventListener("pointerdown", e => { drag = true; x0 = e.clientX; p0 = pos; vel = 0; tPrev = performance.now(); pPrev = pos; box.classList.add("drag"); box.setPointerCapture(e.pointerId); e.preventDefault(); });
+      box.addEventListener("pointermove", e => { if (!drag) return; const k = box.getBoundingClientRect().width / box.offsetWidth || 1; pos = p0 - (e.clientX - x0) / k / step; const t = performance.now(); if (t > tPrev) { vel = 0.7 * vel + 0.3 * (pos - pPrev) / (t - tPrev); tPrev = t; pPrev = pos; } draw(); });
+      const end = () => { if (!drag) return; drag = false; box.classList.remove("drag"); pos = Math.round(pos + Math.max(-3, Math.min(3, vel * 300))); vel = 0; draw(); };
       box.addEventListener("pointerup", end); box.addEventListener("pointercancel", end);
       box.after(el("div", "car-hint", "← podržte myš a otáčajte →"));
       draw(); fit(); new ResizeObserver(fit).observe(C[0]);

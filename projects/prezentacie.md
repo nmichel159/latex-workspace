@@ -383,7 +383,15 @@ P/E and inversion reworked on 2026-11-29 (night, owner's request; supersede slid
   about 85 % of free-float market value per country, USA 72.77 %); both sources on "Zdroje".
   The five index cards are a carousel (`carousels()` in `algos.js`, `.carousel` in `custom.scss`): a 3D ring (owner, 2026-12-01):
   the middle card faces the viewer, its neighbours are turned away; dragging with the mouse rotates the ring, which snaps
-  to a card on release and wraps around; the clicker still moves to the next slide.
+  to a card on release and wraps around; the clicker still moves to the next slide. Drag: 170 px per card, a fast flick spins up to
+  three cards further.
+- Slide "Čo firma robí s peniazmi" (2026-12-01, owner), 64 slides, after "Príbeh firmy: IPO a burza": tab "Keď zarába"
+  (dividend, buyback, reinvestment) and tab "Keď potrebuje peniaze" (new shares and dilution, loans or bonds, convertible
+  bonds), each card with a worked example on one model firm (profit 100 mil. €, 50 mil. shares at 40 €; buyback 2.5 mil.
+  shares, EPS 2.00 -> 2.11 €; 5 mil. new shares, old holders 90.9 %); textbook definitions, no sources needed.
+- Speaker notes removed on 2026-12-01 (owner): all 62 `::: {.notes}` blocks; the numbers and sources they held are in
+  `archives/.../2026-12-01-before-notes-removal/main.qmd` and in these notes. Statements above that say a number is "in
+  the notes" now refer to that archived copy.
 - Cards (2026-11-30, owner): `cards.js` holds a "?" card with a worked example for every content slide, rows of the tables and examples of `algos.js`.
   New: bonds and yield curve; agents (3 slides, 100 agents, parameters fitted to SPY moments by `agents_fit.py` (first fit rejected: its calm state did not hold at x = 0), 300-market fan chart with crash, panic and euphoria; the scenario
   strengths are assumptions). Order: two-stock frontier before Markowitz, the profile portfolio after the methods. Sources before: `archives/.../2026-11-30-before-cards/`.

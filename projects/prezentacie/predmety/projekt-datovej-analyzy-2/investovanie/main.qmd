@@ -94,19 +94,11 @@ for trieda, vynos in {"hotovosť": 0.0, "vklad": 0.02, "dlhopisy": 0.035, "akcie
 
 </details>
 
-::: {.notes}
-Prehľad tried aktív. Samostatne nasledujú meny a kryptomeny, opcie a páka. Crowdfunding: pôžičkový (úrok) a podielový (akcie malej firmy); nebýva burza, na ktorej by sa dal podiel rýchlo predať. Obsah prednášky je vzdelávací, nie investičné odporúčanie.
-:::
-
 # Akcia a cesta firmy na burzu {.dark background-gradient="linear-gradient(135deg, #002a4d 0%, #005596 60%, #0a78c2 100%)"}
 
 [01]{.secnum}
 
-[Akcia · investori · riedenie · IPO · burza · výnos a volatilita · pravidelný nákup · kedy nakupovať · zmeškané dni · pár víťazov · začať skôr]{.secline}
-
-::: {.notes}
-Časť 01, orientačne 14 minút: príbeh jednej modelovej firmy od nápadu po burzu a ako sa meria výnos akcie.
-:::
+[Akcia · investori · riedenie · IPO · burza · čo firma robí s peniazmi · výnos a volatilita · pravidelný nákup · kedy nakupovať · zmeškané dni · pár víťazov · začať skôr]{.secline}
 
 ## Akcia = podiel na firme
 
@@ -153,12 +145,6 @@ print(f"na podiel pripadá zisk {podiel * zisk_firmy / 1e3:.0f} tis. €")
 
 </details>
 
-::: {.notes}
-Cena akcie = to, koľko je dnes niekto ochotný zaplatiť za **budúce** zisky firmy.
-
-Akcionár je posledný v rade; výnos = dividendy + zmena ceny; cena = očakávanie budúcich ziskov.
-:::
-
 ## Matematika: riedenie podielov {.math}
 
 :::: {.mtab .two}
@@ -186,10 +172,6 @@ Dve kolá, v každom 20 % nových akcií → 1 / 1,2² = 69,4 %.
 Cena v každom kole dvojnásobná → hodnota akcií zakladateľov je 4-násobná.
 :::
 ::::
-
-::: {.notes}
-Vzorce ku grafu na ďalšom slajde.
-:::
 
 ## Príbeh firmy: investori a riedenie {.math .charts}
 
@@ -271,14 +253,6 @@ print(cap_table(rast=0.5).round(3))          # klesajúca cena: menší podiel a
 
 </details>
 ::::::
-
-::: {.notes}
-**Príbeh firmy: prví investori.** Čo dostane firma a čo investor; šípky a riziko sa odkrývajú postupne. Dividenda nie je nárok: firma ju vyplatí, len ak sa tak rozhodne. Investor môže prísť o celý vklad.
-
-**Príbeh firmy: riedenie podielov.** Znamená: percentuálny podiel zakladateľov klesne zo 100 na 44 %, hodnota ich akcií však pri štvornásobnej cene v každom kole rastie. Nevyplýva: že riedenie je samo osebe zisk alebo strata: pri polovičnej cene v každom kole klesne podiel aj hodnota.
-
-Posunúť rast ceny pod 1: podiel aj hodnota klesnú. Riedenie samo osebe nie je strata; strata vzniká, keď nové akcie idú za nižšiu cenu. Čísla sú vymyslené.
-:::
 
 ## Príbeh firmy: IPO a burza {.math .charts}
 
@@ -391,11 +365,43 @@ print("limit 100,10 €:", limitny_nakup(predaj, 900, 100.10))    # zvyšok čak
 </details>
 ::::::
 
-::: {.notes}
-**Príbeh firmy: IPO.** Dva toky peňazí: nové akcie znamenajú kapitál pre firmu, predaj existujúcich akcií peniaze pre predávajúcich; podľa SEC väčšina veľkých IPO ponúka len nové akcie.
+## Čo firma robí s peniazmi {.math}
 
-**Príbeh firmy: burza.** Na sekundárnom trhu firma nič nedostane; spread je skrytý poplatok. Ceny v knihe pokynov sú ilustračné.
-:::
+<p class="money-lead">Modelová firma: zisk 100 mil. € ročne, 50 mil. akcií, cena akcie 40 € (hodnota firmy 2 mld. €).</p>
+
+:::: {.mtab data-name="Keď zarába"}
+<div class="money">
+<div><b>Dividenda</b>
+<p>Zisk sa vyplatí akcionárom v hotovosti.</p>
+<p class="ex">100 mil. € / 50 mil. akcií = <strong>2 € na akciu</strong>. V deň, keď nárok na dividendu prejde na kupujúceho, cena akcie klesne zhruba o 2 €.</p>
+<p class="who">Akcionár dostane peniaze hneď a rozhodne sa sám, čo s nimi.</p></div>
+<div><b>Spätný odkup akcií</b>
+<p>Firma za zisk kúpi vlastné akcie na burze a zruší ich.</p>
+<p class="ex">100 mil. € / 40 € = 2,5 mil. akcií → zostane 47,5 mil. Zisk na akciu z 2,00 € na <strong>2,11 € (+5,3 %)</strong>.</p>
+<p class="who">Kto akcie nepredá, má väčší podiel na firme bez toho, aby niečo kúpil.</p></div>
+<div><b>Reinvestovanie</b>
+<p>Zisk ostane vo firme: nové továrne, výskum, prevzatie inej firmy.</p>
+<p class="ex">100 mil. € do projektu s výnosom 15 % → zisk o <strong>15 mil. € ročne vyšší (+15 %)</strong>.</p>
+<p class="who">Oplatí sa, len keď projekt zarobí viac, než by akcionár zarobil sám inde.</p></div>
+</div>
+::::
+
+:::: {.mtab data-name="Keď potrebuje peniaze"}
+<div class="money">
+<div class="need"><b>Nové akcie</b>
+<p>Firma vydá a predá nové akcie; peniaze nevracia.</p>
+<p class="ex">5 mil. nových akcií po 40 € = 200 mil. €. Akcií je 55 mil.: podiel starého akcionára klesne na 50 / 55 = <strong>90,9 % (riedenie)</strong>.</p>
+<p class="who">Žiadny úrok, ale zisk sa delí medzi viac akcií.</p></div>
+<div class="need"><b>Úver alebo dlhopisy</b>
+<p>Firma si požičia od banky alebo vydá dlhopisy; platí úrok a dlh vráti.</p>
+<p class="ex">200 mil. € na 5 % → úrok <strong>10 mil. € ročne</strong>; zisk pre akcionárov 90 mil. €, počet akcií sa nemení.</p>
+<p class="who">Bez riedenia, ale úrok sa platí aj v zlom roku: rastie riziko (slajd Dlh a návratnosť kapitálu).</p></div>
+<div class="need"><b>Konvertibilné dlhopisy</b>
+<p>Pôžička, ktorú môže veriteľ neskôr vymeniť za akcie za vopred danú cenu.</p>
+<p class="ex">Nižší úrok než bežný dlhopis; ak cena akcie stúpne nad dohodnutú cenu, veriteľ dostane akcie.</p>
+<p class="who">Riedenie prichádza neskôr a len pri úspechu firmy.</p></div>
+</div>
+::::
 
 ## Výnos a volatilita {.math}
 
@@ -506,10 +512,6 @@ print(pd.DataFrame({"μ": mu, "σ": sigma}).round(3))
 :::
 
 </details>
-
-::: {.notes}
-Jednoduchý a logaritmický výnos; σ ako prvá miera rizika. Metódy v časti 03 pracujú s výnosmi a pribudnú chvosty; v časti 04 korelácia a prepad.
-:::
 
 ## Volatilita pri pravidelnom nákupe {.math .charts}
 
@@ -638,12 +640,6 @@ for ticker, koniec in [("SPY", "2010-12-31"), ("XLK", "2015-12-31")]:
 </details>
 ::::::
 
-::: {.notes}
-**Volatilita pri pravidelnom nákupe: skutočná akcia.** Tri cesty majú rovnaký začiatok a koniec, líšia sa len tým, čo je medzi nimi. Pri nákupe za rovnakú sumu sa pri nízkej cene kúpi viac akcií. Priamka leží nad hladkou krivkou, preto kupuje drahšie a vždy vyjde najhoršie. Skutočná cena porazí priamku pri všetkých skúšaných akciách, hladkú krivku nie vždy: AAPL od 2016 skutočná 64 993 $, hladká krivka 69 745 $, priamka 38 723 $; MSFT od 2006 skutočná 330 235 $, hladká 196 426 $, priamka 86 330 $. Kolísanie pomáha, keď cena dlho stojí nízko, škodí, keď väčšinu času leží nad krivkou. Ceny upravené o dividendy, bez poplatkov a daní. Kedy je čo lepšie: skutočná cena porazí hladkú krivku, keď je dlho pod ňou, typicky po prepade. Od roku 2006 (s krízou 2008) vyhrá v 15 z 18 akcií, od 2011 v 11, od 2016 v 7: v pokojnom raste sa výhoda stráca. Tesla v dátach prezentácie nie je.
-
-**DCA v kríze: nákupy od vrcholu v roku 2000.** S&P 500 od marca 2000 do konca 2010: celá suma naraz +1 %, mesačne +22 %, cena medzitým klesla o 45 % a v roku 2009 o 51 %. Technológie (XLK) do konca 2015: naraz −15 %, mesačne +105 %, prepad −80 %. Kto kupoval každý mesiac, kúpil veľa akcií lacno počas prepadu. Výhoda platí oproti vkladu naraz na vrchole; pri vklade naraz na dne by bolo poradie opačné.
-:::
-
 ## Kedy v mesiaci nakupovať?
 
 <p class="quiz-lead">S&P 500 s dividendami, 100 $ každý mesiac od januára 2000 do októbra 2026. Ktorá stratégia skončí najvyššie a o koľko?</p>
@@ -713,10 +709,6 @@ for meno, akcie in strategie(ceny).items():
 :::
 
 </details>
-
-::: {.notes}
-Najprv nechať publikum tipovať, potom klik. Vložené 32 200 $ za 322 mesiacov. Najlepší deň 200 927 $, prvý deň 194 029 $, každý deň kúsok 193 957 $, najhorší deň 188 431 $: rozdiel medzi najhorším a najlepším načasovaním je len asi 6 %. Kto by trafil najvyšší deň každý mesiac, má stále takmer šesťnásobok vkladu; rozhoduje, že peniaze sú v trhu dlho. Zatváracie ceny dňa, bez poplatkov a daní; najlepší deň sa dá spoznať až po konci mesiaca.
-:::
 
 ## Prečo nie trading: zmeškané najlepšie dni
 
@@ -789,10 +781,6 @@ print(f"{blizko} z 10 najlepších dní do 14 dní od niektorého z 20 najhorš�
 
 </details>
 
-::: {.notes}
-Najprv nechať publikum tipovať, potom klik. Všetky dni 82 317 $, bez 5 najlepších 49 199 $, bez 10 najlepších 35 720 $, bez 20 20 920 $, bez 30 13 337 $, bez 50 6 124 $ (strata). Najlepšie dni prišli uprostred kríz: október a november 2008, marec 2009, marec a apríl 2020, apríl 2025; 8 z 10 z nich do dvoch týždňov od niektorého z 20 najhorších dní. Kto by sa vyhol aj 10 najhorším dňom, má 84 316 $, takmer to isté ako kúp a drž: trafiť oboje sa vopred nedá. Bez daní a poplatkov; v dňoch mimo trhu hotovosť bez úroku.
-:::
-
 ## Pár víťazov, veľa porazených: prečo index
 
 <p class="quiz-lead">Koľko amerických akcií prinieslo za celý život viac než štátne pokladničné poukážky? A koľko firiem sa na burze rozpadne?</p>
@@ -810,10 +798,6 @@ Najprv nechať publikum tipovať, potom klik. Všetky dni 82 317 $, bez 5 najlep
 </div>
 
 <div class="takeaway-plain">S&P 500 vyhadzuje upadajúce firmy a pridáva rastúce: <b>kto drží index, drží aj tých pár víťazov</b>; kto vyberá pár akcií, má veľkú šancu, že žiadneho z nich nemá.</div>
-:::
-
-::: {.notes}
-Najprv otázka, potom klik. Zdroje: H. Bessembinder, Do stocks outperform Treasury bills?, Journal of Financial Economics 129 (2018), 440–457, čísla podľa zhrnutia W. P. Carey School of Business, Arizona State University (jeseň 2018): 58 % akcií horšie ako pokladničné poukážky, 1 092 akcií (4,3 % z takmer 26 000) vytvorilo všetkých 35 bil. $ nad poukážkami, 90 firiem viac ako polovicu, medián doby na burze 7,5 roka. M. Cembalest, J.P. Morgan Asset Management, Eye on the Market: The Agony & the Ecstasy (2014): Russell 3000 od 1980, asi 40 % akcií trvalý prepad o 70 % a viac od vrcholu, 40 % záporný celoživotný výnos, dve tretiny horšie ako index, viac ako 320 firiem vyradených z S&P 500 pre problémy firmy. Innosight, 2021 Corporate Longevity Forecast: 30–35 rokov koncom 70. rokov, prognóza 15–20 rokov v tejto dekáde. Presný počet bankrotov tieto zdroje neuvádzajú; vyradenie z burzy zahŕňa aj prevzatia.
 :::
 
 ## Začať skôr, alebo neskôr?
@@ -859,19 +843,11 @@ for r in (0.04, 0.07, 0.10):
 
 </details>
 
-::: {.notes}
-Najprv tipovanie, potom klik. Pri 7 % ročne má Anna v 65 rokoch 183 657 €, Boris 172 109 €; Anna vložila 12 000 €, Boris 42 000 €. Pri 4 % vyhrá Boris (58 077 € oproti 90 286 €), pri 10 % Anna výrazne (566 145 € oproti 342 589 €): výsledok závisí od výnosu, nie je to zákon. Výnos je predpoklad, bez inflácie, poplatkov a daní.
-:::
-
 # ETF, meny a deriváty {.dark background-gradient="linear-gradient(135deg, #002a4d 0%, #005596 60%, #0a78c2 100%)"}
 
 [02]{.secnum}
 
 [Indexy a ETF · dlhopisy · meny a kryptomeny · deriváty · opcie · páka]{.secline}
-
-::: {.notes}
-Najprv koše akcií, potom meny a zmluvy odvodené od ceny.
-:::
 
 ## Matematika: indexy, dlhopisy a meny {.math}
 
@@ -1061,12 +1037,6 @@ model ceny a jej medián: volatilita $\sigma$ medián znižuje
 :::
 ::::
 
-::: {.notes}
-Vzorce ku grafom na ďalších slajdoch; záložky sa prepínajú myšou.
-
-**S&P 500, STOXX Europe 600 a SCHD.** Index sú pravidlá, ETF je fond. S&P 500: o zaradení rozhoduje U.S. Index Committee spomedzi akcií, ktoré splnia kvantitatívne kritériá, so zreteľom na zastúpenie odvetví; váhy podľa voľne obchodovateľnej trhovej kapitalizácie. STOXX Europe 600: 600 najväčších firiem vyspelej Európy podľa voľne obchodovateľnej kapitalizácie, váha jednej firmy najviac 20 % (cap factor), revízia štvrťročne. SCHD je fond: počet jeho pozícií nie je počet zložiek sledovaného indexu.
-:::
-
 ## Indexy a fondy {.math .charts}
 
 :::::: {.mtab .sl .auto data-name="Od trhu k fondu" data-card="Akciový index a ETF: od trhu k fondu"}
@@ -1159,14 +1129,6 @@ for p in ["kapitalizačné", "rovnaké", "dividendový výber"]:
 </details>
 ::::::
 
-::: {.notes}
-**Akciový index a ETF: od trhu k fondu.** Široké ETF dáva expozíciu voči mnohým firmám jedným nákupom, nie ochranu pred poklesom trhu; úzke sektorové ETF diverzifikuje menej. Podielový fond sa nakupuje od správcu raz denne. Index je jednoduché pravidlo na váhy.
-
-**Tri spôsoby váženia na modelovom trhu.** Znamená: pri 20 rokoch (seed 3) má päť najväčších firiem pri kapitalizačných váhach 68 % indexu (na začiatku 44 %), pri rovnakých váhach stále 17 %, tie však treba vyrovnávať. Nevyplýva: ktorý spôsob bude výnosnejší; trh aj firmy sú vymyslené.
-
-Kapitalizačné váhy: firmy s vyššou voľne obchodovateľnou kapitalizáciou majú vyššiu váhu a váha rastie s cenou bez obchodovania, budúci výnos tým nie je zaručený; rovnaké váhy treba každý rok vyrovnať; dividendový výber sa sústredí do odvetví s vysokou dividendou. Čísla sú z modelu, nie z trhu.
-:::
-
 ## Dlhopisy a výnosová krivka
 
 ::: {#w-bond .widget}
@@ -1203,10 +1165,6 @@ for roky in (1, 10, 30):
 
 </details>
 
-::: {.notes}
-Cena dlhopisu klesá, keď výnos rastie; dlhší dlhopis je citlivejší. IB01 je v celej prednáške hotovosť s pevným výnosom 4,3 %.
-:::
-
 ## Meny a kryptomeny
 
 ::: {#w-fxc .widget}
@@ -1234,10 +1192,6 @@ for meno, sigma in {"mena": 0.08, "kryptomena": 0.70}.items():
 :::
 
 </details>
-
-::: {.notes}
-Nie sú to podiely na zisku ani pohľadávky, preto samostatná kategória. Simulácia GBM s rovnakým μ; volatility sú zvolené (posuvníky), nie odhadnuté z dát. Rast mediánu je μ − σ²/2, pri σ = 70 % je záporný aj pri kladnom μ.
-:::
 
 ## Deriváty: základ
 
@@ -1280,10 +1234,6 @@ print("parita platí:", np.allclose(np.maximum(ST - K, 0) - np.maximum(K - ST, 0
 :::
 
 </details>
-
-::: {.notes}
-Forward sa dohodne priamo, futures sa obchoduje na burze s denným zúčtovaním. Opcia je právo (kupujúci platí prémiu), forward a futures záväzok. CFD: bez úroku za úver a poplatkov. Cena forwardu a parita platia bez arbitráže, aktívum bez dividend.
-:::
 
 ## Matematika: opcie a páka {.math}
 
@@ -1357,10 +1307,6 @@ L = 5 (bez úroku): pokles o 20 % vynuluje vklad.
 :::
 ::::
 
-::: {.notes}
-Vzorce ku grafom na ďalších slajdoch; záložky sa prepínajú myšou.
-:::
-
 ## Opcie a páka {.math .charts}
 
 :::::: {.mtab .sl .auto data-name="Opcie" data-card="Deriváty: opcie"}
@@ -1431,21 +1377,11 @@ for L in (0.5, 1, 2, 3, 5):
 </details>
 ::::::
 
-::: {.notes}
-**Deriváty: opcie.** Opcia je právo kúpiť (call) alebo predať (put) za cenu K. Kupujúci stratí najviac prémiu, predávajúci callu teoreticky neobmedzene. Cena podľa Blacka a Scholesa, r = 4,3 % (predpoklad), akcia bez dividend. Futures a CFD sú záväzok, nie právo, zisk aj strata sú lineárne.
-
-**Páka: viac výnosu aj rizika.** Páka L: na 1 € vlastných je L € v akciách, zvyšok je požičaný za r_f = 4,3 %. Vzorec g(L) je rast mediánu pri priebežnom vyrovnávaní páky. L* je Kellyho páka, pri väčšej rast klesá. Pokles o 1/L bez vyrovnania vynuluje vlastné peniaze, broker zatvorí pozíciu skôr (margin call).
-:::
-
 # Metódy analýzy akcií {.dark background-gradient="linear-gradient(135deg, #002a4d 0%, #005596 60%, #0a78c2 100%)"}
 
 [03]{.secnum}
 
 [Výkazy · oceňovanie · vlastnosti výnosov · trend · technické pravidlá · neurónová sieť]{.secline}
-
-::: {.notes}
-Časť 03, orientačne 34 minút. Pri každej metóde karta so šiestimi otázkami, potom graf; oddeľovať opis minulosti od predpovede. Po tejto časti prestávka 10 minút.
-:::
 
 ## Matematika: ocenenie firmy {.math}
 
@@ -1690,20 +1626,6 @@ P/E 17 ± 3, EPS 2 ± 0,1 → hodnota 34 €, interval asi 29,8 až 38,2 €.
 :::
 ::::
 
-::: {.notes}
-Vzorce ku grafom na ďalších slajdoch; záložky sa prepínajú myšou.
-
-**Fundamentálna analýza: výkazy, kvalita a dlh.** **Otázka:** Je firma zdravá: rastie, zarába hotovosť a unesie svoj dlh? **Princíp:** ukazovatele rastu, ziskovosti, zadlženia a likvidity; **voľný peňažný tok** FCF = prevádzkový CF − CapEx (z neho sa platia dividendy, dlhy, spätné odkupy). **Predpoklady a limity:** zisk je účtovné číslo, výkazy prichádzajú s oneskorením.
-
-**Dáta:** výsledovka (tržby, zisk), súvaha (majetok, dlh), cash flow (prevádzkový tok, investície CapEx). **Ako čítať výsledok:** profil firmy v čase a oproti odvetviu; nie je to cena akcie, ale vstup pre ocenenie. **Kedy pomôže:** dlhodobé rozhodovanie, porovnanie firiem v odvetví, varovanie pred vysokým dlhom.
-
-Karta metódy: otázka, dáta, princíp, čítanie výsledku, použitie, limity. Peňažný tok dopĺňa pohľad na účtovný zisk, no aj jeho interpretácia závisí od účtovných rozhodnutí a jednorazových vplyvov; FCF je vstup DCF. Príklad s dlhom je na ďalšej snímke.
-
-**Násobky: ukazovatele ocenenia.** P/E nie je doslovne počet rokov, za ktoré investor dostane späť cenu akcie: je to pomer ceny a zisku, ktorý treba posudzovať spolu s rastom, rizikom a porovnateľnými firmami. EV/EBITDA porovná firmy s rôznym dlhom.
-
-**DCF: hodnota z budúcich peňažných tokov.** Diskontovanie: euro dnes > euro o rok. Päť krokov DCF; terminálna hodnota tvorí väčšinu EV.
-:::
-
 ## Dlh a návratnosť kapitálu
 
 ::: {#w-roe .widget}
@@ -1743,14 +1665,6 @@ print(pd.DataFrame(tab).round(3))
 :::
 
 </details>
-
-::: {.notes}
-Dlh zvýši ROE v dobrom roku a prehĺbi zlý rok; krytie pod 1 znamená, že prevádzkový zisk nestačí ani na úroky. Vyššie ROE samo osebe teda nie je lepšia firma.
-
-**ROE** = čistý zisk / vlastný kapitál (výnos z peňazí akcionárov); **ROA** = čistý zisk / aktíva (efektivita celého majetku); **marža** = zisk / tržby (koľko z eura tržieb ostane); **D/E** = dlh / vlastný kapitál (páka, riziko); **bežná likvidita** = obežné aktíva / krátkodobé záväzky (schopnosť platiť účty).
-
-Zmena jedného predpokladu (dlhu) zmení výsledok: v dobrom roku ROE rastie, v zlom klesá pod nulu a krytie pod 1. Čísla sú vymyslené.
-:::
 
 ## Hodnota firmy: kalkulačky {.math .charts}
 
@@ -1998,18 +1912,6 @@ print("medián metód:", round(sorted(x[0] for x in vysledky.values())[len(vysle
 
 </details>
 ::::::
-
-::: {.notes}
-**DCF: kalkulačka.** Znamená: v základnom nastavení tvorí terminálna hodnota 74 % EV a zmena WACC o 1 p. b. zmení hodnotu akcie o −15 až +20 %. Nevyplýva: „správna“ cena: akcia je podhodnotená len **podľa modelu** a jeho predpokladov.
-
-Zmeniť WACC o 1 p. b. a sledovať hodnotu akcie; tabuľka citlivosti.
-
-**Ostatné metódy: kalkulačky.** Metóda sa vyberá v rozbaľovacom zozname; každá ukáže, ako odhad vzniká, interval férovej ceny a citlivosť.
-
-**Ocenenie všetkými metódami.** Znamená: každá metóda odpovedá na inú otázku a má iné vstupy; DCF je najcitlivejší: WACC 7 % a g 3 % roztiahnu jeho pruh na 33–78 €. Nevyplýva: že akcia je lacná alebo drahá: výsledok je rozpätie podľa modelu, nie záruka budúceho výnosu.
-
-Rovnaká firma, iné otázky a vstupy: násobky (koľko trh platí za podobné firmy), DCF (všetky voľné toky pri WACC a g), dividendový model (len dividendy, požadovaný výnos akcionára o 1 p. b. nad WACC). Zvýšiť výplatu dividend: dividendový model sa priblíži k DCF. Zvýšiť WACC: DCF aj dividendový model klesnú, násobky nie. Čísla sú vymyslené.
-:::
 
 ## Matematika: výnosy a trend {.math}
 
@@ -2262,18 +2164,6 @@ Predpoveď 100 a 101, skutočnosť 102 a 97 → MAE = (2 + 4) / 2 = 3.
 :::
 ::::
 
-::: {.notes}
-Vzorce ku grafom na ďalších slajdoch; záložky sa prepínajú myšou.
-
-**Najmenšie štvorce: priamka a parabola.** Pri predĺžení do budúcnosti parabola **ujde**: člen $c\,t^2$ rastie rýchlejšie než čokoľvek v dátach. Viac parametrov = lepšie sedí na minulosti, často horšie predpovedá.
-
-Kód je v záložke Najmenšie štvorce. Najmenšie štvorce: vzorec; citlivé na skoky. Parabola mimo dát ujde: prvý príklad preučenia.
-
-**Lineárne programovanie: súčet absolútnych odchýlok.** L1 ako LP s pomocnými premennými; minimax dá kanál.
-
-**Mediánová metóda (Theil–Sen).** Medián sklonov: odolnosť voči tretine zlých bodov.
-:::
-
 ## Ako sa správajú výnosy {.math .charts}
 
 :::::: {.mtab .sl .auto data-name="Apple (AAPL)" data-card="Vlastnosti výnosov: Apple (AAPL)"}
@@ -2390,16 +2280,6 @@ df_hat, loc, scale = stats.t.fit(r_c)
 </details>
 ::::::
 
-::: {.notes}
-**Vlastnosti výnosov: Apple (AAPL).** Znamená: extrémne dni sú oveľa častejšie než pri normálnom rozdelení a búrlivé obdobia sa zhlukujú (|r| je autokorelované). Nevyplýva: kedy príde ďalší veľký pohyb; je to opis minulosti.
-
-Ťažké chvosty a zhluky volatility na skutočnej akcii: histogram ďaleko od normálneho rozdelenia, |r| s kladnou autokoreláciou. Prepnúť obdobie 2020–2026. Max. prepad v poslednom poli je definovaný na snímke Výnos a volatilita, podrobne v časti 04.
-
-**Ťažké chvosty.** Znamená: pri 4 stupňoch voľnosti je pohyb nad 3σ asi päťkrát častejší než pri normálnom rozdelení s rovnakou σ. Nevyplýva: presná pravdepodobnosť krachu; aj t-rozdelenie je len model.
-
-Posunúť stupne voľnosti z 30 na 4: pri 4 stupňoch je pohyb nad 3σ asi päťkrát častejší než pri normálnom rozdelení.
-:::
-
 ## Trend: učenie na minulosti, test na budúcnosti
 
 ::: {.tags}
@@ -2478,12 +2358,6 @@ print(porovnaj(t, y))
 :::
 
 </details>
-
-::: {.notes}
-Znamená: parabola sedí na minulosti vždy aspoň tak dobre ako priamka, no test rozhodne rôzne: na Apple od 2016 vyhrá (chyba 19,6 oproti 33,7 USD), od 2019 prehrá (48,2 oproti 25,5). Nevyplýva: že víťaz testu vyhrá aj ďalej; jeden test je jedna história.
-
-Sivá zóna je test, model ju pri odhade nevidel; chyba testu je priemerná absolútna odchýlka. Na syntetických dátach (seed 11) kvadratická v teste prehrá (chyba 27,4 oproti 15,3 lineárnej); na Apple od 2016 vyhrá, lebo rast sa zrýchľoval: aj test je len jedna história.
-:::
 
 ## Matematika: pravidlá obchodovania {.math}
 
@@ -2711,12 +2585,6 @@ váhy na ďalší mesiac
 Výnosy A 30 %, B 10 %, C −5 %, k = 2 → A 50 %, B 50 %, C 0 %.
 :::
 ::::
-
-::: {.notes}
-Vzorce ku grafom na ďalších slajdoch; záložky sa prepínajú myšou.
-
-**Pravidlá z grafu.** Tri typy pravidiel: trend, návrat k priemeru, riadenie rizika. Všetky sa dajú naprogramovať za pár riadkov.
-:::
 
 ## Pravidlá obchodovania na dátach {.math .charts}
 
@@ -3109,24 +2977,6 @@ print(pd.DataFrame({"momentum k=5": vykon(rm), "1/N všetkých 18": vykon(rw)}).
 </details>
 ::::::
 
-::: {.notes}
-**Kĺzavé priemery: pravidlo oproti kúp a drž.** Znamená: to isté pravidlo (SMA 50/200) na INTC od 2020 vyhralo (224,9 oproti 122,5), na AAPL prehralo (266,4 oproti 476,9). Nevyplýva: že pravidlo funguje; výsledok závisí od akcie, obdobia a dĺžok priemerov.
-
-Signál až na druhý deň; bez toho je to pohľad do budúcnosti.
-
-**Pravidlá na jednej akcii: trend, momentum, návrat k priemeru.** Znamená: vo vybraných príkladoch malo pravidlo vyšší výnos aj menší prepad (momentum na PFE: −31 % oproti −59 %). Nevyplýva: že by sme ich vybrali vopred: SMA 50/200 na AAPL 2007–2026 zarobila menej (21,3 % oproti 28,2 % p. a.) pri takmer rovnakom prepade.
-
-Prejsť príklady: kríza bánk (JPM), dlhý pokles (INTC 2020–2026), bočný trh (XOM 2013–2019); nakoniec AAPL, kde rovnaké pravidlo prehralo. Príklady sú vybrané až po fakte. Modrý podklad = dni v akcii.
-
-**Osem pravidiel na 18 akciách.** Znamená: za 2007–2026 mali pravidlá trendu menší prepad v 13 až 17 z 18 akcií a vyšší výnos najviac v 2; cielená volatilita mala menší prepad v 18, vyšší Sharpe nad IB01 v 4. Nevyplýva: že to platí vždy (2013–2019: 4 až 13, najviac 2, 16 a 3) ani pre firmy, ktoré zanikli a v súbore chýbajú.
-
-2007–2026: výnos skoro nikdy lepší, max. prepad takmer vždy menší; cielená volatilita zlepšila Sharpe nad 4,3 % len v 4 z 18 (pri r_f = 0 vyzerala lepšie). Pravidlá rátajú signál aj obchod zo zatváracej ceny toho istého dňa; s obchodom o deň neskôr: menší prepad 12 až 16, vyšší výnos najviac 3 akcie. V období 2007–2012 vyhrával trend častejšie.
-
-**Momentum naprieč akciami.** Znamená: od 2007 malo momentum vyšší výnos než 1/N v 6 z 27 nastavení (k = 1 až 9; 12, 6 alebo 3 mesiace), menší prepad v 2 a vyšší Sharpeov pomer v 1 (0,67 oproti 0,65, nad 4,3 %); pri k = 5 a 12 mesiacoch 13,4 % oproti 15,4 % p. a. Nevyplýva: že momentum nefunguje inde: je to 18 dnešných veľkých firiem, ktoré prežili.
-
-Obe portfóliá majú rovnaké termíny, náklady a drift váh, Sharpe je nad 4,3 %. Na 18 dnešných veľkých akciách od 2007 momentum s k = 5 prehralo s 1/N (13,4 % oproti 15,4 % p.a.); skúsiť iné k, obdobie a dĺžku merania. Aj tu platí skreslenie preživších.
-:::
-
 ## Matematika: neurónová sieť {.math}
 
 :::::: {.mtab .sl data-name="Sieť" data-card="Neurónová sieť v skratke"}
@@ -3322,18 +3172,6 @@ Skóre rastov 0,6 a 0,4, poklesov 0,5 a 0,3: z 4 dvojíc sú 3 správne → AUC 
 Test: presnosť 51,3 %, vždy rast 54,8 %, AUC 0,503.
 :::
 ::::
-
-::: {.notes}
-Vzorce ku grafom na ďalších slajdoch; záložky sa prepínajú myšou.
-
-**Neurónová sieť v skratke.** Perceptrón a spätné šírenie poznajú z Úvodu do neurónových sietí; nové je len použitie na obrázky grafov.
-
-**CNN: sviečkový graf ako obrázok.** **Otázka:** Nájde model v tvare grafu vzor alebo informáciu o budúcom smere ceny? **Princíp:** konvolučná sieť sa učí z príkladov: obrázok → pravdepodobnosť vzoru alebo rastu ceny o 5 obchodných dní. **Predpoklady a limity:** preučenie, únik budúcnosti pri zlom delení dát, slabý signál v cenách; výsledok platí len pre toto nastavenie.
-
-**Dáta:** obrázky 20-dňových sviečkových grafov 18 akcií s odpoveďou; delenie **v čase**: 27 018 na učenie, 2 250 na validáciu, 17 676 na test. **Ako čítať výsledok:** presnosť na testovom období 2019–2026 oproti jednoduchému tipu, napríklad „vždy rast“. **Kedy pomôže:** veľa dát, zložitý vzor a vzťah, ktorý sa v čase nemení.
-
-Ukázať, ako vznikne obrázok zo štyroch čísel O, H, L, C; sieť je zámerne malá (3 konvolučné vrstvy, desaťtisíce parametrov), učí sa na CPU pár minút. Podrobnosti obrázka, architektúra a rekapitulácia neurónovej siete (neurón, softmax, krížová entropia, konvolúcia).
-:::
 
 ## CNN na sviečkových grafoch {.math .charts}
 
@@ -3550,29 +3388,11 @@ for meno, sila in {"žiadny signál": 0.0, "slabý signál": 0.2, "silný signá
 </details>
 ::::::
 
-::: {.notes}
-**CNN: učenie a validácia.** Znamená: presnosť smeru na učiacich dátach vzrástla z 55 na 64 %, na validácii zostala medzi 49 a 52 %: sieť sa naučila šum (preučenie). Nevyplýva: že dlhšie učenie alebo väčšia sieť pomôže; rozhodne až test v čase.
-
-Časové rozdelenie je kľúčové; trénuje sa raz pri builde, ďalšie buildy použijú uložený model.
-
-**CNN: rozpoznanie vzorov.** Znamená: vzory dané pravidlom sieť rozozná (pohltenia 95–97 %, doji 84 %, kladivo 75 %); chyby sú hlavne pri malých sviečkach: pri výške 32 pixelov má telo len pár pixelov a hranica medzi doji, kladivom a „žiadnym vzorom“ sa stratí. Nevyplýva: že vzor nesie informáciu o budúcej cene.
-
-Pohltenia 95–97 %, doji 84 %, kladivo 75 %. Najčastejšia chyba: sieť vidí vzor, kde pravidlo žiadny nevidí; malá sviečka má pri výške 32 pixelov len pár pixelov.
-
-**CNN: predpoveď smeru.** Znamená: v teste 2019–2026 mala sieť presnosť 51,3 %, tip „vždy rast“ 54,8 %; väčšinový tip roka bol lepší v 7 z 8 rokov. Nevyplýva: že strojové učenie na akciách nikdy nefunguje; platí to pre tieto dáta, 5 dní a túto sieť.
-
-Učenie stúpa na 64 %, validácia stojí okolo 51 %: preučenie. Test 51,3 %, AUC 0,50; tipovať vždy rast by dalo 54,8 %. Väčšinová trieda roka je známa až po roku, je to teda prísnejšia latka než tip „vždy rast“, ktorý je známy vopred.
-:::
-
 # Riziko a portfólio {.dark background-gradient="linear-gradient(135deg, #002a4d 0%, #005596 60%, #0a78c2 100%)"}
 
 [04]{.secnum}
 
 [Korelácia · beta · miery rizika · zhluky a PCA · diverzifikácia · optimalizácia · váhy]{.secline}
-
-::: {.notes}
-Časť 04, orientačne 32 minút: cieľ investora a miery rizika, potom súbor akcií → benchmark → diverzifikácia a váhy → optimalizácia → robustné metódy. Výsledok modelu nie je univerzálne optimálne portfólio.
-:::
 
 ## Matematika: riziko, zhluky a PCA {.math}
 
@@ -3801,12 +3621,6 @@ Dve akcie, ρ = 0,6: vlastné čísla 1,6 a 0,4 → 80 % a 20 %. Prvý smer: obe
 :::
 ::::
 
-::: {.notes}
-Vzorce ku grafom na ďalších slajdoch; záložky sa prepínajú myšou.
-
-**Korelácia a riziko portfólia.** Odhady μ a Σ z Matematickej štatistiky; vzorec pre dve akcie: pri nízkej korelácii riziko klesá. σ/√T: μ sa odhaduje veľmi zle, Σ oveľa lepšie.
-:::
-
 ## Riziko: straty a ich poradie {.math .charts}
 
 :::::: {.mtab .sl .auto data-name="Prepad, VaR, CVaR" data-card="Miery rizika: prepad, VaR, CVaR"}
@@ -3907,18 +3721,6 @@ for podiel in (0.0, 0.4, 1.0):
 
 </details>
 ::::::
-
-::: {.notes}
-**Miery rizika: prepad, VaR, CVaR.** **Otázka:** Ako veľmi a ako nepríjemne môže akcia alebo portfólio klesnúť? **Princíp:** $\sigma$: rozptyl okolo priemeru; **prepad od maxima** $DD_t = P_t / \max_{s \le t} P_s - 1$, **maximálny prepad** je najhorší $DD_t$; **VaR**$_{95}$: denná strata prekročená len v 5 % dní; **CVaR**$_{95}$: priemerná strata v týchto dňoch, vidí aj veľkosť chvosta. **Predpoklady a limity:** žiadna miera nevidí riziko, ktoré v dátach nebolo.
-
-**Dáta:** denné výnosy (história alebo model). **Ako čítať výsledok:** stratu treba dohnať väčším rastom: po poklese o 20 % treba +25 %, po poklese o 50 % až +100 %. **Kedy pomôže:** porovnať stratégie s podobnou $\sigma$, nastaviť limit prepadu alebo CVaR v portfóliu.
-
-Prepad a jeho dohnanie; VaR a CVaR ako miery chvosta, CVaR použijeme pri portfóliu. Model nevidí, čo v dátach nebolo.
-
-**Rovnaká volatilita, iný prepad.** Znamená: $\sigma$ nevidí poradie strát: dve cesty s rovnakou volatilitou a rovnakým koncom môžu mať úplne iný prepad. Nevyplýva: aký prepad príde; poradie budúcich výnosov nepoznáme.
-
-Posúvať podiel strát za sebou od 0 do 100 %: čísla volatility a konca stoja, prepad rastie. Preto sa k σ pridáva prepad, VaR a CVaR; ďalej ťažké chvosty.
-:::
 
 ## Spoločný pohyb akcií {.math .charts}
 
@@ -4145,18 +3947,6 @@ print(dict(zip(R.columns, k1.round(2))))
 </details>
 ::::::
 
-::: {.notes}
-**Beta: citlivosť akcie na trh.** Mesačne 2006 až 2026: najvyššia beta CAT 1,49, INTC 1,27, DIS 1,24; najnižšia WMT 0,40, PG 0,45, MCD 0,49. Trh vysvetlí 11 až 50 % rozptylu akcie (R²), zvyšok je špecifické riziko, ktoré diverzifikácia odstráni. Kladné alfy väčšiny akcií nie sú dôkaz zručnosti: 18 akcií sú dnešné veľké firmy vybrané spätne.
-
-**Súbor 18 akcií a ich zhluky.** Znamená: v rokoch 2020–2026 mali AAPL, MSFT, GOOGL a AMZN medzi sebou priemernú koreláciu 0,60, s ostatnými akciami 0,31: pomáha rozložiť portfólio medzi odvetvia. Nevyplýva: že zhluky sú stále: v rokoch 2007–2012 to bolo 0,53 a 0,48.
-
-Prepnúť poradie v mape na pôvodné a späť: zhluky (technológie, spotrebné tovary, banky a priemysel) sa ukážu ako bloky. Bloky sú akcie, ktoré sa hýbu spolu: dôvod rozložiť portfólio medzi odvetvia. Metóda HRP: vzdialenosť d_ij = sqrt((1 − ρ_ij)/2), hierarchické zhlukovanie, delenie rizika po vetvách (robustné metódy na konci časti). PCA.
-
-**PCA: spoločný pohyb akcií.** Znamená: prvý komponent („trh“) vysvetľuje 38 % rozptylu v rokoch 2020–2026, ale 55 % v 2007–2012 a 22 % v 2024–2026. Nevyplýva: že podiel spoločného pohybu je stály; v krátkom období je odhad neistý.
-
-Vlastné čísla a vektory z Maticového počtu; prvý komponent vysvetľuje veľkú časť rozptylu, preto diverzifikácia v rámci akcií má hranice.
-:::
-
 ## Matematika: diverzifikácia a váhy {.math}
 
 :::: {.mtab .two data-name="Diverzifikácia"}
@@ -4238,10 +4028,6 @@ koncentrácia a hodnota po $T$ rokoch pri nákladoch $n$
 10, 20, 50, 20 % s limitom 40 % → 12, 24, 40, 24 %; efektívny počet 2,9 → 3,5.
 :::
 ::::
-
-::: {.notes}
-Vzorce ku grafom na ďalších slajdoch; záložky sa prepínajú myšou.
-:::
 
 ## Diverzifikácia a voľba váh {.math .charts}
 
@@ -4381,22 +4167,6 @@ print({k: round(float(v), 3) for k, v in portfolio(np.ones(4) / 4).items()})   #
 
 </details>
 ::::::
-
-::: {.notes}
-**Diverzifikácia: firmy, odvetvia, regióny.** **Otázka:** Koľko rizika zmizne, keď do portfólia pridám ďalšie akcie? **Princíp:** prvý člen vzorca (priemerný rozptyl: riziko jednotlivých firiem) s rastúcim $N$ mizne, druhý (priemerná kovariancia: spoločný pohyb akcií) zostáva. **Predpoklady a limity:** poklesy celého akciového trhu neodstráni a výnos nezaručí; korelácie sa menia (priemer našich 18 akcií: 0,52 v 2007–2012, 0,34 v 2020–2026).
-
-**Dáta:** volatility akcií a korelácie ich dvojíc. **Ako čítať výsledok:** volatilita klesá k hranici danej koreláciou; pri vyššej korelácii je hranica vyššie (tabuľka). **Kedy pomôže:** znížiť riziko jednej firmy; podobné firmy sa hýbu spolu, preto rozložiť portfólio medzi odvetvia a regióny.
-
-Rovnaké váhy: riziko firiem sa rozloží, spoločný pohyb trhu zostane. Regióny náš súbor neukáže. NBS: rozdeliť investíciu do rôznych produktov a investícií, nedávať všetky vajíčka do jedného košíka.
-
-**Dve akcie: efektívna hranica a max Sharpe.** Znamená: nižšia korelácia ohne hranicu doľava: najmenšia volatilita je pri ρ = 0,5 18,0 %, pri ρ = 0 15,7 % a pri ρ = −0,5 11,4 %. Nevyplýva: že vypočítané váhy sú správne; μ, σ a ρ sú predpoklady.
-
-A a B sú dve syntetické akcie, pokojnejšia a rizikovejšia. Posunúť koreláciu na −1 a na 1; posunúť r_f a sledovať dotyk priamky.
-
-**Váhy, koncentrácia a náklady.** Znamená: limit 40 % namiesto žiadneho zvýši efektívny počet akcií z 2,9 na 3,5; náklady 2 % ročne namiesto 0 znížia medián po 10 rokoch z 236 na 193 €. Nevyplýva: budúci výsledok; pásmo je z log-normálneho modelu s pevnými μ a σ.
-
-Štyri syntetické akcie A–D so skutočnými parametrami zo snímky Výnos a volatilita; hodnota 100 € po H rokoch z normálneho modelu log-výnosov je predpoklad, nie predpoveď. Limit na akciu prerozdelí prebytok ostatným; koncentrácia meraná efektívnym počtom akcií 1/Σw². Náklady znížia stred aj 5. percentil. Model je normálny, chvosty pozri na snímke Ťažké chvosty.
-:::
 
 ## Matematika: optimalizácia portfólia {.math}
 
@@ -4755,28 +4525,6 @@ for delta in (0.0, 0.2, 0.5):
 </details>
 ::::::
 
-::: {.notes}
-Vzorce ku grafom na ďalších slajdoch; záložky sa prepínajú myšou.
-
-**Optimalizácia: Markowitz.** **Otázka:** Aké váhy dajú najmenšie riziko pre zvolený očakávaný výnos? **Princíp:** účelová funkcia je **kvadratická** a konvexná: rieši sa rýchlo a presne; zmenou $r_{\min}$ vznikne **efektívna hranica**: najmenšie riziko pre každý cieľový výnos. **Predpoklady a limity:** citlivé na vstupy: malá chyba v $\mu$ dá úplne iné váhy; riziko meria len $\sigma$; jedno obdobie, bez nákladov.
-
-**Dáta:** odhady očakávaných výnosov $\mu$ a kovariančnej matice $\Sigma$ (z histórie alebo predpokladov). **Ako čítať výsledok:** bod na hranici je najlepší pomer výnosu a rizika **podľa vstupov**; vyšší výnos len za vyššie riziko. **Kedy pomôže:** keď sú vstupy spoľahlivé; ukáže, koľko prináša diverzifikácia.
-
-Konvexný QP; zmenou r_min vzniká efektívna hranica. Odvodenie bez w ≥ 0 a variant s averziou λ.
-
-**Minimálny rozptyl: Lagrangeove multiplikátory.** Lagrange z Konvexného programovania; bez w ≥ 0 vzorec, s ním KKT.
-
-**Maximálny Sharpeov pomer ako QP.** Zlomok na QP substitúciou; tangenciálne portfólio.
-
-**Averzia k riziku.** Štyri syntetické akcie A–D z kódu slajdu Výnos a volatilita; výstup kódu.
-
-λ ako váha medzi výnosom a rizikom; tabuľka: s rastúcim λ sa ide k minimálnemu rozptylu.
-
-**Podmienenosť Σ a zmrštenie.** Horšie sedí na dátach, lepšie funguje na skutočnej $\Sigma$: regularizácia z Numerických metód.
-
-Číslo podmienenosti z Numerických metód; zmrštenie zníži skutočnú volatilitu.
-:::
-
 ## Matematika: portfóliá lineárne, robustné a podľa cieľa {.math}
 
 :::::: {.mtab .sl data-name="MAD" data-card="LP: priemerná absolútna odchýlka (MAD)"}
@@ -5072,20 +4820,6 @@ piaty percentil po $H$ rokoch nie je horší než strata $L$
 :::
 ::::
 
-::: {.notes}
-Vzorce ku grafom na ďalších slajdoch; záložky sa prepínajú myšou.
-
-**LP: priemerná absolútna odchýlka (MAD).** Absolútna hodnota → dve nerovnice, ako pri L1 trende; netreba Σ.
-
-**LP: CVaR (podmienená hodnota v riziku).** VaR vs CVaR: CVaR vidí veľkosť chvosta; ζ v optime = VaR.
-
-**Portfóliá bez odhadu μ.** **Otázka:** Ako zostaviť portfólio, keď odhadu očakávaných výnosov nemožno veriť? **Predpoklady a limity:** nehľadá najvyšší výnos; aj $\Sigma$ sa mení; HRP závisí od spôsobu zhlukovania.
-
-**Dáta:** len kovariančná matica $\Sigma$ (pri 1/N ani tá). **Ako čítať výsledok:** pokojnejšie váhy a menší obrat; porovnanie v čase je v časti 05. **Kedy pomôže:** krátke dáta, veľa akcií, nestabilné odhady $\mu$.
-
-Odpoveď na chybu odhadu μ: metódy len so Σ, ktorá sa odhaduje oveľa lepšie. Risk parity je konvexná úloha min ½ y'Σy − Σ ln y_i (optimum y_i(Σy)_i = 1), prakticky iterácia w_i ← √(w_i / (Σw)_i) s normovaním. Porovnanie na 18 akciách v čase je v časti 05.
-:::
-
 ## Portfólio podľa cieľa, horizontu a tolerancie straty
 
 ::: {.tags}
@@ -5215,21 +4949,11 @@ print(tab.round(3))
 
 </details>
 
-::: {.notes}
-Znamená: nižšia tolerancia straty alebo limit váhy dajú opatrnejšie portfólio: pri H = 5 je v akcii C 78 % (strata 40 %), 36 % (20 %) alebo 18 % (10 %). Dlhý horizont pripustí viac rizika: pri strate 20 % a H = 30 je v C 95 %. Nevyplýva: univerzálne optimum: limit stráži len koniec horizontu a verí zadaným μ a σ.
-
-Štyri syntetické akcie A–D (priemery rovné skutočným μ), 20 000 náhodných portfólií; cieľ „podľa profilu“ hľadá najvyšší výnos, pri ktorom strata v zlom scenári neprekročí limit. Najprv profil: predĺžiť horizont z 5 na 15 rokov (prípustné sú rizikovejšie portfóliá), potom znížiť maximálnu stratu a max. váhu. Zlý scenár je 5. percentil log-normálneho modelu: exp(H(μ − σ²/2) − 1,645 σ √H) − 1. Potom prepínať ďalšie ciele (min. rozptyl, max Sharpe, CVaR, averzia λ). CVaR je zo snímky Miery rizika: prepad, VaR, CVaR; LP pre CVaR a tabuľka λ.
-:::
-
 # Testovanie a stratégie {.dark background-gradient="linear-gradient(135deg, #002a4d 0%, #005596 60%, #0a78c2 100%)"}
 
 [05]{.secnum}
 
 [Backtest · rebalansovanie · S&P 500 · neurónové siete na váhy]{.secline}
-
-::: {.notes}
-Časť 05 (spolu s časťou 06 orientačne 16 minút): ako výsledky z častí 03 a 04 overiť a čo z nich nevyvodzovať.
-:::
 
 ## Backtest: test portfólia v čase
 
@@ -5393,10 +5117,6 @@ print(f"Sharpe min. rozptyl {sharpe(r_mv):.2f}, 1/N {sharpe(r_1n):.2f}; "
 
 </details>
 
-::: {.notes}
-Učenie verzus test: max Sharpe 1,77 na dátach odhadu, 0,48 v teste; optimalizácia aj hodnotenie s r_f = 0. Interval rozdielu obsahuje 0.
-:::
-
 ## Matematika: portfólio v čase {.math}
 
 :::: {.mtab .two data-name="Porovnanie metód"}
@@ -5486,10 +5206,6 @@ trend, inak IB01
 Stav 70 000 / 30 000, cieľ 60/40: predať a kúpiť 10 000, obrat 20 000, náklad 20 €.
 :::
 ::::
-
-::: {.notes}
-Vzorce ku grafom na ďalších slajdoch; záložky sa prepínajú myšou.
-:::
 
 ## Porovnanie metód na 18 akciách
 
@@ -5621,12 +5337,6 @@ print(porovnaj_metody(R).round(3))
 
 </details>
 
-::: {.notes}
-Znamená: v okne 3 roky mala 1/N Sharpe 1,07 pri obrate 0,51×, max Sharpe len 0,90 pri obrate 3,85× a efektívne 3,6 akcie. Nevyplýva: poradie na iných dátach či v budúcnosti: je to 18 dnešných firiem, jedno obdobie a tieto pravidlá; pri okne 1 rok (test už od 2008) sú všetky Sharpe nižšie a najvyšší má risk parity (0,87).
-
-Prepnúť okno odhadu a metódu pre graf váh: max Sharpe skáče, 1/N a risk parity sú pokojné. Benchmark 1/N sa každých 21 obchodných dní vracia na rovnaké váhy; kúp a drž bez ďalších obchodov je na snímke Rebalansovanie: drift a obchod. Váhy aj obchod sú zo zatváracej ceny toho istého dňa; s váhami o deň staršími vyjde takmer to isté (max Sharpe 0,89 namiesto 0,90, prepad −29,9 % namiesto −28,5 %).
-:::
-
 ## Rebalansovanie: drift a obchod
 
 ::: {#w-rebal .widget}
@@ -5701,12 +5411,6 @@ print(pd.DataFrame({p: rebalansuj(ceny, p) for p in ["štvrťročne", "hranica",
 :::
 
 </details>
-
-::: {.notes}
-Znamená: rebalansovanie drží zvolené rozloženie, a tým mieru rizika; častejšie obchody majú cenu (MSFT/KO od 2009: náklady 290 € oproti 10 €). Nevyplýva: vyšší výnos, môže ho zlepšiť aj zhoršiť a náklady ho znižujú: pri MSFT/KO skončilo kúp a drž vyššie než štvrťročné (240 334 € oproti 212 140 €), pri INTC/KO nižšie (69 684 € oproti 101 004 €).
-
-Najprv príklad 60/40, potom graf váh, potom tabuľka. Obrat je súčet nákupov a predajov (v príklade 2 400 € z 13 000 €, asi 18 %), ako v porovnaní metód; počiatočný nákup je v nákladoch, nie v obrate. Benchmark 1/N v porovnaní metód sa každých 21 obchodných dní vracia na rovnaké váhy, kúp a drž nie. Dvojice sú vybrané po fakte z dnešných veľkých firiem (skreslenie preživších). Rebalansovanie udržiava rozloženie; výsledok môže zlepšiť aj zhoršiť a náklady ho znižujú.
-:::
 
 ## S&P 500: metodiky váh {.math .charts}
 
@@ -6023,12 +5727,6 @@ print(pd.DataFrame({m: simuluj(ceny, "2000-01-01", "2026-12-31", m) for m in MET
 </details>
 ::::::
 
-::: {.notes}
-**S&P 500: obchody každej metodiky.** Vybrať metodiku, posúvať obchody: sivá je váha pred obchodom, modrá cieľ, tabuľka hovorí, koľko € kúpiť a predať. Sektory S&P 500 zastupuje deväť sektorových fondov, pevný cieľ je v každom rovnaký, nie kapitalizačné váhy indexu; nehnuteľnosti a komunikácie (fondy od 2015 a 2018) chýbajú. IB01 rastie každý deň pevnou sadzbou 4,3 % p. a., je to predpoklad, nie historická sadzba.
-
-**S&P 500: porovnanie všetkých metodík.** Sadzba IB01 je zvolená konštanta 4,3 %: bez rizika, rovnaká celé obdobie (v skutočnosti sa menila). IB01 0 % a 40 % ukážu cenu istoty. Prepínať obdobia: 2000–2009 a 2007–2009 (ochrana), 2010–2019 (rast, väčšina skončí pod kúp a drž). Sharpe je nad sadzbou IB01. SPY aj sektory sú total return (upravené o dividendy); SPY je stále 100 % v akciách, metodiky držia aj IB01, preto majú iné riziko. Pravé dva stĺpce: 88 päťročných okien so začiatkom každý štvrťrok, prekrývajú sa. Parametre (12 %, 200 a 250 dní) sú zvolené, nie ladené.
-:::
-
 ## Siete na váhy: ako fungujú
 
 $$
@@ -6045,10 +5743,6 @@ $$
 | **Transformer** | $\text{softmax}\bigl(QK^\top/\sqrt{d}\bigr)V$, 2 hlavy | 16 |
 
 : {tbl-colwidths="[18,64,18]"}
-
-::: {.notes}
-Spoločný kodér spracuje každé odvetvie zvlášť, softmax dá váhy so súčtom 1 bez krátkych pozícií. Strata je priamo to, čo ukazuje graf na ďalšom slajde: rast po nákladoch. Obchod posledný deň mesiaca, vstupy do predošlého dňa.
-:::
 
 ## Siete na váhy: výsledky od roku 2000
 
@@ -6382,19 +6076,11 @@ if __name__ == "__main__":
 
 </details>
 
-::: {.notes}
-Cieľ učenia: priemerný log-výnos portfólia − náklady 0,1 % z obratu, teda presne to, čo ukazuje graf. Vstupy: buď výnosy a volatility 52 týždňov, alebo vstupy z článkov (výnosy za 1 až 252 dní delené volatilitou, MACD; Lim a kol. 2019) s P/E percentilom, rastom EPS a výnosovou krivkou. Pred rokom 2000 porazilo statické 1/10 v priemere štyroch desaťročí (učenie do 1959/69/79/89, validácia ďalších 10 rokov) 10 z 12 sietí; najlepšia bola TCN + P/E a krivka, ktorá vyhrala v každom desaťročí, preto je zvýraznená. Cieľ učenia sa však menil po otvorení rokov 2000+, preto je obdobie 2000+ súčasťou vývoja a výsledok je prieskumný. Od 2000 mala 1522 zo 100 oproti 1040 (1/10) a 831 (S&P 500), ale v rokoch 2020–2026 prehrala s S&P 500 a má vyššiu volatilitu a sústredí priemerne 78 % do jedného odvetvia. Rozsah piatich seedov je široký. Predchádzajúca verzia slajdu učila siete na výnos − 5/2 · rozptyl: iný cieľ, menej rizika a viac IB01, preto vyšli iné portfóliá s nižším výnosom aj kolísaním. Potvrdiť výsledok môžu len nové roky po 9/2026. Výber z 12 kombinácií zvyšuje riziko náhodného víťaza. 10 odvetví CRSP nie je zloženie S&P 500 a graf porovnáva portfóliá, nie jednotlivé akcie. Siete sa do 1999 učili s pokladničnými poukážkami, od 2000 má IB01 pevných 4,3 %; opakované učenie dalo všetkých 60 zmrazených sietí bit po bite rovnakých. Náklad 0,1 % je pri obrate 5 až 13× za rok podstatný predpoklad. Gu, Kelly, Xiu (2020), Zhang a kol. (2020), Lim a kol. (2019), Wood a kol. (2021) a Poh a kol. (2020) testovali iné trhy, často long-short a bez nákladov, čísla sa neprenášajú.
-:::
-
 # Signály a simulácie {.dark background-gradient="linear-gradient(135deg, #002a4d 0%, #005596 60%, #0a78c2 100%)"}
 
 [06]{.secnum}
 
 [P/E · výnosová krivka · Monte Carlo · agenti · podnájom alebo hypotéka · tisíc pravidiel · čo si odniesť]{.secline}
-
-::: {.notes}
-Časť 06: signály na načasovanie trhu, simulácie budúcnosti a na záver podnájom alebo hypotéka.
-:::
 
 ## Matematika: P/E a výnosová krivka {.math}
 
@@ -6511,10 +6197,6 @@ neurón; $a, b$ sa učia každý január
 h = 0, K = 12: najnižšia krivka za rok −0,3 → IB01. Variant s trendom: trh ešte nad SMA₁₀ → ostať v akciách.
 :::
 ::::
-
-::: {.notes}
-Vzorce ku grafom na ďalších slajdoch; záložky sa prepínajú myšou.
-:::
 
 ## P/E: pravidlá a siete {.math .charts}
 
@@ -7242,14 +6924,6 @@ if __name__ == "__main__":
 </details>
 ::::::
 
-::: {.notes}
-**P/E: kúp lacných 20 %, predaj drahých 20 %.** Znamená: lacnejšie firmy rástli v priemere rýchlejšie, pravidlo 20/20 porazilo trh po nákladoch. Nevyplýva: vždy: v rokoch 2010–2026 vyhrali drahé firmy.
-
-Dáta: K. French, portfóliá podľa E/P zo všetkých amerických firiem (CRSP a Compustat) vrátane zaniknutých. Skupiny vznikajú koncom júna zo zisku predošlého fiškálneho roka a ceny z predošlého decembra, takže P/E bolo v deň rozhodnutia známe; firmy so stratou majú vlastnú skupinu a pravidlá ich nekupujú. Pravidlo 20/20: lacných 20 % má dvojnásobnú váhu, stredných 60 % jednoduchú, drahých 20 % nič. Náklad 0,1 % zo zmien váh a raz ročne 0,2 % za výmenu firiem v skupinách (predpoklad). Od 2000: 1362 zo 100 oproti 888 trhu; časť náskoku je z rovnakých váh skupín (1231). V rokoch 2000–2009 lacné firmy výrazne vyhrali, v 2010–2026 prehrali s trhom.
-
-**P/E: natrénované hranice a sieť.** Natrénované hranice: kúp najlacnejších 20 % s trojnásobnou váhou, predaj najdrahších 50 %, ostatné drž. V učení porazili trh v každom z piatich období a v teste skončili na 1500 zo 100 oproti 888; hranice sú stabilné, mapy učenia a testu sa zhodujú (korelácia 0,92). Vybrané sú na kraji mriežky, presné číslo teda netreba brať doslova. Sieť: lineárna 1292, MLP 1179, horšie než jednoduché hranice; v učení má MLP oveľa vyšší výsledok (preučenie) a jej seedy sa líšia od 716 do 1923. V rokoch 2010–2026 všetky prehrali s trhom, lebo rástli drahé technologické firmy.
-:::
-
 ## Výnosová krivka: inverzia {.math .charts}
 
 :::::: {.mtab .sl .auto data-name="Recesia a pád" data-card="Inverzná krivka: predpoveď recesie a pádu"}
@@ -7926,12 +7600,6 @@ if __name__ == "__main__":
 </details>
 ::::::
 
-::: {.notes}
-**Inverzná krivka: predpoveď recesie a pádu.** Deväť začiatkov inverzie od 1966: po siedmich prišla do 24 mesiacov recesia, po dvoch nie (1966, 2022). Z krivky sa dá recesia predpovedať (AUC 0,93 a 0,86). Pád akcií slabšie: modely s pohybom krivky, úvermi a trhom sú od 2000 tesne nad hranicou náhody (0,61 až 0,72), pred 2000 žiaden; či budú akcie o rok horšie než IB01, krivka po 2000 nepredpovedá (AUC pod 0,5). Pád do 24 mesiacov prišiel po 40 % mesiacov s inverziou a po 10 % mesiacov s normálnou krivkou, ale mesiace sa prekrývajú. Učí sa od apríla 1953: predtým Fed držal sadzby pevné a mesačná 10-ročná sadzba nie je. Sadzba poukážok sa z diskontu prepočítava na výnos (ako New York Fed), inak by chýbala inverzia 1989. Recesia sa vyhlasuje neskoro, preto sa jej označenie používa až po 25 mesiacoch. Náhoda = tie isté vstupy posunuté v čase.
-
-**Inverzia: natrénované pravidlá.** Parametre sa vyberajú len z minulosti, ale metodika bola prerobená po pohľade na výsledky, preto to nie je slepý test: v januári sa vyberú parametre na údajoch od 1953 po minulý rok a platia dvanásť mesiacov. Od 2000: kúp a drž 888 zo 100, inverzia a trh pod priemerom 1273 (učenie na rast) alebo 1329 (Sharpe), prepad −40 % alebo −29 % namiesto −50 %; náhoda 5 % alebo 4 %. Celý náskok je z rokov 2000–2009, v rokoch 2010–2026 vyhralo kúp a drž (924 oproti 726). Samotná inverzia je od 2000 horšia než kúp a drž (795 a 357). Neurón prehral tiež: má málo udalostí, deväť inverzií. Porovnávame šesť metód a dva ciele, takže jedna hodnota pod 5 % nie je dôkaz. IB01 je pevná sadzba 4,3 % p. a., čo je predpoklad: v rokoch 2009–2021 boli skutočné krátke sadzby blízko nuly, pri skutočných sadzbách vychádza spojené pravidlo od 2000 nižšie (1230 a 1256). Mapy sú prvý a druhý polčas pri pevných hranicách, len na porovnanie. Naučené v 2026 = hranica krivky a K.
-:::
-
 ## Matematika: simulácia budúcnosti {.math}
 
 :::: {.mtab .two data-name="Monte Carlo"}
@@ -8176,14 +7844,6 @@ chyba rozdelenia; $X$, $Y$ dve nezávislé simulácie, $y$ skutočnosť, menej j
 :::
 ::::
 
-::: {.notes}
-Vzorce ku grafom na ďalších slajdoch; záložky sa prepínajú myšou.
-
-**Scenáre „čo ak“.** Vyššia volatilita znižuje medián: zložený výnos μ − σ²/2.
-
-**Agentový trh: kto obchoduje.** Dva typy obchodníkov, prepínanie, strach po poklesoch, nervozita po divokých dňoch; hospodársky cyklus mení rast hodnoty firiem.
-:::
-
 ## Monte Carlo: simulácia
 
 ::: {.tags}
@@ -8233,12 +7893,6 @@ print("t-rozdelenie, percentily 5/50/95:", np.percentile(konec_t, [5, 50, 95]).r
 :::
 
 </details>
-
-::: {.notes}
-Znamená: σ 30 % namiesto 16 % zníži 5. percentil z 22 335 na 10 427 € a zvýši P(menej než vložené) z 13,2 na 40,0 %; krach −50 % na začiatku dá 18 621 € a 26,5 %. Nevyplýva: pravdepodobnosť skutočnej budúcnosti: μ, σ, rozdelenie aj nezávislosť mesiacov sú predpoklady.
-
-Posunúť volatilitu a krach na začiatku; sledovať 5. percentil a P(straty).
-:::
 
 ## Agentový trh {.math .charts}
 
@@ -8456,14 +8110,6 @@ print(f"pásmo rastu {lo:.1f} až {hi:.1f} % ročne, v pásme {np.mean((skut[-1]
 </details>
 ::::::
 
-::: {.notes}
-**Agentový trh: jedna história.** Posunúť deň do pokojného a do divokého obdobia: zmení sa zloženie populácie. Tabuľka porovnáva model s SPY.
-
-**Agentový trh: 1, 5, 10 a 30 rokov.** Dlhodobý odhad: priemerný výnos, priemerné dno a čas návratu. Model neurčuje, kedy pád príde.
-
-**Agentový trh: skúška na histórii.** Skúška na dlhých oknách. Učenie agentov a fázy sa časovo prekrývajú s časťou okien, preto nie je slepá.
-:::
-
 ## Matematika: podnájom alebo hypotéka {.math}
 
 :::: {.mtab}
@@ -8499,10 +8145,6 @@ Splátka: 160 000 €, 6 %, 30 rokov → 160 000 · 0,005 / (1 − 1,005^−360)
 Čistý výnos JST 5,3 % → hrubý nájom 5,3 · 1,5 = 8,0 % ceny.
 :::
 ::::
-
-::: {.notes}
-Vzorce ku grafu na ďalšom slajde.
-:::
 
 ## Podnájom alebo hypotéka: 10 krajín od roku 1996
 
@@ -8550,10 +8192,6 @@ if __name__ == "__main__":
 :::
 
 </details>
-
-::: {.notes}
-Mechanický výpočet z indexov, bez daní, provízií a poplatkov banky. Výsledok najviac závisí od výšky nájmu, preto sa dá zmeniť.
-:::
 
 ## Ukážka na záver: tisíc pravidiel, jeden „génius“
 
@@ -8629,10 +8267,6 @@ for a, b, meno in ((0, rez, "minulosť"), (rez, len(r), "test")):
 
 </details>
 
-::: {.notes}
-Ukážka na záver celej prednášky: ako vzniká pekný backtest. Pravidlá nemajú žiadnu informáciu, napriek tomu najlepšie z tisíca vyzerá na minulosti skvele; v teste je to len ďalší hod mincou. Prepnúť počet pravidiel na 10 a 100: s viac pokusmi rastie výsledok najlepšieho na minulosti, v teste nie. Rovnaké riziko má každé hľadanie parametrov na histórii, aj neurónové siete.
-:::
-
 ## Čo si odniesť
 
 <div class="takeaways">
@@ -8643,10 +8277,6 @@ Ukážka na záver celej prednášky: ako vzniká pekný backtest. Pravidlá nem
 <div><i>5</i><b>Riziko nie je len volatilita</b>Pozrieť prepad, najhoršie dni a čas na zotavenie; rozložiť riziko medzi firmy a odvetvia.<span>Riziko · Spoločný pohyb akcií</span></div>
 <div><i>6</i><b>Nedôverovať peknému backtestu</b>Z mnohých pokusov jeden vždy vyjde; overiť na dátach, ktoré pri výbere neboli.<span>Backtest · Tisíc pravidiel</span></div>
 </div>
-
-::: {.notes}
-Zhrnutie celej prednášky v šiestich vetách; každá odkazuje na slajdy, kde je ukázaná na dátach.
-:::
 
 ## Zdroje {.smaller}
 
@@ -8671,24 +8301,11 @@ Zhrnutie celej prednášky v šiestich vetách; každá odkazuje na slajdy, kde 
 
 - Podnájom a hypotéka: OECD, BIS, ECB, SNB, Freddie Mac, NBS, ČSÚ ([byty 1999–2008](https://csu.gov.cz/docs/107508/370d4804-bedb-ca39-8b87-b8df90723a54/114908k0201.pdf)), [domoviny.sk](https://domoviny.sk/historia-cien), [hypoindex.cz](https://www.hypoindex.cz/clanky/hypoteky-drahe-nejsou-ale-na-urok-10-procent-si-uz-vzpomene-malokdo/), [JST R6](https://www.macrohistory.net/database/), [Banco de España](https://www.bde.es/webbe/es/estadisticas/compartido/datos/csv/si_1_5.csv), [Numbeo](https://www.numbeo.com/property-investment/rankings_by_country.jsp) (30. 11. 2026).
 
-::: {.notes}
-Zdroje faktov o trhu, IPO, indexoch a ETF; stránky čítané 28. 11. 2026, stránka SEC o EDGAR 29. 11. 2026, bulletin SEC je z roku 2013.
-:::
-
 ## Reprodukcia: všetky kódy a učenie sietí
 
 ::: {#w-repro .widget}
 :::
 
-::: {.notes}
-Balík je v HTML ako obyčajný text (id reprodukcia), číta ho aj jazykový model. Rozbalenie je v návode. Vytvára ho repro.py.
-:::
-
 ## Ďakujem za pozornosť {.dark .closing background-image="title-bg.svg" background-size="cover"}
 
 [Otázky?]{.secline}
-
-::: {.notes}
-Otázky, asi 10 minút.
-:::
-
