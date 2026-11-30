@@ -833,3 +833,211 @@ for ST in (80.0, 100.0, 120.0):
 ST = np.linspace(50, 150, 101)
 print("parita platí:", np.allclose(np.maximum(ST - K, 0) - np.maximum(K - ST, 0), ST - K))
 ''')
+NEW["Dlhopisy a výnosová krivka"] = ("Kód: dlhopis", "Cena dlhopisu pri rôznych výnosoch, durácia a porovnanie s odhadom z durácie.", '''import numpy as np
+
+
+def cena_dlhopisu(y, kupon=4.0, roky=10, istina=100.0):
+    t = np.arange(1, roky + 1)
+    toky = np.full(roky, kupon)
+    toky[-1] += istina
+    pv = toky / (1 + y) ** t
+    return pv.sum(), (t * pv).sum() / pv.sum()              # cena, Macaulayho durácia
+
+
+for roky in (1, 10, 30):
+    p0, d = cena_dlhopisu(0.04, roky=roky)
+    for y in (0.03, 0.05):
+        print(f"{roky:2} rokov, výnos {y:.0%}: cena {cena_dlhopisu(y, roky=roky)[0]:.2f}, odhad z durácie {p0 * (1 - d / 1.04 * (y - 0.04)):.2f}")
+''')
+NEW["Agentový trh: kto obchoduje"] = ("Kód: agenti", "Trh so 100 agentmi: prepínanie stratégií, strach, nervozita, hospodárske fázy a cena; momenty na porovnanie s SPY.", '''import numpy as np
+AG = dict(phi=0.2, chi=1.0, sf=0.15, sc=4.3036, a0=0.3914, an=0.3, ap=0.9149, c=0.8695, sv=0.1251, kap=0.0104, ner=0.4588)
+FAZY = np.array([[0.9796, 0.0167, 0.0037, 0.0], [0.0362, 0.9276, 0.0362, 0.0], [0.0, 0.0357, 0.8214, 0.1429], [0.0638, 0.1064, 0.0, 0.8298]])      # 0 pokoj, 1 po inverzii, 2 začiatok recesie, 3 zvyšok recesie; mesačne
+RAST_FAZY = np.array([0.0724, 0.0525, -1.0332, 0.1523])      # % mesačne navyše
+
+
+def trh_agentov(dni, cesty, rast=0.0, neistota=0.0, faza=0, krach=0.0, den=0, mierka=1.0, rho=0.0, seed=1):
+    """vráti ln cien v % (začiatok 0) a podiel fundamentalistov; rast: % ročne (log), neistota: jeho smerodajná chyba; mierka a rho: dlhodobá kalibrácia"""
+    g, q = np.random.default_rng(seed), AG
+    n, x, dx, m, k = np.full(cesty, 0.80), np.zeros(cesty), np.zeros(cesty), np.full(cesty, -0.1), np.full(cesty, 0.6)
+    mu, S = (rast + neistota * g.standard_normal(cesty)) / 252, np.full(cesty, faza)
+    c, odchylka, P = np.zeros(cesty), np.zeros(cesty), np.cumsum(FAZY, 1)
+    ceny, podiel = [c], [n]
+    for t in range(1, dni + 1):
+        if t % 21 == 0:
+            S = np.minimum((g.random(cesty)[:, None] > P[S]).sum(1), 3)
+        a = q["a0"] + q["an"] * (2 * n - 1) + q["ap"] * x**2 + q["c"] * m - q["ner"] * (k - 1)
+        n = g.binomial(100, 1 / (1 + np.exp(np.clip(-2 * a, -50, 50)))) / 100      # každý zo 100 agentov si vyberie stratégiu
+        dopyt_f = -q["phi"] * x * n                                          # fundamentalisti: späť k hodnote
+        dopyt_c = q["chi"] * dx / 100 * (1 - n)                              # chartisti: za trendom
+        dx = dopyt_f + dopyt_c + np.hypot(n * q["sf"], (1 - n) * q["sc"]) * g.standard_normal(cesty)
+        e = dx + q["sv"] * g.standard_normal(cesty)
+        if krach and t == den:
+            dx, e = dx + 100 * np.log(1 - krach), e + 100 * np.log(1 - krach)
+        x = (1 - q["kap"]) * x + dx / 100
+        m, k = 0.95 * m + 0.05 * e, 0.95 * k + 0.05 * np.minimum(np.abs(e), 20)   # strach a nervozita
+        skok = 100 * np.log(1 - krach) if krach and t == den else 0.0
+        pohyb = mierka * (e - skok + RAST_FAZY[S] / 21) + skok - rho / 252 * odchylka
+        odchylka = odchylka + pohyb
+        c = c + mu + pohyb
+        ceny.append(c)
+        podiel.append(n)
+    return np.array(ceny), np.array(podiel)
+
+
+p, nf = trh_agentov(6700, 30)
+r = np.diff(p, axis=0)
+z, b = (r - r.mean(0)) / r.std(0), np.abs(r)
+print(f"denná volatilita {r.std(0).mean():.2f} %, špicatosť {((z**4).mean(0) - 3).mean():.1f}")
+print("autokorelácia |r|:", [round(float(np.mean([np.corrcoef(b[:-k, j], b[k:, j])[0, 1] for j in range(30)])), 2) for k in (1, 10, 50)])
+''')
+NEW["Agentový trh: jedna história"] = ("Kód: jedna história", "Jedna história trhu: volatilita v dňoch, keď prevládajú fundamentalisti, a keď chartisti.", '''import numpy as np
+p1, nf1 = trh_agentov(1500, 1, rast=9.0, seed=3)
+r1, m1 = np.diff(p1[:, 0]), nf1[1:, 0] >= 0.5                # výnos dňa t tvoria agenti dňa t
+for meno, maska in (("prevládajú fundamentalisti", m1), ("prevládajú chartisti", ~m1)):
+    print(f"{meno}: {maska.mean():.0%} dní, denná volatilita {r1[maska].std():.2f} %")
+''')
+NEW["Agentový trh: 1, 5, 10 a 30 rokov"] = ("Kód: dlhý odhad", "Priemerný výnos, priemerné dno a čas návratu po 1, 5, 10 a 30 rokoch (iné náhodné čísla než graf).", '''import numpy as np
+
+
+def najhlbsi_pad(c, T):
+    """c: ln cien v %; hĺbka, roky od vrcholu po dno a po návrat na vrchol (inf: do konca nie)"""
+    c = c[:T + 1]
+    pad = c - np.maximum.accumulate(c)
+    dno = int(pad.argmin())
+    vrchol = int(c[:dno + 1].argmax())
+    navrat = np.nonzero(c[dno:] >= c[vrchol])[0]
+    return np.expm1(pad[dno] / 100), (dno - vrchol) / 252, (dno - vrchol + navrat[0]) / 252 if len(navrat) else np.inf
+
+
+for meno, s in {"dnešná nálada": {}, "krivka sa invertuje": {"faza": 1}, "začína sa recesia": {"faza": 2}, "krach -30 % po 6 mesiacoch": {"krach": 0.3, "den": 126}}.items():
+    c, _ = trh_agentov(252 * 30, 300, rast=9.42, neistota=1.75, mierka=0.85, rho=0.06, **s)
+    print(meno)
+    for roky in (1, 5, 10, 30):
+        k = c[252 * roky] / 100
+        d = np.array([najhlbsi_pad(c[:, j], 252 * roky) for j in range(c.shape[1])])
+        print(f"  {roky:2} r.: priemerný výnos {np.mean(np.exp(k)) ** (1 / roky) - 1:+.1%} p. a., medián {np.expm1(np.median(k) / roky):+.1%}, "
+              f"dno {d[:, 0].mean():.0%}, po dno {np.median(d[:, 1]):.1f} r., návrat {np.median(d[:, 2]):.1f} r., P(strata) {np.mean(k < 0):.0%}")
+''')
+NEW["Agentový trh: skúška na histórii"] = ("Kód: skúška", "Koľko skutočností padlo do 90 % pásma simulácie: ukážka na simulovaných dátach (na slajde to isté na CRSP, program agents_long.py).", '''import numpy as np
+sim_c, _ = trh_agentov(252 * 5, 400, rast=9.0, neistota=1.1, seed=1)
+skut, _ = trh_agentov(252 * 5, 100, rast=9.0, neistota=1.1, seed=2)          # "skutočnosť" z rovnakého modelu
+lo, hi = np.quantile(sim_c[-1] / 5, [0.05, 0.95])
+print(f"pásmo rastu {lo:.1f} až {hi:.1f} % ročne, v pásme {np.mean((skut[-1] / 5 > lo) & (skut[-1] / 5 < hi)):.0%}")
+''')
+NEW["Podnájom alebo hypotéka: 10 krajín od roku 1996"] = ("Kód: výpočet", "Mesačná simulácia hypotéky a podnájmu z dát slajdu (data-rent.js) pre všetky krajiny.", '''import json
+
+
+def podnajom_hypoteka(D, najom, vlastne=0.20, splatnost=30, ter=0.0007):
+    """majetok v € na konci: (hypotéka, podnájom); D: index ceny p, sadzby i, S&P 500 s v domácej mene, kurz e; najom: % z ceny ročne, po mesiacoch"""
+    P0, n = 200_000, 12 * splatnost
+    dlh, vlastnik, najomnik = P0 * (1 - vlastne), 0.0, P0 * vlastne
+    for t in range(len(D["p"]) - 1):
+        if t % 12 == 0 and t < n:                                    # každý január aktuálna sadzba a nová splátka
+            i = D["i"][t] / 1200
+            splatka = dlh * i / (1 - (1 + i) ** (t - n))
+        plati = splatka if t < n else 0.0
+        mesacny_najom = P0 * D["p"][t] / 100 * najom[t] / 1200
+        dlh = dlh * (1 + i) - plati if t < n else 0.0
+        rast = D["s"][t + 1] / D["s"][t] * (1 - ter) ** (1 / 12)
+        vlastnik = vlastnik * rast + max(0.0, mesacny_najom - plati)  # kto platí menej, rozdiel investuje do S&P 500
+        najomnik = najomnik * rast + max(0.0, plati - mesacny_najom)
+    kurz = D["e"][-1]
+    return (P0 * D["p"][-1] / 100 - dlh + vlastnik) * kurz, najomnik * kurz
+
+
+if __name__ == "__main__":
+    R = json.loads(open("data-rent.js", encoding="utf-8").read().split("=", 1)[1].strip().rstrip(";"))
+    for d in R["c"].values():
+        a, b = podnajom_hypoteka(d, d["q"])                           # q: priemer zdrojov
+        print(f"{d['n']:12s} nájom {sum(d['q']) / len(d['q']):4.1f} %: hypotéka {a:10,.0f} €, podnájom {b:10,.0f} €, lepšie: {'hypotéka' if a > b else 'podnájom'}")
+''')
+NEW["DCF: kalkulačka"] = ("Kód: DCF a interval", "Férová hodnota metódou DCF, interval zo 4 000 simulácií vstupov a citlivosť na WACC a g.", '''import numpy as np
+
+
+def soucasna(toky, r):
+    """súčasná hodnota tokov v rokoch 1, 2, …"""
+    return sum(c / (1 + r) ** t for t, c in enumerate(toky, 1))
+
+
+def ocen_dcf(fcf=90, rast=0.06, wacc=0.09, g=0.02, dlh=300, akcie=50, roky=5):
+    toky = [fcf * (1 + rast) ** t for t in range(1, roky + 1)]
+    tv = toky[-1] * (1 + g) / (wacc - g) / (1 + wacc) ** roky     # všetko po 5. roku
+    return (soucasna(toky, wacc) + tv - dlh) / akcie
+
+
+def interval(metoda, vstupy, neistota, n=4000, seed=17):
+    """vstupy z trojuholníkového rozdelenia hodnota ± neistota; 5. a 95. percentil férovej hodnoty"""
+    rng, v = np.random.default_rng(seed), []
+    while len(v) < n:
+        x = {k: a + neistota.get(k, 0) * (rng.random() + rng.random() - 1) for k, a in vstupy.items()}
+        if x.get("wacc", x.get("r", 9)) - x.get("g", -9) >= 0.005:
+            v.append(metoda(**x))
+    return np.percentile(v, [5, 95])
+
+
+vstupy = {"fcf": 90, "rast": 0.06, "wacc": 0.09, "g": 0.02}
+dole, hore = interval(ocen_dcf, vstupy, {"fcf": 5, "rast": 0.02, "wacc": 0.01, "g": 0.005})
+print(f"DCF: {ocen_dcf():.1f} €, férový interval {dole:.1f} až {hore:.1f} €")
+for w in (0.08, 0.09, 0.10):
+    print(f"WACC {w:.0%}:", "  ".join(f"g {g:.1%}: {ocen_dcf(wacc=w, g=g):.1f} €" for g in (0.015, 0.02, 0.025)))
+''')
+NEW["Ostatné metódy: kalkulačky"] = ("Kód: ostatné metódy", "Osem metód ocenenia a ich interval férovej hodnoty pre tú istú vymyslenú firmu.", '''import numpy as np
+
+
+def ocen_pe(eps=2.0, nasobok=17):
+    return eps * nasobok
+
+
+def ocen_ev_ebitda(ebitda=200, nasobok=9, dlh=300, akcie=50):
+    return (ebitda * nasobok - dlh) / akcie
+
+
+def ocen_pb(b=12, nasobok=2.5):
+    return b * nasobok
+
+
+def ocen_ps(trzby=20, nasobok=1.5):
+    return trzby * nasobok
+
+
+def ocen_gordon(d=1.0, g=0.05, r=0.10):
+    return d * (1 + g) / (r - g)
+
+
+def ocen_dvojfazovy(d=1.0, g1=0.08, g=0.03, r=0.10, roky=5):
+    toky = [d * (1 + g1) ** t for t in range(1, roky + 1)]
+    return soucasna(toky, r) + toky[-1] * (1 + g) / (r - g) / (1 + r) ** roky
+
+
+def ocen_rezidualny(b=12, roe=0.17, r=0.10, vyplata=0.5, roky=15):
+    """účtovná hodnota + súčasná hodnota zisku nad požadovaným výnosom; účtovná hodnota rastie o nevyplatený zisk"""
+    return b + sum((roe - r) * b * (1 + roe * (1 - vyplata)) ** (t - 1) / (1 + r) ** t for t in range(1, round(roky) + 1))
+
+
+def ocen_epv(eps=2.0, r=0.10):
+    return eps / r
+
+
+METODY = {"P/E": (ocen_pe, {"eps": 2.0, "nasobok": 17}, {"eps": 0.1, "nasobok": 3}),
+          "EV/EBITDA": (ocen_ev_ebitda, {"ebitda": 200, "nasobok": 9}, {"ebitda": 10, "nasobok": 1.5}),
+          "P/B": (ocen_pb, {"b": 12, "nasobok": 2.5}, {"b": 0.5, "nasobok": 0.5}),
+          "P/S": (ocen_ps, {"trzby": 20, "nasobok": 1.5}, {"trzby": 1, "nasobok": 0.3}),
+          "Gordon": (ocen_gordon, {"d": 1.0, "g": 0.05, "r": 0.10}, {"g": 0.005, "r": 0.01}),
+          "dvojfázový": (ocen_dvojfazovy, {"d": 1.0, "g1": 0.08, "g": 0.03, "r": 0.10}, {"g1": 0.02, "g": 0.005, "r": 0.01}),
+          "reziduálny zisk": (ocen_rezidualny, {"b": 12, "roe": 0.17, "r": 0.10, "roky": 15}, {"roe": 0.02, "r": 0.01, "roky": 3}),
+          "EPV": (ocen_epv, {"eps": 2.0, "r": 0.10}, {"eps": 0.1, "r": 0.01})}
+for meno, (f, vstupy_m, neistota_m) in METODY.items():
+    dole_m, hore_m = interval(f, vstupy_m, neistota_m)
+    print(f"{meno:16s} {f(**vstupy_m):5.1f} €, interval {dole_m:5.1f} až {hore_m:5.1f} €")
+''')
+NEW["Ocenenie všetkými metódami"] = ("Kód: všetky metódy", "Férový interval každej metódy a poloha ceny na burze.", '''cena_na_burze = 32
+vysledky = {"DCF": (ocen_dcf(), *interval(ocen_dcf, {"fcf": 90, "rast": 0.06, "wacc": 0.09, "g": 0.02}, {"fcf": 5, "rast": 0.02, "wacc": 0.01, "g": 0.005}))}
+for meno, (f, v0, u0) in METODY.items():
+    vysledky[meno] = (f(**v0), *interval(f, v0, u0))
+for meno, (stred, od, do) in vysledky.items():
+    kde = "pod intervalom" if cena_na_burze < od else "nad intervalom" if cena_na_burze > do else "v intervale"
+    print(f"{meno:16s} {od:5.1f} – {stred:5.1f} – {do:5.1f} €   cena {cena_na_burze} € je {kde}")
+print("medián metód:", round(sorted(x[0] for x in vysledky.values())[len(vysledky) // 2], 1), "€")
+''')
+import moved_code  # noqa: E402
+HIDDEN.update(moved_code.MOVED)

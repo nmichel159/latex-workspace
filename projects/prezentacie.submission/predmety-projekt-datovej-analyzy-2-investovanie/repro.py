@@ -10,8 +10,9 @@ ROOT = os.path.abspath(sys.argv[1])
 S, T = "projects/prezentacie.submission/predmety-projekt-datovej-analyzy-2-investovanie/", "projects/prezentacie/predmety/projekt-datovej-analyzy-2/investovanie/"
 FILES = [S + "nn2000/" + f for f in ("fetch.py", "fetch_rest.py", "shiller_csv.ps1", "fetch_firms.py", "nets.py", "pe.py", "articles.py", "growth.py", "growth_results.py", "growth.json",
                                      "ep.py", "inv.py", "siete.py", "siete_check.py")]
-FILES += [S + "sp500/" + f for f in ("fetch.py", "nn.py", "nn.json", "weights.js")] + [S + f for f in ("verify.py", "verify-js.json", "manifest.py", "code_tabs.py", "new_code.py")]
-FILES += [T + f for f in ("prebuild.py", "precompute.js", "manifest.js", "widgets.js")]
+FILES += [S + "rent/data.py"]
+FILES += [S + "sp500/" + f for f in ("fetch.py", "nn.py", "nn.json", "weights.js")] + [S + f for f in ("verify.py", "verify-js.json", "manifest.py", *(f"agents_{x}" for x in ("fit.py", "curve.py", "mood.py", "long.py", "calib.py", "calib.json", "data.py", "2015.json", "2026.json", "long.json")), "code_tabs.py", "new_code.py", "moved_code.py")]
+FILES += [T + f for f in ("prebuild.py", "precompute.js", "manifest.js", "cards.js", "algos.js", "widgets.js")]
 A, B = "=====SUBOR: {}=====\n", "=====KONIEC=====\n"
 
 
@@ -26,8 +27,9 @@ def slide_codes():
     t = read(T + "main.qmd")
     slides, D, full, nc = C.build(t)
     prov, order, out = {}, {}, []
-    for k, (title, a, b) in enumerate(slides, 2):
-        order[title] = k
+    H = C.heads(t)
+    for title, a, b in slides:
+        order[title] = 1 + sum(h[1] <= a for h in H)
     for title, (_, _, _, code) in D.items():
         if not title.startswith(C.KEEP):
             for n, _ in C.split(code):
@@ -37,9 +39,9 @@ def slide_codes():
                         prov[x].append(title)
     C.IMPORTS.clear()
     for title, code in nc.HIDDEN.items():
-        out.append((f"kody_slajdov/{title.replace(' ', '_')}.py", code.rstrip() + "\n"))
+        out.append((f"kody_slajdov/{re.sub('[^0-9A-Za-zÀ-ž]+', '_', title)}.py", code.rstrip() + "\n"))
     for title, k in order.items():
-        if title not in D:
+        if title not in D or title.startswith("Matematika"):
             continue
         code = D[title][3]
         dep = []
@@ -47,7 +49,8 @@ def slide_codes():
             C.IMPORTS[title] = []
             dep = list(dict.fromkeys(p for p, _, _ in C.needed(title, code, prov, D) if p != title))
         need = "".join(f"# potrebuje: {f'slajd {order[p]}, ' if p in order else ''}{p}\n" for p in dep)
-        out.append((f"kody_slajdov/slajd_{k:03d}.py", f"# slajd {k}: {title}\n{need}\n{code.rstrip()}\n"))
+        n = sum(f.startswith(f"kody_slajdov/slajd_{k:03d}") for f, _ in out)
+        out.append((f"kody_slajdov/slajd_{k:03d}{'' if not n else chr(97 + n)}.py", f"# slajd {k}: {title}\n{need}\n{code.rstrip()}\n"))
     return out
 
 

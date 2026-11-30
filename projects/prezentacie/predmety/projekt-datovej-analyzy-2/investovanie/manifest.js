@@ -1,6 +1,6 @@
 window.MANIFEST = {
  "version": "2026-11-29 IB01 4,3 %",
- "date": "2026-11-29",
+ "date": "2026-11-30",
  "files": {
   "data-articles.js": {
    "data": "4465401a248c7c98",

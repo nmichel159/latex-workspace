@@ -18,19 +18,21 @@ T = projects/prezentacie/predmety/projekt-datovej-analyzy-2/investovanie
  4. python S/sp500/fetch.py                  Yahoo: SPY a 9 sektorov -> T/data-sp500.js
  5. python S/nn2000/growth.py select         výber počtu epoch -> growth.json
  6. python S/nn2000/growth.py final          učenie sietí -> raw/growth.pt (rádovo desiatky minút)
- 7. python S/nn2000/growth_results.py T     výsledky sietí -> T/data-articles.js (slajd 67; asi pol minúty)
- 8. python S/nn2000/ep.py T                 učenie hraníc a sietí P/E -> T/data-ep.js (slajdy 68, 69; asi pol minúty)
- 9. python S/nn2000/inv.py T                učenie modelov a pravidiel -> T/data-inv.js (slajdy 70, 71; asi 7 minút)
-10. node S/sp500/weights.js T               váhy metodík S&P 500 (slajdy 64, 65)
-11. python T/prebuild.py cache              Yahoo: 18 akcií, učenie CNN na sviečkach (slajdy 26 až 36, 39 až 41); prepínač --retrain učí znova
-12. node T/precompute.js cache/widget-cache.json cache/data-cache.json     pravidlá a portfóliá 18 akcií (slajdy 35, 62)
+ 7. python S/nn2000/growth_results.py T     výsledky sietí -> T/data-articles.js (slajd 46; asi pol minúty)
+ 8. python S/nn2000/ep.py T                 učenie hraníc a sietí P/E -> T/data-ep.js (slajdy 48, 48; asi pol minúty)
+ 9. python S/nn2000/inv.py T                učenie modelov a pravidiel -> T/data-inv.js (slajdy 49, 49; asi 7 minút)
+10. node S/sp500/weights.js T               váhy metodík S&P 500 (slajdy 44, 44)
+11. python T/prebuild.py cache              Yahoo: 18 akcií, učenie CNN na sviečkach (slajdy 24 až 29, 29 až 29); prepínač --retrain učí znova
+12. node T/precompute.js cache/widget-cache.json cache/data-cache.json     pravidlá a portfóliá 18 akcií (slajdy 27, 42)
 13. python S/manifest.py T check            porovná hashe programov, vstupov a výsledkov s prezentáciou
+Agenti (slajdy 50 až 52): python S/agents_fit.py T fit 2015 (učenie do 2015, asi 4 minúty), T valid, T fresh (trh 1963–1998), T test (2016–2026), T fit 2026; python S/agents_curve.py T a agents_mood.py (krivka ako nálada a pravdepodobnosť pádu); python S/agents_long.py T (1 až 30 rokov, asi 3 minúty); python S/agents_calib.py T (dlhodobá kalibrácia, dve polovice histórie, asi 5 minút); python S/agents_data.py T -> T/data-agents.js
+Podnájom a hypotéka (slajd 54): python S/rent/data.py T -> T/data-rent.js (stiahne všetko; výnos z nájmu je v kóde)
 Kontroly: verify.py T (druhá implementácia), growth.py check, ep.py check, inv.py check.
 CNN na sviečkach (prebuild.py) sa učí vo viacerých vláknach, jej čísla sa pri novom učení mierne líšia. Ceny fondov z Yahoo sa pri novom stiahnutí líšia najviac o 0,02 %.
 Zdroje históriu občas revidujú: pri inom vydaní databázy sa čísla môžu líšiť. Použité: CRSP 9/2026 (K. French), Yahoo do 30. 10. 2026, FRED a Shiller k 29. 11. 2026; hashe vstupov sú v manifest.js.
 
 ## 3. Ako sa trénovali neurónové siete
-### Slajd 67 (growth.py; ten istý postup v jednom súbore: siete.py)
+### Slajd 46 (growth.py; ten istý postup v jednom súbore: siete.py)
 Dáta: 10 odvetví CRSP denne, učenie 1936–1999. Vzorka každých 5 dní; cieľ = výnos 21 dní od zatvorenia dňa t+1.
 Vstupy A (výnosy): 4 kanály × 52 päťdňových blokov (výnos a volatilita odvetvia, výnos a volatilita trhu).
 Vstupy B (články + P/E): 12 kanálov × 21 krokov po 5 dní: výnosy za 1, 21, 63, 126, 252 dní delené volatilitou, MACD (8/24, 16/48, 32/96), percentil P/E trhu (20 rokov), rast EPS, krivka, sadzba.
@@ -42,13 +44,13 @@ Optimalizátor Adam, lr 0,005, orezanie gradientu 1,0; dávky = bloky 260 vzorie
 Výber epoch (1 až 25): učenie do 1959, 1969, 1979, 1989, validácia ďalších 10 rokov, 2 seedy, kĺzavý priemer 3 epoch. Vybrané epochy (výnosy / články): MLP 17/6, CNN 17/9, TCN 11/7, LSTM 24/18, GRU 25/18, Transformer 9/4.
 Konečné siete: 5 seedov (torch 1000 + s, poradie blokov s), priemer váh. „Zmrazené“ = do 1999; „doučené“ = znova do 2009 a 2019.
 Obchod posledný deň mesiaca, vstupy do predošlého dňa, náklad 0,1 % z obratu.
-### Slajd 69 (ep.py)
+### Slajd 48 (ep.py)
 11 skupín podľa E/P a IB01, mesačne, učenie 1957–1999. Lineárna sieť alebo MLP s 16 neurónmi tanh; strata −(rast − náklady); Adam, lr 0,01, weight decay 0,001, celá história naraz; epochy 1 až 60 na troch validačných desaťročiach (4 seedy), vybrané 60 a 60; 10 seedov.
-### Slajd 71 (inv.py, neurón)
+### Slajd 49 (inv.py, neurón)
 Podiel akcií = sigmoid(a + b·x), BFGS najviac 100 krokov, dva začiatky, trest 0,01; každý január nové učenie od 1953; cieľ rast alebo Sharpe po nákladoch.
-### Slajd 70 (inv.py, modely)
+### Slajd 49 (inv.py, modely)
 Logit C = 1; MLP 4 neuróny, alpha = 1, lbfgs, 3 seedy; každý január od 1970. Označenie recesie a pádu sa použije až po 25 mesiacoch, porovnanie s IB01 po 13. Náhoda: 100 (logit) a 40 (MLP) časových posunov vstupov.
-### Slajdy 38, 40, 41 (prebuild.py)
+### Slajdy 33, 32, 29 (prebuild.py)
 CNN na obrázkoch 20 sviečok; učenie do 2017, validácia 2018, test od 2019; nastavenie v kóde.
 
 ## 4. Odkiaľ sú dáta

@@ -47,7 +47,7 @@
     mom: ["Momentum", "Čo za posledný rok rástlo najviac, dostane najväčšiu váhu.", [SECT, "Pre každý sektor: výnos od ceny pred asi rokom po cenu pred mesiacom. Posledný mesiac sa vynecháva, krátkodobo sa ceny zvyknú vrátiť.", "Sektory sa zoradia od najlepšieho.", "Váhy klesajú lineárne: 1. dostane 8/36, 2. 7/36, …, posledný 0.", "Každý mesiac znova. IB01 má stále svoj podiel."], "Pri 20 % IB01 má najlepší sektor 0,8 · 8/36 = 17,8 %.", "Funguje pri dlhých trendoch, pri náhlom obrate stráca. Vysoký obrat."],
     contra: ["Protitrend", "Opak momenta: najviac dostane to, čo za rok zaostávalo.", [SECT, "Zistí sa rovnaký výnos za rok bez posledného mesiaca.", "Sektory sa zoradia od najhoršieho.", "Váhy: najhorší 8/36, ďalší 7/36, …, najlepší 0.", "Každý mesiac znova."], null, "Stavia na návrat k priemeru. Riziko: lacné môže dlho klesať ďalej."],
     volt: ["Cielená volatilita", "Keď sú akcie divoké, časť sa presunie do IB01.", [SECT, "Odhadne sa ročná volatilita rovnako vážených sektorov za 60 dní.", "Ak je nad 12 %, podiel akcií sa vynásobí 12 % / volatilita.", "Zvyšok ide do IB01. Pri nízkej volatilite sa nepožičiava, podiel je najviac pôvodný.", "Každý mesiac znova."], "Volatilita 24 % → akcií len polovica.", "Zmenšuje prepady, ale po krachu sa do akcií vracia neskoro."],
-    sma: ["Trend SMA 200", "Sektor sa drží, len kým je nad svojím dlhodobým priemerom.", [SECT, "Pre každý sektor sa vypočíta priemer cien za 200 dní.", "Cena nad priemerom → sektor má svoju devätinu akciovej časti.", "Cena pod priemerom → jeho diel je v IB01e.", "Kontrola raz mesačne."], "4 sektory pod priemerom, IB01 20 % → akcie 5/9 · 80 % = 44 %, zvyšok IB01.", "Vyhne sa dlhým poklesom. Pri kolísaní okolo priemeru kupuje draho a predáva lacno."],
+    sma: ["Trend SMA 200", "Sektor sa drží, len kým je nad svojím dlhodobým priemerom.", [SECT, "Pre každý sektor sa vypočíta priemer cien za 200 dní.", "Cena nad priemerom → sektor má svoju devätinu akciovej časti.", "Cena pod priemerom → jeho diel je v IB01.", "Kontrola raz mesačne."], "4 sektory pod priemerom, IB01 20 % → akcie 5/9 · 80 % = 44 %, zvyšok IB01.", "Vyhne sa dlhým poklesom. Pri kolísaní okolo priemeru kupuje draho a predáva lacno."],
     spnn: ["Neurónová sieť (S&P 500)", "Malá sieť sama určí váhy sektorov a IB01.", ["Vstup pre každý sektor: výnosy za 21, 63, 126, 250 dní, volatilita za 21, 63, 250 dní, vzdialenosť od priemeru 200 dní a od ročného maxima, plus priemer týchto čísel cez všetky sektory.", "Vrstva 16 neurónov (tanh, dropout 10 %) dá každému sektoru skóre. Druhá malá sieť dá skóre IB01.", "Softmax zmení skóre na váhy so súčtom 100 %.", "Cieľ: ročný priemer − 5/2 · rozptyl − náklady 0,1 % z obratu.", "Pre každý rok 2007–2026 sa učí znova len na starších dátach (posledná pätina na zastavenie), 10 sietí, použije sa priemer váh.", "Pri obchode sa výsledné váhy sektorov prenásobia podielom akcií z posuvníka."], null, "Cieľ trestá rozptyl, preto je sieť opatrná; to nie je to isté ako najvyšší konečný majetok."],
     nnworst: ["10 sietí: najhoršia", "Z desiatich sietí tá, ktorá v teste dopadla najhoršie.", ["Desať sietí má rovnaké dáta aj nastavenie, líši sa len náhodný začiatok.", "Každá sa otestuje sama.", "Riadok ukazuje najslabšiu."], null, "Rozdiel oproti najlepšej hovorí, koľko vo výsledku robí náhoda."],
     nnbest: ["10 sietí: najlepšia", "Z desiatich sietí tá, ktorá v teste dopadla najlepšie.", ["Desať sietí má rovnaké dáta aj nastavenie, líši sa len náhodný začiatok.", "Každá sa otestuje sama.", "Riadok ukazuje najlepšiu."], null, "Vopred sa nedá vedieť, ktorá to bude. Nie je to stratégia, ktorú by sa dalo použiť."],
@@ -126,7 +126,7 @@
     lstm: ["cₜ = fₜ⊙cₜ₋₁ + iₜ⊙c̃ₜ,   hₜ = oₜ⊙tanh(cₜ)", NETG, [["brány", 3, ""], ["bunky", 16, ""]]],
     gru: ["hₜ = (1 − zₜ)⊙hₜ₋₁ + zₜ⊙h̃ₜ", NETG, [["brány", 2, ""], ["bunky", 16, ""]]],
     trf: ["softmax(QKᵀ / √d) · V", NETG, [["hlavy", 2, ""], ["šírka", 16, ""]]],
-    pefeat: ["w = softmax(s(f_θ(x))),   max priemer ln(1 + wᵀy) − náklady", ["8 cenových a 4 makro vstupy, 21 krokov po 5 dní", "váhy 10 odvetví a IB01", ME], [["cenové vstupy", 8, ""], ["P/E, EPS, krivka, sadzba", 4, ""]]],
+    pefeat: ["w = softmax(s(f_θ(x))),   max priemer ln(1 + wᵀy) − náklady", ["8 cenových a 4 makro vstupy, 21 krokov po 5 dní", "váhy 10 odvetví a IB01", ME], null],
     old: ["max 12·r̄ − 5/2·Var(r) − náklady", NETG, null],
     m110: ["wᵢ = 1 / 10", ["10 odvetví", "rovnaké váhy", "posledný deň mesiaca"], [["každé odvetvie", 10, "%"]]],
     h110: ["w₀ = 1/10, potom len drift", ["10 odvetví", "váhy menia ceny", "len na začiatku"], null],
@@ -178,11 +178,15 @@
     "Ďalšie metódy z výkazov": [[/^Reziduálny/, "resid"], [/^Súčet/, "sotp"], [/^Skórovanie/, "qual"], [/^Bezpečnostná/, "mos"]]
   };
   MAP["w-eptr"] = MAP["w-ep"];
+  const CD = window.CARDS, ARCH = [[/^MLP/, "mlp"], [/^CNN/, "cnn"], [/^TCN/, "tcn"], [/^LSTM/, "lstm"], [/^GRU/, "gru"], [/^Transformer/, "trf"]];
+  for (const [k, e] of Object.entries(CD.EX)) D[k][3] = e;
+  for (const [s, rows] of Object.entries(CD.ROWS)) MAP[s] = rows.map(([n, idea, f, steps, ex], i) => { const k = `${s}#${i}`; D[k] = [null, idea, steps, ex]; X[k] = [f, null, null]; return [{test: x => x.startsWith(n)}, k]; });
+  MAP["Siete na váhy: ako"] = ARCH;
   const ARCHTXT = {MLP: "mlp", CNN: "cnn", TCN: "tcn", LSTM: "lstm", GRU: "gru", Transformer: "trf"};
   const rulesOf = table => {
     const w = table.closest(".widget");
     if (w) return MAP[w.id];
-    const h = (table.closest("section") || table).querySelector("h2"), t = h ? h.textContent.trim() : "", k = Object.keys(MAP).find(x => !x.startsWith("w-") && t.startsWith(x));
+    const h = (table.closest("section") || table).querySelector("h2"), t = table.closest(".mtab")?.dataset.card || (h ? h.textContent.trim() : ""), k = Object.keys(MAP).find(x => !x.startsWith("w-") && t.startsWith(x));
     return k && MAP[k];
   };
   const find = td => { const r = rulesOf(td.closest("table")), s = td.textContent.trim(), q = r && r.find(x => x[0].test(s)); return q && q[1]; };
@@ -201,7 +205,7 @@
     back = td;
     const k = find(td), [title, idea, steps, ex] = D[k], name = td.textContent.trim(), a = el("div", "algo-card");
     const x = el("button", "algo-x", "×"); x.type = "button"; x.title = "Zavrieť (Esc)"; x.onclick = close;
-    const sw = td.querySelector(".sw"), h = el("div", "algo-t", k === "old" || k === "pefeat" || k === "epnet" ? name : title);
+    const sw = td.querySelector(".sw"), h = el("div", "algo-t", !title || k === "old" || k === "pefeat" || k === "epnet" ? name : title);
     if (sw) h.prepend(sw.cloneNode());
     const ol = el("ol");
     const S = [...steps];
@@ -210,18 +214,37 @@
     for (const s of S) ol.append(el("li", "", s.replace(" (variant bez P/E v slajde o inom cieli dĺžky 5)", "")));
     const [form, io, bars] = X[k];
     a.append(x, h, el("div", "algo-i", idea), el("div", "algo-f", form));
+    show(a, x, io, S.length ? ol : null, bars, ex, title || name);
+  };
+  const show = (a, x, io, ol, bars, ex, title) => {
+    if (io) {
     const g = el("div", "algo-io");
-    [["Vstup", io[0]], ["Výstup", io[1]], ["Kedy obchoduje", io[2]]].forEach(([t, v]) => { const c = el("div"); c.append(el("b", "", t), el("span", "", v)); g.append(c); });
-    a.append(g, el("div", "algo-h", "Postup"), ol);
+    [["Vstup", io[0]], ["Výstup", io[1]], [title.startsWith("Metóda") ? "Kedy sa hodí" : title.startsWith("Stratégia") ? "Kedy investuje" : "Kedy obchoduje", io[2]]].forEach(([t, v]) => { const c = el("div"); c.append(el("b", "", t), el("span", "", v)); g.append(c); });
+    a.append(g); }
+    a.append(el("div", "algo-h", io ? "Postup" : title.startsWith("Zaujímavosť") ? "Položky" : "Ako to funguje"), ol);
     if (bars || ex) a.append(el("div", "algo-h", "Príklad"));
     if (bars) { const m = Math.max(...bars.map(b => b[1])), t = el("div", "algo-b"); for (const [l, v, u] of bars) { const r = el("i"); r.style.width = `${Math.max(0.5, 100 * v / m)}%`; const w = el("div"); w.append(r); t.append(el("span", "", l), w, el("b", "", `${String(v).replace(".", ",")} ${u}`)); } a.append(t); }
-    if (ex) a.append(el("div", "algo-e", ex));
+    if (ex) for (const q of ex.split("\n")) a.append(el("div", "algo-e", q));
     box = el("div", "algo-box"); box.append(a); a.setAttribute("role", "dialog"); a.setAttribute("aria-label", title);
     box.addEventListener("click", e => { if (e.target === box) close(); });
     for (const n of ["wheel", "touchstart", "touchmove"]) box.addEventListener(n, e => e.stopPropagation());
     document.querySelector(".reveal").append(box);
     x.focus({preventScroll: true});
   };
+  // the "?" behind the title of a slide
+  const openSlide = b => {
+    close(); back = b;
+    const t = b.dataset.card, [idea, form, steps, ex] = CD.SLIDE[t], a = el("div", "algo-card"), x = el("button", "algo-x", "×"), ol = el("ol");
+    x.type = "button"; x.title = "Zavrieť (Esc)"; x.onclick = close;
+    for (const s of steps) ol.append(el("li", "", s));
+    a.append(x, el("div", "algo-t", (b.dataset.title || b.parentNode.firstChild.textContent.trim())), el("div", "algo-i", idea), el("div", "algo-f", form));
+    show(a, x, null, ol, null, ex, t);
+    // the longer text of the slide (or of its tab) lies in .more and is read here
+    const S = b.closest("section"), from = b.dataset.k !== undefined ? S.querySelectorAll(".mtab")[+b.dataset.k] : b.closest(".mtab") || S, M = [...from.querySelectorAll(".more")].filter(m => from !== S || !m.closest(".mtab.sl"));
+    if (M.length) { a.append(el("div", "algo-h", "Podrobnosti")); for (const m of M) { const c = m.cloneNode(true); c.className = "algo-m"; a.append(c); } }
+  };
+  const markTitles = () => { for (const h of document.querySelectorAll(".slides section h2")) { if (h.closest("section").classList.contains("charts")) continue; const s = h.textContent.trim(), k = Object.keys(CD.SLIDE).find(q => s.startsWith(q)); if (!k) continue; const b = el("button", "card-btn", "?"); b.type = "button"; b.dataset.card = k; b.title = "Vysvetlivka s príkladom"; b.onclick = () => openSlide(b); h.append(b); }
+    for (const m of document.querySelectorAll(".mtab[data-card]")) { const k = Object.keys(CD.SLIDE).find(q => m.dataset.card.startsWith(q)); if (!k) continue; const b = el("button", "card-btn tabq", "?"); b.type = "button"; b.dataset.card = k; b.dataset.title = m.dataset.card; b.title = "Vysvetlivka s príkladom"; b.onclick = () => openSlide(b); const bar = m.closest("section").querySelector(".tabbar"); if (bar) { b.dataset.k = [...m.closest("section").querySelectorAll(".mtab")].indexOf(m); b.hidden = !m.classList.contains("on"); bar.append(b); } else m.prepend(b); } };
   const openExp = b => {
     close(); back = b;
     const [title, rows] = EXP[b.dataset.exp], c = el("div", "algo-card exp"), x = el("button", "algo-x", "×"), dl = el("dl");
@@ -233,6 +256,15 @@
     for (const n of ["wheel", "touchstart", "touchmove"]) box.addEventListener(n, e => e.stopPropagation());
     document.querySelector(".reveal").append(box); x.focus({preventScroll: true});
   };
+  const openStrat = b => {
+    close(); back = b;
+    const [title, idea, form, io, steps, bars, ex] = CD.STRAT[b.dataset.strat], a = el("div", "algo-card"), x = el("button", "algo-x", "×"), ol = el("ol");
+    x.type = "button"; x.title = "Zavrieť (Esc)"; x.onclick = close;
+    for (const s of steps) ol.append(el("li", "", s));
+    a.append(x, el("div", "algo-t", title), el("div", "algo-i", idea), el("div", "algo-f", form));
+    show(a, x, io, ol, bars, ex, title);
+  };
+  document.addEventListener("click", e => { const b = e.target.closest && e.target.closest(".strat-btn"); if (b) openStrat(b); });
   document.addEventListener("click", e => { const b = e.target.closest && e.target.closest(".exp-btn"); if (b) openExp(b); });
   document.addEventListener("click", e => { const td = e.target.closest && e.target.closest("td.algo"); if (td) open(td); });
   window.addEventListener("keydown", e => {
@@ -244,10 +276,21 @@
     }
     if ((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches("td.algo")) { e.preventDefault(); e.stopImmediatePropagation(); open(e.target); }
   }, true);
+  // math slide: related topics as tabs, switched by the mouse only; the clicker and the arrow keys move between slides
+  const tabs = () => {
+    for (const s of document.querySelectorAll(".slides section.math")) {
+      const M = [...s.querySelectorAll(".mtab")];
+      if (M.length < 2) { M[0].classList.add("on"); continue; }
+      const bar = el("div", "tabbar");
+      let B = [];
+      const set = k => { M.forEach((m, n) => m.classList.toggle("on", n === k)); B.forEach((b, n) => b.classList.toggle("on", n === k)); bar.querySelectorAll(".tabq").forEach(b => { b.hidden = +b.dataset.k !== k; }); };
+      B = M.map((m, k) => { const b = el("button", "", m.dataset.name); b.type = "button"; b.tabIndex = -1; b.onclick = () => { set(k); b.blur(); }; bar.append(b); return b; });
+      s.querySelector("h2").after(bar); set(0);
+    }
+  };
   const start = () => {
-    mark(document);
-    const ml = document.getElementById("manifest-line"), mf = window.MANIFEST;
-    if (ml && mf) ml.textContent = `Dáta a metodika: verzia ${mf.version}, prepočítané ${mf.date}; hashe v manifest.js. Na zopakovanie učenia treba súbory raw/ (v repozitári nie sú).`;
+    tabs();
+    markTitles(); mark(document);
     new MutationObserver(l => { if (l.some(q => q.target.closest && q.target.closest(".widget"))) mark(document); }).observe(document.documentElement, {childList: true, subtree: true});
     if (window.Reveal && Reveal.on) Reveal.on("slidechanged", close);
   };

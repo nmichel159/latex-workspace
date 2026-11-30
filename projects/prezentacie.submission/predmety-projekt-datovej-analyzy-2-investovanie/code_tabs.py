@@ -10,12 +10,12 @@ import symtable
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-KEEP = ("Siete na váhy",)                                                       # tabs written by hand
+KEEP = ("Siete na váhy", "Matematika")                                                       # tabs written by hand
 # where a name comes from when more drawers define it: (title of the slide that uses it or None, name) -> title of the provider
 PREFER = {}
 
 
-def slides(t):
+def heads(t):
     """[title, start, end] of every slide; headings inside code fences do not count"""
     out, pos, fence = [], 0, False
     for line in t.splitlines(keepends=True):
@@ -28,6 +28,16 @@ def slides(t):
         pos += len(line)
     if out:
         out[-1][2] = pos
+    return out
+
+
+def slides(t):
+    """slides and, as units of their own, the tabs of class .auto (title = data-card); a slide ends where its first such tab begins"""
+    out = []
+    for title, a, b in heads(t):
+        M = list(re.finditer(r'^:::::: \{\.mtab \.sl \.auto [^\n]*data-card="([^"]*)"\}\n.*?^::::::\n', t[a:b], re.S | re.M))
+        out.append([title, a, a + M[0].start() if M else b])
+        out += [[m[1], a + m.start(), a + m.end()] for m in M]
     return out
 
 
