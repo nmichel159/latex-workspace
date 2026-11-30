@@ -537,7 +537,7 @@
   const dateLabel = d => d.getUTCDate() !== 1 ? `${d.getUTCDate()}. ${d.getUTCMonth() + 1}. ${d.getUTCFullYear()}`
     : d.getUTCMonth() === 0 ? String(d.getUTCFullYear()) : `${d.getUTCMonth() + 1}/${d.getUTCFullYear()}`;
   // size of the charts of every widget: height factor (fitted to the slide by tmp/rebal/fit2.py) and width factor
-  const FIT = {"w-timing": [1.05, 1.1], "w-dca": [1.22, 1.1], "w-dcax": [1.25, 1.1], "w-beta": [1.5, 1.1], "w-cap": [1.68, 1.145], "w-ter": [2.3, 1.1], "w-index": [1.48, 1.145], "w-bond": [1.75, 1.1], "w-option": [1.22, 1.1], "w-lev": [1.36, 1.1], "w-fxc": [1.57, 1.1], "w-roe": [1.41, 1.1], "w-real": [1.32, 1.1], "w-tails": [1.12, 1.145], "w-fit": [1.28, 1.1], "w-ma": [1.32, 1.1], "w-strat": [1.06, 1.093], "w-scan": [1.2, 1.1], "w-xsmom": [1.44, 1.1], "w-cnn-train": [1.75, 1.123], "w-cnn-pat": [1.43, 1.397], "w-cnn-dir": [1.52, 1.259], "w-risk": [1.66, 1.1], "w-order": [1.62, 1.1], "w-hrp": [1.23, 1.114], "w-pca": [1.28, 1.1], "w-divn": [1.37, 1.1], "w-mix": [1.24, 1.1], "w-front": [1.27, 1.136], "w-build": [1.75, 1.1], "w-pfcmp": [1.35, 1.093], "w-rebal": [2.25, 1.013], "w-sphow": [0.84, 1.1], "w-spcmp": [0.9, 1.1], "w-art": [0.93, 1.1], "w-ep": [1.03, 1.072], "w-eptr": [0.76, 1.036], "w-inv": [0.96, 1.093], "w-invr": [0.9, 1.061], "w-mc": [1.45, 1.093], "w-abm": [1.02, 1.093], "w-abmf": [1.27, 1.1], "w-dcf": [0.89, 1.093], "w-valx": [1.01, 1.093], "w-val": [1.36, 1.093]};
+  const FIT = {"w-early": [0.78, 1.1], "w-random": [1.0, 1.1], "w-missed": [1.05, 1.1], "w-timing": [1.05, 1.1], "w-dca": [1.22, 1.1], "w-dcax": [1.25, 1.1], "w-beta": [1.5, 1.1], "w-cap": [1.68, 1.145], "w-ter": [2.3, 1.1], "w-index": [1.48, 1.145], "w-bond": [1.75, 1.1], "w-option": [1.22, 1.1], "w-lev": [1.36, 1.1], "w-fxc": [1.57, 1.1], "w-roe": [1.41, 1.1], "w-real": [1.32, 1.1], "w-tails": [1.12, 1.145], "w-fit": [1.28, 1.1], "w-ma": [1.32, 1.1], "w-strat": [1.06, 1.093], "w-scan": [1.2, 1.1], "w-xsmom": [1.44, 1.1], "w-cnn-train": [1.75, 1.123], "w-cnn-pat": [1.43, 1.397], "w-cnn-dir": [1.52, 1.259], "w-risk": [1.66, 1.1], "w-order": [1.62, 1.1], "w-hrp": [1.23, 1.114], "w-pca": [1.28, 1.1], "w-divn": [1.37, 1.1], "w-mix": [1.24, 1.1], "w-front": [1.27, 1.136], "w-build": [1.75, 1.1], "w-pfcmp": [1.35, 1.093], "w-rebal": [2.25, 1.013], "w-sphow": [0.84, 1.1], "w-spcmp": [0.9, 1.1], "w-art": [0.93, 1.1], "w-ep": [1.03, 1.072], "w-eptr": [0.76, 1.036], "w-inv": [0.96, 1.093], "w-invr": [0.9, 1.061], "w-mc": [1.45, 1.093], "w-abm": [1.02, 1.093], "w-abmf": [1.27, 1.1], "w-dcf": [0.89, 1.093], "w-valx": [1.01, 1.093], "w-val": [1.36, 1.093]};
   let CUR = "";
   function plot(o) {
     if (CUR !== "w-rent") { o.width = Math.round(o.width * (FIT[CUR]?.[1] ?? 1.1)); o.height = Math.round(o.height * (FIT[CUR]?.[0] ?? 1)); }
@@ -827,6 +827,65 @@
         marks: [Plot.barX(R, {x: "end", y: "l", fill: r => r.col}), Plot.text(R, {x: "end", y: "l", text: r => usd(r.end), dx: 8, textAnchor: "start", fontSize: 14, fontWeight: 700})]}),
       kpis(R.map(r => ({l: r.l, v: usd(r.end), s: `výnos ${pct(r.end / (n * v) - 1)}${r.end === best ? "" : ` · o ${sk.format(".1f")(100 * (1 - r.end / best))} % menej`}`, c: r.col, best: r.end === best}))),
       takeaway(`Vložené ${usd(n * v)} za ${n} mesiacov. Aj kto by každý mesiac trafil najdrahší deň, má len o ${sk.format(".1f")(100 * (1 - worst / best))} % menej než neomylný jasnovidec: `, html`<b>dôležité je investovať pravidelne, nie trafiť deň</b>`, ".")
+    ];
+  });
+
+  // ---------- missing the best days: 10 000 $ in the S&P 500 (SPY with dividends) from 2000, cash earns nothing on the missed days ----------
+  widgets["w-missed"] = () => mount("w-missed", {}, () => {
+    if (!window.SP500) return html`<span class="stat">dáta nie sú v tomto súbore</span>`;
+    const S = window.SP500, i0 = S.d.findIndex(d => d >= "2000") - 1, c = S.c.SPY.slice(i0), r = d3.range(1, c.length).map(i => c[i] / c[i - 1] - 1);
+    const order = d3.range(r.length).sort((a, b) => r[b] - r[a]);
+    const N = [0, 5, 10, 20, 30, 50], R = N.map(n => ({n, l: n ? `bez ${n} najlepších dní` : "všetky dni", v: 1e4 * r.reduce((v, x, i) => order.slice(0, n).includes(i) ? v : v * (1 + x), 1)}));
+    const both = 1e4 * r.reduce((v, x, i) => order.slice(0, 10).includes(i) || order.slice(-10).includes(i) ? v : v * (1 + x), 1);
+    const day = i => S.d[i0 + 1 + i], near = order.slice(0, 10).filter(b => order.slice(-20).some(w => Math.abs(new Date(day(b)) - new Date(day(w))) <= 14 * 864e5)).length;
+    const usd = x => sk.format(",.0f")(x) + " $", col = n => n === 0 ? blue : n <= 10 ? "#e8798f" : red;
+    return [
+      plot({width: 1100, height: 205, marginLeft: 190, marginRight: 80, x: {label: "Hodnota 10 000 $ v októbri 2026 ($)", grid: true, zero: true}, y: {label: null, domain: R.map(q => q.l)},
+        marks: [Plot.barX(R, {x: "v", y: "l", fill: q => col(q.n)}), Plot.ruleX([1e4], {stroke: "#111", strokeDasharray: "4,3"}), Plot.text(R, {x: "v", y: "l", text: q => usd(q.v), dx: 8, textAnchor: "start", fontSize: 14, fontWeight: 700})]}),
+      kpis([{l: "Všetky dni", v: usd(R[0].v), s: `${r.length} obchodných dní`, c: blue, best: true},
+            {l: "Bez 10 najlepších dní", v: usd(R[2].v), s: `o ${sk.format(".0f")(100 * (1 - R[2].v / R[0].v))} % menej`, c: "#e8798f"},
+            {l: "Bez 30 najlepších dní", v: usd(R[4].v), s: `o ${sk.format(".0f")(100 * (1 - R[4].v / R[0].v))} % menej`, c: red},
+            {l: "Bez 10 najlepších aj 10 najhorších", v: usd(both), s: "dokonalé uhýbanie poklesom", c: "#9aa5b3"}]),
+      takeaway(`${near} z 10 najlepších dní prišlo do dvoch týždňov od niektorého z 20 najhorších: `, html`<b>kto utečie pred poklesom, zvyčajne zmešká aj odraz</b>`, ".")
+    ];
+  });
+
+  // ---------- start early or late: Anna 100 €/month from 20 to 30, Boris 100 €/month from 30 to 65; the same assumed return ----------
+  widgets["w-early"] = () => mount("w-early", {r: range([2, 10], 0.5, 7, "Predpokladaný výnos (% p. a.)")}, ({r}) => {
+    const m = Math.pow(1 + r / 100, 1 / 12) - 1, path = (a, b) => { let x = 0, put = 0; const out = []; for (let k = 20 * 12; k <= 65 * 12; k++) { out.push({age: k / 12, v: x}); x *= 1 + m; if (k >= a * 12 && k < b * 12) { x += 100; put += 100; } } return {out, end: x, put}; };
+    const A = path(20, 30), B = path(30, 65), eur = x => sk.format(",.0f")(x) + " €", win = A.end > B.end;
+    const rows = [...A.out.map(q => ({...q, k: "Anna: 20 až 30 rokov"})), ...B.out.map(q => ({...q, k: "Boris: 30 až 65 rokov"}))];
+    return [
+      plot({width: 1100, height: 215, grid: true, marginLeft: 64, x: {label: "Vek"}, y: {label: "Hodnota (€)"}, color: {legend: true, domain: ["Anna: 20 až 30 rokov", "Boris: 30 až 65 rokov"], range: [red, blue]},
+        marks: [Plot.ruleX([30], {stroke: "#9aa5b3", strokeDasharray: "4,3"}), Plot.line(rows, {x: "age", y: "v", stroke: "k", strokeWidth: 2.5})]}),
+      kpis([{l: "Anna vložila", v: eur(A.put), s: "10 rokov po 100 €", c: red}, {l: "Anna má v 65", v: eur(A.end), s: `${sk.format(".1f")(A.end / A.put)}-násobok vkladu`, c: red, best: win},
+            {l: "Boris vložil", v: eur(B.put), s: "35 rokov po 100 €", c: blue}, {l: "Boris má v 65", v: eur(B.end), s: `${sk.format(".1f")(B.end / B.put)}-násobok vkladu`, c: blue, best: !win}]),
+      takeaway(win ? "Anna vložila 3,5-krát menej a má viac: " : "Pri tomto výnose Boris dobehne Annu, ale vložil 3,5-krát viac: ", html`<b>rozhoduje, ako dlho peniaze rastú</b>`, ". Výnos je predpoklad, nie predpoveď.")
+    ];
+  });
+
+  // ---------- a thousand random rules: in or out of the S&P 500 by a coin with memory; the best of the past is chosen, then tested ----------
+  widgets["w-random"] = () => mount("w-random", {N: Inputs.select([10, 100, 1000], {label: "Počet pravidiel", value: 1000})}, ({N}) => {
+    if (!window.SP500) return html`<span class="stat">dáta nie sú v tomto súbore</span>`;
+    const S = window.SP500, i0 = S.d.findIndex(d => d >= "2000") - 1, d = S.d.slice(i0 + 1), c = S.c.SPY.slice(i0), r = d3.range(1, c.length).map(i => c[i] / c[i - 1] - 1);
+    const cut = d.findIndex(x => x >= "2013"), yrs = (a, b) => (b - a) / 252, cagr = (v, a, b) => Math.pow(v, 1 / yrs(a, b)) - 1;
+    const g = mulberry32(2026), rules = d3.range(N).map(() => {
+      let on = g() < 0.5, va = 1, vb = 1;
+      for (let t = 0; t < r.length; t++) { if (g() < 0.05) { on = !on; if (t < cut) va *= 0.999; else vb *= 0.999; } if (on) { if (t < cut) va *= 1 + r[t]; else vb *= 1 + r[t]; } }
+      return {a: cagr(va, 0, cut), b: cagr(vb, cut, r.length)};
+    });
+    const best = rules.reduce((p, q) => q.a > p.a ? q : p), bh = {a: cagr(r.slice(0, cut).reduce((v, x) => v * (1 + x), 1), 0, cut), b: cagr(r.slice(cut).reduce((v, x) => v * (1 + x), 1), cut, r.length)};
+    const pct = v => (v >= 0 ? "+" : "") + sk.format(".1f")(100 * v) + " %", rank = rules.filter(q => q.b > best.b).length + 1;
+    return [
+      plot({width: 1100, height: 225, grid: true, x: {label: "Výnos p. a. na minulosti 2000–2012 (%)", tickFormat: v => sk.format(".0f")(100 * v)}, y: {label: "Výnos p. a. v teste 2013–2026 (%)", tickFormat: v => sk.format(".0f")(100 * v)},
+        marks: [Plot.dot(rules, {x: "a", y: "b", r: 2.5, fill: "#8fb3d6", fillOpacity: 0.7}), Plot.dot([best], {x: "a", y: "b", r: 8, fill: red}), Plot.dot([bh], {x: "a", y: "b", r: 8, fill: blue}),
+                Plot.text([{...best, l: "najlepšie na minulosti"}], {x: "a", y: "b", text: "l", dx: -12, textAnchor: "end", fontSize: 14, fontWeight: 700, fill: red, stroke: "white", strokeWidth: 4, paintOrder: "stroke"}),
+                Plot.text([{...bh, l: "kúp a drž"}], {x: "a", y: "b", text: "l", dy: -14, fontSize: 14, fontWeight: 700, fill: blue, stroke: "white", strokeWidth: 4, paintOrder: "stroke"})]}),
+      kpis([{l: "Najlepšie pravidlo: minulosť", v: pct(best.a), s: `najlepšie z ${N} náhodných`, c: red},
+            {l: "To isté pravidlo: test", v: pct(best.b), s: `${rank}. z ${N} v teste`, c: red},
+            {l: "Kúp a drž: minulosť / test", v: `${pct(bh.a)} / ${pct(bh.b)}`, s: "S&P 500 s dividendami", c: blue},
+            {l: "Medián pravidiel v teste", v: pct(d3.median(rules, q => q.b)), s: "náhoda bez informácie", c: "#9aa5b3"}]),
+      takeaway(`Každé pravidlo je hod mincou s pamäťou, bez akejkoľvek informácie o trhu. Medzi ${N} pokusmi sa vždy nájde „génius“: `, html`<b>čím viac pokusov, tým krajší backtest a tým menej znamená</b>`, ".")
     ];
   });
 

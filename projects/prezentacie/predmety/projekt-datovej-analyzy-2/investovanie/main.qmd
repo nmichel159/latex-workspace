@@ -102,7 +102,7 @@ Prehľad tried aktív. Samostatne nasledujú meny a kryptomeny, opcie a páka. C
 
 [01]{.secnum}
 
-[Akcia · investori · riedenie · IPO · burza · výnos a volatilita · pravidelný nákup · kedy nakupovať]{.secline}
+[Akcia · investori · riedenie · IPO · burza · výnos a volatilita · pravidelný nákup · kedy nakupovať · zmeškané dni · pár víťazov · začať skôr]{.secline}
 
 ::: {.notes}
 Časť 01, orientačne 14 minút: príbeh jednej modelovej firmy od nápadu po burzu a ako sa meria výnos akcie.
@@ -718,6 +718,151 @@ for meno, akcie in strategie(ceny).items():
 Najprv nechať publikum tipovať, potom klik. Vložené 32 200 $ za 322 mesiacov. Najlepší deň 200 927 $, prvý deň 194 029 $, každý deň kúsok 193 957 $, najhorší deň 188 431 $: rozdiel medzi najhorším a najlepším načasovaním je len asi 6 %. Kto by trafil najvyšší deň každý mesiac, má stále takmer šesťnásobok vkladu; rozhoduje, že peniaze sú v trhu dlho. Zatváracie ceny dňa, bez poplatkov a daní; najlepší deň sa dá spoznať až po konci mesiaca.
 :::
 
+## Prečo nie trading: zmeškané najlepšie dni
+
+<p class="quiz-lead">10 000 $ v S&P 500 s dividendami od januára 2000 do októbra 2026, 6 748 obchodných dní. Koľko zostane, keď vynecháte niekoľko najlepších dní?</p>
+
+<div class="quiz">
+<div><i>1</i>Všetky dni<span>kúp a drž</span></div>
+<div><i>2</i>Bez 10 najlepších<span>10 z 6 748 dní mimo trhu</span></div>
+<div><i>3</i>Bez 30 najlepších<span>0,4 % dní mimo trhu</span></div>
+<div><i>4</i>Bez 50 najlepších<span>stačí prespať 50 dní</span></div>
+</div>
+
+::: {.fragment}
+::: {#w-missed .widget}
+:::
+:::
+
+<details class="code-drawer"><summary>Kód: zmeškané dni</summary>
+
+::: {.drawer-what}
+Hodnota 10 000 $ v S&P 500 (SPY s dividendami) od roku 2000, keď sa vynechá n najlepších dní (v tie dni sú peniaze v hotovosti bez úroku), a koľko z 10 najlepších dní leží blízko najhorších.
+:::
+
+::: {.code-tab .gen data-name="Príprava"}
+```{.python}
+from datetime import datetime, timezone
+import json
+import pandas as pd
+import urllib.request
+
+
+def stiahni(ticker, start="2006-01-01", end="2026-10-31"):
+    """Denné ceny z Yahoo Finance (chart API), upravené o splity a dividendy."""
+    p1, p2 = (int(datetime.fromisoformat(d).replace(tzinfo=timezone.utc).timestamp()) for d in (start, end))
+    url = (f"https://query1.finance.yahoo.com/v8/finance/chart/{ticker}"
+           f"?period1={p1}&period2={p2}&interval=1d&events=split%2Cdiv")
+    req = urllib.request.Request(url, headers={"User-Agent": "investovanie-prezentacia/1.0"})
+    r = json.load(urllib.request.urlopen(req, timeout=60))["chart"]["result"][0]
+    q, adj = r["indicators"]["quote"][0], r["indicators"]["adjclose"][0]["adjclose"]
+    df = pd.DataFrame({"open": q["open"], "high": q["high"], "low": q["low"], "close": q["close"], "adj": adj},
+                      index=pd.to_datetime(r["timestamp"], unit="s").normalize()).dropna()
+    k = df["adj"] / df["close"]                    # faktor dividend (splity sú už v cenách)
+    return pd.DataFrame({"open": df["open"] * k, "high": df["high"] * k,
+                         "low": df["low"] * k, "close": df["adj"]})
+```
+:::
+
+::: {.code-tab data-name="bez_najlepsich"}
+```{.python}
+def bez_najlepsich(r, n, najhorsich=0):
+    """hodnota 10 000 $, keď sa vynechá n najlepších (a najhorsich najhorších) denných výnosov r"""
+    poradie = r.sort_values(ascending=False).index
+    von = poradie[:n].append(poradie[len(poradie) - najhorsich:])
+    return 10_000 * (1 + r.drop(von)).prod()
+```
+:::
+
+::: {.code-tab data-name="Výpočet"}
+```{.python}
+ceny = stiahni("SPY", start="1999-12-01")["close"]
+r = ceny[ceny.index >= "1999-12-31"].pct_change().dropna()
+for n in (0, 5, 10, 20, 30, 50):
+    print(f"bez {n:2d} najlepších dní: {bez_najlepsich(r, n):10,.0f} $")
+print(f"bez 10 najlepších aj 10 najhorších: {bez_najlepsich(r, 10, 10):10,.0f} $")
+poradie = r.sort_values(ascending=False).index
+blizko = sum(any(abs((b - w).days) <= 14 for w in poradie[-20:]) for b in poradie[:10])
+print(f"{blizko} z 10 najlepších dní do 14 dní od niektorého z 20 najhorších")
+```
+:::
+
+</details>
+
+::: {.notes}
+Najprv nechať publikum tipovať, potom klik. Všetky dni 82 317 $, bez 5 najlepších 49 199 $, bez 10 najlepších 35 720 $, bez 20 20 920 $, bez 30 13 337 $, bez 50 6 124 $ (strata). Najlepšie dni prišli uprostred kríz: október a november 2008, marec 2009, marec a apríl 2020, apríl 2025; 8 z 10 z nich do dvoch týždňov od niektorého z 20 najhorších dní. Kto by sa vyhol aj 10 najhorším dňom, má 84 316 $, takmer to isté ako kúp a drž: trafiť oboje sa vopred nedá. Bez daní a poplatkov; v dňoch mimo trhu hotovosť bez úroku.
+:::
+
+## Pár víťazov, veľa porazených: prečo index
+
+<p class="quiz-lead">Koľko amerických akcií prinieslo za celý život viac než štátne pokladničné poukážky? A koľko firiem sa na burze rozpadne?</p>
+
+::: {.fragment}
+<div class="facts">
+<div><b>58 %</b>akcií malo za celý život výnos nižší ako 1-mesačné pokladničné poukážky<span>USA 1926–2016 · Bessembinder</span></div>
+<div><b>4,3 %</b>akcií (1 092 z takmer 26 000) vytvorilo celý čistý zisk trhu, 35 bil. $ nad poukážkami<span>USA 1926–2016 · Bessembinder</span></div>
+<div><b>90 firiem</b>vytvorilo viac ako polovicu z týchto 35 bil. $<span>USA 1926–2016 · Bessembinder</span></div>
+<div><b>7,5 roka</b>je medián doby, počas ktorej je akcia na burze<span>USA 1926–2016 · Bessembinder</span></div>
+<div class="bad"><b>40 %</b>akcií trvalo stratilo 70 % a viac zo svojho vrcholu a nezotavilo sa<span>Russell 3000 od 1980 · J.P. Morgan</span></div>
+<div class="bad"><b>40 %</b>akcií malo za celý život záporný výnos, dve tretiny boli horšie ako index<span>Russell 3000 od 1980 · J.P. Morgan</span></div>
+<div class="bad"><b>320+ firiem</b>vyradili z S&P 500 pre problémy firmy<span>1980–2014 · J.P. Morgan</span></div>
+<div><b>15–20 rokov</b>priemerný pobyt firmy v S&P 500 v 20. rokoch (prognóza); koncom 70. rokov 30–35 rokov<span>Innosight 2021</span></div>
+</div>
+
+<div class="takeaway-plain">S&P 500 vyhadzuje upadajúce firmy a pridáva rastúce: <b>kto drží index, drží aj tých pár víťazov</b>; kto vyberá pár akcií, má veľkú šancu, že žiadneho z nich nemá.</div>
+:::
+
+::: {.notes}
+Najprv otázka, potom klik. Zdroje: H. Bessembinder, Do stocks outperform Treasury bills?, Journal of Financial Economics 129 (2018), 440–457, čísla podľa zhrnutia W. P. Carey School of Business, Arizona State University (jeseň 2018): 58 % akcií horšie ako pokladničné poukážky, 1 092 akcií (4,3 % z takmer 26 000) vytvorilo všetkých 35 bil. $ nad poukážkami, 90 firiem viac ako polovicu, medián doby na burze 7,5 roka. M. Cembalest, J.P. Morgan Asset Management, Eye on the Market: The Agony & the Ecstasy (2014): Russell 3000 od 1980, asi 40 % akcií trvalý prepad o 70 % a viac od vrcholu, 40 % záporný celoživotný výnos, dve tretiny horšie ako index, viac ako 320 firiem vyradených z S&P 500 pre problémy firmy. Innosight, 2021 Corporate Longevity Forecast: 30–35 rokov koncom 70. rokov, prognóza 15–20 rokov v tejto dekáde. Presný počet bankrotov tieto zdroje neuvádzajú; vyradenie z burzy zahŕňa aj prevzatia.
+:::
+
+## Začať skôr, alebo neskôr?
+
+<p class="quiz-lead">Anna investuje 100 € mesačne od 20 do 30 rokov a potom už nič. Boris investuje 100 € mesačne od 30 do 65 rokov. Kto bude mať v 65 viac, ak obaja zarábajú 7 % ročne?</p>
+
+<div class="quiz">
+<div><i>A</i>Anna<span>10 rokov, vloží 12 000 €</span></div>
+<div><i>B</i>Boris<span>35 rokov, vloží 42 000 €</span></div>
+</div>
+
+::: {.fragment}
+::: {#w-early .widget}
+:::
+:::
+
+<details class="code-drawer"><summary>Kód: Anna a Boris</summary>
+
+::: {.drawer-what}
+Hodnota mesačných vkladov 100 € v 65 rokoch pri stálom ročnom výnose: vklady od 20 do 30 rokov oproti vkladom od 30 do 65 rokov.
+:::
+
+::: {.code-tab data-name="hodnota_v_65"}
+```{.python}
+def hodnota_v_65(od, do, vynos=0.07, vklad=100):
+    """mesačný vklad na začiatku každého mesiaca vo veku od..do (bez do); stály ročný výnos"""
+    m = (1 + vynos) ** (1 / 12) - 1
+    x = 0.0
+    for mesiac in range(20 * 12, 65 * 12):
+        if od * 12 <= mesiac < do * 12:
+            x += vklad
+        x *= 1 + m
+    return x
+```
+:::
+
+::: {.code-tab data-name="Výpočet"}
+```{.python}
+for r in (0.04, 0.07, 0.10):
+    print(f"výnos {r:.0%}: Anna {hodnota_v_65(20, 30, r):9,.0f} €, Boris {hodnota_v_65(30, 65, r):9,.0f} €")
+```
+:::
+
+</details>
+
+::: {.notes}
+Najprv tipovanie, potom klik. Pri 7 % ročne má Anna v 65 rokoch 183 657 €, Boris 172 109 €; Anna vložila 12 000 €, Boris 42 000 €. Pri 4 % vyhrá Boris (58 077 € oproti 90 286 €), pri 10 % Anna výrazne (566 145 € oproti 342 589 €): výsledok závisí od výnosu, nie je to zákon. Výnos je predpoklad, bez inflácie, poplatkov a daní.
+:::
+
 # ETF, meny a deriváty {.dark background-gradient="linear-gradient(135deg, #002a4d 0%, #005596 60%, #0a78c2 100%)"}
 
 [02]{.secnum}
@@ -754,30 +899,46 @@ ETF kopíruje index fyzicky alebo cez swap; TER je ročný náklad
 :::
 ::::
 
-:::::: {.mtab .sl .auto data-name="S&P, STOXX, SCHD" data-card="S&P 500, STOXX Europe 600 a SCHD"}
-:::: {.columns .cards3}
-::: {.column width="32%"}
+:::::: {.mtab .sl .auto data-name="Indexy a ETF" data-card="S&P 500, STOXX Europe 600 a SCHD"}
+:::: {.columns .cards5}
+::: {.column width="19%"}
 **S&P 500** [index]{.kind}
 
 - 500 veľkých firiem USA
-- výber: kritériá (veľkosť, likvidita, voľne obchodovateľné akcie, zisky) a rozhodnutie indexového výboru
+- výber: kritériá a indexový výbor
 - váhy: voľne obchodovateľná trhová hodnota
 :::
 
-::: {.column width="32%"}
+::: {.column width="19%"}
+**Nasdaq-100** [index]{.kind}
+
+- 100 najväčších nefinančných firiem z burzy Nasdaq
+- váhy: upravená trhová hodnota
+- revízia štvrťročne, nové zloženie v decembri
+:::
+
+::: {.column width="19%"}
+**MSCI World** [index]{.kind}
+
+- 1 248 veľkých a stredných firiem z 23 vyspelých krajín
+- asi 85 % trhovej hodnoty každej krajiny
+- USA 72,8 % váhy (30. 10. 2026)
+:::
+
+::: {.column width="19%"}
 **STOXX Europe 600** [index]{.kind}
 
 - 600 najväčších firiem vyspelej Európy zo 17 krajín
-- váhy: voľne obchodovateľná trhová hodnota, najviac 20 % na firmu
+- najviac 20 % na firmu
 - revízia štvrťročne
 :::
 
-::: {.column width="32%"}
+::: {.column width="19%"}
 **SCHD** [ETF, fond]{.kind .fund}
 
-- sleduje dividendový index Dow Jones U.S. Dividend 100
-- 102 pozícií fondu k 25. 11. 2026
-- TER 0,060 % ročne (stránka správcu 28. 11. 2026)
+- sleduje Dow Jones U.S. Dividend 100
+- 102 pozícií k 25. 11. 2026
+- TER 0,060 % ročne
 :::
 ::::
 
@@ -6229,7 +6390,7 @@ Cieľ učenia: priemerný log-výnos portfólia − náklady 0,1 % z obratu, ted
 
 [06]{.secnum}
 
-[P/E · výnosová krivka · Monte Carlo · agenti · podnájom alebo hypotéka]{.secline}
+[P/E · výnosová krivka · Monte Carlo · agenti · podnájom alebo hypotéka · tisíc pravidiel · čo si odniesť]{.secline}
 
 ::: {.notes}
 Časť 06: signály na načasovanie trhu, simulácie budúcnosti a na záver podnájom alebo hypotéka.
@@ -8394,6 +8555,99 @@ if __name__ == "__main__":
 Mechanický výpočet z indexov, bez daní, provízií a poplatkov banky. Výsledok najviac závisí od výšky nájmu, preto sa dá zmeniť.
 :::
 
+## Ukážka na záver: tisíc pravidiel, jeden „génius“
+
+<p class="quiz-lead">Každé pravidlo hodí mincou, či byť v S&P 500 alebo v hotovosti, bez akejkoľvek informácie o trhu. Vyberieme to, ktoré bolo najlepšie v rokoch 2000–2012. Ako dopadne v rokoch 2013–2026?</p>
+
+::: {.fragment}
+::: {#w-random .widget}
+:::
+:::
+
+<details class="code-drawer"><summary>Kód: náhodné pravidlá</summary>
+
+::: {.drawer-what}
+N náhodných pravidiel na dennom S&P 500 (SPY s dividendami): každý deň sa s pravdepodobnosťou 5 % prepne medzi akciami a hotovosťou (poplatok 0,1 % za prepnutie); najlepšie na rokoch 2000–2012 a jeho výsledok v rokoch 2013–2026 (iné náhodné čísla než graf).
+:::
+
+::: {.code-tab .gen data-name="Príprava"}
+```{.python}
+from datetime import datetime, timezone
+import json
+import pandas as pd
+import urllib.request
+
+
+def stiahni(ticker, start="2006-01-01", end="2026-10-31"):
+    """Denné ceny z Yahoo Finance (chart API), upravené o splity a dividendy."""
+    p1, p2 = (int(datetime.fromisoformat(d).replace(tzinfo=timezone.utc).timestamp()) for d in (start, end))
+    url = (f"https://query1.finance.yahoo.com/v8/finance/chart/{ticker}"
+           f"?period1={p1}&period2={p2}&interval=1d&events=split%2Cdiv")
+    req = urllib.request.Request(url, headers={"User-Agent": "investovanie-prezentacia/1.0"})
+    r = json.load(urllib.request.urlopen(req, timeout=60))["chart"]["result"][0]
+    q, adj = r["indicators"]["quote"][0], r["indicators"]["adjclose"][0]["adjclose"]
+    df = pd.DataFrame({"open": q["open"], "high": q["high"], "low": q["low"], "close": q["close"], "adj": adj},
+                      index=pd.to_datetime(r["timestamp"], unit="s").normalize()).dropna()
+    k = df["adj"] / df["close"]                    # faktor dividend (splity sú už v cenách)
+    return pd.DataFrame({"open": df["open"] * k, "high": df["high"] * k,
+                         "low": df["low"] * k, "close": df["adj"]})
+```
+:::
+
+::: {.code-tab data-name="nahodne_pravidla"}
+```{.python}
+import numpy as np
+
+
+def nahodne_pravidla(r, n, rez, seed=2026, prepnutie=0.05, poplatok=0.001):
+    """výnos p. a. každého pravidla na minulosti (dni < rez) a v teste (dni >= rez)"""
+    rng = np.random.default_rng(seed)
+    r = r.to_numpy()
+    prepni = rng.random((n, len(r))) < prepnutie
+    v_trhu = (np.cumsum(prepni, axis=1) + rng.integers(0, 2, (n, 1))) % 2 == 1
+    denne = np.where(v_trhu, 1 + r, 1.0) * np.where(prepni, 1 - poplatok, 1.0)
+    roky = lambda a, b: (b - a) / 252
+    minulost = denne[:, :rez].prod(axis=1) ** (1 / roky(0, rez)) - 1
+    test = denne[:, rez:].prod(axis=1) ** (1 / roky(rez, len(r))) - 1
+    return minulost, test
+```
+:::
+
+::: {.code-tab data-name="Výpočet"}
+```{.python}
+ceny = stiahni("SPY", start="1999-12-01")["close"]
+r = ceny[ceny.index >= "1999-12-31"].pct_change().dropna()
+rez = int((r.index < "2013-01-01").sum())
+minulost, test = nahodne_pravidla(r, 1000, rez)
+k = minulost.argmax()
+print(f"najlepšie na minulosti {minulost[k]:+.1%}, v teste {test[k]:+.1%}, poradie v teste {(test > test[k]).sum() + 1}. z 1000")
+print(f"medián pravidiel v teste {np.median(test):+.1%}")
+for a, b, meno in ((0, rez, "minulosť"), (rez, len(r), "test")):
+    print(f"kúp a drž, {meno}: {(1 + r.iloc[a:b]).prod() ** (252 / (b - a)) - 1:+.1%}")
+```
+:::
+
+</details>
+
+::: {.notes}
+Ukážka na záver celej prednášky: ako vzniká pekný backtest. Pravidlá nemajú žiadnu informáciu, napriek tomu najlepšie z tisíca vyzerá na minulosti skvele; v teste je to len ďalší hod mincou. Prepnúť počet pravidiel na 10 a 100: s viac pokusmi rastie výsledok najlepšieho na minulosti, v teste nie. Rovnaké riziko má každé hľadanie parametrov na histórii, aj neurónové siete.
+:::
+
+## Čo si odniesť
+
+<div class="takeaways">
+<div><i>1</i><b>Čas v trhu, nie načasovanie</b>Najlepšie dni prichádzajú hneď po najhorších; deň nákupu v mesiaci mení výsledok len o pár percent.<span>Kedy v mesiaci nakupovať · Zmeškané najlepšie dni</span></div>
+<div><i>2</i><b>Začať skôr a investovať pravidelne</b>Rozhoduje, ako dlho peniaze rastú; pravidelný nákup kupuje viac akcií, keď sú lacné.<span>Začať skôr · Volatilita pri pravidelnom nákupe</span></div>
+<div><i>3</i><b>Široký index namiesto pár akcií</b>Väčšinu zisku trhu vytvorí pár firiem, ktoré sa vopred nedajú spoľahlivo vybrať.<span>Pár víťazov · Diverzifikácia</span></div>
+<div><i>4</i><b>Nízke náklady</b>Poplatok sa každý rok odráta z celej sumy a za 30 rokov zoberie veľkú časť zisku.<span>Indexy a fondy</span></div>
+<div><i>5</i><b>Riziko nie je len volatilita</b>Pozrieť prepad, najhoršie dni a čas na zotavenie; rozložiť riziko medzi firmy a odvetvia.<span>Riziko · Spoločný pohyb akcií</span></div>
+<div><i>6</i><b>Nedôverovať peknému backtestu</b>Z mnohých pokusov jeden vždy vyjde; overiť na dátach, ktoré pri výbere neboli.<span>Backtest · Tisíc pravidiel</span></div>
+</div>
+
+::: {.notes}
+Zhrnutie celej prednášky v šiestich vetách; každá odkazuje na slajdy, kde je ukázaná na dátach.
+:::
+
 ## Zdroje {.smaller}
 
 ::: {.tags}
@@ -8411,6 +8665,8 @@ Mechanický výpočet z indexov, bez daní, provízií a poplatkov banky. Výsle
 - Výnosová krivka: Bauer, Mertens, [FRBSF Economic Letter 2018-07](https://www.frbsf.org/research-and-insights/publications/economic-letter/2018/03/economic-forecasts-with-yield-curve/); FRED (GS10, TB3MS, BAA, AAA, USREC); Fama a French (2019) podľa [B. Carlsona](https://awealthofcommonsense.com/2019/08/you-probably-cant-use-the-yield-curve-to-time-the-market/).
 - K. R. French: [Data Library](https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html), 10 Industry Portfolios a Factors [Daily], Portfolios Formed on E/P, databáza CRSP 9/2026 (stiahnuté 29. 11. 2026).
 - R. J. Shiller: [Online Data](https://shillerdata.com/), ceny a zisky S&P od 1871; SEC: [EDGAR API](https://www.sec.gov/search-filings/edgar-application-programming-interfaces), EPS podľa dátumu podania (stiahnuté 29. 11. 2026).
+- MSCI: [MSCI World Index](https://www.msci.com/indexes/index/990100) (23 vyspelých krajín, asi 85 % voľne obchodovateľnej trhovej hodnoty v každej krajine; factsheet 30. 10. 2026: 1 248 firiem, USA 72,77 %). Nasdaq: [Nasdaq-100](https://indexes.nasdaqomx.com/Index/Overview/NDX) a [metodika](https://indexes.nasdaqomx.com/docs/methodology_NDX.pdf) (čítané 1. 12. 2026).
+- H. Bessembinder: [Do stocks outperform Treasury bills?](https://doi.org/10.1016/j.jfineco.2018.06.004), Journal of Financial Economics 129 (2018), 440–457; čísla podľa [zhrnutia ASU](https://wpcarey.asu.edu/sites/default/files/2021-10/do-stocks-outperform-treasury-bills.pdf). M. Cembalest, J.P. Morgan: [The Agony & the Ecstasy](https://www.chase.com/content/dam/privatebanking/en/mobile/documents/eotm/eotm_2014_09_02_agonyescstasy.pdf), Eye on the Market, 2014. Innosight: [2021 Corporate Longevity Forecast](https://www.huronconsultinggroup.com/insights/creative-destruction) (čítané 1. 12. 2026).
 - Yahoo Finance: denné ceny 18 akcií (a 29. 11. 2026 fondov SPY a 9 sektorov S&P 500) z chart API, upravené o splity a dividendy, stiahnuté 26. 11. 2026 (neoficiálne rozhranie).
 
 - Podnájom a hypotéka: OECD, BIS, ECB, SNB, Freddie Mac, NBS, ČSÚ ([byty 1999–2008](https://csu.gov.cz/docs/107508/370d4804-bedb-ca39-8b87-b8df90723a54/114908k0201.pdf)), [domoviny.sk](https://domoviny.sk/historia-cien), [hypoindex.cz](https://www.hypoindex.cz/clanky/hypoteky-drahe-nejsou-ale-na-urok-10-procent-si-uz-vzpomene-malokdo/), [JST R6](https://www.macrohistory.net/database/), [Banco de España](https://www.bde.es/webbe/es/estadisticas/compartido/datos/csv/si_1_5.csv), [Numbeo](https://www.numbeo.com/property-investment/rankings_by_country.jsp) (30. 11. 2026).

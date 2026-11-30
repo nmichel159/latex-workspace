@@ -292,8 +292,33 @@
       s.querySelector("h2").after(bar); set(0);
     }
   };
+  // index cards as a 3D carousel: the middle card faces the viewer, its neighbours are turned away; drag with the mouse to rotate
+  const carousels = () => {
+    for (const box of document.querySelectorAll(".slides .cards5")) {
+      const C = [...box.querySelectorAll(":scope > .column")], n = C.length;
+      if (n < 4) continue;
+      box.classList.add("carousel3d");
+      const stage = el("div", "c3-stage"); box.append(stage); C.forEach(c => stage.append(c));
+      let pos = 0, x0 = 0, p0 = 0, drag = false;
+      const step = 380;                                                       // px of mouse travel per card
+      const draw = () => C.forEach((c, k) => {
+        let d = ((k - pos) % n + n) % n; if (d > n / 2) d -= n;             // signed distance on the ring
+        const a = Math.min(Math.abs(d), 2);
+        c.style.transform = `translateX(${d * 330}px) translateZ(${-a * 140}px) rotateY(${-Math.max(-1.6, Math.min(1.6, d)) * 38}deg)`;
+        c.style.opacity = a > 1.6 ? 0 : 1 - 0.35 * a; c.style.zIndex = String(100 - Math.round(a * 10));
+        c.classList.toggle("front", Math.abs(d) < 0.5);
+      });
+      const fit = () => { stage.style.height = `${Math.max(...C.map(c => c.offsetHeight)) + 24}px`; };
+      box.addEventListener("pointerdown", e => { drag = true; x0 = e.clientX; p0 = pos; box.classList.add("drag"); box.setPointerCapture(e.pointerId); e.preventDefault(); });
+      box.addEventListener("pointermove", e => { if (!drag) return; const k = box.getBoundingClientRect().width / box.offsetWidth || 1; pos = p0 - (e.clientX - x0) / k / step; draw(); });
+      const end = () => { if (!drag) return; drag = false; box.classList.remove("drag"); pos = Math.round(pos); draw(); };
+      box.addEventListener("pointerup", end); box.addEventListener("pointercancel", end);
+      box.after(el("div", "car-hint", "← podržte myš a otáčajte →"));
+      draw(); fit(); new ResizeObserver(fit).observe(C[0]);
+    }
+  };
   const start = () => {
-    tabs();
+    tabs(); carousels();
     markTitles(); mark(document);
     new MutationObserver(l => { if (l.some(q => q.target.closest && q.target.closest(".widget"))) mark(document); }).observe(document.documentElement, {childList: true, subtree: true});
     if (window.Reveal && Reveal.on) Reveal.on("slidechanged", close);

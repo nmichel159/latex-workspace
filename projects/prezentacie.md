@@ -362,6 +362,28 @@ P/E and inversion reworked on 2026-11-29 (night, owner's request; supersede slid
   in `w-cnn-train`, room for the Sharpe ramp in `w-build`, the 1/N band of `w-mix` as its own card, the win counts of
   `w-scan` as cards, taller `w-ter` and `w-rebal`. Screenshots of every chart slide and tab; an automatic overlap check
   run during slide transitions gave false alarms, the flagged slides were fine on screenshots.
+- Two slides of 2026-12-01 (owner), 60 slides, both after "Kedy v mesiaci nakupovať?" with answers on the next click:
+  "Prečo nie trading: zmeškané najlepšie dni" (`w-missed`, 10 000 $ in SPY 2000-01 to 2026-10: all days 82 317 $,
+  without the 10 best 35 720 $, 30 best 13 337 $, 50 best 6 124 $; without the 10 best and 10 worst 84 316 $; 8 of the
+  10 best days within 14 days of one of the 20 worst; drawer checked) and "Pár víťazov, veľa porazených: prečo index"
+  (owner: facts only, no simulation; a fact box of eight cards: Bessembinder 2018, JFE 129, 440-457, numbers from the
+  ASU W. P. Carey summary PDF, read: 58 % of stocks below T-bills, 1 092 stocks or 4.3 % of about 26 000 made all
+  35 trillion $, 90 firms over half, median listing 7.5 years; M. Cembalest, J.P. Morgan, The Agony & the Ecstasy 2014,
+  PDF read: about 40 % of Russell 3000 stocks since 1980 with a permanent 70 %+ decline, 40 % negative lifetime return,
+  two thirds below the index, over 320 firms deleted from the S&P 500 for business distress; Innosight 2021; the sources
+  do not give a count of bankruptcies, so the slide states none; all on "Zdroje"). A costs-and-taxes slide was dropped: the owner points out that a Slovak investor pays no tax on S&P 500
+  gains; the exact Slovak rules (holding period, dividends) are TODO(verify) before any slide states them.
+- Further additions of 2026-12-01 (owner), 63 slides: "Začať skôr, alebo neskôr?" after the fact box (`w-early`, Anna
+  100 €/month age 20-30 vs Boris 30-65 at an assumed 7 %: 183 657 € vs 172 109 €; at 4 % Boris wins, at 10 % Anna;
+  drawer checked); "Ukážka na záver: tisíc pravidiel, jeden génius" and the closing slide "Čo si odniesť" (six
+  take-aways, each pointing to its slides) before "Zdroje" (`w-random`: random in/out rules on SPY, best of 2000-2012
+  tested on 2013-2026; the drawer with numpy random numbers gives +8.2 % in the past, +5.6 % in the test, 535th of
+  1 000, buy and hold +1.6 % / +14.8 %); tab "Indexy a ETF" (was "S&P, STOXX, SCHD") with Nasdaq-100 (Nasdaq index
+  page and methodology) and MSCI World (factsheet of 30. 10. 2026 read: 1 248 constituents, 23 developed countries,
+  about 85 % of free-float market value per country, USA 72.77 %); both sources on "Zdroje".
+  The five index cards are a carousel (`carousels()` in `algos.js`, `.carousel` in `custom.scss`): a 3D ring (owner, 2026-12-01):
+  the middle card faces the viewer, its neighbours are turned away; dragging with the mouse rotates the ring, which snaps
+  to a card on release and wraps around; the clicker still moves to the next slide.
 - Cards (2026-11-30, owner): `cards.js` holds a "?" card with a worked example for every content slide, rows of the tables and examples of `algos.js`.
   New: bonds and yield curve; agents (3 slides, 100 agents, parameters fitted to SPY moments by `agents_fit.py` (first fit rejected: its calm state did not hold at x = 0), 300-market fan chart with crash, panic and euphoria; the scenario
   strengths are assumptions). Order: two-stock frontier before Markowitz, the profile portfolio after the methods. Sources before: `archives/.../2026-11-30-before-cards/`.
