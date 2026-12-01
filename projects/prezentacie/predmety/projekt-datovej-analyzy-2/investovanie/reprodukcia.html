@@ -7808,7 +7808,7 @@ window.MANIFEST = {
   const stat = (label, value) =&gt; html`&lt;span class="stat kc"&gt;&lt;span class="k-l"&gt;${String(label).replace(/:\s*$/, "")}&lt;/span&gt;&lt;b&gt;${skNum(value)}&lt;/b&gt;&lt;/span&gt;`;   // a result card; a row of them is laid out by .kc in custom.scss
   // result cards under a chart: {l: label, v: value, s: small line, c: colour of the series, best}; takeaway: one sentence
   const kpis = items =&gt; html`&lt;div class="kpis"&gt;${items.map(q =&gt; html`&lt;div class=${"kpi" + (q.best ? " best" : "")} style=${`--c:${q.c}`}&gt;&lt;div class="k-l"&gt;${q.l}&lt;/div&gt;&lt;div class="k-v"&gt;${q.v}&lt;/div&gt;&lt;div class="k-s"&gt;${q.s}&lt;/div&gt;&lt;/div&gt;`)}&lt;/div&gt;`;
-  const takeaway = (...parts) =&gt; html`&lt;div class="takeaway"&gt;${parts}&lt;/div&gt;`;
+  const takeaway = () =&gt; document.createComment("");                      // owner: no explanatory sentences on slides
   const logLabel = d =&gt; {                                               // label 1, 2, 3, 5 × 10^k only; the other ticks stay unlabelled
     const m = d / 10 ** Math.floor(Math.log10(d) + 1e-9);
     return [1, 2, 3, 5].some(x =&gt; Math.abs(m - x) &lt; 1e-6) ? sk.format("~g")(d) : "";
@@ -7816,7 +7816,7 @@ window.MANIFEST = {
   const dateLabel = d =&gt; d.getUTCDate() !== 1 ? `${d.getUTCDate()}. ${d.getUTCMonth() + 1}. ${d.getUTCFullYear()}`
     : d.getUTCMonth() === 0 ? String(d.getUTCFullYear()) : `${d.getUTCMonth() + 1}/${d.getUTCFullYear()}`;
   // size of the charts of every widget: height factor (fitted to the slide by tmp/rebal/fit2.py) and width factor
-  const FIT = {"w-indep": [1.05, 1.1], "w-sd": [1.0, 1.1], "w-book": [1.0, 1.1], "w-cmd": [1.0, 1.1], "w-early": [0.78, 1.1], "w-random": [1.0, 1.1], "w-missed": [1.05, 1.1], "w-timing": [1.05, 1.1], "w-dca": [1.22, 1.1], "w-dcax": [1.25, 1.1], "w-beta": [1.5, 1.1], "w-cap": [1.68, 1.145], "w-ter": [2.3, 1.1], "w-index": [1.48, 1.145], "w-bond": [1.75, 1.1], "w-option": [1.22, 1.1], "w-lev": [1.36, 1.1], "w-fxc": [1.57, 1.1], "w-roe": [1.41, 1.1], "w-real": [1.32, 1.1], "w-tails": [1.12, 1.145], "w-fit": [1.28, 1.1], "w-ma": [1.32, 1.1], "w-strat": [1.06, 1.093], "w-scan": [1.2, 1.1], "w-xsmom": [1.44, 1.1], "w-cnn-train": [1.75, 1.123], "w-cnn-pat": [1.43, 1.397], "w-cnn-dir": [1.52, 1.259], "w-risk": [1.66, 1.1], "w-order": [1.62, 1.1], "w-hrp": [1.23, 1.114], "w-pca": [1.28, 1.1], "w-divn": [1.37, 1.1], "w-mix": [1.24, 1.1], "w-front": [1.27, 1.136], "w-build": [1.75, 1.1], "w-pfcmp": [1.35, 1.093], "w-rebal": [2.25, 1.013], "w-sphow": [0.84, 1.1], "w-spcmp": [0.9, 1.1], "w-art": [0.93, 1.1], "w-ep": [1.03, 1.072], "w-eptr": [0.76, 1.036], "w-inv": [0.96, 1.093], "w-invr": [0.9, 1.061], "w-mc": [1.45, 1.093], "w-abm": [1.02, 1.093], "w-abmf": [1.27, 1.1], "w-dcf": [0.89, 1.093], "w-valx": [1.01, 1.093], "w-val": [1.36, 1.093]};
+  const FIT = {"w-al-mark": [1, 1.1], "w-al-minv": [1, 1.1], "w-al-shrp": [1, 1.1], "w-al-aver": [1, 1.1], "w-al-shrk": [1, 1.1], "w-al-mad": [1, 1.1], "w-al-cvar": [1, 1.1], "w-al-nomu": [1, 1.1], "w-lp": [0.8, 1.1], "w-indep": [1.05, 1.1], "w-sd": [1.0, 1.1], "w-book": [1.0, 1.1], "w-cmd": [1.0, 1.1], "w-early": [0.78, 1.1], "w-random": [1.0, 1.1], "w-missed": [1.05, 1.1], "w-timing": [1.05, 1.1], "w-dca": [1.22, 1.1], "w-dcax": [1.25, 1.1], "w-beta": [1.5, 1.1], "w-cap": [1.68, 1.145], "w-ter": [2.3, 1.1], "w-index": [1.48, 1.145], "w-bond": [1.75, 1.1], "w-option": [1.22, 1.1], "w-lev": [1.36, 1.1], "w-fxc": [1.57, 1.1], "w-roe": [1.41, 1.1], "w-real": [1.32, 1.1], "w-tails": [1.12, 1.145], "w-fit": [1.28, 1.1], "w-ma": [1.32, 1.1], "w-strat": [1.06, 1.093], "w-scan": [1.2, 1.1], "w-xsmom": [1.44, 1.1], "w-cnn-train": [1.75, 1.123], "w-cnn-pat": [1.43, 1.397], "w-cnn-dir": [1.52, 1.259], "w-risk": [1.66, 1.1], "w-order": [1.62, 1.1], "w-hrp": [1.23, 1.114], "w-pca": [1.28, 1.1], "w-divn": [1.37, 1.1], "w-mix": [1.24, 1.1], "w-front": [1.27, 1.136], "w-build": [1.75, 1.1], "w-pfcmp": [1.35, 1.093], "w-rebal": [2.25, 1.013], "w-sphow": [0.84, 1.1], "w-spcmp": [0.9, 1.1], "w-art": [0.93, 1.1], "w-ep": [1.03, 1.072], "w-eptr": [0.76, 1.036], "w-inv": [0.96, 1.093], "w-invr": [0.9, 1.061], "w-mc": [1.45, 1.093], "w-abm": [1.02, 1.093], "w-abmf": [1.27, 1.1], "w-dcf": [0.89, 1.093], "w-valx": [1.01, 1.093], "w-val": [1.36, 1.093]};
   let CUR = "";
   function plot(o) {
     if (CUR !== "w-rent") { o.width = Math.round(o.width * (FIT[CUR]?.[1] ?? 1.1)); o.height = Math.round(o.height * (FIT[CUR]?.[0] ?? 1)); }
@@ -8124,7 +8124,7 @@ window.MANIFEST = {
       kpis([{l: "Všetky dni", v: usd(R[0].v), s: `${r.length} obchodných dní`, c: blue, best: true},
             {l: "Bez 10 najlepších dní", v: usd(R[2].v), s: `o ${sk.format(".0f")(100 * (1 - R[2].v / R[0].v))} % menej`, c: "#e8798f"},
             {l: "Bez 30 najlepších dní", v: usd(R[4].v), s: `o ${sk.format(".0f")(100 * (1 - R[4].v / R[0].v))} % menej`, c: red},
-            {l: "Bez 10 najlepších aj 10 najhorších", v: usd(both), s: "dokonalé uhýbanie poklesom", c: "#9aa5b3"}]),
+            {l: "Bez 10 najlepších aj 10 najhorších", v: usd(both), s: "20 dní mimo trhu", c: "#9aa5b3"}]),
       takeaway(`${near} z 10 najlepších dní prišlo do dvoch týždňov od niektorého z 20 najhorších: `, html`&lt;b&gt;kto utečie pred poklesom, zvyčajne zmešká aj odraz&lt;/b&gt;`, ".")
     ];
   });
@@ -8163,7 +8163,7 @@ window.MANIFEST = {
       kpis([{l: "Najlepšie pravidlo: minulosť", v: pct(best.a), s: `najlepšie z ${N} náhodných`, c: red},
             {l: "To isté pravidlo: test", v: pct(best.b), s: `${rank}. z ${N} v teste`, c: red},
             {l: "Kúp a drž: minulosť / test", v: `${pct(bh.a)} / ${pct(bh.b)}`, s: "S&amp;P 500 s dividendami", c: blue},
-            {l: "Medián pravidiel v teste", v: pct(d3.median(rules, q =&gt; q.b)), s: "náhoda bez informácie", c: "#9aa5b3"}]),
+            {l: "Medián pravidiel v teste", v: pct(d3.median(rules, q =&gt; q.b)), s: "1 000 pravidiel", c: "#9aa5b3"}]),
       takeaway(`Každé pravidlo je hod mincou s pamäťou, bez akejkoľvek informácie o trhu. Medzi ${N} pokusmi sa vždy nájde „génius“: `, html`&lt;b&gt;čím viac pokusov, tým krajší backtest a tým menej znamená&lt;/b&gt;`, ".")
     ];
   });
@@ -8263,6 +8263,99 @@ window.MANIFEST = {
             {l: "Najhorší rok v simulácii", v: pct(d3.min(yearly)), s: `${Y} rokov, ${N} ${N === 1 ? "akcia" : N &lt; 5 ? "akcie" : "akcií"}`, c: "#9aa5b3"}]),
       takeaway("Červená čiara je portfólio, sivé sú jednotlivé akcie. Pri nulovej korelácii sa ich náhodné výkyvy navzájom rušia: ", html`&lt;b&gt;výnos ostáva, kolísanie klesá&lt;/b&gt;`, ".")
     ];
+  });
+
+  // ---------- LP: maximise expected return on the simplex; the optimum is a vertex = one stock (with a cap: greedy fill) ----------
+  widgets["w-lp"] = () =&gt; mount("w-lp", {
+    a: range([0, 15], 0.5, 5, "μ A (%)"), b: range([0, 15], 0.5, 10, "μ B (%)"), c: range([0, 15], 0.5, 12.5, "μ C (%)"), d: range([0, 15], 0.5, 7.5, "μ D (%)"),
+    cap: range([25, 100], 5, 100, "Max. váha jednej akcie (%)")
+  }, ({a, b, c, d, cap}) =&gt; {
+    const names = ["A", "B", "C", "D"], mu = [a, b, c, d], sd = [12.7, 19.0, 28.6, 15.9];
+    const K = [[1, 0.3, 0.2, 0.1], [0.3, 1, 0.4, 0.2], [0.2, 0.4, 1, 0.3], [0.1, 0.2, 0.3, 1]];
+    const w = [0, 0, 0, 0]; let left = 1;
+    for (const i of d3.range(4).sort((x, y) =&gt; mu[y] - mu[x])) { const t = Math.min(cap / 100, left); w[i] = t; left -= t; }   // LP optimum: fill the best stocks up to the cap
+    const ret = d3.sum(w, (x, i) =&gt; x * mu[i]), vol = Math.sqrt(d3.sum(d3.range(4), i =&gt; d3.sum(d3.range(4), j =&gt; w[i] * w[j] * sd[i] * sd[j] * K[i][j])));
+    const held = w.filter(x =&gt; x &gt; 1e-9).length, f1 = v =&gt; sk.format(".1f")(v) + " %";
+    return [
+      plot({width: 1100, height: 165, grid: true, x: {label: null, domain: names, type: "band", padding: 0.35}, y: {label: "Váha (%)", domain: [0, 100]},
+        marks: [Plot.barY(names.map((n, i) =&gt; ({n, w: 100 * w[i]})), {x: "n", y: "w", fill: q =&gt; q.w &gt; 0 ? red : "#c9d1db"}), Plot.text(names.map((n, i) =&gt; ({n, w: 100 * w[i], m: mu[i]})), {x: "n", y: "w", text: q =&gt; `${sk.format(".0f")(q.w)} % (μ ${sk.format(".1f")(q.m)} %)`, dy: -10, fontSize: 14, fontWeight: 700})]}),
+      kpis([{l: "Akcií v portfóliu", v: String(held), s: cap === 100 ? "bez limitu" : `limit ${cap} % na akciu`, c: red, best: held === 1},
+            {l: "Očakávaný výnos", v: f1(ret), s: "μᵀw", c: blue},
+            {l: "Volatilita", v: f1(vol), s: "volatilita portfólia", c: "#9aa5b3"}]),
+      takeaway("Lineárna funkcia má na simplexe maximum vo vrchole: ", html`&lt;b&gt;celé peniaze idú do akcie s najvyšším μ&lt;/b&gt;`, ". Až limit váhy alebo rozptyl v cieli (Markowitz) vynútia viac akcií.")
+    ];
+  });
+
+  // ---------- how each portfolio method splits money among the model stocks A-D (true parameters of the slide "Výnos a volatilita") ----------
+  // every long-only portfolio on a grid of the simplex (step 1 % or 5 %); a method picks the best one by its own criterion
+  const AD = {n: ["A", "B", "C", "D"], mu: [5.04, 10.08, 12.6, 7.56], sd: [12.7, 19.05, 28.58, 15.87],
+    K: [[1, 0.3, 0.2, 0.1], [0.3, 1, 0.4, 0.2], [0.2, 0.4, 1, 0.3], [0.1, 0.2, 0.3, 1]]};
+  const adCov = (m = 1) =&gt; AD.K.map((r, i) =&gt; r.map((k, j) =&gt; AD.sd[i] * AD.sd[j] * (i === j ? 1 : Math.min(0.95, k * m))));
+  const adRet = w =&gt; d3.sum(w, (x, i) =&gt; x * AD.mu[i]);
+  const adVar = (w, S) =&gt; d3.sum(w, (x, i) =&gt; d3.sum(w, (y, j) =&gt; x * y * S[i][j]));
+  const adGrid = step =&gt; { const N = Math.round(1 / step), out = []; for (let a = 0; a &lt;= N; a++) for (let b = 0; b &lt;= N - a; b++) for (let c = 0; c &lt;= N - a - b; c++) out.push([a, b, c, N - a - b - c].map(x =&gt; x / N)); return out; };
+  const AD_G1 = adGrid(0.01), AD_G5 = adGrid(0.05);
+  const adBest = (G, score) =&gt; { let best = null, bs = Infinity; for (const w of G) { const v = score(w); if (v &lt; bs) { bs = v; best = w; } } return best; };
+  const adScen = (() =&gt; { let cache = null; return () =&gt; {                       // 756 daily scenarios from the true parameters (Cholesky)
+    if (cache) return cache;
+    const C = AD.K.map(r =&gt; r.slice()), L = C.map(() =&gt; [0, 0, 0, 0]);
+    for (let i = 0; i &lt; 4; i++) for (let j = 0; j &lt;= i; j++) { let sum = C[i][j]; for (let k = 0; k &lt; j; k++) sum -= L[i][k] * L[j][k]; L[i][j] = i === j ? Math.sqrt(sum) : sum / L[j][j]; }
+    const g = mulberry32(7);
+    cache = d3.range(756).map(() =&gt; { const z = d3.range(4).map(() =&gt; randn(g)); return d3.range(4).map(i =&gt; AD.mu[i] / 100 / 252 + AD.sd[i] / 100 / Math.sqrt(252) * d3.sum(d3.range(i + 1), k =&gt; L[i][k] * z[k])); });
+    return cache; }; })();
+  const adView = (w, extra, note, cmp, cards) =&gt; {                                         // bars of the weights, cards, one sentence
+    const S = adCov(), f1 = v =&gt; sk.format(".1f")(v) + " %", held = w.filter(x =&gt; x &gt; 0.005).length;
+    const rows = cmp ? cmp.flatMap(([m, ww]) =&gt; AD.n.map((n, i) =&gt; ({n, m, w: 100 * ww[i]}))) : AD.n.map((n, i) =&gt; ({n, m: "váha", w: 100 * w[i]}));
+    const chart = cmp
+      ? plot({width: 1100, height: 105, grid: true, fx: {label: null}, x: {axis: null}, y: {label: "Váha (%)", domain: [0, 100]}, color: {legend: true, domain: cmp.map(c =&gt; c[0]), range: [red, blue, "#9aa5b3", "#6b4fb3"]},
+          marks: [Plot.barY(rows, {fx: "n", x: "m", y: "w", fill: "m"})]})
+      : plot({width: 1100, height: 120, grid: true, x: {label: null, domain: AD.n, type: "band", padding: 0.35}, y: {label: "Váha (%)", domain: [0, 100]},
+          marks: [Plot.barY(rows, {x: "n", y: "w", fill: q =&gt; q.w &gt; 0.5 ? red : "#c9d1db"}), Plot.text(rows, {x: "n", y: "w", text: q =&gt; `${sk.format(".0f")(q.w)} %`, dy: -9, fontSize: 14, fontWeight: 700})]});
+    return [chart, cards ? kpis(cards) : kpis([{l: "Akcií v portfóliu", v: String(held), s: "A, B, C, D: μ 5 / 10 / 12,6 / 7,6 %, σ 13 / 19 / 29 / 16 %", c: red},
+      {l: "Očakávaný výnos", v: f1(adRet(w)), s: "pri skutočných μ", c: blue}, {l: "Volatilita", v: f1(Math.sqrt(adVar(w, S))), s: "pri skutočnej Σ", c: "#9aa5b3"}, ...extra]), takeaway(...note)];
+  };
+  widgets["w-al-mark"] = () =&gt; mount("w-al-mark", {r: range([5, 12.5], 0.5, 9, "Cieľový výnos r_min (%)")}, ({r}) =&gt; {
+    const S = adCov(), w = adBest(AD_G1, w =&gt; adRet(w) &gt;= r - 1e-9 ? adVar(w, S) : Infinity);
+    return adView(w, [], ["Najmenší rozptyl pri výnose aspoň r_min: ", html`&lt;b&gt;čím vyšší cieľ, tým viac rizikovej akcie C&lt;/b&gt;`, "; pri 12,6 % zostane len C."]);
+  });
+  widgets["w-al-minv"] = () =&gt; mount("w-al-minv", {m: range([0, 2], 0.1, 1, "Násobok korelácií")}, ({m}) =&gt; {
+    const S = adCov(m), w = adBest(AD_G1, w =&gt; adVar(w, S));
+    return adView(w, [], ["Bez ohľadu na výnos: ", html`&lt;b&gt;najviac dostane najpokojnejšia akcia A&lt;/b&gt;`, "; čím vyššie korelácie, tým menej pomáha mať ich viac."]);
+  });
+  widgets["w-al-shrp"] = () =&gt; mount("w-al-shrp", {rf: range([0, 8], 0.25, 2, "Bezriziková sadzba r_f (%)")}, ({rf}) =&gt; {
+    const S = adCov(), w = adBest(AD_G1, w =&gt; -(adRet(w) - rf) / Math.sqrt(adVar(w, S)));
+    return adView(w, [{l: "Sharpe", v: sk.format(".2f")((adRet(w) - rf) / Math.sqrt(adVar(w, S))), s: `(μ − ${sk.format(".2f")(rf)} %) / σ`, c: red}],
+      ["Najlepší pomer výnosu nad r_f k riziku: ", html`&lt;b&gt;vyššia r_f posúva váhy k výnosnejším akciám&lt;/b&gt;`, "."]);
+  });
+  widgets["w-al-aver"] = () =&gt; mount("w-al-aver", {l: range([0.5, 20], 0.5, 4, "Averzia k riziku λ")}, ({l}) =&gt; {
+    const S = adCov(), w = adBest(AD_G1, w =&gt; -(adRet(w) / 100 - l / 2 * adVar(w, S) / 1e4));
+    return adView(w, [], ["Malé λ: investor chce výnos, ", html`&lt;b&gt;veľké λ: utečie k najmenšiemu riziku&lt;/b&gt;`, "."]);
+  });
+  widgets["w-al-shrk"] = () =&gt; mount("w-al-shrk", {d: range([0, 1], 0.05, 0, "Zmrštenie δ"), seed: range([1, 30], 1, 3, "Iných 60 dní")}, ({d, seed}) =&gt; {
+    const g = mulberry32(100 + seed), Sc = adScen(), T = 60, X = d3.range(T).map(() =&gt; Sc[Math.floor(g() * Sc.length)]);
+    const m = d3.range(4).map(i =&gt; d3.mean(X, x =&gt; x[i])), Sh = d3.range(4).map(i =&gt; d3.range(4).map(j =&gt; 252 * 1e4 * d3.sum(X, x =&gt; (x[i] - m[i]) * (x[j] - m[j])) / (T - 1)));
+    const avg = d3.mean(d3.range(4), i =&gt; Sh[i][i]), Sd = Sh.map((r, i) =&gt; r.map((v, j) =&gt; (1 - d) * v + (i === j ? d * avg : 0)));
+    const w = adBest(AD_G1, w =&gt; adVar(w, Sd)), wt = adBest(AD_G1, w =&gt; adVar(w, adCov())), S = adCov();
+    return adView(w, [], ["Min. rozptyl z odhadu z 60 dní; ", html`&lt;b&gt;zmrštenie δ tlmí chybu odhadu a váhy sa priblížia k pravým&lt;/b&gt;`, "."], [["z odhadu Σ̂_δ", w], ["so skutočnou Σ", wt]],
+      [{l: "Skutočná volatilita portfólia z odhadu", v: sk.format(".1f")(Math.sqrt(adVar(w, S))) + " %", s: `δ = ${sk.format(".2f")(d)}`, c: red}, {l: "Najlepšie možné (skutočná Σ)", v: sk.format(".1f")(Math.sqrt(adVar(wt, S))) + " %", s: "min. rozptyl so skutočnou Σ", c: blue}]);
+  });
+  widgets["w-al-mad"] = () =&gt; mount("w-al-mad", {r: range([5, 12.5], 0.5, 8, "Cieľový výnos r_min (%)")}, ({r}) =&gt; {
+    const Sc = adScen(), w = adBest(AD_G5, w =&gt; { if (adRet(w) &lt; r - 1e-9) return Infinity; const x = Sc.map(s =&gt; d3.sum(s, (v, i) =&gt; v * w[i])), mm = d3.mean(x); return d3.mean(x, v =&gt; Math.abs(v - mm)); });
+    return adView(w, [], ["LP so scenármi (mriežka po 5 %): ", html`&lt;b&gt;priemerná absolútna odchýlka vyberie podobné váhy ako rozptyl&lt;/b&gt;`, ", ale bez matice Σ."]);
+  });
+  widgets["w-al-cvar"] = () =&gt; mount("w-al-cvar", {a: range([90, 99], 1, 95, "Hladina α (%)"), r: range([5, 12.5], 0.5, 8, "Cieľový výnos r_min (%)")}, ({a, r}) =&gt; {
+    const Sc = adScen(), k = Math.max(1, Math.round((1 - a / 100) * Sc.length));
+    const cv = w =&gt; { const x = Sc.map(s =&gt; d3.sum(s, (v, i) =&gt; v * w[i])).sort((p, q) =&gt; p - q); return -d3.mean(x.slice(0, k)); };
+    const w = adBest(AD_G5, w =&gt; adRet(w) &gt;= r - 1e-9 ? cv(w) : Infinity);
+    return adView(w, [{l: `CVaR ${a} % (denný)`, v: sk.format(".2f")(100 * cv(w)) + " %", s: `priemer ${k} najhorších dní z 756`, c: red}],
+      ["Minimalizuje priemer najhorších dní: ", html`&lt;b&gt;chráni pred chvostom, nie pred bežným kolísaním&lt;/b&gt;`, "."]);
+  });
+  widgets["w-al-nomu"] = () =&gt; mount("w-al-nomu", {}, () =&gt; {
+    const S = adCov(), eq = [0.25, 0.25, 0.25, 0.25], iv = AD.sd.map(x =&gt; 1 / x), ivw = iv.map(x =&gt; x / d3.sum(iv));
+    let rp = eq.slice(); for (let it = 0; it &lt; 200; it++) { const Sw = S.map(r =&gt; d3.sum(r, (v, j) =&gt; v * rp[j])); rp = rp.map((x, i) =&gt; Math.sqrt(x / Sw[i])); const t = d3.sum(rp); rp = rp.map(x =&gt; x / t); }
+    const mv = adBest(AD_G1, w =&gt; adVar(w, S)), vol = w =&gt; sk.format(".1f")(Math.sqrt(adVar(w, S))) + " %";
+    return adView(rp, [], ["Žiadna metóda nepotrebuje μ: ", html`&lt;b&gt;váhy sú pokojné, lebo Σ sa odhaduje oveľa lepšie než μ&lt;/b&gt;`, "."], [["1/N", eq], ["inverzná volatilita", ivw], ["risk parity", rp], ["min. rozptyl", mv]],
+      [["1/N", eq, red], ["Inverzná volatilita", ivw, blue], ["Risk parity", rp, "#9aa5b3"], ["Min. rozptyl", mv, "#6b4fb3"]].map(([l, ww, c]) =&gt; ({l, v: vol(ww), s: "volatilita", c})));
   });
 
   // ---------- beta of the 18 stocks against the S&amp;P 500 (SPY with dividends), monthly ----------

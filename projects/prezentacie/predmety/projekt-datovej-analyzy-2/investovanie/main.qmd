@@ -225,6 +225,10 @@ for pocet in (100, 900, 3000):
 
 ## Matematika: hodnota s tokom peňazí a bez neho {.math}
 
+::: {.tags}
+[FMT]{.tag .ext title="Finančná matematika, ÚMV/FMT/10 (iný program: ekonomická a finančná matematika (EFMb), povinný)"}
+:::
+
 :::: {.mtab .two data-name="S tokom peňazí"}
 ::: {.mathcard}
 $$
@@ -276,6 +280,10 @@ Bez výplaty nie je cena, pri ktorej by kupujúci prišli kvôli výnosu: chýba
 ::::
 
 ## Kryptomeny a zlato: cenu robí len dopyt {.math .charts}
+
+::: {.tags}
+[UAD]{.tag .stat title="Úvod do analýzy dát, ÚMV/UAD/10 (ADUIb, povinný)"}
+:::
 
 :::::: {.mtab .sl .auto data-name="Bitcoin, zlato, S&P 500" data-card="Bitcoin, zlato a S&P 500: rast a prepady"}
 ::: {#w-cmd .widget}
@@ -350,6 +358,10 @@ for meno, ticker, dni in (("Bitcoin", "BTC-USD", 365), ("Zlato", "GC=F", 252), (
 [Akcia · investori a riedenie · IPO · burza · čo firma robí s peniazmi · hodnota firmy]{.secline}
 
 ## Akcia = podiel na firme
+
+::: {.tags}
+[FMT]{.tag .ext title="Finančná matematika, ÚMV/FMT/10 (iný program: ekonomická a finančná matematika (EFMb), povinný)"}
+:::
 
 - **Akcia**: podiel na majetku a zisku firmy; $k$ z $N$ akcií = podiel $k/N$.
 - Práva akcionára: **dividenda**, **hlas**, **zvyšok** majetku po splatení dlhov.
@@ -1295,6 +1307,10 @@ for p in ["kapitalizačné", "rovnaké", "dividendový výber"]:
 
 ## Deriváty: základ
 
+::: {.tags}
+[FMT]{.tag .ext title="Finančná matematika, ÚMV/FMT/10 (iný program: ekonomická a finančná matematika (EFMb), povinný)"}
+:::
+
 Derivát = zmluva, ktorej hodnota závisí od ceny iného aktíva $S$ (akcia, index, mena, komodita).
 
 | Derivát | Čo dohodnem | Hodnota pri splatnosti $T$ |
@@ -1336,6 +1352,10 @@ print("parita platí:", np.allclose(np.maximum(ST - K, 0) - np.maximum(K - ST, 0
 </details>
 
 ## Matematika: opcie a páka {.math}
+
+::: {.tags}
+[FMT]{.tag .ext title="Finančná matematika, ÚMV/FMT/10 (iný program: ekonomická a finančná matematika (EFMb), povinný)"} [TPP]{.tag .stat title="Teória pravdepodobnosti, ÚMV/TPP/19 (ADUIb, povinný)"}
+:::
 
 :::: {.mtab data-name="Opcie: Black–Scholes"}
 ::: {.mathcard}
@@ -1408,6 +1428,10 @@ L = 5 (bez úroku): pokles o 20 % vynuluje vklad.
 ::::
 
 ## Opcie a páka {.math .charts}
+
+::: {.tags}
+[FMT]{.tag .ext title="Finančná matematika, ÚMV/FMT/10 (iný program: ekonomická a finančná matematika (EFMb), povinný)"}
+:::
 
 :::::: {.mtab .sl .auto data-name="Opcie" data-card="Deriváty: opcie"}
 ::: {#w-option .widget}
@@ -1881,10 +1905,13 @@ print(f"{blizko} z 10 najlepších dní do 14 dní od niektorého z 20 najhorš�
 <div><b>15–20 rokov</b>priemerný pobyt firmy v S&P 500 v 20. rokoch (prognóza); koncom 70. rokov 30–35 rokov<span>Innosight 2021</span></div>
 </div>
 
-<div class="takeaway-plain">S&P 500 vyhadzuje upadajúce firmy a pridáva rastúce: <b>kto drží index, drží aj tých pár víťazov</b>; kto vyberá pár akcií, má veľkú šancu, že žiadneho z nich nemá.</div>
 :::
 
 ## Začať skôr, alebo neskôr?
+
+::: {.tags}
+[FMT]{.tag .ext title="Finančná matematika, ÚMV/FMT/10 (iný program: ekonomická a finančná matematika (EFMb), povinný)"}
+:::
 
 <p class="quiz-lead">Anna investuje 100 € mesačne od 20 do 30 rokov a potom už nič. Boris investuje 100 € mesačne od 30 do 65 rokov. Kto bude mať v 65 viac, ak obaja zarábajú 7 % ročne?</p>
 
@@ -2483,6 +2510,10 @@ print(dict(zip(R.columns, k1.round(2))))
 
 ## Matematika: diverzifikácia a váhy {.math}
 
+::: {.tags}
+[MST]{.tag .stat title="Matematická štatistika, ÚMV/MST/19 (ADUIb, povinný)"}
+:::
+
 :::: {.mtab .two data-name="Diverzifikácia"}
 ::: {.mathcard}
 $$
@@ -2566,6 +2597,10 @@ koncentrácia a hodnota po $T$ rokoch pri nákladoch $n$
 ::::
 
 ## Diverzifikácia: rovnaký výnos, menší rozptyl
+
+::: {.tags}
+[TPP]{.tag .stat title="Teória pravdepodobnosti, ÚMV/TPP/19 (ADUIb, povinný)"}
+:::
 
 <p class="money-lead">N akcií, každá s očakávaným výnosom 8 % a volatilitou 30 % ročne, navzájom nezávislé (korelácia 0). Do každej rovnaký diel peňazí.</p>
 
@@ -2743,6 +2778,54 @@ print({k: round(float(v), 3) for k, v in portfolio(np.ones(4) / 4).items()})   #
 
 ## Matematika: optimalizácia portfólia {.math}
 
+:::::: {.mtab .sl data-name="Lineárne programovanie" data-card="Lineárne programovanie: najvyšší výnos"}
+::: {.tags}
+[LCO]{.tag .opt title="Lineárna a celočíselná optimalizácia, ÚMV/LCO/10 (ADUIb, povinný)"}
+:::
+
+::: {.lead}
+Najjednoduchšia úloha: najvyšší očakávaný výnos, váhy spolu 100 %, bez krátkych pozícií. Účelová funkcia aj podmienky sú lineárne:
+:::
+
+$$
+\max_{w}\ \mu^\top w \quad \text{s.t.}\ \ \textstyle\sum_i w_i = 1,\ \ 0 \le w_i \le c \qquad\Rightarrow\qquad c = 1:\ \ w_k = 1,\ \ k = \arg\max_i \mu_i
+$$
+
+::: {#w-lp .widget}
+:::
+
+<details class="code-drawer"><summary>Kód: LP portfólio</summary>
+
+::: {.drawer-what}
+Lineárny program max μ'w pri súčte váh 1 a limite váhy jednej akcie, riešený simplexovou metódou (scipy); bez limitu vyjde jedna akcia.
+:::
+
+::: {.code-tab data-name="lp_portfolio"}
+```{.python}
+import numpy as np
+from scipy.optimize import linprog
+
+
+def lp_portfolio(mu, limit=1.0):
+    """max mu'w, sum w = 1, 0 <= w <= limit (linprog minimalizuje, preto -mu)"""
+    n = len(mu)
+    res = linprog(-np.asarray(mu), A_eq=np.ones((1, n)), b_eq=[1], bounds=[(0, limit)] * n, method="highs")
+    return res.x
+```
+:::
+
+::: {.code-tab data-name="Výpočet"}
+```{.python}
+mu = [0.05, 0.10, 0.125, 0.075]                  # A, B, C, D
+for limit in (1.0, 0.5, 0.3):
+    w = lp_portfolio(mu, limit)
+    print(f"limit {limit:.0%}: váhy {np.round(w, 2)}, výnos {np.dot(mu, w):.1%}")
+```
+:::
+
+</details>
+::::::
+
 :::::: {.mtab .sl data-name="Markowitz" data-card="Optimalizácia: Markowitz"}
 ::: {.tags}
 [KOP]{.tag .opt title="Konvexné programovanie, ÚMV/KOP/10 (ADUIb, povinne voliteľný)"} [MAP]{.tag .lin title="Maticový počet, ÚMV/MAP/19 (ADUIb, povinný)"}
@@ -2764,6 +2847,9 @@ $$
 - Kvadratický konvexný program: $\Sigma \succeq 0$; parameter $r_{\min}$ prechádza **efektívnu hranicu**.
 - Podmienky optima (KKT): $\;2\Sigma w = \lambda\mu + \gamma\mathbf 1 + \nu, \quad \lambda,\nu \ge 0, \quad \nu_i w_i = 0, \quad \lambda(\mu^\top w - r_{\min}) = 0$.
 - Bez $w \ge 0$: dva fondy stačia na celú hranicu (veta o dvoch fondoch).
+:::
+
+::: {#w-al-mark .widget}
 :::
 
 <details class="code-drawer"><summary>Kód: Markowitz (QP)</summary>
@@ -2850,6 +2936,9 @@ $$
 - V kóde `np.linalg.solve(S, 1)`, nie inverzia matice: rýchlejšie a numericky stabilnejšie.
 :::
 
+::: {#w-al-minv .widget}
+:::
+
 <details class="code-drawer"><summary>Kód: min. rozptyl vzorcom</summary>
 
 ::: {.drawer-what}
@@ -2910,6 +2999,9 @@ $$
 ::: {.more}
 - Zlomok nie je QP, ale substitúcia $y = w / (\mu^\top w - r_f)$ ho na QP prevedie.
 - Výsledok je **tangenciálne portfólio**: dotyk priamky z bodu $(0, r_f)$ s efektívnou hranicou.
+:::
+
+::: {#w-al-shrp .widget}
 :::
 
 <details class="code-drawer"><summary>Kód: max Sharpe ako QP</summary>
@@ -2986,6 +3078,9 @@ $$
 | **20** | 0,52 | 0 | 0 | 0,48 | 12,2 % | 10,2 % |
 | **100** | 0,55 | 0,04 | 0 | 0,41 | 11,1 % | 10,0 % |
 
+::: {#w-al-aver .widget}
+:::
+
 <details class="code-drawer"><summary>Kód: averzia λ</summary>
 
 ::: {.drawer-what}
@@ -3043,15 +3138,21 @@ for lam in (1, 5, 20, 100):
 [NUM]{.tag .lin title="Numerické metódy, ÚMV/NUM/19 (ADUIb, povinný)"} [MAP]{.tag .lin title="Maticový počet, ÚMV/MAP/19 (ADUIb, povinný)"}
 :::
 
+**Zmrštenie** k jednoduchému cieľu: $\hat\Sigma_\delta = (1-\delta)\,\hat\Sigma + \delta\,\bar s^{2} I$, kde $\bar s^{2} = \operatorname{tr}\hat\Sigma / n$.
+
+::: {.more}
 - Pri $n$ akciách odhadujeme $n(n+1)/2$ čísel v $\hat\Sigma$; pri $T < n$ dňoch je $\hat\Sigma$ singulárna.
 - Číslo podmienenosti $\kappa(\hat\Sigma) = \lambda_{\max} / \lambda_{\min}$: pri veľkom $\kappa$ malá chyba v dátach výrazne zmení $\hat\Sigma^{-1}$, a tým aj váhy.
-- **Zmrštenie** k jednoduchému cieľu: $\hat\Sigma_\delta = (1-\delta)\,\hat\Sigma + \delta\,\bar s^{2} I$, kde $\bar s^{2} = \operatorname{tr}\hat\Sigma / n$.
 
 | 50 akcií, 120 dní | $\kappa(\hat\Sigma_\delta)$ | Najväčšia váha | Skutočná volatilita portfólia |
 |---|---|---|---|
 | $\delta = 0$ | 169 | 0,18 | 11,2 % |
 | $\delta = 0\text{,}2$ | 47 | 0,12 | 9,7 % |
 | $\delta = 0\text{,}5$ | 15 | 0,08 | 9,1 % |
+:::
+
+::: {#w-al-shrk .widget}
+:::
 
 <details class="code-drawer"><summary>Kód: zmrštenie Σ</summary>
 
@@ -3118,6 +3219,9 @@ $$
 ::: {.more}
 - Rovnaký trik ako pri L1 trende: absolútna hodnota → dve lineárne nerovnice.
 - Netreba odhadovať $\Sigma$; pracuje priamo so scenármi a dobre škáluje na veľa akcií.
+:::
+
+::: {#w-al-mad .widget}
 :::
 
 <details class="code-drawer"><summary>Kód: MAD portfólio</summary>
@@ -3195,6 +3299,9 @@ $$
 - V optime je $\zeta$ hodnota VaR a účelová funkcia hodnota CVaR.
 :::
 
+::: {#w-al-cvar .widget}
+:::
+
 <details class="code-drawer"><summary>Kód: CVaR portfólio</summary>
 
 ::: {.drawer-what}
@@ -3267,6 +3374,9 @@ print("CVaR váhy:", w_c.round(3), f" VaR95 {var95:.4f}  CVaR95 {cvar95:.4f}")
 | **HRP** | $\alpha = 1 - \dfrac{V_1}{V_1+V_2}$ | strom, delenie rizika po vetvách |
 
 : {tbl-colwidths="[24,42,34]"}
+
+::: {#w-al-nomu .widget}
+:::
 
 <details class="code-drawer"><summary>Kód: robustné váhy</summary>
 
@@ -5266,6 +5376,10 @@ Stav 70 000 / 30 000, cieľ 60/40: predať a kúpiť 10 000, obrat 20 000, nákl
 
 ## Porovnanie metód na 18 akciách
 
+::: {.tags}
+[KOP]{.tag .opt title="Konvexné programovanie, ÚMV/KOP/10 (ADUIb, povinne voliteľný)"}
+:::
+
 ::: {#w-pfcmp .widget}
 :::
 
@@ -5788,6 +5902,10 @@ print(pd.DataFrame({m: simuluj(ceny, "2000-01-01", "2026-12-31", m) for m in MET
 
 ## Siete na váhy: ako fungujú
 
+::: {.tags}
+[UNS1]{.tag .inf title="Úvod do neurónových sietí, ÚINF/UNS1/15 (ADUIb, povinný)"}
+:::
+
 $$
 w = \text{softmax}\bigl(s(f_\theta(x_1)),\dots,s_{\text{IB01}}\bigr), \qquad \max_\theta\ \tfrac1T\textstyle\sum_t \ln(1 + w_t^\top y_t) - c\,\tfrac1T\sum_t \lVert w_t - w_{t-4}\rVert_1
 $$
@@ -5804,6 +5922,10 @@ $$
 : {tbl-colwidths="[18,64,18]"}
 
 ## Siete na váhy: výsledky od roku 2000
+
+::: {.tags}
+[UNS1]{.tag .inf title="Úvod do neurónových sietí, ÚINF/UNS1/15 (ADUIb, povinný)"} [USU]{.tag .inf title="Úvod do strojového učenia, ÚINF/USU/19 (ADUIb, povinný)"}
+:::
 
 ::: {.expline}
 `<button type="button" class="exp-btn" data-exp="w-art">Karta experimentu</button>`{=html}
@@ -6143,6 +6265,10 @@ if __name__ == "__main__":
 
 ## Matematika: P/E a výnosová krivka {.math}
 
+::: {.tags}
+[USU]{.tag .inf title="Úvod do strojového učenia, ÚINF/USU/19 (ADUIb, povinný)"}
+:::
+
 :::: {.mtab .two data-name="P/E pravidlo"}
 ::: {.mathcard}
 $$
@@ -6258,6 +6384,10 @@ h = 0, K = 12: najnižšia krivka za rok −0,3 → IB01. Variant s trendom: trh
 ::::
 
 ## P/E: pravidlá a siete {.math .charts}
+
+::: {.tags}
+[USU]{.tag .inf title="Úvod do strojového učenia, ÚINF/USU/19 (ADUIb, povinný)"} [UNS1]{.tag .inf title="Úvod do neurónových sietí, ÚINF/UNS1/15 (ADUIb, povinný)"}
+:::
 
 :::::: {.mtab .sl .auto data-name="Lacných 20 %, drahých 20 %" data-card="P/E: kúp lacných 20 %, predaj drahých 20 %"}
 ::: {#w-ep .widget}
@@ -6984,6 +7114,10 @@ if __name__ == "__main__":
 ::::::
 
 ## Výnosová krivka: inverzia {.math .charts}
+
+::: {.tags}
+[USU]{.tag .inf title="Úvod do strojového učenia, ÚINF/USU/19 (ADUIb, povinný)"}
+:::
 
 :::::: {.mtab .sl .auto data-name="Recesia a pád" data-card="Inverzná krivka: predpoveď recesie a pádu"}
 ::: {#w-inv .widget}
@@ -8171,6 +8305,10 @@ print(f"pásmo rastu {lo:.1f} až {hi:.1f} % ročne, v pásme {np.mean((skut[-1]
 
 ## Matematika: podnájom alebo hypotéka {.math}
 
+::: {.tags}
+[FMT]{.tag .ext title="Finančná matematika, ÚMV/FMT/10 (iný program: ekonomická a finančná matematika (EFMb), povinný)"}
+:::
+
 :::: {.mtab}
 ::: {.mathcard}
 $$
@@ -8206,6 +8344,10 @@ Splátka: 160 000 €, 6 %, 30 rokov → 160 000 · 0,005 / (1 − 1,005^−360)
 ::::
 
 ## Podnájom alebo hypotéka: 10 krajín od roku 1996
+
+::: {.tags}
+[FMT]{.tag .ext title="Finančná matematika, ÚMV/FMT/10 (iný program: ekonomická a finančná matematika (EFMb), povinný)"}
+:::
 
 ::: {#w-rent .widget}
 :::
@@ -8253,6 +8395,10 @@ if __name__ == "__main__":
 </details>
 
 ## Ukážka na záver: tisíc pravidiel, jeden „génius“
+
+::: {.tags}
+[MST]{.tag .stat title="Matematická štatistika, ÚMV/MST/19 (ADUIb, povinný)"}
+:::
 
 <p class="quiz-lead">Každé pravidlo hodí mincou, či byť v S&P 500 alebo v hotovosti, bez akejkoľvek informácie o trhu. Vyberieme to, ktoré bolo najlepšie v rokoch 2000–2012. Ako dopadne v rokoch 2013–2026?</p>
 
@@ -8353,6 +8499,13 @@ for a, b, meno in ((0, rez, "minulosť"), (rez, len(r), "test")):
 - IB01: iShares \$ Treasury Bond 0–1yr UCITS ETF (Acc), ISIN IE00BGSF1X88, vznik 20. 2. 2019, TER 0,07 %, priemerný výnos do splatnosti **4,30 % k 27. 11. 2026** ([BlackRock](https://www.ishares.com/uk/individual/en/products/307243/ishares-treasury-bond-0-1yr-ucits-etf), čítané 29. 11. 2026); v grafoch predpoklad, nie história.
 - Články o sieťach: Zhang, Zohren, Roberts ([arXiv:2005.13665](https://arxiv.org/abs/2005.13665)); Lim, Zohren, Roberts ([1904.04912](https://arxiv.org/abs/1904.04912)); Wood a kol. ([2112.08534](https://arxiv.org/abs/2112.08534)); Gu, Kelly, Xiu ([NBER 25398](https://www.nber.org/papers/w25398)); Kelly, Malamud, Zhou ([NBER 30217](https://www.nber.org/papers/w30217)).
 - Výnosová krivka: Bauer, Mertens, [FRBSF Economic Letter 2018-07](https://www.frbsf.org/research-and-insights/publications/economic-letter/2018/03/economic-forecasts-with-yield-curve/); FRED (GS10, TB3MS, BAA, AAA, USREC); Fama a French (2019) podľa [B. Carlsona](https://awealthofcommonsense.com/2019/08/you-probably-cant-use-the-yield-curve-to-time-the-market/).
+
+## Zdroje (pokračovanie) {.smaller}
+
+::: {.tags}
+[voliteľné]{.tag .optional title="Ukážka alebo náhradný materiál: dá sa vynechať"}
+:::
+
 - K. R. French: [Data Library](https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html), 10 Industry Portfolios a Factors [Daily], Portfolios Formed on E/P, databáza CRSP 9/2026 (stiahnuté 29. 11. 2026).
 - R. J. Shiller: [Online Data](https://shillerdata.com/), ceny a zisky S&P od 1871; SEC: [EDGAR API](https://www.sec.gov/search-filings/edgar-application-programming-interfaces), EPS podľa dátumu podania (stiahnuté 29. 11. 2026).
 - The Nobel Prize: [Sveriges Riksbank Prize in Economic Sciences 1997, press release](https://www.nobelprize.org/prizes/economic-sciences/1997/press-release/) (Merton a Scholes; čítané 1. 12. 2026).

@@ -800,3 +800,6 @@ $shadow: 0 6px 22px rgba(0, 40, 80, 0.10), 0 1px 3px rgba(0, 40, 80, 0.08);
 .reveal .money > div.need p.ex { background: #fff0f4; }
 .reveal .money > div p.ex strong { color: #c4003b; }
 .reveal .money > div p.who { margin: 0; font-size: 18px; color: $muted; }
+
+/* the cards of the robust weights leave room for the code button at the bottom right */
+.reveal #w-al-nomu .kpis { margin-right: 200px; }

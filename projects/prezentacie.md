@@ -25,7 +25,7 @@ changing one talk never changes another, and the look of the template can evolve
 | Talk (path below `projects/prezentacie/`) | What | Status |
 |---|---|---|
 | `ostatne/phd/semester-3` | PhD progress report after the reports of January and June 2026; about 20 minutes, 22 frames | fourth version of 2026-11-03, after the owner's notes and email; to be given on 11 November 2026, 13:00, room LIDA and online, a slot of about 25 minutes (email of Pavol Sokol); no red `TODO(verify)` left |
-| `predmety/projekt-datovej-analyzy-2/investovanie` | Investing, lecture for the course Projekt dátovej analýzy 2 (Slovak, owner's request): seven parts (how a price forms; firm and share; indexes, bonds and derivatives; how to invest; methods of stock analysis; testing portfolios; signals, simulations and decisions incl. rent or mortgage), closing slide; 67 slides, no speaker notes | restored 2026-12-01 after a too deep cut, Quarto + Reveal.js; not yet read by the owner |
+| `predmety/projekt-datovej-analyzy-2/investovanie` | Investing, lecture for the course Projekt dátovej analýzy 2 (Slovak, owner's request): seven parts (how a price forms; firm and share; indexes, bonds and derivatives; how to invest; methods of stock analysis; testing portfolios; signals, simulations and decisions incl. rent or mortgage), closing slide; 68 slides, no speaker notes | restored 2026-12-01 after a too deep cut, Quarto + Reveal.js; not yet read by the owner |
 
 Samples in `ukazky/` (unpacked; original zips in `archives/prezentacie-ukazky/`): `phd-1-semester`, `phd-2-semester`,
 `csgt-26`. They build as copies in `tmp/`; never edited.
@@ -424,6 +424,22 @@ P/E and inversion reworked on 2026-11-29 (night, owner's request; supersede slid
 - Agent market back in its original place (2026-12-01, owner): its three math tabs are again in "Matematika: simulácia
   budúcnosti" (Monte Carlo, Scenáre čo ak, Kto obchoduje, Agenti: dlhý odhad, Agenti: skúška) and the chart slide "Agentový
   trh" follows "Monte Carlo: simulácia"; part 01 no longer lists bubbles. 67 slides.
+- Course tags added 2026-12-01 (owner: tags missing) on 18 slides, only where the AIS outline of review section 3 has the
+  topic (FMT for share valuation, cash-flow value, derivatives, future value, rent or mortgage; TPP for the normal
+  distribution in Black-Scholes and the variance of a mean; MST, UAD, KOP, USU, UNS1 by topic). Untagged on purpose: supply
+  and demand, order book, indexes, firm story, DCA and the facts slides (no bachelor outline has the topic).
+- Tab "Lineárne programovanie" first on "Matematika: optimalizácia portfólia" (owner): max mu'w on the simplex with a cap c
+  per stock, `w-lp` (sliders mu A-D, cap): without a cap 100 % in the best stock, with a cap greedy fill; drawer with scipy
+  linprog checked (cap 100 % -> C only; 50 % -> B, C; 30 % -> 10/30/30/30).
+- Allocation demos (2026-12-01, owner liked the LP demo): every method tab on "Matematika: optimalizácia portfólia" and
+  "Matematika: portfóliá lineárne, robustné a podľa cieľa" shows how it splits money among the model stocks A-D (true mu,
+  sigma, correlations of "Výnos a volatilita"): `w-al-mark` (r_min), `w-al-minv` (correlation multiplier), `w-al-shrp` (r_f),
+  `w-al-aver` (lambda), `w-al-shrk` (delta, estimate from 60 days vs true Sigma), `w-al-mad`, `w-al-cvar` (756 simulated
+  days, 5 % grid), `w-al-nomu` (1/N, inverse volatility, risk parity, min variance); a 1 % grid over the simplex. Checked
+  against scipy SLSQP: Markowitz 9 % 12/37/16/34, min variance 54/12/0/34, max Sharpe r_f 2 % 18/34/14/34, lambda 4
+  15/36/15/34 (same to rounding). On "Zmrštenie" the bullets and the 50-stock table moved into the "?" window (.more).
+- No explanatory sentences on slides (owner, 2026-12-01): `takeaway()` renders nothing, comment-like card subtitles and the
+  sentence under the fact box removed; such text may go at most into the "Zaujímavosť" part. "Zdroje" split over two slides.
 - Speaker notes removed on 2026-12-01 (owner): all 62 `::: {.notes}` blocks; the numbers and sources they held are in
   `archives/.../2026-12-01-before-notes-removal/main.qmd` and in these notes. Statements above that say a number is "in
   the notes" now refer to that archived copy.
