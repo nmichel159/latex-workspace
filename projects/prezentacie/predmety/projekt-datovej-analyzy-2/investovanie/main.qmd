@@ -1618,17 +1618,17 @@ print(f"{blizko} z 10 najlepších dní do 14 dní od niektorého z 20 najhorš�
 
 <div class="facts">
 <div class="fragment"><b>58 %</b>akcií malo za celý život výnos nižší ako 1-mesačné pokladničné poukážky<span>USA 1926–2016 · Bessembinder</span></div>
-<div class="fragment"><b>4,3 %</b>akcií (1 092 z takmer 26 000) vytvorilo celý čistý zisk trhu, 35 bil. $ nad poukážkami<span>USA 1926–2016 · Bessembinder</span></div>
+<div class="fragment"><b>4,3 %<i>1 092 z takmer 26 000</i></b>akcií vytvorilo celý čistý zisk trhu, 35 bil. $ nad poukážkami<span>USA 1926–2016 · Bessembinder</span></div>
 <div class="fragment"><b>90 firiem</b>vytvorilo viac ako polovicu z týchto 35 bil. $<span>USA 1926–2016 · Bessembinder</span></div>
 <div class="fragment"><b>7,5 roka</b>je medián doby, počas ktorej je akcia na burze<span>USA 1926–2016 · Bessembinder</span></div>
 <div class="bad fragment"><b>40 %</b>akcií trvalo stratilo 70 % a viac zo svojho vrcholu a nezotavilo sa<span>Russell 3000 od 1980 · J.P. Morgan</span></div>
 <div class="bad fragment"><b>40 %</b>akcií malo za celý život záporný výnos, dve tretiny boli horšie ako index<span>Russell 3000 od 1980 · J.P. Morgan</span></div>
 <div class="bad fragment"><b>320+ firiem</b>vyradili z S&P 500 pre problémy firmy<span>1980–2014 · J.P. Morgan</span></div>
 <div class="fragment"><b>15–20 rokov</b>priemerný pobyt firmy v S&P 500 v 20. rokoch (prognóza); koncom 70. rokov 30–35 rokov<span>Innosight 2021</span></div>
-<div class="ath fragment"><b>9 %</b>obchodných dní je nové historické maximum: 654 zo 7 007<span>S&P 500 (SPY s dividendami) 1998–2026 · vlastný výpočet</span></div>
-<div class="ath fragment"><b>15 dní</b>priemerne medzi dvoma maximami; medián 3 dni<span>S&P 500 (SPY s dividendami) 1998–2026 · vlastný výpočet</span></div>
-<div class="ath bad fragment"><b>6,6 roka</b>najdlhšie čakanie na nové maximum: 24. 3. 2000 → 26. 10. 2006<span>S&P 500 (SPY s dividendami) 1998–2026 · vlastný výpočet</span></div>
-<div class="ath fragment"><b>79 %</b>nákupov na maxime bolo o rok v pluse; nákupov v ľubovoľný deň 78 %<span>S&P 500 (SPY s dividendami) 1998–2026 · vlastný výpočet</span></div>
+<div class="ath fragment"><b>9 %<i>654 zo 7 007</i></b>obchodných dní je nové historické maximum<span>S&P 500 (SPY s dividendami) 1998–2026 · vlastný výpočet</span></div>
+<div class="ath fragment"><b>15 dní<i>medián 3 dni</i></b>priemerne medzi dvoma maximami<span>S&P 500 (SPY s dividendami) 1998–2026 · vlastný výpočet</span></div>
+<div class="ath bad fragment"><b>6,6 roka<i>24. 3. 2000 → 26. 10. 2006</i></b>najdlhšie čakanie na nové maximum<span>S&P 500 (SPY s dividendami) 1998–2026 · vlastný výpočet</span></div>
+<div class="ath fragment"><b>79 %<i>ľubovoľný deň: 78 %</i></b>nákupov na maxime bolo o rok v pluse<span>S&P 500 (SPY s dividendami) 1998–2026 · vlastný výpočet</span></div>
 </div>
 
 <details class="code-drawer"><summary>Kód: historické maximá</summary>
@@ -8151,6 +8151,119 @@ print(f"pásmo rastu {lo:.1f} až {hi:.1f} % ročne, v pásme {np.mean((skut[-1]
 
 </details>
 ::::::
+
+## Monte Carlo, agenti a S&P 500: jedna cesta
+
+::: {.tags}
+[MSW]{.tag .sim title="Matematický softvér, ÚMV/MSW/10 (ADUIb, povinný)"} [VADA]{.tag .sim title="Vybrané aplikácie dátovej analýzy, ÚFV/VADA/19 (ADUIb, povinne voliteľný)"}
+:::
+
+::: {#w-cmp3 .widget}
+:::
+
+<details class="code-drawer"><summary>Kód: Monte Carlo, agenti a S&P 500</summary>
+
+::: {.drawer-what}
+Jedna cesta Monte Carlo s normálnymi a jedna s t-rozdelenými dennými výnosmi (4 stupne voľnosti; priemer a volatilita ako S&P 500), jedna história agentového trhu a skutočné S&P 500 (SPY s dividendami) od roku 2000; volatilita, špicatosť, zhluky |r|, najhorší deň a prepad. Náhodné čísla sú iné ako v prezentácii.
+:::
+
+::: {.code-tab .gen data-name="Príprava"}
+```{.python}
+from datetime import datetime, timezone
+import json
+import numpy as np
+import pandas as pd
+import urllib.request
+
+
+def stiahni(ticker, start="2006-01-01", end="2026-10-31"):
+    """Denné ceny z Yahoo Finance (chart API), upravené o splity a dividendy."""
+    p1, p2 = (int(datetime.fromisoformat(d).replace(tzinfo=timezone.utc).timestamp()) for d in (start, end))
+    url = (f"https://query1.finance.yahoo.com/v8/finance/chart/{ticker}"
+           f"?period1={p1}&period2={p2}&interval=1d&events=split%2Cdiv")
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    r = json.load(urllib.request.urlopen(req, timeout=60))["chart"]["result"][0]
+    q = r["indicators"]["quote"][0]
+    adj = r["indicators"].get("adjclose", [{"adjclose": q["close"]}])[0]["adjclose"]   # kryptomeny a komodity nemajú dividendy
+    df = pd.DataFrame({"open": q["open"], "high": q["high"], "low": q["low"], "close": q["close"], "adj": adj},
+                      index=pd.to_datetime(r["timestamp"], unit="s").normalize()).dropna()
+    k = df["adj"] / df["close"]                    # faktor dividend (splity sú už v cenách)
+    return pd.DataFrame({"open": df["open"] * k, "high": df["high"] * k,
+                         "low": df["low"] * k, "close": df["adj"]})
+
+
+AG = dict(phi=0.2, chi=1.0, sf=0.15, sc=4.3036, a0=0.3914, an=0.3, ap=0.9149, c=0.8695, sv=0.1251, kap=0.0104, ner=0.4588)
+FAZY = np.array([[0.9796, 0.0167, 0.0037, 0.0], [0.0362, 0.9276, 0.0362, 0.0], [0.0, 0.0357, 0.8214, 0.1429], [0.0638, 0.1064, 0.0, 0.8298]])      # 0 pokoj, 1 po inverzii, 2 začiatok recesie, 3 zvyšok recesie; mesačne
+RAST_FAZY = np.array([0.0724, 0.0525, -1.0332, 0.1523])      # % mesačne navyše
+
+
+def trh_agentov(dni, cesty, rast=0.0, neistota=0.0, faza=0, krach=0.0, den=0, mierka=1.0, rho=0.0, seed=1):
+    """vráti ln cien v % (začiatok 0) a podiel fundamentalistov; rast: % ročne (log), neistota: jeho smerodajná chyba; mierka a rho: dlhodobá kalibrácia"""
+    g, q = np.random.default_rng(seed), AG
+    n, x, dx, m, k = np.full(cesty, 0.80), np.zeros(cesty), np.zeros(cesty), np.full(cesty, -0.1), np.full(cesty, 0.6)
+    mu, S = (rast + neistota * g.standard_normal(cesty)) / 252, np.full(cesty, faza)
+    c, odchylka, P = np.zeros(cesty), np.zeros(cesty), np.cumsum(FAZY, 1)
+    ceny, podiel = [c], [n]
+    for t in range(1, dni + 1):
+        if t % 21 == 0:
+            S = np.minimum((g.random(cesty)[:, None] > P[S]).sum(1), 3)
+        a = q["a0"] + q["an"] * (2 * n - 1) + q["ap"] * x**2 + q["c"] * m - q["ner"] * (k - 1)
+        n = g.binomial(100, 1 / (1 + np.exp(np.clip(-2 * a, -50, 50)))) / 100      # každý zo 100 agentov si vyberie stratégiu
+        dopyt_f = -q["phi"] * x * n                                          # fundamentalisti: späť k hodnote
+        dopyt_c = q["chi"] * dx / 100 * (1 - n)                              # chartisti: za trendom
+        dx = dopyt_f + dopyt_c + np.hypot(n * q["sf"], (1 - n) * q["sc"]) * g.standard_normal(cesty)
+        e = dx + q["sv"] * g.standard_normal(cesty)
+        if krach and t == den:
+            dx, e = dx + 100 * np.log(1 - krach), e + 100 * np.log(1 - krach)
+        x = (1 - q["kap"]) * x + dx / 100
+        m, k = 0.95 * m + 0.05 * e, 0.95 * k + 0.05 * np.minimum(np.abs(e), 20)   # strach a nervozita
+        skok = 100 * np.log(1 - krach) if krach and t == den else 0.0
+        pohyb = mierka * (e - skok + RAST_FAZY[S] / 21) + skok - rho / 252 * odchylka
+        odchylka = odchylka + pohyb
+        c = c + mu + pohyb
+        ceny.append(c)
+        podiel.append(n)
+    return np.array(ceny), np.array(podiel)
+```
+:::
+
+::: {.code-tab data-name="vlastnosti"}
+```{.python}
+import numpy as np
+
+
+def vlastnosti(ln):
+    """ln: logaritmy cien; denná volatilita, špicatosť, zhluky |r| po 1 a 10 dňoch, najhorší deň a prepad"""
+    r = np.diff(ln)
+    a = np.abs(r)
+    z = lambda k: np.corrcoef(a[k:], a[:-k])[0, 1]
+    spic = ((r - r.mean()) ** 4).mean() / r.var() ** 2 - 3
+    prepad = np.exp((ln - np.maximum.accumulate(ln)).min()) - 1
+    return dict(volatilita=100 * r.std(), spicatost=spic, zhluky_1=z(1), zhluky_10=z(10),
+                najhorsi_den=100 * (np.exp(r.min()) - 1), prepad=100 * prepad)
+```
+:::
+
+::: {.code-tab data-name="Výpočet"}
+```{.python}
+spy = np.log(stiahni("SPY", start="2000-01-01")["close"].to_numpy())
+r = np.diff(spy)
+dni = len(r)
+mc = np.concatenate([[0.0], np.cumsum(np.random.default_rng(1).normal(r.mean(), r.std(), dni))])
+mt = np.concatenate([[0.0], np.cumsum(r.mean() + r.std() * np.random.default_rng(1).standard_t(4, dni) * np.sqrt(0.5))])   # t so 4 st. v., jednotkový rozptyl
+ag = trh_agentov(dni, 1, rast=r.mean() * 252 * 100, seed=1)[0][:, 0] / 100     # ln ceny v % -> ln ceny
+for meno, ln in (("Monte Carlo, normálne", mc), ("Monte Carlo, t", mt), ("Agentový trh", ag), ("S&P 500", spy)):
+    print(meno, {k: round(float(v), 2) for k, v in vlastnosti(ln).items()})
+# jedna cesta je náhoda: medián 40 prípadov
+for meno, cesta in (("Monte Carlo, normálne", lambda k: np.concatenate([[0.0], np.cumsum(np.random.default_rng(k).normal(r.mean(), r.std(), dni))])),
+                    ("Monte Carlo, t", lambda k: np.concatenate([[0.0], np.cumsum(r.mean() + r.std() * np.random.default_rng(k).standard_t(4, dni) * np.sqrt(0.5))])),
+                    ("Agentový trh", lambda k: trh_agentov(dni, 1, rast=r.mean() * 252 * 100, seed=k)[0][:, 0] / 100)):
+    V = [vlastnosti(cesta(k)) for k in range(1, 41)]
+    print(meno, "medián 40 prípadov", {k: round(float(np.median([v[k] for v in V])), 2) for k in V[0]})
+```
+:::
+
+</details>
 
 ## Matematika: podnájom alebo hypotéka {.math}
 

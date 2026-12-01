@@ -896,3 +896,16 @@ $shadow: 0 6px 22px rgba(0, 40, 80, 0.10), 0 1px 3px rgba(0, 40, 80, 0.08);
   background: $red; color: #ffffff; font-size: 0.62em; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
   vertical-align: 0.22em;
 }
+/* facts slide: the cards are readable from the start, only the big number is blurred; each click shows one number */
+.reveal .slides section .facts > .fragment { opacity: 1; visibility: inherit; }
+.reveal .slides section .facts > .fragment b { filter: blur(13px); transition: filter 0.6s ease-out; user-select: none; }
+.reveal .slides section .facts > .fragment.visible b { filter: none; user-select: auto; }
+.reveal .facts > div b i { margin-left: 0.4em; font-size: 15px; font-style: normal; font-weight: 600; color: #677487; }
+
+/* one path of Monte Carlo, the agent market and the S&P 500 side by side */
+.reveal .c3row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.reveal .c3 { display: flex; flex-direction: column; gap: 6px; }
+.reveal .c3-h { font-size: 19px; font-weight: 700; color: $blue-dark; padding-left: 10px; border-left: 6px solid; }
+.reveal table.pftab.c3tab { font-size: 0.44em; margin-top: 8px; width: 100%; }
+.reveal table.pftab.c3tab td, .reveal table.pftab.c3tab th { padding: 0.18em 0.45em !important; }
+.reveal table.pftab.c3tab tr.med td { font-style: italic; color: #4a5563; }

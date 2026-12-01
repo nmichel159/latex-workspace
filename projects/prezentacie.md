@@ -25,7 +25,7 @@ changing one talk never changes another, and the look of the template can evolve
 | Talk (path below `projects/prezentacie/`) | What | Status |
 |---|---|---|
 | `ostatne/phd/semester-3` | PhD progress report after the reports of January and June 2026; about 20 minutes, 22 frames | fourth version of 2026-11-03, after the owner's notes and email; to be given on 11 November 2026, 13:00, room LIDA and online, a slot of about 25 minutes (email of Pavol Sokol); no red `TODO(verify)` left |
-| `predmety/projekt-datovej-analyzy-2/investovanie` | Investing, lecture for the course Projekt dátovej analýzy 2 (Slovak, owner's request): seven parts (firm and share; how a price forms, with firm valuation; indexes, bonds and derivatives; how to invest; methods of stock analysis; testing portfolios; signals, simulations and decisions incl. rent or mortgage), closing slide; 67 slides, no speaker notes | restored 2026-12-01 after a too deep cut, Quarto + Reveal.js; not yet read by the owner |
+| `predmety/projekt-datovej-analyzy-2/investovanie` | Investing, lecture for the course Projekt dátovej analýzy 2 (Slovak, owner's request): seven parts (firm and share; how a price forms, with firm valuation; indexes, bonds and derivatives; how to invest; methods of stock analysis; testing portfolios; signals, simulations and decisions incl. rent or mortgage), closing slide; 68 slides, no speaker notes | restored 2026-12-01 after a too deep cut, Quarto + Reveal.js; not yet read by the owner |
 
 Samples in `ukazky/` (unpacked; original zips in `archives/prezentacie-ukazky/`): `phd-1-semester`, `phd-2-semester`,
 `csgt-26`. They build as copies in `tmp/`; never edited.
@@ -479,6 +479,24 @@ P/E and inversion reworked on 2026-11-29 (night, owner's request; supersede slid
   highs; gap between highs mean 15.5 calendar days, median 3; longest wait 2 407 days (2000-03-24 to 2006-10-26);
   one year after a buy at a high 79 % positive vs 78 % for any day. The owner remembered "28 days" between highs; our
   data give 15.5, so 28 is not used.
+- Facts slide 2026-12-01 (owner): the 12 cards are readable from the start, only the big number is blurred (13 px); each
+  click unblurs one number. Details that would give the answer away (654 of 7 007, the dates of the longest wait, median
+  3 days, any day 78 %, 1 092 of 26 000) moved into the blurred number as a small note.
+- Slide "Monte Carlo, agenti a S&P 500: jedna cesta" (`w-cmp3`, lazy) added 2026-12-01 after "Agentový trh" (owner:
+  does the agent market look more like the S&P 500 than Monte Carlo?): one path of normal daily returns with the mean and
+  volatility of SPY since 2000, one agent history (`agentPath`, calibrated long-run settings, phase 0) and SPY, 6 747
+  days each, with prices on a common log scale, daily returns on a common +-12 % scale and a table. Seed 3: kurtosis
+  -0.04 / 5.77 / 11.60, |r| clustering at lag 1 0.02 / 0.24 / 0.29, worst day -4 / -6 / -11 %, drawdown -46 / -38 /
+  -55 %. The drawer (Python agent model with phases, other random numbers) gives kurtosis -0.07 / 10.5 / 11.6 and
+  clustering -0.01 / 0.31 / 0.29; checked on `data-sp500.js`. 68 slides.
+  Same day (owner did not follow why one path gave 5.77 on the slide and 10.5 in Python): one path is chance; over 40
+  cases the agent kurtosis runs 3.1 to 12.0 (median 8.4), clustering 0.17 to 0.40 (median 0.33). Default case is now 1
+  (kurtosis 8.43, clustering 0.33, near the median) and the table adds medians of 40 cases for Monte Carlo (-0.02,
+  0.00) and the agent market (8.37, 0.33); the drawer prints the same medians (Python: 8.75 and 0.33).
+  Same day (owner): a switch "Monte Carlo: normálne / t-rozdelenie" (Student t, 4 d. f., unit variance) changes the
+  Monte Carlo column and both Monte Carlo rows of the table. Case 1 with t: kurtosis 6.79, worst day -10 %; median of
+  40 cases 7.73, clustering 0.00 (the drawer, other random numbers: median 9.73, clustering 0.00; with 4 d. f. the
+  theoretical kurtosis is infinite, so sample values swing widely). The drawer prints both Monte Carlo variants.
 - Tab "Lineárne programovanie" first on "Matematika: optimalizácia portfólia" (owner): max mu'w on the simplex with a cap c
   per stock, `w-lp` (sliders mu A-D, cap): without a cap 100 % in the best stock, with a cap greedy fill; drawer with scipy
   linprog checked (cap 100 % -> C only; 50 % -> B, C; 30 % -> 10/30/30/30).

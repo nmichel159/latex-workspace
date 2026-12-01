@@ -537,7 +537,7 @@
   const dateLabel = d => d.getUTCDate() !== 1 ? `${d.getUTCDate()}. ${d.getUTCMonth() + 1}. ${d.getUTCFullYear()}`
     : d.getUTCMonth() === 0 ? String(d.getUTCFullYear()) : `${d.getUTCMonth() + 1}/${d.getUTCFullYear()}`;
   // size of the charts of every widget: height factor (fitted to the slide by tmp/rebal/fit2.py) and width factor
-  const FIT = {"w-rw": [1, 1], "w-al-mark": [1, 1.1], "w-al-minv": [1, 1.1], "w-al-shrp": [1, 1.1], "w-al-aver": [1, 1.1], "w-al-shrk": [1, 1.1], "w-al-mad": [1, 1.1], "w-al-cvar": [1, 1.1], "w-al-nomu": [1, 1.1], "w-lp": [0.8, 1.1], "w-indep": [1.05, 1.1], "w-sd": [1.0, 1.1], "w-book": [1.0, 1.1], "w-cmd": [1.0, 1.1], "w-early": [0.78, 1.1], "w-random": [1.0, 1.1], "w-missed": [1.05, 1.1], "w-timing": [1.05, 1.1], "w-dca": [1.22, 1.1], "w-dcax": [1.25, 1.1], "w-beta": [1.5, 1.1], "w-cap": [1.68, 1.145], "w-ter": [2.3, 1.1], "w-index": [1.48, 1.145], "w-bond": [1.75, 1.1], "w-option": [1.22, 1.1], "w-lev": [1.36, 1.1], "w-fxc": [1.57, 1.1], "w-roe": [1.41, 1.1], "w-real": [1.32, 1.1], "w-tails": [1.12, 1.145], "w-fit": [1.28, 1.1], "w-ma": [1.32, 1.1], "w-strat": [1.06, 1.093], "w-scan": [1.2, 1.1], "w-xsmom": [1.44, 1.1], "w-cnn-train": [1.75, 1.123], "w-cnn-pat": [1.43, 1.397], "w-cnn-dir": [1.52, 1.259], "w-risk": [1.66, 1.1], "w-order": [1.62, 1.1], "w-hrp": [1.23, 1.114], "w-pca": [1.28, 1.1], "w-divn": [1.37, 1.1], "w-mix": [1.24, 1.1], "w-front": [1.27, 1.136], "w-build": [1.75, 1.1], "w-pfcmp": [1.35, 1.093], "w-rebal": [2.25, 1.013], "w-sphow": [0.84, 1.1], "w-spcmp": [0.9, 1.1], "w-art": [0.93, 1.1], "w-ep": [1.03, 1.072], "w-eptr": [0.76, 1.036], "w-inv": [0.96, 1.093], "w-invr": [0.9, 1.061], "w-mc": [1.45, 1.093], "w-abm": [1.02, 1.093], "w-abmf": [1.27, 1.1], "w-dcf": [0.89, 1.093], "w-valx": [1.01, 1.093], "w-val": [1.36, 1.093]};
+  const FIT = {"w-cmp3": [1, 1], "w-rw": [1, 1], "w-al-mark": [1, 1.1], "w-al-minv": [1, 1.1], "w-al-shrp": [1, 1.1], "w-al-aver": [1, 1.1], "w-al-shrk": [1, 1.1], "w-al-mad": [1, 1.1], "w-al-cvar": [1, 1.1], "w-al-nomu": [1, 1.1], "w-lp": [0.8, 1.1], "w-indep": [1.05, 1.1], "w-sd": [1.0, 1.1], "w-book": [1.0, 1.1], "w-cmd": [1.0, 1.1], "w-early": [0.78, 1.1], "w-random": [1.0, 1.1], "w-missed": [1.05, 1.1], "w-timing": [1.05, 1.1], "w-dca": [1.22, 1.1], "w-dcax": [1.25, 1.1], "w-beta": [1.5, 1.1], "w-cap": [1.68, 1.145], "w-ter": [2.3, 1.1], "w-index": [1.48, 1.145], "w-bond": [1.75, 1.1], "w-option": [1.22, 1.1], "w-lev": [1.36, 1.1], "w-fxc": [1.57, 1.1], "w-roe": [1.41, 1.1], "w-real": [1.32, 1.1], "w-tails": [1.12, 1.145], "w-fit": [1.28, 1.1], "w-ma": [1.32, 1.1], "w-strat": [1.06, 1.093], "w-scan": [1.2, 1.1], "w-xsmom": [1.44, 1.1], "w-cnn-train": [1.75, 1.123], "w-cnn-pat": [1.43, 1.397], "w-cnn-dir": [1.52, 1.259], "w-risk": [1.66, 1.1], "w-order": [1.62, 1.1], "w-hrp": [1.23, 1.114], "w-pca": [1.28, 1.1], "w-divn": [1.37, 1.1], "w-mix": [1.24, 1.1], "w-front": [1.27, 1.136], "w-build": [1.75, 1.1], "w-pfcmp": [1.35, 1.093], "w-rebal": [2.25, 1.013], "w-sphow": [0.84, 1.1], "w-spcmp": [0.9, 1.1], "w-art": [0.93, 1.1], "w-ep": [1.03, 1.072], "w-eptr": [0.76, 1.036], "w-inv": [0.96, 1.093], "w-invr": [0.9, 1.061], "w-mc": [1.45, 1.093], "w-abm": [1.02, 1.093], "w-abmf": [1.27, 1.1], "w-dcf": [0.89, 1.093], "w-valx": [1.01, 1.093], "w-val": [1.36, 1.093]};
   let CUR = "";
   function plot(o) {
     if (CUR !== "w-rent") { o.width = Math.round(o.width * (FIT[CUR]?.[1] ?? 1.1)); o.height = Math.round(o.height * (FIT[CUR]?.[0] ?? 1)); }
@@ -1396,6 +1396,39 @@
         <div><div style="font-size:18px"><b style="color:${green}">●</b> fundamentalisti <b>${nF}</b> &nbsp; <b style="color:${red}">●</b> chartisti <b>${100 - nF}</b> &nbsp; (deň ${day})</div>
         <table class="pftab"><thead><tr><th>6 700 dní</th>${L.map(l => html`<th>${l}</th>`)}</tr></thead><tbody><tr><td>Model</td>${m.map(v => html`<td>${sk.format(".2f")(v)}</td>`)}</tr><tr><td>SPY 2000–2026</td>${s.map(v => html`<td>${sk.format(".2f")(v)}</td>`)}</tr></tbody></table></div></div>`
     ];
+  });
+  // ---------- one path of each: Monte Carlo (normal daily returns), the agent market and the real S&P 500 since 2000 ----------
+  const cmp3Med = {};                                                                  // medians over all 40 cases, computed once per model
+  widgets["w-cmp3"] = () => mount("w-cmp3", {
+    dist: Inputs.radio(["normálne", "t-rozdelenie"], {label: "Monte Carlo", value: "normálne"}), seed: range([1, 40], 1, 1, "Iný prípad")
+  }, ({dist, seed}) => {
+    const spy = spyLog(), T = spy.length - 1, rs = d3.range(T).map(t => spy[t + 1] - spy[t]), m = d3.mean(rs), sd = d3.deviation(rs);
+    const mcPath = k => { const g = mulberry32(500 + k); let c = 0; return [0, ...rs.map(() => c += m + sd * randn(g))]; };
+    const t4 = g => { const z = randn(g), q = d3.sum([0, 1, 2, 3], () => randn(g) ** 2); return z / Math.sqrt(q / 4) * Math.SQRT1_2; };   // Student t, 4 d. f., unit variance
+    const mtPath = k => { const g = mulberry32(900 + k); let c = 0; return [0, ...rs.map(() => c += m + sd * t4(g))]; };
+    const agPath = k => Array.from(agentPath(T, k, {phase: 0, mu: AGT.mu, s: AGT.s, rho: AGT.rho}).p);
+    const tMC = dist === "t-rozdelenie", mcF = tMC ? mtPath : mcPath;
+    const S = [[`Monte Carlo, ${dist}`, mcF(seed), tMC ? "#6b4fb3" : "#9aa5b3"], ["Agentový trh", agPath(seed), green], ["S&P 500 (SPY)", spy.map(v => v - spy[0]), blue]];
+    const dd = p => { let hi = -Infinity, w = 0; for (const x of p) { hi = Math.max(hi, x); w = Math.min(w, x - hi); } return Math.exp(w) - 1; };
+    const lo = d3.min(S, q => d3.min(q[1])), hi = d3.max(S, q => d3.max(q[1])), step = 3;
+    const col = ([name, p, color]) => {
+      const r = d3.range(1, p.length).map(t => ({t, r: 100 * (p[t] - p[t - 1])}));
+      return html`<div class="c3"><div class="c3-h" style=${`border-color:${color}`}>${name}</div>
+        ${plot({width: 370, height: 172, marginLeft: 44, marginRight: 8, marginTop: 8, marginBottom: 8, x: {axis: null}, y: {type: "log", domain: [100 * Math.exp(lo), 100 * Math.exp(hi)], label: null, ticks: 4},
+          marks: [Plot.line(d3.range(0, p.length, step).map(t => ({t, v: 100 * Math.exp(p[t])})), {x: "t", y: "v", stroke: color, strokeWidth: 1.6})]})}
+        ${plot({width: 370, height: 122, marginLeft: 44, marginRight: 8, marginTop: 6, marginBottom: 8, x: {axis: null}, y: {domain: [-15, 15], label: null, ticks: [-10, 0, 10]},
+          marks: [Plot.ruleY([0], {stroke: "#ccd3dc"}), Plot.ruleX(r, {x: "t", y1: 0, y2: "r", stroke: color, strokeOpacity: 0.8, clip: true})]})}</div>`;
+    };
+    const mom = p => { const q = agentMoments(Array.from(p)), r = d3.range(1, p.length).map(t => p[t] - p[t - 1]); return [q[0], q[1], q[2], q[3], 100 * (Math.exp(d3.min(r)) - 1), 100 * dd(p)]; };
+    const M = S.map(([, p]) => mom(p));
+    const med = (key, f) => cmp3Med[key] || (cmp3Med[key] = (X => d3.range(6).map(j => d3.median(X, x => x[j])))(d3.range(1, 41).map(k => mom(f(k)))));
+    const meds = [med(dist, mcF), med("agenti", agPath)];
+    const L = ["Denná volatilita (%)", "Špicatosť", "Zhluky |r|, 1 deň", "Zhluky |r|, 10 dní", "Najhorší deň (%)", "Najhorší prepad (%)"];
+    const f = (v, k) => (k === 0 ? sk.format(".2f") : k >= 4 ? sk.format(".0f") : sk.format(".2f"))(v).replace("-", "−");
+    return [html`<div class="c3row">${S.map(col)}</div>`,
+      html`<table class="pftab c3tab"><thead><tr><th>${T} obchodných dní</th>${L.map(l => html`<th>${l}</th>`)}</tr></thead>
+        <tbody>${S.map(([n, , color], i) => html`<tr><td><span class="sw" style=${`background:${color}`}></span>${n}, ${i < 2 ? "prípad " + seed : "skutočnosť"}</td>${M[i].map((v, k) => html`<td>${f(v, k)}</td>`)}</tr>`)}
+        ${[0, 1].map(i => html`<tr class="med"><td><span class="sw" style=${`background:${S[i][2]}`}></span>${S[i][0]}, medián 40 prípadov</td>${meds[i].map((v, k) => html`<td>${f(v, k)}</td>`)}</tr>`)}</tbody></table>`];
   });
   const AGS = {"dnešná nálada": {}, "krivka sa invertuje": {phase: 1}, "začína sa recesia": {phase: 2}, "panika na trhu": {st: [0.1, 0, -3, -0.8, 3]}, "krach": {crash: 1}}, agCache = new Map();
   // deepest fall until day T: depth, time from the top to the bottom and to the return to the top (Infinity: not until T)
@@ -2559,7 +2592,7 @@
 
   // Light widgets at once; the heavy ones only when their slide is first shown.
   function start() {
-    const lazy = new Set(["w-msm", "w-build", "w-sphow", "w-spcmp", "w-spnn"]);
+    const lazy = new Set(["w-cmp3", "w-msm", "w-build", "w-sphow", "w-spcmp", "w-spnn"]);
     for (const [id, make] of Object.entries(widgets)) {
       if (lazy.has(id)) continue;
       try { make(); } catch (e) { console.error(id, e); }
