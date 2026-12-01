@@ -507,6 +507,8 @@ P/E and inversion reworked on 2026-11-29 (night, owner's request; supersede slid
   market lost its model-vs-SPY table (now on "Monte Carlo, agenti a S&P 500"); the MDD card left "Výnos a volatilita"
   and MDD = min DD_t joined the drawdown card of "Matematika: riziko, zhluky a PCA"; the trend tab "Lineárne
   programovanie" is now "Regresia L1 (LP)" (the portfolio LP tab keeps its name).
+- Quiz "Ktorý graf je skutočný?" moved 2026-12-01 (owner) from the start of part 06 to the end of part 05 "Kvízová pauza";
+  part 05 now has five quizzes.
 - Tab "Lineárne programovanie" first on "Matematika: optimalizácia portfólia" (owner): max mu'w on the simplex with a cap c
   per stock, `w-lp` (sliders mu A-D, cap): without a cap 100 % in the best stock, with a cap greedy fill; drawer with scipy
   linprog checked (cap 100 % -> C only; 50 % -> B, C; 30 % -> 10/30/30/30).

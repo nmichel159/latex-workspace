@@ -3143,7 +3143,7 @@ print(tab.round(3))
 
 [05]{.secnum}
 
-[Kedy v mesiaci nakupovať · zmeškané najlepšie dni · pár víťazov · začať skôr]{.secline}
+[Kedy v mesiaci nakupovať · zmeškané najlepšie dni · pár víťazov · začať skôr · skutočný graf]{.secline}
 
 ## Kedy v mesiaci nakupovať?
 
@@ -3403,12 +3403,6 @@ for r in (0.04, 0.07, 0.10):
 
 </details>
 
-# Metódy analýzy akcií {.dark background-gradient="linear-gradient(135deg, #4c2d00 0%, #a96500 60%, #d18f2e 100%)"}
-
-[06]{.secnum}
-
-[Vlastnosti výnosov · trend · pravidlá obchodovania · neurónová sieť na sviečkových grafoch]{.secline}
-
 ## Ktorý graf je skutočný?
 
 <p class="quiz-lead">Jeden graf je S&P 500 s dividendami od decembra 1998 do októbra 2026. Zvyšné tri majú presne tie isté denné zmeny, len v náhodnom poradí. Ktorý je skutočný?</p>
@@ -3484,6 +3478,12 @@ for meno, x in (("A", rng.permutation(r)), ("B", rng.permutation(r)), ("C skuto�
 :::
 
 </details>
+
+# Metódy analýzy akcií {.dark background-gradient="linear-gradient(135deg, #4c2d00 0%, #a96500 60%, #d18f2e 100%)"}
+
+[06]{.secnum}
+
+[Vlastnosti výnosov · trend · pravidlá obchodovania · neurónová sieť na sviečkových grafoch]{.secline}
 
 ## Matematika: výnosy a trend {.math}
 
