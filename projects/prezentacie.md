@@ -25,7 +25,7 @@ changing one talk never changes another, and the look of the template can evolve
 | Talk (path below `projects/prezentacie/`) | What | Status |
 |---|---|---|
 | `ostatne/phd/semester-3` | PhD progress report after the reports of January and June 2026; about 20 minutes, 22 frames | fourth version of 2026-11-03, after the owner's notes and email; to be given on 11 November 2026, 13:00, room LIDA and online, a slot of about 25 minutes (email of Pavol Sokol); no red `TODO(verify)` left |
-| `predmety/projekt-datovej-analyzy-2/investovanie` | Investing, lecture for the course Projekt dátovej analýzy 2 (Slovak, owner's request): seven parts (firm and share; how a price forms, with firm valuation; indexes, bonds and derivatives; how to invest; methods of stock analysis; testing portfolios; signals, simulations and decisions incl. rent or mortgage), closing slide; 68 slides, no speaker notes | restored 2026-12-01 after a too deep cut, Quarto + Reveal.js; not yet read by the owner |
+| `predmety/projekt-datovej-analyzy-2/investovanie` | Investing, lecture for the course Projekt dátovej analýzy 2 (Slovak, owner's request): seven parts (firm and share; how a price forms, with firm valuation; indexes, bonds and derivatives; how to invest; methods of stock analysis; testing portfolios; signals, simulations and decisions incl. rent or mortgage), closing slide; 66 slides, no speaker notes | restored 2026-12-01 after a too deep cut, Quarto + Reveal.js; not yet read by the owner |
 
 Samples in `ukazky/` (unpacked; original zips in `archives/prezentacie-ukazky/`): `phd-1-semester`, `phd-2-semester`,
 `csgt-26`. They build as copies in `tmp/`; never edited.
@@ -441,6 +441,24 @@ P/E and inversion reworked on 2026-11-29 (night, owner's request; supersede slid
   a akcia" (share, path to the exchange, what a firm does with money, dilution), 02 "Ako vzniká cena" (supply and demand,
   order book, value with and without cash flow, then "Matematika: ocenenie firmy" and "Hodnota firmy: kalkulačky");
   topic lines updated. Snapshot in `.../2026-12-01-before-part-swap/`.
+- Removed 2026-12-01 (owner: duplicates of the five-step path; dilution is covered by "Čo firma robí s peniazmi", tab
+  "Keď potrebuje peniaze"): tabs "Prví investori", "IPO", "Burza" of "Ako firma príde na burzu" and the slides
+  "Matematika: riedenie podielov" and "Riedenie podielov" (`w-cap`, left unused in `widgets.js`; the cards
+  "Príbeh firmy: ..." in `cards.js` are unused too). Step 4 now says who gets the money. Archived in
+  `.../2026-12-01-story-tabs-and-dilution/`. 66 slides.
+- Look of the deck 2026-12-01 (owner: livelier, less uniform; "do what you judge right"): new `decor.js` gives every
+  part its accent colour (`--acc` on each slide: title bar, underline, active tab, quiz band, step cards; part-slide
+  gradients in `main.qmd` from the same colours: blue, teal, violet, green, amber, crimson, magenta), draws a faint
+  motif behind each part slide (ownership rings, supply and demand, call payoffs, SPY since 1998 with monthly buys,
+  efficient frontier, sector ETF curves, Monte Carlo fan; SPY and sectors from `data-sp500.js`), shows a seven-dot part
+  map left of the slide number, draws chart lines and counts up result numbers when a slide or fragment appears
+  (off under prefers-reduced-motion). Quiz questions sit on a band in the part colour. Course tag "stat" no longer
+  inherits the margin and shadow of the number cards (FMT next to TPP was stretched). Chart colours inside widgets
+  are unchanged. Snapshot in `.../2026-12-01-before-decor/`.
+- Tables and math slides 2026-12-01 (owner): table headers in the part colour darkened (78 to 68 % mixed with black)
+  and even rows tinted 9 %; the 16 slides titled "Matematika: ..." get class `puremath` from `decor.js`: squared paper
+  background, the word shown as a badge "∑ Matematika" (the title text itself is unchanged, `algos.js` finds cards by
+  it) and a left border in the part colour on the formula cards.
 - Tab "Lineárne programovanie" first on "Matematika: optimalizácia portfólia" (owner): max mu'w on the simplex with a cap c
   per stock, `w-lp` (sliders mu A-D, cap): without a cap 100 % in the best stock, with a cap greedy fill; drawer with scipy
   linprog checked (cap 100 % -> C only; 50 % -> B, C; 30 % -> 10/30/30/30).

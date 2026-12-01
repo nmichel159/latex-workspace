@@ -1,0 +1,157 @@
+// Look of the deck: an accent colour per part, a data motif behind each part slide, a part map in the footer,
+// lines that draw themselves and numbers that count up when a slide (or a fragment) appears.
+(() => {
+  const ACC = ["#005596", "#00897b", "#6a4fb3", "#2e8b3e", "#c77700", "#c4003b", "#a0307e"];
+  const NS = "http://www.w3.org/2000/svg";
+
+  // ---------- part of every slide ----------
+  const slides = () => Reveal.getSlides();
+  const isPart = s => s.classList.contains("dark") && !s.classList.contains("closing") && !!s.querySelector(".secnum");
+  const partOf = new Map(), names = [];
+  const assign = () => {
+    let p = -1;
+    for (const s of slides()) {
+      if (isPart(s)) { p++; names.push(s.querySelector("h1")?.textContent.trim() || ""); }
+      partOf.set(s, p);
+      if (p >= 0) { s.style.setProperty("--acc", ACC[p % ACC.length]); s.dataset.part = p; }
+    }
+  };
+
+  // ---------- motifs: a faint picture from the data of each part ----------
+  const rng = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const W = 800, H = 560;
+  const line = pts => "M" + pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join("L");
+  const series = (vals, x0 = 0, x1 = W, y0 = H - 20, y1 = 40, log = true) => {
+    const v = vals.map(x => log ? Math.log(x) : x), lo = Math.min(...v), hi = Math.max(...v);
+    return v.map((y, i) => [x0 + (x1 - x0) * i / (v.length - 1), y0 + (y1 - y0) * (y - lo) / (hi - lo || 1)]);
+  };
+  const thin = (a, k) => a.filter((_, i) => i % k === 0 || i === a.length - 1);
+  const MOTIF = [
+    () => {                                                     // firm and share: ownership rings
+      const out = [], cx = 520, cy = 300, sl = [[0.45, 0.12, 0.25, 0.18], [0.55, 0.15, 0.3], [0.8, 0.2], [1]];
+      sl.forEach((parts, k) => { const r = 230 - k * 52; let a = -Math.PI / 2;
+        parts.forEach((f, j) => { const gap = parts.length > 1 ? 0.16 : 0.001, b = a + 2 * Math.PI * f - gap;
+          out.push(`<path d="M${cx + r * Math.cos(a)},${cy + r * Math.sin(a)} A${r},${r} 0 ${f > 0.5 ? 1 : 0} 1 ${cx + r * Math.cos(b)},${cy + r * Math.sin(b)}" stroke-width="${24 - k * 3}" stroke-linecap="round" opacity="${[1, 0.45, 0.75, 0.3][j]}"/>`); a = b + gap; }); });
+      return out.join("");
+    },
+    () => {                                                     // price: demand and supply cross
+      const d = [], s = [];
+      for (let q = 0; q <= 1; q += 0.02) { d.push([140 + 600 * q, 60 + 430 * (q ** 0.7)]); s.push([140 + 600 * q, 500 - 420 * (q ** 1.3)]); }
+      const grid = [0, 1, 2, 3, 4, 5].map(i => `<path d="M140,${80 + i * 84}H760" stroke-width="1" opacity="0.35"/>`).join("");
+      let k = 0; d.forEach((p, i) => { if (Math.abs(p[1] - s[i][1]) < Math.abs(d[k][1] - s[k][1])) k = i; });
+      return grid + `<path d="${line(d)}" stroke-width="5"/><path d="${line(s)}" stroke-width="5"/><circle cx="${d[k][0]}" cy="${(d[k][1] + s[k][1]) / 2}" r="14" fill="#fff" stroke="none"/>`;
+    },
+    () => {                                                     // derivatives: call payoffs and their smooth price
+      let o = "";
+      [300, 400, 500].forEach((k, i) => { o += `<path d="M60,${480 - i * 10}L${k},${480 - i * 10}L760,${480 - i * 10 - (760 - k) * 0.8}" stroke-width="${4 - i}"/>`; });
+      const c = []; for (let x = 60; x <= 760; x += 10) { const z = (x - 400) / 110; c.push([x, 470 - 0.8 * 110 * (z * 0.5 * (1 + Math.tanh(z * 0.9)) + 0.4 * Math.exp(-z * z / 2))]); }
+      return o + `<path d="${line(c)}" stroke-width="5"/>`;
+    },
+    () => {                                                     // how to invest: the S&P 500 since 1998, monthly buys as dots
+      const c = window.SP500?.c?.SPY; if (!c) return "";
+      const p = series(thin(c, 5)); const dots = thin(p, 12).map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.5" fill="#fff" stroke="none"/>`).join("");
+      return `<path d="${line(p)}" stroke-width="4"/>` + dots;
+    },
+    () => {                                                     // stock analysis: efficient frontier and stocks
+      const g = rng(5), f = [], pts = [];
+      for (let t = -1; t <= 1.6; t += 0.04) f.push([200 + 360 * Math.sqrt(0.15 + t * t), 330 - 190 * t]);
+      for (let i = 0; i < 18; i++) { const y = 80 + 380 * g(); const xm = 200 + 360 * Math.sqrt(0.15 + ((330 - y) / 190) ** 2); pts.push(`<circle cx="${xm + 20 + 200 * g()}" cy="${y}" r="7" fill="#fff" stroke="none"/>`); }
+      return `<path d="${line(f)}" stroke-width="5"/>` + pts.join("");
+    },
+    () => {                                                     // testing portfolios: sector ETFs as backtest curves
+      const C = window.SP500?.c; if (!C) return "";
+      const T = ["XLK", "XLF", "XLE", "XLV", "XLP", "XLY", "XLI", "XLB", "XLU"].filter(t => C[t]);
+      const all = T.map(t => thin(C[t], 8).map(v => Math.log(v / C[t][0])));
+      const lo = Math.min(...all.flat()), hi = Math.max(...all.flat());
+      return all.map((v, i) => `<path d="${line(v.map((y, j) => [W * j / (v.length - 1), H - 30 - (H - 80) * (y - lo) / (hi - lo)]))}" stroke-width="${i === 0 ? 4 : 2}" opacity="${i === 0 ? 1 : 0.6}"/>`).join("");
+    },
+    () => {                                                     // simulations: a Monte Carlo fan
+      const g = rng(11), o = [];
+      for (let k = 0; k < 36; k++) { let y = 0; const p = [[60, 300]];
+        for (let i = 1; i <= 70; i++) { const z = Math.sqrt(-2 * Math.log(g() || 1e-9)) * Math.cos(2 * Math.PI * g()); y += 0.004 + 0.035 * z; p.push([60 + 700 * i / 70, 300 - 330 * y]); }
+        o.push(`<path d="${line(p)}" stroke-width="1.6" opacity="0.7"/>`); }
+      return o.join("");
+    },
+  ];
+  const motifs = () => {
+    for (const s of slides()) {
+      const p = partOf.get(s);
+      if (!isPart(s) || p < 0) continue;
+      const bg = Reveal.getSlideBackground(s); if (!bg || bg.querySelector(".motif")) continue;
+      let body = ""; try { body = MOTIF[p % MOTIF.length](); } catch (e) { console.error("motif", e); }
+      const svg = document.createElementNS(NS, "svg");
+      svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("preserveAspectRatio", "xMaxYMax meet"); svg.setAttribute("class", "motif");
+      svg.innerHTML = `<g fill="none" stroke="#fff">${body}</g>`;
+      bg.append(svg);
+    }
+  };
+
+  // ---------- pure math slides: squared paper and a badge in place of the word "Matematika:" ----------
+  const PAPER = "url(\"data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><path d="M32 0H0V32" fill="none" stroke="#1b2533" stroke-opacity="0.07" stroke-width="1"/></svg>') + "\")";
+  const mathSlides = () => {
+    for (const s of slides()) {
+      const h = s.querySelector(":scope > h2"), t = h && h.firstChild;
+      if (!t || t.nodeType !== 3 || !t.textContent.startsWith("Matematika:")) continue;
+      s.classList.add("puremath");
+      // the title text stays the same (algos.js looks cards up by it); only the look changes
+      t.textContent = t.textContent.replace(/^Matematika:/, "");
+      const b = document.createElement("span"); b.className = "mbadge"; b.append("Matematika");
+      const c = document.createElement("span"); c.className = "mcolon"; c.textContent = ":"; b.append(c); h.prepend(b);
+      const bg = Reveal.getSlideBackground(s);
+      if (bg) { bg.style.backgroundColor = "#fbf9f3"; bg.style.backgroundImage = PAPER; }
+    }
+  };
+
+  // ---------- part map in the footer ----------
+  let map;
+  const buildMap = () => {
+    map = document.createElement("div"); map.className = "partmap";
+    names.forEach((n, i) => { const d = document.createElement("span"); d.style.setProperty("--acc", ACC[i % ACC.length]); d.title = `${String(i + 1).padStart(2, "0")} ${n}`; map.append(d); });
+    document.querySelector(".reveal").append(map);
+  };
+  const updateMap = s => {
+    const p = partOf.get(s) ?? -1;
+    map.hidden = p < 0 || s.classList.contains("closing");
+    [...map.children].forEach((d, i) => { d.classList.toggle("on", i === p); d.classList.toggle("done", i < p); });
+  };
+
+  // ---------- motion: lines draw themselves, numbers count up ----------
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const drawLines = root => {
+    let n = 0;
+    for (const p of root.querySelectorAll(".widget svg path")) {
+      if (n >= 40) break;
+      const cs = getComputedStyle(p);
+      if (cs.fill !== "none" || cs.stroke === "none" || (cs.strokeDasharray && cs.strokeDasharray !== "none") || !p.getClientRects().length) continue;
+      let L = 0; try { L = p.getTotalLength(); } catch (e) { continue; }
+      if (L < 60 || L > 30000) continue;
+      n++;
+      p.animate([{strokeDasharray: `${L} ${L}`, strokeDashoffset: L}, {strokeDasharray: `${L} ${L}`, strokeDashoffset: 0}], {duration: 1100, easing: "cubic-bezier(.3,.6,.3,1)"});
+    }
+  };
+  const NUM = /([−-]?)(\d{1,3}(?:[   ]\d{3})+|\d+)(?:,(\d+))?/;
+  const countUp = root => {
+    for (const el of root.querySelectorAll(".widget .kpi .k-v, .widget .stat.kc b")) {
+      if (el.children.length || !el.getClientRects().length) continue;
+      const txt = el.textContent, m = txt.match(NUM); if (!m) continue;
+      const sep = (m[2].match(/[   ]/) || [""])[0], dec = m[3] ? m[3].length : 0;
+      const v = parseFloat(m[2].replace(/[   ]/g, "") + (m[3] ? "." + m[3] : ""));
+      if (!isFinite(v) || v === 0) continue;
+      const fmt = x => { const [a, b] = x.toFixed(dec).split("."); return m[1] + a.replace(/\B(?=(\d{3})+(?!\d))/g, sep || "") + (b ? "," + b : ""); };
+      const t0 = performance.now(), D = 800;
+      const step = t => { if (el.textContent !== txt && !el._counting) return; const k = Math.min(1, (t - t0) / D), e = 1 - (1 - k) ** 3;
+        el._counting = k < 1; el.textContent = k < 1 ? txt.replace(m[0], fmt(v * e)) : txt; if (k < 1) requestAnimationFrame(step); };
+      el._counting = true; requestAnimationFrame(step);
+    }
+  };
+  const animate = root => { if (calm || !root) return; setTimeout(() => { drawLines(root); countUp(root); }, 120); };
+
+  const init = () => {
+    assign(); motifs(); mathSlides(); buildMap();
+    updateMap(Reveal.getCurrentSlide());
+    Reveal.on("slidechanged", e => { updateMap(e.currentSlide); animate(e.currentSlide); });
+    Reveal.on("fragmentshown", e => animate(e.fragment));
+  };
+  if (window.Reveal && Reveal.isReady && Reveal.isReady()) init();
+  else window.addEventListener("load", () => { if (Reveal.isReady()) init(); else Reveal.on("ready", init); });
+})();
