@@ -1,7 +1,7 @@
 // Look of the deck: an accent colour per part, a data motif behind each part slide, a part map in the footer,
 // lines that draw themselves and numbers that count up when a slide (or a fragment) appears.
 (() => {
-  const ACC = ["#005596", "#00897b", "#6a4fb3", "#2e8b3e", "#c77700", "#c4003b", "#a0307e"];
+  const ACC = ["#005596", "#00897b", "#6a4fb3", "#2e8b3e", "#e4572e", "#c77700", "#c4003b", "#a0307e", "#3f51b5"];
   const NS = "http://www.w3.org/2000/svg";
 
   // ---------- part of every slide ----------
@@ -52,6 +52,11 @@
       const p = series(thin(c, 5)); const dots = thin(p, 12).map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.5" fill="#fff" stroke="none"/>`).join("");
       return `<path d="${line(p)}" stroke-width="4"/>` + dots;
     },
+    () => {                                                     // quiz pause: question marks of different sizes
+      const g = rng(3), o = [];
+      for (let i = 0; i < 14; i++) o.push(`<text x="${80 + 640 * g()}" y="${120 + 400 * g()}" font-size="${50 + 150 * g()}" font-weight="700" fill="#fff" stroke="none" opacity="${0.35 + 0.65 * g()}" transform="rotate(${-25 + 50 * g()} 400 300)">?</text>`);
+      return o.join("");
+    },
     () => {                                                     // stock analysis: efficient frontier and stocks
       const g = rng(5), f = [], pts = [];
       for (let t = -1; t <= 1.6; t += 0.04) f.push([200 + 360 * Math.sqrt(0.15 + t * t), 330 - 190 * t]);
@@ -71,6 +76,12 @@
         for (let i = 1; i <= 70; i++) { const z = Math.sqrt(-2 * Math.log(g() || 1e-9)) * Math.cos(2 * Math.PI * g()); y += 0.004 + 0.035 * z; p.push([60 + 700 * i / 70, 300 - 330 * y]); }
         o.push(`<path d="${line(p)}" stroke-width="1.6" opacity="0.7"/>`); }
       return o.join("");
+    },
+    () => {                                                     // rent or mortgage: a house, the debt paid down and the investment growing
+      const debt = [], inv = [];
+      for (let m = 0; m <= 360; m += 6) { const i = 0.005, n = 360, a = 1 / (1 - (1 + i) ** -n), left = ((1 + i) ** m - (a * ((1 + i) ** m - 1))) ; debt.push([120 + 620 * m / 360, 520 - 300 * Math.max(0, left)]); inv.push([120 + 620 * m / 360, 520 - 300 * (Math.exp(0.06 * m / 12) - 1) / (Math.exp(0.06 * 30) - 1)]); }
+      return `<path d="M520,250 L640,150 L760,250 L760,380 L520,380 Z" stroke-width="6"/><path d="M500,262 L640,140 L780,262" stroke-width="6"/><rect x="615" y="300" width="50" height="80" stroke-width="4"/>` +
+        `<path d="${line(debt)}" stroke-width="4"/><path d="${line(inv)}" stroke-width="4" stroke-dasharray="10 8"/>`;
     },
   ];
   const motifs = () => {

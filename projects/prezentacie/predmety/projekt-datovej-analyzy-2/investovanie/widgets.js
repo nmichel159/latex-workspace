@@ -1394,7 +1394,7 @@
       plot({...opt, height: 95, x: {label: "Deň", domain: [0, T]}, y: {label: "Podiel fundamentalistov", domain: [0, 1], ticks: 3}, marks: [Plot.areaY(rows, {x: "t", y: "n", fill: green, fillOpacity: 0.35}), mark]}),
       html`<div class="row" style="align-items:center">${plot({width: 420, height: 120, inset: 10, x: {axis: null}, y: {axis: null}, marks: [Plot.dot(dots, {x: "x", y: "y", r: 7, fill: d => d.f ? green : red})]})}
         <div><div style="font-size:18px"><b style="color:${green}">●</b> fundamentalisti <b>${nF}</b> &nbsp; <b style="color:${red}">●</b> chartisti <b>${100 - nF}</b> &nbsp; (deň ${day})</div>
-        <table class="pftab"><thead><tr><th>6 700 dní</th>${L.map(l => html`<th>${l}</th>`)}</tr></thead><tbody><tr><td>Model</td>${m.map(v => html`<td>${sk.format(".2f")(v)}</td>`)}</tr><tr><td>SPY 2000–2026</td>${s.map(v => html`<td>${sk.format(".2f")(v)}</td>`)}</tr></tbody></table></div></div>`
+        </div></div>`
     ];
   });
   // ---------- one path of each: Monte Carlo (normal daily returns), the agent market and the real S&P 500 since 2000 ----------
@@ -2263,7 +2263,7 @@
     return html`<div class="row">${h}${e}</div><div>${stat(`VaR ${a} % (červená):`, (100 * v).toFixed(2) + " %")}${stat(`CVaR ${a} % (čiarkovaná):`, (100 * cv).toFixed(2) + " %")}${stat("Max. prepad:", (100 * m).toFixed(1) + " %")}${stat("Na dohnanie:", "+" + (100 / (1 - m) - 100).toFixed(0) + " %")}${stat("Sortino a Calmar:", `${sk.format(".2f")(d3.mean(r) * 252 / down)} a ${sk.format(".2f")(cagr / m)}`)}</div>`;
   });
   widgets["w-divn"] = () => mount("w-divn", {s: range([10, 60], 5, 30, "σ akcie (%)"), rho: range([0, 0.9], 0.05, 0.3, "Korelácia ρ"), N: range([1, 100], 1, 20, "Počet akcií N")}, ({s, rho, N}) => {
-    const f = (n, q) => s * Math.sqrt(1 / n + (1 - 1 / n) * q), K = [...new Set([0, 0.3, 0.6, rho])].sort(), col = ["#8fb3d6", blue, "#6b4fb3", red];
+    const f = (n, q) => s * Math.sqrt(1 / n + (1 - 1 / n) * q), K = [...new Set([0.3, 0.6, rho])].sort(), col = ["#8fb3d6", blue, "#6b4fb3", red];
     const rows = K.flatMap(q => d3.range(1, 101).map(n => ({n, y: f(n, q), k: `ρ = ${q}`})));
     return [plot({width: 1150, height: 270, grid: true, x: {label: "Počet akcií N", type: "log"}, y: {label: "Volatilita portfólia (%)", zero: true}, color: {legend: true, domain: K.map(q => `ρ = ${q}`), range: K.map((q, i) => q === rho ? red : col[i % 3])}, marks: [Plot.line(rows, {x: "n", y: "y", stroke: "k", strokeWidth: 2}), Plot.ruleY([s * Math.sqrt(rho)], {stroke: red, strokeDasharray: "4,3"}), Plot.dot([{n: N, y: f(N, rho)}], {x: "n", y: "y", fill: red, r: 6})]}),
       html`<div>${stat("σ portfólia:", f(N, rho).toFixed(1) + " %")}${stat("Dolná hranica σ√ρ:", (s * Math.sqrt(rho)).toFixed(1) + " %")}${stat("Odstránené riziko:", (100 - 100 * f(N, rho) / s).toFixed(0) + " %")}</div>`];

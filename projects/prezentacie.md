@@ -25,7 +25,7 @@ changing one talk never changes another, and the look of the template can evolve
 | Talk (path below `projects/prezentacie/`) | What | Status |
 |---|---|---|
 | `ostatne/phd/semester-3` | PhD progress report after the reports of January and June 2026; about 20 minutes, 22 frames | fourth version of 2026-11-03, after the owner's notes and email; to be given on 11 November 2026, 13:00, room LIDA and online, a slot of about 25 minutes (email of Pavol Sokol); no red `TODO(verify)` left |
-| `predmety/projekt-datovej-analyzy-2/investovanie` | Investing, lecture for the course Projekt dátovej analýzy 2 (Slovak, owner's request): seven parts (firm and share; how a price forms, with firm valuation; indexes, bonds and derivatives; how to invest; methods of stock analysis; testing portfolios; signals, simulations and decisions incl. rent or mortgage), closing slide; 68 slides, no speaker notes | restored 2026-12-01 after a too deep cut, Quarto + Reveal.js; not yet read by the owner |
+| `predmety/projekt-datovej-analyzy-2/investovanie` | Investing, lecture for the course Projekt dátovej analýzy 2 (Slovak, owner's request): nine parts (firm and share; how a price forms, with firm valuation; indexes, bonds and derivatives; how to invest; methods of stock analysis; testing portfolios; signals, simulations and decisions incl. rent or mortgage), closing slide; 70 slides, no speaker notes | restored 2026-12-01 after a too deep cut, Quarto + Reveal.js; not yet read by the owner |
 
 Samples in `ukazky/` (unpacked; original zips in `archives/prezentacie-ukazky/`): `phd-1-semester`, `phd-2-semester`,
 `csgt-26`. They build as copies in `tmp/`; never edited.
@@ -497,6 +497,16 @@ P/E and inversion reworked on 2026-11-29 (night, owner's request; supersede slid
   Monte Carlo column and both Monte Carlo rows of the table. Case 1 with t: kurtosis 6.79, worst day -10 %; median of
   40 cases 7.73, clustering 0.00 (the drawer, other random numbers: median 9.73, clustering 0.00; with 4 d. f. the
   theoretical kurtosis is infinite, so sample values swing widely). The drawer prints both Monte Carlo variants.
+- Nine parts 2026-12-01 (owner): the four quiz slides of "Ako investovať" (when in the month, missed best days, few
+  winners, start early) form part 05 "Kvízová pauza" after the portfolio optimisation slides; rent or mortgage is part
+  09 "Podnájom alebo hypotéka" (its math slide and the 10-country slide); part 08 is renamed "Signály a simulácie".
+  `decor.js` has nine colours (new: quiz #e4572e, rent #3f51b5) and motifs (question marks; a house, the debt paid down
+  and the invested difference). The closing quiz "tisíc pravidiel" and "Čo si odniesť" follow part 09. 70 slides.
+- Repetitions removed 2026-12-01 (owner: all four): the tab "Firmy, odvetvia, regióny" (`w-divn`) no longer draws
+  rho = 0 (that is the slide "Diverzifikácia: rovnaký výnos, menší rozptyl"); the tab "Jedna história" of the agent
+  market lost its model-vs-SPY table (now on "Monte Carlo, agenti a S&P 500"); the MDD card left "Výnos a volatilita"
+  and MDD = min DD_t joined the drawdown card of "Matematika: riziko, zhluky a PCA"; the trend tab "Lineárne
+  programovanie" is now "Regresia L1 (LP)" (the portfolio LP tab keeps its name).
 - Tab "Lineárne programovanie" first on "Matematika: optimalizácia portfólia" (owner): max mu'w on the simplex with a cap c
   per stock, `w-lp` (sliders mu A-D, cap): without a cap 100 % in the best stock, with a cap greedy fill; drawer with scipy
   linprog checked (cap 100 % -> C only; 50 % -> B, C; 30 % -> 10/30/30/30).

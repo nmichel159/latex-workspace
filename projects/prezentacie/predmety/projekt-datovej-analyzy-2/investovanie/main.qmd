@@ -1222,7 +1222,7 @@ for L in (0.5, 1, 2, 3, 5):
 
 [04]{.secnum}
 
-[Výnos a volatilita · pravidelný nákup · zmeškané dni · pár víťazov · riziko · diverzifikácia · optimalizácia portfólia]{.secline}
+[Výnos a volatilita · pravidelný nákup · riziko · diverzifikácia · optimalizácia portfólia]{.secline}
 
 ## Výnos a volatilita {.math}
 
@@ -1245,14 +1245,6 @@ $$
 $$
 
 ročný výnos a ročná volatilita
-:::
-
-::: {.mathcard}
-$$
-\text{MDD} = \min_t \Bigl(\frac{P_t}{\max_{s \le t} P_s} - 1\Bigr)
-$$
-
-maximálny prepad
 :::
 
 ::: {.mathcard}
@@ -1469,264 +1461,6 @@ for ticker, koniec in [("SPY", "2010-12-31"), ("XLK", "2015-12-31")]:
 </details>
 ::::::
 
-## Kedy v mesiaci nakupovať?
-
-<p class="quiz-lead">S&P 500 s dividendami, 100 $ každý mesiac od januára 2000 do októbra 2026. Ktorá stratégia skončí najvyššie a o koľko?</p>
-
-<div class="quiz">
-<div><i>1</i>Najhorší deň v mesiaci<span>kúpa pri najvyššej cene mesiaca</span></div>
-<div><i>2</i>Najlepší deň v mesiaci<span>kúpa pri najnižšej cene mesiaca</span></div>
-<div><i>3</i>Prvý obchodný deň<span>kúpa vždy na začiatku mesiaca</span></div>
-<div><i>4</i>Každý deň kúsok<span>mesačná suma rozdelená na všetky dni</span></div>
-</div>
-
-::: {.fragment}
-::: {#w-timing .widget}
-:::
-:::
-
-<details class="code-drawer"><summary>Kód: kedy v mesiaci</summary>
-
-::: {.drawer-what}
-Štyri spôsoby, ako minúť 100 $ mesačne na S&P 500 (SPY s dividendami) od roku 2000, a hodnota nakúpených akcií na konci; ceny sú denné zatváracie.
-:::
-
-::: {.code-tab .gen data-name="Príprava"}
-```{.python}
-from datetime import datetime, timezone
-import json
-import pandas as pd
-import urllib.request
-
-
-def stiahni(ticker, start="2006-01-01", end="2026-10-31"):
-    """Denné ceny z Yahoo Finance (chart API), upravené o splity a dividendy."""
-    p1, p2 = (int(datetime.fromisoformat(d).replace(tzinfo=timezone.utc).timestamp()) for d in (start, end))
-    url = (f"https://query1.finance.yahoo.com/v8/finance/chart/{ticker}"
-           f"?period1={p1}&period2={p2}&interval=1d&events=split%2Cdiv")
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-    r = json.load(urllib.request.urlopen(req, timeout=60))["chart"]["result"][0]
-    q = r["indicators"]["quote"][0]
-    adj = r["indicators"].get("adjclose", [{"adjclose": q["close"]}])[0]["adjclose"]   # kryptomeny a komodity nemajú dividendy
-    df = pd.DataFrame({"open": q["open"], "high": q["high"], "low": q["low"], "close": q["close"], "adj": adj},
-                      index=pd.to_datetime(r["timestamp"], unit="s").normalize()).dropna()
-    k = df["adj"] / df["close"]                    # faktor dividend (splity sú už v cenách)
-    return pd.DataFrame({"open": df["open"] * k, "high": df["high"] * k,
-                         "low": df["low"] * k, "close": df["adj"]})
-```
-:::
-
-::: {.code-tab data-name="strategie"}
-```{.python}
-def strategie(ceny, vklad=100):
-    """počet akcií pri štyroch spôsoboch mesačného nákupu; ceny: denné zatváracie ceny s dátumom v indexe"""
-    m = ceny.groupby(ceny.index.to_period("M"))
-    return {"najhorší deň (najvyššia cena)": (vklad / m.max()).sum(),
-            "najlepší deň (najnižšia cena)": (vklad / m.min()).sum(),
-            "prvý obchodný deň": (vklad / m.first()).sum(),
-            "každý deň kúsok": m.apply(lambda x: (vklad / len(x) / x).sum()).sum()}
-```
-:::
-
-::: {.code-tab data-name="Výpočet"}
-```{.python}
-ceny = stiahni("SPY", start="2000-01-01")["close"]
-mesiacov = ceny.index.to_period("M").nunique()
-for meno, akcie in strategie(ceny).items():
-    hodnota = akcie * ceny.iloc[-1]
-    print(f"{meno:32s} {hodnota:10,.0f} $  ({hodnota / (100 * mesiacov) - 1:+.0%})")
-```
-:::
-
-</details>
-
-## Prečo nie trading: zmeškané najlepšie dni
-
-<p class="quiz-lead">10 000 $ v S&P 500 s dividendami od januára 2000 do októbra 2026, 6 748 obchodných dní. Koľko zostane, keď vynecháte niekoľko najlepších dní?</p>
-
-<div class="quiz">
-<div><i>1</i>Všetky dni<span>kúp a drž</span></div>
-<div><i>2</i>Bez 10 najlepších<span>10 z 6 748 dní mimo trhu</span></div>
-<div><i>3</i>Bez 30 najlepších<span>0,4 % dní mimo trhu</span></div>
-<div><i>4</i>Bez 50 najlepších<span>stačí prespať 50 dní</span></div>
-</div>
-
-::: {.fragment}
-::: {#w-missed .widget}
-:::
-:::
-
-<details class="code-drawer"><summary>Kód: zmeškané dni</summary>
-
-::: {.drawer-what}
-Hodnota 10 000 $ v S&P 500 (SPY s dividendami) od roku 2000, keď sa vynechá n najlepších dní (v tie dni sú peniaze v hotovosti bez úroku), a koľko z 10 najlepších dní leží blízko najhorších.
-:::
-
-::: {.code-tab .gen data-name="Príprava"}
-```{.python}
-from datetime import datetime, timezone
-import json
-import pandas as pd
-import urllib.request
-
-
-def stiahni(ticker, start="2006-01-01", end="2026-10-31"):
-    """Denné ceny z Yahoo Finance (chart API), upravené o splity a dividendy."""
-    p1, p2 = (int(datetime.fromisoformat(d).replace(tzinfo=timezone.utc).timestamp()) for d in (start, end))
-    url = (f"https://query1.finance.yahoo.com/v8/finance/chart/{ticker}"
-           f"?period1={p1}&period2={p2}&interval=1d&events=split%2Cdiv")
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-    r = json.load(urllib.request.urlopen(req, timeout=60))["chart"]["result"][0]
-    q = r["indicators"]["quote"][0]
-    adj = r["indicators"].get("adjclose", [{"adjclose": q["close"]}])[0]["adjclose"]   # kryptomeny a komodity nemajú dividendy
-    df = pd.DataFrame({"open": q["open"], "high": q["high"], "low": q["low"], "close": q["close"], "adj": adj},
-                      index=pd.to_datetime(r["timestamp"], unit="s").normalize()).dropna()
-    k = df["adj"] / df["close"]                    # faktor dividend (splity sú už v cenách)
-    return pd.DataFrame({"open": df["open"] * k, "high": df["high"] * k,
-                         "low": df["low"] * k, "close": df["adj"]})
-```
-:::
-
-::: {.code-tab data-name="bez_najlepsich"}
-```{.python}
-def bez_najlepsich(r, n, najhorsich=0):
-    """hodnota 10 000 $, keď sa vynechá n najlepších (a najhorsich najhorších) denných výnosov r"""
-    poradie = r.sort_values(ascending=False).index
-    von = poradie[:n].append(poradie[len(poradie) - najhorsich:])
-    return 10_000 * (1 + r.drop(von)).prod()
-```
-:::
-
-::: {.code-tab data-name="Výpočet"}
-```{.python}
-ceny = stiahni("SPY", start="1999-12-01")["close"]
-r = ceny[ceny.index >= "1999-12-31"].pct_change().dropna()
-for n in (0, 5, 10, 20, 30, 50):
-    print(f"bez {n:2d} najlepších dní: {bez_najlepsich(r, n):10,.0f} $")
-print(f"bez 10 najlepších aj 10 najhorších: {bez_najlepsich(r, 10, 10):10,.0f} $")
-poradie = r.sort_values(ascending=False).index
-blizko = sum(any(abs((b - w).days) <= 14 for w in poradie[-20:]) for b in poradie[:10])
-print(f"{blizko} z 10 najlepších dní do 14 dní od niektorého z 20 najhorších")
-```
-:::
-
-</details>
-
-## Pár víťazov, veľa porazených: prečo index
-
-<p class="quiz-lead">Koľko amerických akcií prinieslo za celý život viac než štátne pokladničné poukážky? Koľko firiem sa na burze rozpadne? A ako často je S&P 500 na novom historickom maxime?</p>
-
-<div class="facts">
-<div class="fragment"><b>58 %</b>akcií malo za celý život výnos nižší ako 1-mesačné pokladničné poukážky<span>USA 1926–2016 · Bessembinder</span></div>
-<div class="fragment"><b>4,3 %<i>1 092 z takmer 26 000</i></b>akcií vytvorilo celý čistý zisk trhu, 35 bil. $ nad poukážkami<span>USA 1926–2016 · Bessembinder</span></div>
-<div class="fragment"><b>90 firiem</b>vytvorilo viac ako polovicu z týchto 35 bil. $<span>USA 1926–2016 · Bessembinder</span></div>
-<div class="fragment"><b>7,5 roka</b>je medián doby, počas ktorej je akcia na burze<span>USA 1926–2016 · Bessembinder</span></div>
-<div class="bad fragment"><b>40 %</b>akcií trvalo stratilo 70 % a viac zo svojho vrcholu a nezotavilo sa<span>Russell 3000 od 1980 · J.P. Morgan</span></div>
-<div class="bad fragment"><b>40 %</b>akcií malo za celý život záporný výnos, dve tretiny boli horšie ako index<span>Russell 3000 od 1980 · J.P. Morgan</span></div>
-<div class="bad fragment"><b>320+ firiem</b>vyradili z S&P 500 pre problémy firmy<span>1980–2014 · J.P. Morgan</span></div>
-<div class="fragment"><b>15–20 rokov</b>priemerný pobyt firmy v S&P 500 v 20. rokoch (prognóza); koncom 70. rokov 30–35 rokov<span>Innosight 2021</span></div>
-<div class="ath fragment"><b>9 %<i>654 zo 7 007</i></b>obchodných dní je nové historické maximum<span>S&P 500 (SPY s dividendami) 1998–2026 · vlastný výpočet</span></div>
-<div class="ath fragment"><b>15 dní<i>medián 3 dni</i></b>priemerne medzi dvoma maximami<span>S&P 500 (SPY s dividendami) 1998–2026 · vlastný výpočet</span></div>
-<div class="ath bad fragment"><b>6,6 roka<i>24. 3. 2000 → 26. 10. 2006</i></b>najdlhšie čakanie na nové maximum<span>S&P 500 (SPY s dividendami) 1998–2026 · vlastný výpočet</span></div>
-<div class="ath fragment"><b>79 %<i>ľubovoľný deň: 78 %</i></b>nákupov na maxime bolo o rok v pluse<span>S&P 500 (SPY s dividendami) 1998–2026 · vlastný výpočet</span></div>
-</div>
-
-<details class="code-drawer"><summary>Kód: historické maximá</summary>
-
-::: {.drawer-what}
-Dni s novým historickým maximom S&P 500 (SPY s dividendami), medzery medzi nimi, najdlhšie čakanie a výnos o rok po nákupe na maxime.
-:::
-
-::: {.code-tab .gen data-name="Príprava"}
-```{.python}
-from datetime import datetime, timezone
-import json
-import pandas as pd
-import urllib.request
-
-
-def stiahni(ticker, start="2006-01-01", end="2026-10-31"):
-    """Denné ceny z Yahoo Finance (chart API), upravené o splity a dividendy."""
-    p1, p2 = (int(datetime.fromisoformat(d).replace(tzinfo=timezone.utc).timestamp()) for d in (start, end))
-    url = (f"https://query1.finance.yahoo.com/v8/finance/chart/{ticker}"
-           f"?period1={p1}&period2={p2}&interval=1d&events=split%2Cdiv")
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-    r = json.load(urllib.request.urlopen(req, timeout=60))["chart"]["result"][0]
-    q = r["indicators"]["quote"][0]
-    adj = r["indicators"].get("adjclose", [{"adjclose": q["close"]}])[0]["adjclose"]   # kryptomeny a komodity nemajú dividendy
-    df = pd.DataFrame({"open": q["open"], "high": q["high"], "low": q["low"], "close": q["close"], "adj": adj},
-                      index=pd.to_datetime(r["timestamp"], unit="s").normalize()).dropna()
-    k = df["adj"] / df["close"]                    # faktor dividend (splity sú už v cenách)
-    return pd.DataFrame({"open": df["open"] * k, "high": df["high"] * k,
-                         "low": df["low"] * k, "close": df["adj"]})
-```
-:::
-
-::: {.code-tab data-name="Kód"}
-```{.python}
-import numpy as np
-ceny = stiahni("SPY", start="1998-12-22")["close"]
-c = ceny.to_numpy()
-ath = np.flatnonzero(c >= np.maximum.accumulate(c))[1:]            # prvý deň nie je nové maximum
-dni = np.diff(ceny.index[ath]).astype("timedelta64[D]").astype(int)
-print(f"maximá: {len(ath)} zo {len(c)} dní ({len(ath) / len(c):.1%})")
-print(f"medzera: priemer {dni.mean():.1f} dňa, medián {np.median(dni):.0f}, najdlhšie {dni.max()} dní "
-      f"({ceny.index[ath[dni.argmax()]].date()} -> {ceny.index[ath[dni.argmax() + 1]].date()})")
-o_rok = c[252:] / c[:-252] - 1                                       # výnos o 252 obchodných dní
-na_maxime = np.isin(np.arange(len(o_rok)), ath)
-print(f"o rok v pluse: po maxime {(o_rok[na_maxime] > 0).mean():.0%}, každý deň {(o_rok > 0).mean():.0%}")
-```
-:::
-
-</details>
-
-## Začať skôr, alebo neskôr?
-
-::: {.tags}
-[FMT]{.tag .ext title="Finančná matematika, ÚMV/FMT/10 (iný program: ekonomická a finančná matematika (EFMb), povinný)"}
-:::
-
-<p class="quiz-lead">Anna investuje 100 € mesačne od 20 do 30 rokov a potom už nič. Boris investuje 100 € mesačne od 30 do 65 rokov. Kto bude mať v 65 viac, ak obaja zarábajú 7 % ročne?</p>
-
-<div class="quiz">
-<div><i>A</i>Anna<span>10 rokov, vloží 12 000 €</span></div>
-<div><i>B</i>Boris<span>35 rokov, vloží 42 000 €</span></div>
-</div>
-
-::: {.fragment}
-::: {#w-early .widget}
-:::
-:::
-
-<details class="code-drawer"><summary>Kód: Anna a Boris</summary>
-
-::: {.drawer-what}
-Hodnota mesačných vkladov 100 € v 65 rokoch pri stálom ročnom výnose: vklady od 20 do 30 rokov oproti vkladom od 30 do 65 rokov.
-:::
-
-::: {.code-tab data-name="hodnota_v_65"}
-```{.python}
-def hodnota_v_65(od, do, vynos=0.07, vklad=100):
-    """mesačný vklad na začiatku každého mesiaca vo veku od..do (bez do); stály ročný výnos"""
-    m = (1 + vynos) ** (1 / 12) - 1
-    x = 0.0
-    for mesiac in range(20 * 12, 65 * 12):
-        if od * 12 <= mesiac < do * 12:
-            x += vklad
-        x *= 1 + m
-    return x
-```
-:::
-
-::: {.code-tab data-name="Výpočet"}
-```{.python}
-for r in (0.04, 0.07, 0.10):
-    print(f"výnos {r:.0%}: Anna {hodnota_v_65(20, 30, r):9,.0f} €, Boris {hodnota_v_65(30, 65, r):9,.0f} €")
-```
-:::
-
-</details>
-
 ## Matematika: riziko, zhluky a PCA {.math}
 
 :::::: {.mtab .sl data-name="Korelácia" data-card="Korelácia a riziko portfólia"}
@@ -1824,10 +1558,10 @@ regresia: $\alpha$ výnos navyše, trhové a špecifické riziko; diverzifikáci
 :::: {.mtab data-name="Prepad, VaR, CVaR"}
 ::: {.mathcard}
 $$
-DD_t = \frac{P_t}{\max_{s \le t} P_s} - 1
+DD_t = \frac{P_t}{\max_{s \le t} P_s} - 1, \qquad \text{MDD} = \min_t DD_t
 $$
 
-prepad od doterajšieho maxima
+prepad od doterajšieho maxima a maximálny prepad
 :::
 
 ::: {.mathcard}
@@ -3405,9 +3139,273 @@ print(tab.round(3))
 
 </details>
 
-# Metódy analýzy akcií {.dark background-gradient="linear-gradient(135deg, #4c2d00 0%, #a96500 60%, #d18f2e 100%)"}
+# Kvízová pauza {.dark background-gradient="linear-gradient(135deg, #572111 0%, #c24a27 60%, #e97554 100%)"}
 
 [05]{.secnum}
+
+[Kedy v mesiaci nakupovať · zmeškané najlepšie dni · pár víťazov · začať skôr]{.secline}
+
+## Kedy v mesiaci nakupovať?
+
+<p class="quiz-lead">S&P 500 s dividendami, 100 $ každý mesiac od januára 2000 do októbra 2026. Ktorá stratégia skončí najvyššie a o koľko?</p>
+
+<div class="quiz">
+<div><i>1</i>Najhorší deň v mesiaci<span>kúpa pri najvyššej cene mesiaca</span></div>
+<div><i>2</i>Najlepší deň v mesiaci<span>kúpa pri najnižšej cene mesiaca</span></div>
+<div><i>3</i>Prvý obchodný deň<span>kúpa vždy na začiatku mesiaca</span></div>
+<div><i>4</i>Každý deň kúsok<span>mesačná suma rozdelená na všetky dni</span></div>
+</div>
+
+::: {.fragment}
+::: {#w-timing .widget}
+:::
+:::
+
+<details class="code-drawer"><summary>Kód: kedy v mesiaci</summary>
+
+::: {.drawer-what}
+Štyri spôsoby, ako minúť 100 $ mesačne na S&P 500 (SPY s dividendami) od roku 2000, a hodnota nakúpených akcií na konci; ceny sú denné zatváracie.
+:::
+
+::: {.code-tab .gen data-name="Príprava"}
+```{.python}
+from datetime import datetime, timezone
+import json
+import pandas as pd
+import urllib.request
+
+
+def stiahni(ticker, start="2006-01-01", end="2026-10-31"):
+    """Denné ceny z Yahoo Finance (chart API), upravené o splity a dividendy."""
+    p1, p2 = (int(datetime.fromisoformat(d).replace(tzinfo=timezone.utc).timestamp()) for d in (start, end))
+    url = (f"https://query1.finance.yahoo.com/v8/finance/chart/{ticker}"
+           f"?period1={p1}&period2={p2}&interval=1d&events=split%2Cdiv")
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    r = json.load(urllib.request.urlopen(req, timeout=60))["chart"]["result"][0]
+    q = r["indicators"]["quote"][0]
+    adj = r["indicators"].get("adjclose", [{"adjclose": q["close"]}])[0]["adjclose"]   # kryptomeny a komodity nemajú dividendy
+    df = pd.DataFrame({"open": q["open"], "high": q["high"], "low": q["low"], "close": q["close"], "adj": adj},
+                      index=pd.to_datetime(r["timestamp"], unit="s").normalize()).dropna()
+    k = df["adj"] / df["close"]                    # faktor dividend (splity sú už v cenách)
+    return pd.DataFrame({"open": df["open"] * k, "high": df["high"] * k,
+                         "low": df["low"] * k, "close": df["adj"]})
+```
+:::
+
+::: {.code-tab data-name="strategie"}
+```{.python}
+def strategie(ceny, vklad=100):
+    """počet akcií pri štyroch spôsoboch mesačného nákupu; ceny: denné zatváracie ceny s dátumom v indexe"""
+    m = ceny.groupby(ceny.index.to_period("M"))
+    return {"najhorší deň (najvyššia cena)": (vklad / m.max()).sum(),
+            "najlepší deň (najnižšia cena)": (vklad / m.min()).sum(),
+            "prvý obchodný deň": (vklad / m.first()).sum(),
+            "každý deň kúsok": m.apply(lambda x: (vklad / len(x) / x).sum()).sum()}
+```
+:::
+
+::: {.code-tab data-name="Výpočet"}
+```{.python}
+ceny = stiahni("SPY", start="2000-01-01")["close"]
+mesiacov = ceny.index.to_period("M").nunique()
+for meno, akcie in strategie(ceny).items():
+    hodnota = akcie * ceny.iloc[-1]
+    print(f"{meno:32s} {hodnota:10,.0f} $  ({hodnota / (100 * mesiacov) - 1:+.0%})")
+```
+:::
+
+</details>
+
+## Prečo nie trading: zmeškané najlepšie dni
+
+<p class="quiz-lead">10 000 $ v S&P 500 s dividendami od januára 2000 do októbra 2026, 6 748 obchodných dní. Koľko zostane, keď vynecháte niekoľko najlepších dní?</p>
+
+<div class="quiz">
+<div><i>1</i>Všetky dni<span>kúp a drž</span></div>
+<div><i>2</i>Bez 10 najlepších<span>10 z 6 748 dní mimo trhu</span></div>
+<div><i>3</i>Bez 30 najlepších<span>0,4 % dní mimo trhu</span></div>
+<div><i>4</i>Bez 50 najlepších<span>stačí prespať 50 dní</span></div>
+</div>
+
+::: {.fragment}
+::: {#w-missed .widget}
+:::
+:::
+
+<details class="code-drawer"><summary>Kód: zmeškané dni</summary>
+
+::: {.drawer-what}
+Hodnota 10 000 $ v S&P 500 (SPY s dividendami) od roku 2000, keď sa vynechá n najlepších dní (v tie dni sú peniaze v hotovosti bez úroku), a koľko z 10 najlepších dní leží blízko najhorších.
+:::
+
+::: {.code-tab .gen data-name="Príprava"}
+```{.python}
+from datetime import datetime, timezone
+import json
+import pandas as pd
+import urllib.request
+
+
+def stiahni(ticker, start="2006-01-01", end="2026-10-31"):
+    """Denné ceny z Yahoo Finance (chart API), upravené o splity a dividendy."""
+    p1, p2 = (int(datetime.fromisoformat(d).replace(tzinfo=timezone.utc).timestamp()) for d in (start, end))
+    url = (f"https://query1.finance.yahoo.com/v8/finance/chart/{ticker}"
+           f"?period1={p1}&period2={p2}&interval=1d&events=split%2Cdiv")
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    r = json.load(urllib.request.urlopen(req, timeout=60))["chart"]["result"][0]
+    q = r["indicators"]["quote"][0]
+    adj = r["indicators"].get("adjclose", [{"adjclose": q["close"]}])[0]["adjclose"]   # kryptomeny a komodity nemajú dividendy
+    df = pd.DataFrame({"open": q["open"], "high": q["high"], "low": q["low"], "close": q["close"], "adj": adj},
+                      index=pd.to_datetime(r["timestamp"], unit="s").normalize()).dropna()
+    k = df["adj"] / df["close"]                    # faktor dividend (splity sú už v cenách)
+    return pd.DataFrame({"open": df["open"] * k, "high": df["high"] * k,
+                         "low": df["low"] * k, "close": df["adj"]})
+```
+:::
+
+::: {.code-tab data-name="bez_najlepsich"}
+```{.python}
+def bez_najlepsich(r, n, najhorsich=0):
+    """hodnota 10 000 $, keď sa vynechá n najlepších (a najhorsich najhorších) denných výnosov r"""
+    poradie = r.sort_values(ascending=False).index
+    von = poradie[:n].append(poradie[len(poradie) - najhorsich:])
+    return 10_000 * (1 + r.drop(von)).prod()
+```
+:::
+
+::: {.code-tab data-name="Výpočet"}
+```{.python}
+ceny = stiahni("SPY", start="1999-12-01")["close"]
+r = ceny[ceny.index >= "1999-12-31"].pct_change().dropna()
+for n in (0, 5, 10, 20, 30, 50):
+    print(f"bez {n:2d} najlepších dní: {bez_najlepsich(r, n):10,.0f} $")
+print(f"bez 10 najlepších aj 10 najhorších: {bez_najlepsich(r, 10, 10):10,.0f} $")
+poradie = r.sort_values(ascending=False).index
+blizko = sum(any(abs((b - w).days) <= 14 for w in poradie[-20:]) for b in poradie[:10])
+print(f"{blizko} z 10 najlepších dní do 14 dní od niektorého z 20 najhorších")
+```
+:::
+
+</details>
+
+## Pár víťazov, veľa porazených: prečo index
+
+<p class="quiz-lead">Koľko amerických akcií prinieslo za celý život viac než štátne pokladničné poukážky? Koľko firiem sa na burze rozpadne? A ako často je S&P 500 na novom historickom maxime?</p>
+
+<div class="facts">
+<div class="fragment"><b>58 %</b>akcií malo za celý život výnos nižší ako 1-mesačné pokladničné poukážky<span>USA 1926–2016 · Bessembinder</span></div>
+<div class="fragment"><b>4,3 %<i>1 092 z takmer 26 000</i></b>akcií vytvorilo celý čistý zisk trhu, 35 bil. $ nad poukážkami<span>USA 1926–2016 · Bessembinder</span></div>
+<div class="fragment"><b>90 firiem</b>vytvorilo viac ako polovicu z týchto 35 bil. $<span>USA 1926–2016 · Bessembinder</span></div>
+<div class="fragment"><b>7,5 roka</b>je medián doby, počas ktorej je akcia na burze<span>USA 1926–2016 · Bessembinder</span></div>
+<div class="bad fragment"><b>40 %</b>akcií trvalo stratilo 70 % a viac zo svojho vrcholu a nezotavilo sa<span>Russell 3000 od 1980 · J.P. Morgan</span></div>
+<div class="bad fragment"><b>40 %</b>akcií malo za celý život záporný výnos, dve tretiny boli horšie ako index<span>Russell 3000 od 1980 · J.P. Morgan</span></div>
+<div class="bad fragment"><b>320+ firiem</b>vyradili z S&P 500 pre problémy firmy<span>1980–2014 · J.P. Morgan</span></div>
+<div class="fragment"><b>15–20 rokov</b>priemerný pobyt firmy v S&P 500 v 20. rokoch (prognóza); koncom 70. rokov 30–35 rokov<span>Innosight 2021</span></div>
+<div class="ath fragment"><b>9 %<i>654 zo 7 007</i></b>obchodných dní je nové historické maximum<span>S&P 500 (SPY s dividendami) 1998–2026 · vlastný výpočet</span></div>
+<div class="ath fragment"><b>15 dní<i>medián 3 dni</i></b>priemerne medzi dvoma maximami<span>S&P 500 (SPY s dividendami) 1998–2026 · vlastný výpočet</span></div>
+<div class="ath bad fragment"><b>6,6 roka<i>24. 3. 2000 → 26. 10. 2006</i></b>najdlhšie čakanie na nové maximum<span>S&P 500 (SPY s dividendami) 1998–2026 · vlastný výpočet</span></div>
+<div class="ath fragment"><b>79 %<i>ľubovoľný deň: 78 %</i></b>nákupov na maxime bolo o rok v pluse<span>S&P 500 (SPY s dividendami) 1998–2026 · vlastný výpočet</span></div>
+</div>
+
+<details class="code-drawer"><summary>Kód: historické maximá</summary>
+
+::: {.drawer-what}
+Dni s novým historickým maximom S&P 500 (SPY s dividendami), medzery medzi nimi, najdlhšie čakanie a výnos o rok po nákupe na maxime.
+:::
+
+::: {.code-tab .gen data-name="Príprava"}
+```{.python}
+from datetime import datetime, timezone
+import json
+import pandas as pd
+import urllib.request
+
+
+def stiahni(ticker, start="2006-01-01", end="2026-10-31"):
+    """Denné ceny z Yahoo Finance (chart API), upravené o splity a dividendy."""
+    p1, p2 = (int(datetime.fromisoformat(d).replace(tzinfo=timezone.utc).timestamp()) for d in (start, end))
+    url = (f"https://query1.finance.yahoo.com/v8/finance/chart/{ticker}"
+           f"?period1={p1}&period2={p2}&interval=1d&events=split%2Cdiv")
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    r = json.load(urllib.request.urlopen(req, timeout=60))["chart"]["result"][0]
+    q = r["indicators"]["quote"][0]
+    adj = r["indicators"].get("adjclose", [{"adjclose": q["close"]}])[0]["adjclose"]   # kryptomeny a komodity nemajú dividendy
+    df = pd.DataFrame({"open": q["open"], "high": q["high"], "low": q["low"], "close": q["close"], "adj": adj},
+                      index=pd.to_datetime(r["timestamp"], unit="s").normalize()).dropna()
+    k = df["adj"] / df["close"]                    # faktor dividend (splity sú už v cenách)
+    return pd.DataFrame({"open": df["open"] * k, "high": df["high"] * k,
+                         "low": df["low"] * k, "close": df["adj"]})
+```
+:::
+
+::: {.code-tab data-name="Kód"}
+```{.python}
+import numpy as np
+ceny = stiahni("SPY", start="1998-12-22")["close"]
+c = ceny.to_numpy()
+ath = np.flatnonzero(c >= np.maximum.accumulate(c))[1:]            # prvý deň nie je nové maximum
+dni = np.diff(ceny.index[ath]).astype("timedelta64[D]").astype(int)
+print(f"maximá: {len(ath)} zo {len(c)} dní ({len(ath) / len(c):.1%})")
+print(f"medzera: priemer {dni.mean():.1f} dňa, medián {np.median(dni):.0f}, najdlhšie {dni.max()} dní "
+      f"({ceny.index[ath[dni.argmax()]].date()} -> {ceny.index[ath[dni.argmax() + 1]].date()})")
+o_rok = c[252:] / c[:-252] - 1                                       # výnos o 252 obchodných dní
+na_maxime = np.isin(np.arange(len(o_rok)), ath)
+print(f"o rok v pluse: po maxime {(o_rok[na_maxime] > 0).mean():.0%}, každý deň {(o_rok > 0).mean():.0%}")
+```
+:::
+
+</details>
+
+## Začať skôr, alebo neskôr?
+
+::: {.tags}
+[FMT]{.tag .ext title="Finančná matematika, ÚMV/FMT/10 (iný program: ekonomická a finančná matematika (EFMb), povinný)"}
+:::
+
+<p class="quiz-lead">Anna investuje 100 € mesačne od 20 do 30 rokov a potom už nič. Boris investuje 100 € mesačne od 30 do 65 rokov. Kto bude mať v 65 viac, ak obaja zarábajú 7 % ročne?</p>
+
+<div class="quiz">
+<div><i>A</i>Anna<span>10 rokov, vloží 12 000 €</span></div>
+<div><i>B</i>Boris<span>35 rokov, vloží 42 000 €</span></div>
+</div>
+
+::: {.fragment}
+::: {#w-early .widget}
+:::
+:::
+
+<details class="code-drawer"><summary>Kód: Anna a Boris</summary>
+
+::: {.drawer-what}
+Hodnota mesačných vkladov 100 € v 65 rokoch pri stálom ročnom výnose: vklady od 20 do 30 rokov oproti vkladom od 30 do 65 rokov.
+:::
+
+::: {.code-tab data-name="hodnota_v_65"}
+```{.python}
+def hodnota_v_65(od, do, vynos=0.07, vklad=100):
+    """mesačný vklad na začiatku každého mesiaca vo veku od..do (bez do); stály ročný výnos"""
+    m = (1 + vynos) ** (1 / 12) - 1
+    x = 0.0
+    for mesiac in range(20 * 12, 65 * 12):
+        if od * 12 <= mesiac < do * 12:
+            x += vklad
+        x *= 1 + m
+    return x
+```
+:::
+
+::: {.code-tab data-name="Výpočet"}
+```{.python}
+for r in (0.04, 0.07, 0.10):
+    print(f"výnos {r:.0%}: Anna {hodnota_v_65(20, 30, r):9,.0f} €, Boris {hodnota_v_65(30, 65, r):9,.0f} €")
+```
+:::
+
+</details>
+
+# Metódy analýzy akcií {.dark background-gradient="linear-gradient(135deg, #4c2d00 0%, #a96500 60%, #d18f2e 100%)"}
+
+[06]{.secnum}
 
 [Vlastnosti výnosov · trend · pravidlá obchodovania · neurónová sieť na sviečkových grafoch]{.secline}
 
@@ -3582,7 +3580,7 @@ for s in (200, 300, 600):
 </details>
 ::::::
 
-:::::: {.mtab .sl data-name="Lineárne programovanie" data-card="Lineárne programovanie: súčet absolútnych odchýlok"}
+:::::: {.mtab .sl data-name="Regresia L1 (LP)" data-card="Lineárne programovanie: súčet absolútnych odchýlok"}
 ::: {.tags}
 [LCO]{.tag .opt title="Lineárna a celočíselná optimalizácia, ÚMV/LCO/10 (ADUIb, povinný)"}
 :::
@@ -4967,7 +4965,7 @@ for meno, sila in {"žiadny signál": 0.0, "slabý signál": 0.2, "silný signá
 
 # Testovanie portfólií {.dark background-gradient="linear-gradient(135deg, #4a0016 0%, #a70032 60%, #cf2e5e 100%)"}
 
-[06]{.secnum}
+[07]{.secnum}
 
 [Backtest · porovnanie metód · rebalansovanie · metodiky S&P 500 · neurónové siete na váhy]{.secline}
 
@@ -6106,11 +6104,11 @@ if __name__ == "__main__":
 
 </details>
 
-# Signály, simulácie a rozhodnutia {.dark background-gradient="linear-gradient(135deg, #3d1230 0%, #88296b 60%, #b15595 100%)"}
+# Signály a simulácie {.dark background-gradient="linear-gradient(135deg, #3d1230 0%, #88296b 60%, #b15595 100%)"}
 
-[07]{.secnum}
+[08]{.secnum}
 
-[P/E · výnosová krivka · Monte Carlo · agentový trh · podnájom alebo hypotéka · tisíc pravidiel · čo si odniesť]{.secline}
+[P/E · výnosová krivka · Monte Carlo · agentový trh]{.secline}
 
 ## Matematika: P/E a výnosová krivka {.math}
 
@@ -8264,6 +8262,12 @@ for meno, cesta in (("Monte Carlo, normálne", lambda k: np.concatenate([[0.0], 
 :::
 
 </details>
+
+# Podnájom alebo hypotéka {.dark background-gradient="linear-gradient(135deg, #181f45 0%, #36459a 60%, #6270c2 100%)"}
+
+[09]{.secnum}
+
+[Splátka · nájom · investovanie rozdielu · 10 krajín od roku 1996]{.secline}
 
 ## Matematika: podnájom alebo hypotéka {.math}
 
