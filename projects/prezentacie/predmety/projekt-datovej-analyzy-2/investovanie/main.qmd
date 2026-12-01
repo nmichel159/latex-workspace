@@ -8443,9 +8443,9 @@ for a, b, meno in ((0, rez, "minulosť"), (rez, len(r), "test")):
 
 <div class="takeaways">
 <div><i>1</i><b>Cenu robí ponuka a dopyt</b>Každý obchod páruje kupujúceho s predávajúcim; veľký nákup alebo zlá správa posunie cenu bez ohľadu na hodnotu.<span>Cena = ponuka a dopyt · Kniha pokynov</span></div>
-<div><i>2</i><b>Kotva sú budúce peniaze</b>Akcie a dlhopisy majú zisky a kupóny; bitcoin a zlato len dopyt, preto padajú o desiatky percent.<span>Hodnota s tokom peňazí a bez neho · Kryptomeny a zlato</span></div>
+<div><i>2</i><b>Kotva sú budúce peniaze</b>Akcie a dlhopisy majú zisky a kupóny; bitcoin a zlato len dopyt.<span>Hodnota s tokom peňazí a bez neho</span></div>
 <div><i>3</i><b>Čas v trhu, nie načasovanie</b>Najlepšie dni prichádzajú hneď po najhorších; rozhoduje, ako dlho peniaze rastú.<span>Zmeškané najlepšie dni · Začať skôr</span></div>
-<div><i>4</i><b>Široký index a nízke náklady</b>Väčšinu zisku vytvorí pár firiem, ktoré sa vopred nedajú vybrať; poplatok sa odráta z celej sumy každý rok.<span>Pár víťazov · Indexy a ETF</span></div>
+<div><i>4</i><b>Široký index</b>Väčšinu zisku vytvorí pár firiem, ktoré sa vopred nedajú vybrať.<span>Pár víťazov · Indexy a ETF</span></div>
 <div><i>5</i><b>Riziko nie je len volatilita</b>Pozrieť prepad a čas na zotavenie; rozložiť riziko medzi firmy a odvetvia.<span>Riziko · Diverzifikácia</span></div>
 <div><i>6</i><b>Nedôverovať peknému backtestu</b>Z mnohých pokusov jeden vždy vyjde; overiť na dátach, ktoré pri výbere neboli.<span>Pravidlá obchodovania · Tisíc pravidiel</span></div>
 </div>

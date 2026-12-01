@@ -909,3 +909,5 @@ $shadow: 0 6px 22px rgba(0, 40, 80, 0.10), 0 1px 3px rgba(0, 40, 80, 0.08);
 .reveal table.pftab.c3tab { font-size: 0.44em; margin-top: 8px; width: 100%; }
 .reveal table.pftab.c3tab td, .reveal table.pftab.c3tab th { padding: 0.18em 0.45em !important; }
 .reveal table.pftab.c3tab tr.med td { font-style: italic; color: #4a5563; }
+/* quiz slides: the title already ends with a question mark and the card could give the answer away */
+.reveal .slides section:has(.quiz-lead) > h2 .card-btn { display: none; }
