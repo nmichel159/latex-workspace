@@ -866,3 +866,33 @@ $shadow: 0 6px 22px rgba(0, 40, 80, 0.10), 0 1px 3px rgba(0, 40, 80, 0.08);
 .reveal .slides section.puremath .mathcard { border-left: 5px solid color-mix(in srgb, var(--acc, #{$blue}) 70%, white); }
 .reveal .slides section > h2 .mbadge::before { content: "∑ "; }
 .reveal .slides section > h2 .mbadge .mcolon { display: none; }
+
+/* quiz "Ktorý graf je skutočný?": four panels, the answer appears with the fragment .rw-key */
+.reveal .rw-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; }
+.reveal .rw-p { position: relative; border-radius: 15px; border: 3px solid transparent; transition: border-color 0.4s; }
+.reveal .rw-p svg { display: block; }
+.reveal .rw-p .rw-n {
+  position: absolute; left: 10px; top: 8px; z-index: 2; width: 30px; height: 30px; border-radius: 50%;
+  background: var(--acc, #{$blue}); color: #fff; font: 700 17px/30px "Fira Sans", sans-serif; text-align: center;
+}
+.reveal .rw-lab { opacity: 0; transition: opacity 0.5s; }
+.reveal .rw-p .rw-lab { position: absolute; right: 12px; bottom: 8px; font-size: 15px; color: #3a4a5c; background: rgba(255, 255, 255, 0.9); padding: 2px 8px; border-radius: 6px; }
+.reveal section:has(.rw-key.visible) .rw-lab { opacity: 1; }
+.reveal section:has(.rw-key.visible) .rw-p.real { border-color: $red; }
+.reveal .rw-kpis .kpis { margin-top: 10px; margin-right: var(--drawer-w, 250px); }
+
+/* facts slide with twelve cards shown one by one */
+.reveal .facts { gap: 12px; }
+.reveal .facts > div { padding: 10px 14px 10px; font-size: 18px; line-height: 1.25; }
+.reveal .facts > div b { font-size: 34px; margin-bottom: 2px; }
+.reveal .facts > div span { margin-top: 5px; font-size: 13px; }
+.reveal .facts > div.ath { border-top-color: var(--acc, #{$blue}); }
+.reveal .facts > div.ath b { color: color-mix(in srgb, var(--acc, #{$blue}) 75%, black); }
+.reveal .facts > div.ath.bad b { color: #c4003b; }
+.reveal .facts > div.ath.bad { border-top-color: $red; }
+/* quiz slides: a badge before the title (generated content, the title text stays the same) */
+.reveal .slides section > h2 .qbadge::before {
+  content: "Kvíz"; display: inline-block; margin-right: 0.45em; padding: 0.08em 0.55em 0.12em; border-radius: 8px;
+  background: $red; color: #ffffff; font-size: 0.62em; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+  vertical-align: 0.22em;
+}

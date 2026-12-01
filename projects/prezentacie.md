@@ -25,7 +25,7 @@ changing one talk never changes another, and the look of the template can evolve
 | Talk (path below `projects/prezentacie/`) | What | Status |
 |---|---|---|
 | `ostatne/phd/semester-3` | PhD progress report after the reports of January and June 2026; about 20 minutes, 22 frames | fourth version of 2026-11-03, after the owner's notes and email; to be given on 11 November 2026, 13:00, room LIDA and online, a slot of about 25 minutes (email of Pavol Sokol); no red `TODO(verify)` left |
-| `predmety/projekt-datovej-analyzy-2/investovanie` | Investing, lecture for the course Projekt dátovej analýzy 2 (Slovak, owner's request): seven parts (firm and share; how a price forms, with firm valuation; indexes, bonds and derivatives; how to invest; methods of stock analysis; testing portfolios; signals, simulations and decisions incl. rent or mortgage), closing slide; 66 slides, no speaker notes | restored 2026-12-01 after a too deep cut, Quarto + Reveal.js; not yet read by the owner |
+| `predmety/projekt-datovej-analyzy-2/investovanie` | Investing, lecture for the course Projekt dátovej analýzy 2 (Slovak, owner's request): seven parts (firm and share; how a price forms, with firm valuation; indexes, bonds and derivatives; how to invest; methods of stock analysis; testing portfolios; signals, simulations and decisions incl. rent or mortgage), closing slide; 67 slides, no speaker notes | restored 2026-12-01 after a too deep cut, Quarto + Reveal.js; not yet read by the owner |
 
 Samples in `ukazky/` (unpacked; original zips in `archives/prezentacie-ukazky/`): `phd-1-semester`, `phd-2-semester`,
 `csgt-26`. They build as copies in `tmp/`; never edited.
@@ -430,17 +430,19 @@ P/E and inversion reworked on 2026-11-29 (night, owner's request; supersede slid
   and demand, order book, indexes, firm story, DCA and the facts slides (no bachelor outline has the topic).
 - Slide "Kryptomeny a zlato: cenu robí len dopyt" (`w-cmd`) removed 2026-12-01 (owner: slide 7 useless); archived in
   `archives/removed-from-projects/prezentacie/predmety/projekt-datovej-analyzy-2/investovanie/2026-12-01-crypto-slide/`.
+  Full copies of `main.qmd` and `custom.scss` taken before each 2026-12-01 step were deleted on the owner's request
+  (43 000 lines); only the removed slides are kept there and in `.../2026-12-01-story-tabs-and-dilution/`.
   Its hand-written `stiahni` panes moved to the DCA drawer; `data-cmd.js` no longer loaded. The tab "Bez toku peňazí"
   (bitcoin, gold) stays. 67 slides.
 - Part 02 split 2026-12-01 (owner: the firm-story slide only about how a firm gets to the stock exchange, dilution
   belongs to what a listed firm does): "Príbeh firmy" renamed "Ako firma príde na burzu" with a new first tab "Cesta na
   burzu" (five fragment steps: idea, angels, VC fund, IPO, exchange; ownership pies without numbers) and the tabs
   "Prví investori", "IPO", "Burza"; "Matematika: riedenie podielov" and the new chart slide "Riedenie podielov" (`w-cap`)
-  follow "Čo firma robí s peniazmi". Snapshot in `.../2026-12-01-before-ipo-path/`. 68 slides.
+  follow "Čo firma robí s peniazmi". Previous state: commit `db790f6` plus the crypto removal. 68 slides.
 - Parts 01 and 02 swapped 2026-12-01 (owner: types of investment, then how a share arises, only then valuation): 01 "Firma
   a akcia" (share, path to the exchange, what a firm does with money, dilution), 02 "Ako vzniká cena" (supply and demand,
   order book, value with and without cash flow, then "Matematika: ocenenie firmy" and "Hodnota firmy: kalkulačky");
-  topic lines updated. Snapshot in `.../2026-12-01-before-part-swap/`.
+  topic lines updated.
 - Removed 2026-12-01 (owner: duplicates of the five-step path; dilution is covered by "Čo firma robí s peniazmi", tab
   "Keď potrebuje peniaze"): tabs "Prví investori", "IPO", "Burza" of "Ako firma príde na burzu" and the slides
   "Matematika: riedenie podielov" and "Riedenie podielov" (`w-cap`, left unused in `widgets.js`; the cards
@@ -454,7 +456,7 @@ P/E and inversion reworked on 2026-11-29 (night, owner's request; supersede slid
   map left of the slide number, draws chart lines and counts up result numbers when a slide or fragment appears
   (off under prefers-reduced-motion). Quiz questions sit on a band in the part colour. Course tag "stat" no longer
   inherits the margin and shadow of the number cards (FMT next to TPP was stretched). Chart colours inside widgets
-  are unchanged. Snapshot in `.../2026-12-01-before-decor/`.
+  are unchanged. Previous state: commit `415e295`.
 - Tables and math slides 2026-12-01 (owner): table headers in the part colour darkened (78 to 68 % mixed with black)
   and even rows tinted 9 %; the 16 slides titled "Matematika: ..." get class `puremath` from `decor.js`: squared paper
   background, the word shown as a badge "∑ Matematika" (the title text itself is unchanged, `algos.js` finds cards by
@@ -465,6 +467,18 @@ P/E and inversion reworked on 2026-11-29 (night, owner's request; supersede slid
   the other side), heatmap cells fade in, dots pop in from left to right, labels fade in last; result numbers count up.
   Slider changes redraw without effect. Checked on all 29 chart slides without errors; the browser pane was hidden, so
   the motion itself was not watched.
+- Quiz "Ktorý graf je skutočný?" added 2026-12-01 as the first slide of part 05 (owner picked it from the quiz ideas):
+  four panels without axes, C is SPY with dividends 1998-12-22 to 2026-10-30, A, B, D are the same 7006 daily log
+  returns shuffled (seed 21), so all four end at 1 013 $ from 100 $. The fragment `.rw-key` reveals the labels, the
+  worst drawdown of each panel and the lag-1 correlation of |r|: real 0.28, shuffled about 0. Checked in Python on
+  `data-sp500.js`: real drawdown -55.2 %, autocorrelation 0.284, shuffles -37 to -49 % and about 0. 67 slides.
+- Quiz badge and facts 2026-12-01 (owner): every slide with a `.quiz-lead` gets a red "KVÍZ" badge before the title
+  (`decor.js` adds an empty span, the text comes from CSS, so the title text is unchanged; six slides). "Pár víťazov,
+  veľa porazených" shows its cards one by one (12 fragments) and gained four all-time-high cards computed from
+  `data-sp500.js` (SPY with dividends 1998-12-22 to 2026-10-30) with a code drawer: 654 of 7 007 days (9.3 %) are new
+  highs; gap between highs mean 15.5 calendar days, median 3; longest wait 2 407 days (2000-03-24 to 2006-10-26);
+  one year after a buy at a high 79 % positive vs 78 % for any day. The owner remembered "28 days" between highs; our
+  data give 15.5, so 28 is not used.
 - Tab "Lineárne programovanie" first on "Matematika: optimalizácia portfólia" (owner): max mu'w on the simplex with a cap c
   per stock, `w-lp` (sliders mu A-D, cap): without a cap 100 % in the best stock, with a cap greedy fill; drawer with scipy
   linprog checked (cap 100 % -> C only; 50 % -> B, C; 30 % -> 10/30/30/30).

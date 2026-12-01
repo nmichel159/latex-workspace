@@ -102,6 +102,15 @@
     }
   };
 
+  // ---------- quiz slides: a badge before the title ----------
+  const quizSlides = () => {
+    for (const s of slides()) {
+      const h = s.querySelector(":scope > h2");
+      if (!h || !s.querySelector(".quiz-lead") || h.querySelector(".qbadge")) continue;
+      const b = document.createElement("span"); b.className = "qbadge"; b.setAttribute("aria-label", "Kvíz"); h.prepend(b);
+    }
+  };
+
   // ---------- part map in the footer ----------
   let map;
   const buildMap = () => {
@@ -176,7 +185,7 @@
   const animate = root => { if (calm || !root) return; setTimeout(() => { charts(root); countUp(root); }, 120); };
 
   const init = () => {
-    assign(); motifs(); mathSlides(); buildMap();
+    assign(); motifs(); mathSlides(); quizSlides(); buildMap();
     updateMap(Reveal.getCurrentSlide()); animate(Reveal.getCurrentSlide());
     Reveal.on("slidechanged", e => { updateMap(e.currentSlide); animate(e.currentSlide); });
     Reveal.on("fragmentshown", e => animate(e.fragment));

@@ -537,7 +537,7 @@
   const dateLabel = d => d.getUTCDate() !== 1 ? `${d.getUTCDate()}. ${d.getUTCMonth() + 1}. ${d.getUTCFullYear()}`
     : d.getUTCMonth() === 0 ? String(d.getUTCFullYear()) : `${d.getUTCMonth() + 1}/${d.getUTCFullYear()}`;
   // size of the charts of every widget: height factor (fitted to the slide by tmp/rebal/fit2.py) and width factor
-  const FIT = {"w-al-mark": [1, 1.1], "w-al-minv": [1, 1.1], "w-al-shrp": [1, 1.1], "w-al-aver": [1, 1.1], "w-al-shrk": [1, 1.1], "w-al-mad": [1, 1.1], "w-al-cvar": [1, 1.1], "w-al-nomu": [1, 1.1], "w-lp": [0.8, 1.1], "w-indep": [1.05, 1.1], "w-sd": [1.0, 1.1], "w-book": [1.0, 1.1], "w-cmd": [1.0, 1.1], "w-early": [0.78, 1.1], "w-random": [1.0, 1.1], "w-missed": [1.05, 1.1], "w-timing": [1.05, 1.1], "w-dca": [1.22, 1.1], "w-dcax": [1.25, 1.1], "w-beta": [1.5, 1.1], "w-cap": [1.68, 1.145], "w-ter": [2.3, 1.1], "w-index": [1.48, 1.145], "w-bond": [1.75, 1.1], "w-option": [1.22, 1.1], "w-lev": [1.36, 1.1], "w-fxc": [1.57, 1.1], "w-roe": [1.41, 1.1], "w-real": [1.32, 1.1], "w-tails": [1.12, 1.145], "w-fit": [1.28, 1.1], "w-ma": [1.32, 1.1], "w-strat": [1.06, 1.093], "w-scan": [1.2, 1.1], "w-xsmom": [1.44, 1.1], "w-cnn-train": [1.75, 1.123], "w-cnn-pat": [1.43, 1.397], "w-cnn-dir": [1.52, 1.259], "w-risk": [1.66, 1.1], "w-order": [1.62, 1.1], "w-hrp": [1.23, 1.114], "w-pca": [1.28, 1.1], "w-divn": [1.37, 1.1], "w-mix": [1.24, 1.1], "w-front": [1.27, 1.136], "w-build": [1.75, 1.1], "w-pfcmp": [1.35, 1.093], "w-rebal": [2.25, 1.013], "w-sphow": [0.84, 1.1], "w-spcmp": [0.9, 1.1], "w-art": [0.93, 1.1], "w-ep": [1.03, 1.072], "w-eptr": [0.76, 1.036], "w-inv": [0.96, 1.093], "w-invr": [0.9, 1.061], "w-mc": [1.45, 1.093], "w-abm": [1.02, 1.093], "w-abmf": [1.27, 1.1], "w-dcf": [0.89, 1.093], "w-valx": [1.01, 1.093], "w-val": [1.36, 1.093]};
+  const FIT = {"w-rw": [1, 1], "w-al-mark": [1, 1.1], "w-al-minv": [1, 1.1], "w-al-shrp": [1, 1.1], "w-al-aver": [1, 1.1], "w-al-shrk": [1, 1.1], "w-al-mad": [1, 1.1], "w-al-cvar": [1, 1.1], "w-al-nomu": [1, 1.1], "w-lp": [0.8, 1.1], "w-indep": [1.05, 1.1], "w-sd": [1.0, 1.1], "w-book": [1.0, 1.1], "w-cmd": [1.0, 1.1], "w-early": [0.78, 1.1], "w-random": [1.0, 1.1], "w-missed": [1.05, 1.1], "w-timing": [1.05, 1.1], "w-dca": [1.22, 1.1], "w-dcax": [1.25, 1.1], "w-beta": [1.5, 1.1], "w-cap": [1.68, 1.145], "w-ter": [2.3, 1.1], "w-index": [1.48, 1.145], "w-bond": [1.75, 1.1], "w-option": [1.22, 1.1], "w-lev": [1.36, 1.1], "w-fxc": [1.57, 1.1], "w-roe": [1.41, 1.1], "w-real": [1.32, 1.1], "w-tails": [1.12, 1.145], "w-fit": [1.28, 1.1], "w-ma": [1.32, 1.1], "w-strat": [1.06, 1.093], "w-scan": [1.2, 1.1], "w-xsmom": [1.44, 1.1], "w-cnn-train": [1.75, 1.123], "w-cnn-pat": [1.43, 1.397], "w-cnn-dir": [1.52, 1.259], "w-risk": [1.66, 1.1], "w-order": [1.62, 1.1], "w-hrp": [1.23, 1.114], "w-pca": [1.28, 1.1], "w-divn": [1.37, 1.1], "w-mix": [1.24, 1.1], "w-front": [1.27, 1.136], "w-build": [1.75, 1.1], "w-pfcmp": [1.35, 1.093], "w-rebal": [2.25, 1.013], "w-sphow": [0.84, 1.1], "w-spcmp": [0.9, 1.1], "w-art": [0.93, 1.1], "w-ep": [1.03, 1.072], "w-eptr": [0.76, 1.036], "w-inv": [0.96, 1.093], "w-invr": [0.9, 1.061], "w-mc": [1.45, 1.093], "w-abm": [1.02, 1.093], "w-abmf": [1.27, 1.1], "w-dcf": [0.89, 1.093], "w-valx": [1.01, 1.093], "w-val": [1.36, 1.093]};
   let CUR = "";
   function plot(o) {
     if (CUR !== "w-rent") { o.width = Math.round(o.width * (FIT[CUR]?.[1] ?? 1.1)); o.height = Math.round(o.height * (FIT[CUR]?.[0] ?? 1)); }
@@ -961,6 +961,26 @@
   });
 
   // ---------- N independent stocks with the same mean and variance: the mean of an equal-weight portfolio stays, its volatility falls as σ/√N ----------
+  // ---------- quiz: which chart is the real S&P 500? the other three use the same daily changes in a random order ----------
+  widgets["w-rw"] = () => mount("w-rw", {}, () => {
+    const D = window.SP500.d, P = window.SP500.c.SPY, r = d3.range(1, P.length).map(i => Math.log(P[i] / P[i - 1]));
+    const shuffle = (a, g) => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(g() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+    const g = mulberry32(21), REAL = 2, order = [0, 1, 2, 3].map(k => k === REAL ? r : shuffle(r, g));
+    const path = x => { let v = 100; return [100, ...x.map(d => v *= Math.exp(d))]; };
+    const dd = v => { let hi = -Infinity, m = 0; for (const x of v) { hi = Math.max(hi, x); m = Math.min(m, x / hi - 1); } return m; };
+    const ac = x => { const a = x.map(Math.abs), m = d3.mean(a), s2 = d3.sum(a, v => (v - m) ** 2); return d3.sum(d3.range(1, a.length), i => (a[i] - m) * (a[i - 1] - m)) / s2; };
+    const pct = v => sk.format(".0f")(100 * v) + " %", ys = order.map(path), lo = d3.min(ys.flat()), hi = d3.max(ys.flat());
+    const span = `${D[0].slice(0, 4)}–${D[D.length - 1].slice(0, 4)}`;
+    const panels = ys.map((v, k) => html`<div class=${"rw-p" + (k === REAL ? " real" : "")}><span class="rw-n">${"ABCD"[k]}</span>${plot({width: 574, height: 196, marginLeft: 8, marginRight: 8, marginTop: 8, marginBottom: 8,
+        x: {axis: null}, y: {axis: null, type: "log", domain: [lo, hi]}, marks: [Plot.line(v.map((y, i) => ({i, y})), {x: "i", y: "y", stroke: blue, strokeWidth: 1.4})]})}
+      <div class="rw-lab"><b>${k === REAL ? `S&P 500 (SPY), ${span}` : "tie isté dni, náhodné poradie"}</b> · prepad ${pct(dd(v))}</div></div>`);
+    const acs = order.map(ac);
+    return [html`<div class="rw-grid">${panels}</div>`,
+      html`<div class="rw-lab rw-kpis">${kpis([{l: "Zhluky volatility, skutočný (C)", v: sk.format(".2f")(acs[REAL]), s: "korelácia |rₜ| a |rₜ₋₁|", c: red},
+        {l: "Náhodné poradie (A, B, D)", v: [0, 1, 3].map(k => sk.format(".2f")(acs[k])).join(" / "), s: "korelácia |rₜ| a |rₜ₋₁|", c: "#9aa5b3"},
+        {l: "Koniec všetkých štyroch", v: sk.format(",.0f")(ys[0][ys[0].length - 1]) + " $", s: `zo 100 $, ${r.length} obchodných dní`, c: blue}])}</div>`];
+  });
+
   widgets["w-indep"] = () => mount("w-indep", {
     N: range([1, 50], 1, 1, "Počet akcií N"),
     seed: range([1, 30], 1, 4, "Iné náhodné čísla")
