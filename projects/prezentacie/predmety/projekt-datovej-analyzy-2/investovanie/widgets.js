@@ -537,7 +537,7 @@
   const dateLabel = d => d.getUTCDate() !== 1 ? `${d.getUTCDate()}. ${d.getUTCMonth() + 1}. ${d.getUTCFullYear()}`
     : d.getUTCMonth() === 0 ? String(d.getUTCFullYear()) : `${d.getUTCMonth() + 1}/${d.getUTCFullYear()}`;
   // size of the charts of every widget: height factor (fitted to the slide by tmp/rebal/fit2.py) and width factor
-  const FIT = {"w-sd": [1.0, 1.1], "w-book": [1.0, 1.1], "w-cmd": [1.0, 1.1], "w-early": [0.78, 1.1], "w-random": [1.0, 1.1], "w-missed": [1.05, 1.1], "w-timing": [1.05, 1.1], "w-dca": [1.22, 1.1], "w-dcax": [1.25, 1.1], "w-beta": [1.5, 1.1], "w-cap": [1.68, 1.145], "w-ter": [2.3, 1.1], "w-index": [1.48, 1.145], "w-bond": [1.75, 1.1], "w-option": [1.22, 1.1], "w-lev": [1.36, 1.1], "w-fxc": [1.57, 1.1], "w-roe": [1.41, 1.1], "w-real": [1.32, 1.1], "w-tails": [1.12, 1.145], "w-fit": [1.28, 1.1], "w-ma": [1.32, 1.1], "w-strat": [1.06, 1.093], "w-scan": [1.2, 1.1], "w-xsmom": [1.44, 1.1], "w-cnn-train": [1.75, 1.123], "w-cnn-pat": [1.43, 1.397], "w-cnn-dir": [1.52, 1.259], "w-risk": [1.66, 1.1], "w-order": [1.62, 1.1], "w-hrp": [1.23, 1.114], "w-pca": [1.28, 1.1], "w-divn": [1.37, 1.1], "w-mix": [1.24, 1.1], "w-front": [1.27, 1.136], "w-build": [1.75, 1.1], "w-pfcmp": [1.35, 1.093], "w-rebal": [2.25, 1.013], "w-sphow": [0.84, 1.1], "w-spcmp": [0.9, 1.1], "w-art": [0.93, 1.1], "w-ep": [1.03, 1.072], "w-eptr": [0.76, 1.036], "w-inv": [0.96, 1.093], "w-invr": [0.9, 1.061], "w-mc": [1.45, 1.093], "w-abm": [1.02, 1.093], "w-abmf": [1.27, 1.1], "w-dcf": [0.89, 1.093], "w-valx": [1.01, 1.093], "w-val": [1.36, 1.093]};
+  const FIT = {"w-indep": [1.05, 1.1], "w-sd": [1.0, 1.1], "w-book": [1.0, 1.1], "w-cmd": [1.0, 1.1], "w-early": [0.78, 1.1], "w-random": [1.0, 1.1], "w-missed": [1.05, 1.1], "w-timing": [1.05, 1.1], "w-dca": [1.22, 1.1], "w-dcax": [1.25, 1.1], "w-beta": [1.5, 1.1], "w-cap": [1.68, 1.145], "w-ter": [2.3, 1.1], "w-index": [1.48, 1.145], "w-bond": [1.75, 1.1], "w-option": [1.22, 1.1], "w-lev": [1.36, 1.1], "w-fxc": [1.57, 1.1], "w-roe": [1.41, 1.1], "w-real": [1.32, 1.1], "w-tails": [1.12, 1.145], "w-fit": [1.28, 1.1], "w-ma": [1.32, 1.1], "w-strat": [1.06, 1.093], "w-scan": [1.2, 1.1], "w-xsmom": [1.44, 1.1], "w-cnn-train": [1.75, 1.123], "w-cnn-pat": [1.43, 1.397], "w-cnn-dir": [1.52, 1.259], "w-risk": [1.66, 1.1], "w-order": [1.62, 1.1], "w-hrp": [1.23, 1.114], "w-pca": [1.28, 1.1], "w-divn": [1.37, 1.1], "w-mix": [1.24, 1.1], "w-front": [1.27, 1.136], "w-build": [1.75, 1.1], "w-pfcmp": [1.35, 1.093], "w-rebal": [2.25, 1.013], "w-sphow": [0.84, 1.1], "w-spcmp": [0.9, 1.1], "w-art": [0.93, 1.1], "w-ep": [1.03, 1.072], "w-eptr": [0.76, 1.036], "w-inv": [0.96, 1.093], "w-invr": [0.9, 1.061], "w-mc": [1.45, 1.093], "w-abm": [1.02, 1.093], "w-abmf": [1.27, 1.1], "w-dcf": [0.89, 1.093], "w-valx": [1.01, 1.093], "w-val": [1.36, 1.093]};
   let CUR = "";
   function plot(o) {
     if (CUR !== "w-rent") { o.width = Math.round(o.width * (FIT[CUR]?.[1] ?? 1.1)); o.height = Math.round(o.height * (FIT[CUR]?.[0] ?? 1)); }
@@ -957,6 +957,32 @@
         marks: [Plot.line(st.flatMap(q => q.rows), {x: "x", y: g ? "g" : "dd", stroke: "k", strokeWidth: 1.8}), ...(g ? [] : [Plot.ruleY([0])])]}),
       kpis(st.map(q => ({l: q.k, v: `${pct(q.pa)} ročne`, s: `volatilita ${pct(q.vol)} · najhorší prepad ${pct(q.dd)}`, c: q.col}))),
       takeaway("Bitcoin ani zlato neplatia zisk ani úrok: ", html`<b>ich cenu drží len to, koľko ľudí ich chce mať</b>`, ", preto pri zmene nálady padajú o desiatky percent.")
+    ];
+  });
+
+  // ---------- N independent stocks with the same mean and variance: the mean of an equal-weight portfolio stays, its volatility falls as σ/√N ----------
+  widgets["w-indep"] = () => mount("w-indep", {
+    N: range([1, 50], 1, 1, "Počet akcií N"),
+    seed: range([1, 30], 1, 4, "Iné náhodné čísla")
+  }, ({N, seed}) => {
+    const mu = 0.08, sg = 0.30, Y = 20, M = Y * 12, m = mu / 12, sm = sg / Math.sqrt(12), g = mulberry32(seed), K = 50;
+    const R = d3.range(K).map(() => d3.range(M).map(() => m + sm * randn(g)));                          // monthly returns of 50 stocks
+    const P = d3.range(M).map(t => d3.mean(R.slice(0, N), r => r[t]));                                   // equal weights, rebalanced monthly
+    const path = r => { let v = 100; return [{t: 0, v}, ...r.map((x, t) => ({t: (t + 1) / 12, v: v *= 1 + x}))]; };
+    const rows = [...R.slice(0, N).flatMap((r, i) => path(r).map(q => ({...q, k: "akcia " + i}))), ...path(P).map(q => ({...q, k: "portfólio"}))];
+    const yearly = d3.range(Y).map(y => P.slice(12 * y, 12 * y + 12).reduce((v, x) => v * (1 + x), 1) - 1);
+    const pct = v => sk.format(".1f")(100 * v) + " %", curve = d3.range(1, 51).map(n => ({n, vol: 100 * sg / Math.sqrt(n), mean: 100 * mu}));
+    return [
+      html`<div class="row">${plot({width: 600, height: 250, grid: true, x: {label: "Roky"}, y: {label: "Hodnota 100 € (log)", type: "log"},
+        marks: [Plot.line(rows.filter(q => q.k !== "portfólio"), {x: "t", y: "v", z: "k", stroke: "#9fb6cf", strokeWidth: 1, strokeOpacity: 0.7}),
+                Plot.line(rows.filter(q => q.k === "portfólio"), {x: "t", y: "v", stroke: red, strokeWidth: 3})]})}${plot({
+        width: 520, height: 250, grid: true, x: {label: "Počet akcií N"}, y: {label: "% ročne", domain: [0, 32]}, color: {legend: true, domain: ["priemerný výnos", "volatilita σ/√N"], range: [blue, red]},
+        marks: [Plot.line(curve, {x: "n", y: "mean", stroke: () => "priemerný výnos", strokeWidth: 2.5}), Plot.line(curve, {x: "n", y: "vol", stroke: () => "volatilita σ/√N", strokeWidth: 2.5}),
+                Plot.dot([{n: N, vol: 100 * sg / Math.sqrt(N)}], {x: "n", y: "vol", r: 7, fill: red}), Plot.dot([{n: N, mean: 100 * mu}], {x: "n", y: "mean", r: 7, fill: blue})]})}</div>`,
+      kpis([{l: "Očakávaný výnos portfólia", v: pct(mu), s: "rovnaký pri každom N", c: blue},
+            {l: "Volatilita portfólia", v: pct(sg / Math.sqrt(N)), s: `30 % / √${N}`, c: red},
+            {l: "Najhorší rok v simulácii", v: pct(d3.min(yearly)), s: `${Y} rokov, ${N} ${N === 1 ? "akcia" : N < 5 ? "akcie" : "akcií"}`, c: "#9aa5b3"}]),
+      takeaway("Červená čiara je portfólio, sivé sú jednotlivé akcie. Pri nulovej korelácii sa ich náhodné výkyvy navzájom rušia: ", html`<b>výnos ostáva, kolísanie klesá</b>`, ".")
     ];
   });
 

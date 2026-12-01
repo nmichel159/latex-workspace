@@ -99,7 +99,7 @@ for trieda, vynos in {"hotovosť": 0.0, "vklad": 0.02, "dlhopisy": 0.035, "akcie
 
 [01]{.secnum}
 
-[Ponuka a dopyt · kniha pokynov · aktíva s tokom peňazí a bez neho · kryptomeny a zlato · bubliny a panika]{.secline}
+[Ponuka a dopyt · kniha pokynov · aktíva s tokom peňazí a bez neho · kryptomeny a zlato]{.secline}
 
 ## Matematika: ponuka a dopyt {.math}
 
@@ -343,367 +343,11 @@ for meno, ticker, dni in (("Bitcoin", "BTC-USD", 365), ("Zlato", "GC=F", 252), (
 </details>
 ::::::
 
-## Matematika: kto obchoduje na trhu {.math}
-
-
-
-:::::: {.mtab .sl .auto data-name="Kto obchoduje" data-card="Agentový trh: kto obchoduje"}
-::: {.tags}
-[VADA]{.tag .sim title="Vybrané aplikácie dátovej analýzy, ÚFV/VADA/19 (ADUIb, povinne voliteľný)"}
-:::
-
-Cena **vzniká** z rozhodnutí 100 agentov. $x_t = \ln(\text{cena}/\text{hodnota})$, výnosy v %, $n^f + n^c = 1$.
-
-| Kto | Pravidlo | Parametre |
-|---|---|---|
-| **Fundamentalista** | $D^f_t = -\varphi\,x_t + \sigma_f\,\varepsilon_t$ | $\varphi = 0{,}20$, $\sigma_f = 0{,}15$ |
-| **Chartista** | $D^c_t = \chi\,\Delta x_t + \sigma_c\,\varepsilon_t$ | $\chi = 1{,}0$, $\sigma_c = 4{,}30$ |
-| **Tvorca trhu** | $x_{t+1} = (1-\kappa)\,x_t + n^f D^f + n^c D^c$ | $\kappa = 0{,}010$ |
-| **Prepínanie** | $\pi = 1/(1+e^{-2a})$, $\;a = \alpha_0 + \alpha_n(n^f - n^c) + \alpha_p x^2 + c\,m_t - \eta\,(k_t - 1)$ | $\alpha_0 = 0{,}39$, $\alpha_n = 0{,}30$, $\alpha_p = 0{,}91$ |
-| **Strach a nervozita** | $m_t$: priemer výnosov, $k_t$: priemer $\lvert$výnosov$\rvert$ (váha nového dňa 5 %) | $c = 0{,}87$, $\eta = 0{,}46$ |
-| **Hospodárske fázy** | krivka, recesia: $S_{t+1} \sim P(S_t, \cdot)$, rast hodnoty $\mu + f_S$ | $f$: 0,07; 0,05; −1,03; 0,15 % mes. |
-
-: {tbl-colwidths="[19,52,29]"}
-
-<details class="code-drawer"><summary>Kód: agenti</summary>
-
-::: {.drawer-what}
-Trh so 100 agentmi: prepínanie stratégií, strach, nervozita, hospodárske fázy a cena; momenty na porovnanie s SPY.
-:::
-
-::: {.code-tab data-name="Nastavenie"}
-```{.python}
-import numpy as np
-AG = dict(phi=0.2, chi=1.0, sf=0.15, sc=4.3036, a0=0.3914, an=0.3, ap=0.9149, c=0.8695, sv=0.1251, kap=0.0104, ner=0.4588)
-FAZY = np.array([[0.9796, 0.0167, 0.0037, 0.0], [0.0362, 0.9276, 0.0362, 0.0], [0.0, 0.0357, 0.8214, 0.1429], [0.0638, 0.1064, 0.0, 0.8298]])      # 0 pokoj, 1 po inverzii, 2 začiatok recesie, 3 zvyšok recesie; mesačne
-RAST_FAZY = np.array([0.0724, 0.0525, -1.0332, 0.1523])      # % mesačne navyše
-```
-:::
-
-::: {.code-tab data-name="trh_agentov"}
-```{.python}
-def trh_agentov(dni, cesty, rast=0.0, neistota=0.0, faza=0, krach=0.0, den=0, mierka=1.0, rho=0.0, seed=1):
-    """vráti ln cien v % (začiatok 0) a podiel fundamentalistov; rast: % ročne (log), neistota: jeho smerodajná chyba; mierka a rho: dlhodobá kalibrácia"""
-    g, q = np.random.default_rng(seed), AG
-    n, x, dx, m, k = np.full(cesty, 0.80), np.zeros(cesty), np.zeros(cesty), np.full(cesty, -0.1), np.full(cesty, 0.6)
-    mu, S = (rast + neistota * g.standard_normal(cesty)) / 252, np.full(cesty, faza)
-    c, odchylka, P = np.zeros(cesty), np.zeros(cesty), np.cumsum(FAZY, 1)
-    ceny, podiel = [c], [n]
-    for t in range(1, dni + 1):
-        if t % 21 == 0:
-            S = np.minimum((g.random(cesty)[:, None] > P[S]).sum(1), 3)
-        a = q["a0"] + q["an"] * (2 * n - 1) + q["ap"] * x**2 + q["c"] * m - q["ner"] * (k - 1)
-        n = g.binomial(100, 1 / (1 + np.exp(np.clip(-2 * a, -50, 50)))) / 100      # každý zo 100 agentov si vyberie stratégiu
-        dopyt_f = -q["phi"] * x * n                                          # fundamentalisti: späť k hodnote
-        dopyt_c = q["chi"] * dx / 100 * (1 - n)                              # chartisti: za trendom
-        dx = dopyt_f + dopyt_c + np.hypot(n * q["sf"], (1 - n) * q["sc"]) * g.standard_normal(cesty)
-        e = dx + q["sv"] * g.standard_normal(cesty)
-        if krach and t == den:
-            dx, e = dx + 100 * np.log(1 - krach), e + 100 * np.log(1 - krach)
-        x = (1 - q["kap"]) * x + dx / 100
-        m, k = 0.95 * m + 0.05 * e, 0.95 * k + 0.05 * np.minimum(np.abs(e), 20)   # strach a nervozita
-        skok = 100 * np.log(1 - krach) if krach and t == den else 0.0
-        pohyb = mierka * (e - skok + RAST_FAZY[S] / 21) + skok - rho / 252 * odchylka
-        odchylka = odchylka + pohyb
-        c = c + mu + pohyb
-        ceny.append(c)
-        podiel.append(n)
-    return np.array(ceny), np.array(podiel)
-```
-:::
-
-::: {.code-tab data-name="Výpočet"}
-```{.python}
-p, nf = trh_agentov(6700, 30)
-r = np.diff(p, axis=0)
-z, b = (r - r.mean(0)) / r.std(0), np.abs(r)
-print(f"denná volatilita {r.std(0).mean():.2f} %, špicatosť {((z**4).mean(0) - 3).mean():.1f}")
-print("autokorelácia |r|:", [round(float(np.mean([np.corrcoef(b[:-k, j], b[k:, j])[0, 1] for j in range(30)])), 2) for k in (1, 10, 50)])
-```
-:::
-
-</details>
-::::::
-
-:::: {.mtab data-name="Agenti: dlhý odhad"}
-::: {.mathcard}
-$$
-\ln\frac{V_{t+1}}{V_t} = \mu + s\,(e_t + f_S) - \rho\,x^{\text{trend}}_t
-$$
-
-$e_t$ pohyb z agentov, $f_S$ hospodárska fáza, $s = 0{,}85$, $\rho = 6\,\%$ ročne
-:::
-
-::: {.mathcard}
-$$
-\text{priemerný výnos} = \Bigl(\frac{1}{M}\sum_{m=1}^{M} \frac{V_T^{(m)}}{V_0}\Bigr)^{1/T} - 1
-$$
-
-$M = 200$ trhov
-:::
-
-::: {.mathcard}
-$$
-\text{dno} = \frac1M\sum_m \min_{t \le T}\Bigl(\frac{V_t^{(m)}}{\max_{s\le t} V_s^{(m)}} - 1\Bigr)
-$$
-
-priemerné dno; návrat: čas od vrcholu po nové maximum
-:::
-
-::: {.example}
-**Príklad**
-
-Priemerný výnos je vyšší než medián: 10 trhov, deväť skončí na 100 a jeden na 1 000 → priemer 190, medián 100.
-
-Pád −50 % a rast 9,9 % ročne → návrat za ln 2 / 0,094 = 7,4 roka (bez odrazu).
-:::
-::::
-
-:::: {.mtab .two data-name="Agenti: skúška"}
-::: {.mathcard}
-$$
-\text{v pásme} = \frac1n\sum_{o=1}^{n} \mathbf 1\bigl[q_{5\,\%}^{(o)} < \text{skutočnosť}^{(o)} < q_{95\,\%}^{(o)}\bigr]
-$$
-
-podiel začiatkov $o$ (každý január), ideál 90 %
-:::
-
-::: {.mathcard}
-$$
-\text{CRPS} = \mathrm E|X - y| - \tfrac12\,\mathrm E|X - Y|
-$$
-
-chyba rozdelenia; $X$, $Y$ dve nezávislé simulácie, $y$ skutočnosť, menej je lepšie
-:::
-
-::: {.example}
-**Príklad**
-
-10 rokov, 81 okien: dno v pásme 98 % → 79 okien vnútri, 2 mimo.
-:::
-::::
-
-## Bubliny a panika: agentový trh {.math .charts}
-
-:::::: {.mtab .sl .auto data-name="Jedna história" data-card="Agentový trh: jedna história"}
-::: {.tags}
-[VADA]{.tag .sim title="Vybrané aplikácie dátovej analýzy, ÚFV/VADA/19 (ADUIb, povinne voliteľný)"}
-:::
-
-::: {#w-abm .widget}
-:::
-
-<details class="code-drawer"><summary>Kód: jedna história</summary>
-
-::: {.drawer-what}
-Jedna história trhu: volatilita v dňoch, keď prevládajú fundamentalisti, a keď chartisti.
-:::
-
-::: {.code-tab .gen data-name="Príprava"}
-```{.python}
-import numpy as np
-AG = dict(phi=0.2, chi=1.0, sf=0.15, sc=4.3036, a0=0.3914, an=0.3, ap=0.9149, c=0.8695, sv=0.1251, kap=0.0104, ner=0.4588)
-FAZY = np.array([[0.9796, 0.0167, 0.0037, 0.0], [0.0362, 0.9276, 0.0362, 0.0], [0.0, 0.0357, 0.8214, 0.1429], [0.0638, 0.1064, 0.0, 0.8298]])      # 0 pokoj, 1 po inverzii, 2 začiatok recesie, 3 zvyšok recesie; mesačne
-RAST_FAZY = np.array([0.0724, 0.0525, -1.0332, 0.1523])      # % mesačne navyše
-
-
-def trh_agentov(dni, cesty, rast=0.0, neistota=0.0, faza=0, krach=0.0, den=0, mierka=1.0, rho=0.0, seed=1):
-    """vráti ln cien v % (začiatok 0) a podiel fundamentalistov; rast: % ročne (log), neistota: jeho smerodajná chyba; mierka a rho: dlhodobá kalibrácia"""
-    g, q = np.random.default_rng(seed), AG
-    n, x, dx, m, k = np.full(cesty, 0.80), np.zeros(cesty), np.zeros(cesty), np.full(cesty, -0.1), np.full(cesty, 0.6)
-    mu, S = (rast + neistota * g.standard_normal(cesty)) / 252, np.full(cesty, faza)
-    c, odchylka, P = np.zeros(cesty), np.zeros(cesty), np.cumsum(FAZY, 1)
-    ceny, podiel = [c], [n]
-    for t in range(1, dni + 1):
-        if t % 21 == 0:
-            S = np.minimum((g.random(cesty)[:, None] > P[S]).sum(1), 3)
-        a = q["a0"] + q["an"] * (2 * n - 1) + q["ap"] * x**2 + q["c"] * m - q["ner"] * (k - 1)
-        n = g.binomial(100, 1 / (1 + np.exp(np.clip(-2 * a, -50, 50)))) / 100      # každý zo 100 agentov si vyberie stratégiu
-        dopyt_f = -q["phi"] * x * n                                          # fundamentalisti: späť k hodnote
-        dopyt_c = q["chi"] * dx / 100 * (1 - n)                              # chartisti: za trendom
-        dx = dopyt_f + dopyt_c + np.hypot(n * q["sf"], (1 - n) * q["sc"]) * g.standard_normal(cesty)
-        e = dx + q["sv"] * g.standard_normal(cesty)
-        if krach and t == den:
-            dx, e = dx + 100 * np.log(1 - krach), e + 100 * np.log(1 - krach)
-        x = (1 - q["kap"]) * x + dx / 100
-        m, k = 0.95 * m + 0.05 * e, 0.95 * k + 0.05 * np.minimum(np.abs(e), 20)   # strach a nervozita
-        skok = 100 * np.log(1 - krach) if krach and t == den else 0.0
-        pohyb = mierka * (e - skok + RAST_FAZY[S] / 21) + skok - rho / 252 * odchylka
-        odchylka = odchylka + pohyb
-        c = c + mu + pohyb
-        ceny.append(c)
-        podiel.append(n)
-    return np.array(ceny), np.array(podiel)
-```
-:::
-
-::: {.code-tab data-name="Kód"}
-```{.python}
-import numpy as np
-p1, nf1 = trh_agentov(1500, 1, rast=9.0, seed=3)
-r1, m1 = np.diff(p1[:, 0]), nf1[1:, 0] >= 0.5                # výnos dňa t tvoria agenti dňa t
-for meno, maska in (("prevládajú fundamentalisti", m1), ("prevládajú chartisti", ~m1)):
-    print(f"{meno}: {maska.mean():.0%} dní, denná volatilita {r1[maska].std():.2f} %")
-```
-:::
-
-</details>
-::::::
-
-:::::: {.mtab .sl .auto data-name="1, 5, 10 a 30 rokov" data-card="Agentový trh: 1, 5, 10 a 30 rokov"}
-::: {.tags}
-[VADA]{.tag .sim title="Vybrané aplikácie dátovej analýzy, ÚFV/VADA/19 (ADUIb, povinne voliteľný)"}
-:::
-
-::: {#w-abmf .widget}
-:::
-
-<details class="code-drawer"><summary>Kód: dlhý odhad</summary>
-
-::: {.drawer-what}
-Priemerný výnos, priemerné dno a čas návratu po 1, 5, 10 a 30 rokoch (iné náhodné čísla než graf).
-:::
-
-::: {.code-tab .gen data-name="Príprava"}
-```{.python}
-import numpy as np
-AG = dict(phi=0.2, chi=1.0, sf=0.15, sc=4.3036, a0=0.3914, an=0.3, ap=0.9149, c=0.8695, sv=0.1251, kap=0.0104, ner=0.4588)
-FAZY = np.array([[0.9796, 0.0167, 0.0037, 0.0], [0.0362, 0.9276, 0.0362, 0.0], [0.0, 0.0357, 0.8214, 0.1429], [0.0638, 0.1064, 0.0, 0.8298]])      # 0 pokoj, 1 po inverzii, 2 začiatok recesie, 3 zvyšok recesie; mesačne
-RAST_FAZY = np.array([0.0724, 0.0525, -1.0332, 0.1523])      # % mesačne navyše
-
-
-def trh_agentov(dni, cesty, rast=0.0, neistota=0.0, faza=0, krach=0.0, den=0, mierka=1.0, rho=0.0, seed=1):
-    """vráti ln cien v % (začiatok 0) a podiel fundamentalistov; rast: % ročne (log), neistota: jeho smerodajná chyba; mierka a rho: dlhodobá kalibrácia"""
-    g, q = np.random.default_rng(seed), AG
-    n, x, dx, m, k = np.full(cesty, 0.80), np.zeros(cesty), np.zeros(cesty), np.full(cesty, -0.1), np.full(cesty, 0.6)
-    mu, S = (rast + neistota * g.standard_normal(cesty)) / 252, np.full(cesty, faza)
-    c, odchylka, P = np.zeros(cesty), np.zeros(cesty), np.cumsum(FAZY, 1)
-    ceny, podiel = [c], [n]
-    for t in range(1, dni + 1):
-        if t % 21 == 0:
-            S = np.minimum((g.random(cesty)[:, None] > P[S]).sum(1), 3)
-        a = q["a0"] + q["an"] * (2 * n - 1) + q["ap"] * x**2 + q["c"] * m - q["ner"] * (k - 1)
-        n = g.binomial(100, 1 / (1 + np.exp(np.clip(-2 * a, -50, 50)))) / 100      # každý zo 100 agentov si vyberie stratégiu
-        dopyt_f = -q["phi"] * x * n                                          # fundamentalisti: späť k hodnote
-        dopyt_c = q["chi"] * dx / 100 * (1 - n)                              # chartisti: za trendom
-        dx = dopyt_f + dopyt_c + np.hypot(n * q["sf"], (1 - n) * q["sc"]) * g.standard_normal(cesty)
-        e = dx + q["sv"] * g.standard_normal(cesty)
-        if krach and t == den:
-            dx, e = dx + 100 * np.log(1 - krach), e + 100 * np.log(1 - krach)
-        x = (1 - q["kap"]) * x + dx / 100
-        m, k = 0.95 * m + 0.05 * e, 0.95 * k + 0.05 * np.minimum(np.abs(e), 20)   # strach a nervozita
-        skok = 100 * np.log(1 - krach) if krach and t == den else 0.0
-        pohyb = mierka * (e - skok + RAST_FAZY[S] / 21) + skok - rho / 252 * odchylka
-        odchylka = odchylka + pohyb
-        c = c + mu + pohyb
-        ceny.append(c)
-        podiel.append(n)
-    return np.array(ceny), np.array(podiel)
-```
-:::
-
-::: {.code-tab data-name="najhlbsi_pad"}
-```{.python}
-import numpy as np
-
-
-def najhlbsi_pad(c, T):
-    """c: ln cien v %; hĺbka, roky od vrcholu po dno a po návrat na vrchol (inf: do konca nie)"""
-    c = c[:T + 1]
-    pad = c - np.maximum.accumulate(c)
-    dno = int(pad.argmin())
-    vrchol = int(c[:dno + 1].argmax())
-    navrat = np.nonzero(c[dno:] >= c[vrchol])[0]
-    return np.expm1(pad[dno] / 100), (dno - vrchol) / 252, (dno - vrchol + navrat[0]) / 252 if len(navrat) else np.inf
-```
-:::
-
-::: {.code-tab data-name="Výpočet"}
-```{.python}
-for meno, s in {"dnešná nálada": {}, "krivka sa invertuje": {"faza": 1}, "začína sa recesia": {"faza": 2}, "krach -30 % po 6 mesiacoch": {"krach": 0.3, "den": 126}}.items():
-    c, _ = trh_agentov(252 * 30, 300, rast=9.42, neistota=1.75, mierka=0.85, rho=0.06, **s)
-    print(meno)
-    for roky in (1, 5, 10, 30):
-        k = c[252 * roky] / 100
-        d = np.array([najhlbsi_pad(c[:, j], 252 * roky) for j in range(c.shape[1])])
-        print(f"  {roky:2} r.: priemerný výnos {np.mean(np.exp(k)) ** (1 / roky) - 1:+.1%} p. a., medián {np.expm1(np.median(k) / roky):+.1%}, "
-              f"dno {d[:, 0].mean():.0%}, po dno {np.median(d[:, 1]):.1f} r., návrat {np.median(d[:, 2]):.1f} r., P(strata) {np.mean(k < 0):.0%}")
-```
-:::
-
-</details>
-::::::
-
-:::::: {.mtab .sl .auto data-name="Skúška na histórii" data-card="Agentový trh: skúška na histórii"}
-::: {.tags}
-[VADA]{.tag .sim title="Vybrané aplikácie dátovej analýzy, ÚFV/VADA/19 (ADUIb, povinne voliteľný)"}
-:::
-
-::: {#w-abmt .widget}
-:::
-
-<details class="code-drawer"><summary>Kód: skúška</summary>
-
-::: {.drawer-what}
-Koľko skutočností padlo do 90 % pásma simulácie: ukážka na simulovaných dátach (na slajde to isté na CRSP, program agents_long.py).
-:::
-
-::: {.code-tab .gen data-name="Príprava"}
-```{.python}
-import numpy as np
-AG = dict(phi=0.2, chi=1.0, sf=0.15, sc=4.3036, a0=0.3914, an=0.3, ap=0.9149, c=0.8695, sv=0.1251, kap=0.0104, ner=0.4588)
-FAZY = np.array([[0.9796, 0.0167, 0.0037, 0.0], [0.0362, 0.9276, 0.0362, 0.0], [0.0, 0.0357, 0.8214, 0.1429], [0.0638, 0.1064, 0.0, 0.8298]])      # 0 pokoj, 1 po inverzii, 2 začiatok recesie, 3 zvyšok recesie; mesačne
-RAST_FAZY = np.array([0.0724, 0.0525, -1.0332, 0.1523])      # % mesačne navyše
-
-
-def trh_agentov(dni, cesty, rast=0.0, neistota=0.0, faza=0, krach=0.0, den=0, mierka=1.0, rho=0.0, seed=1):
-    """vráti ln cien v % (začiatok 0) a podiel fundamentalistov; rast: % ročne (log), neistota: jeho smerodajná chyba; mierka a rho: dlhodobá kalibrácia"""
-    g, q = np.random.default_rng(seed), AG
-    n, x, dx, m, k = np.full(cesty, 0.80), np.zeros(cesty), np.zeros(cesty), np.full(cesty, -0.1), np.full(cesty, 0.6)
-    mu, S = (rast + neistota * g.standard_normal(cesty)) / 252, np.full(cesty, faza)
-    c, odchylka, P = np.zeros(cesty), np.zeros(cesty), np.cumsum(FAZY, 1)
-    ceny, podiel = [c], [n]
-    for t in range(1, dni + 1):
-        if t % 21 == 0:
-            S = np.minimum((g.random(cesty)[:, None] > P[S]).sum(1), 3)
-        a = q["a0"] + q["an"] * (2 * n - 1) + q["ap"] * x**2 + q["c"] * m - q["ner"] * (k - 1)
-        n = g.binomial(100, 1 / (1 + np.exp(np.clip(-2 * a, -50, 50)))) / 100      # každý zo 100 agentov si vyberie stratégiu
-        dopyt_f = -q["phi"] * x * n                                          # fundamentalisti: späť k hodnote
-        dopyt_c = q["chi"] * dx / 100 * (1 - n)                              # chartisti: za trendom
-        dx = dopyt_f + dopyt_c + np.hypot(n * q["sf"], (1 - n) * q["sc"]) * g.standard_normal(cesty)
-        e = dx + q["sv"] * g.standard_normal(cesty)
-        if krach and t == den:
-            dx, e = dx + 100 * np.log(1 - krach), e + 100 * np.log(1 - krach)
-        x = (1 - q["kap"]) * x + dx / 100
-        m, k = 0.95 * m + 0.05 * e, 0.95 * k + 0.05 * np.minimum(np.abs(e), 20)   # strach a nervozita
-        skok = 100 * np.log(1 - krach) if krach and t == den else 0.0
-        pohyb = mierka * (e - skok + RAST_FAZY[S] / 21) + skok - rho / 252 * odchylka
-        odchylka = odchylka + pohyb
-        c = c + mu + pohyb
-        ceny.append(c)
-        podiel.append(n)
-    return np.array(ceny), np.array(podiel)
-```
-:::
-
-::: {.code-tab data-name="Kód"}
-```{.python}
-import numpy as np
-sim_c, _ = trh_agentov(252 * 5, 400, rast=9.0, neistota=1.1, seed=1)
-skut, _ = trh_agentov(252 * 5, 100, rast=9.0, neistota=1.1, seed=2)          # "skutočnosť" z rovnakého modelu
-lo, hi = np.quantile(sim_c[-1] / 5, [0.05, 0.95])
-print(f"pásmo rastu {lo:.1f} až {hi:.1f} % ročne, v pásme {np.mean((skut[-1] / 5 > lo) & (skut[-1] / 5 < hi)):.0%}")
-```
-:::
-
-</details>
-::::::
-
 # Firma a akcia {.dark background-gradient="linear-gradient(135deg, #002a4d 0%, #005596 60%, #0a78c2 100%)"}
 
 [02]{.secnum}
 
-[Akcia · investori a riedenie · IPO · burza · čo firma robí s peniazmi · dlh · hodnota firmy]{.secline}
+[Akcia · investori a riedenie · IPO · burza · čo firma robí s peniazmi · hodnota firmy]{.secline}
 
 ## Akcia = podiel na firme
 
@@ -998,7 +642,7 @@ print("limit 100,10 €:", limitny_nakup(predaj, 900, 100.10))    # zvyšok čak
 <div class="need"><b>Úver alebo dlhopisy</b>
 <p>Firma si požičia od banky alebo vydá dlhopisy; platí úrok a dlh vráti.</p>
 <p class="ex">200 mil. € na 5 % → úrok <strong>10 mil. € ročne</strong>; zisk pre akcionárov 90 mil. €, počet akcií sa nemení.</p>
-<p class="who">Bez riedenia, ale úrok sa platí aj v zlom roku: rastie riziko (slajd Dlh a návratnosť kapitálu).</p></div>
+<p class="who">Bez riedenia, ale úrok sa platí aj v zlom roku: rastie riziko.</p></div>
 <div class="need"><b>Konvertibilné dlhopisy</b>
 <p>Pôžička, ktorú môže veriteľ neskôr vymeniť za akcie za vopred danú cenu.</p>
 <p class="ex">Nižší úrok než bežný dlhopis; ak cena akcie stúpne nad dohodnutú cenu, veriteľ dostane akcie.</p>
@@ -1053,31 +697,6 @@ for k, v in ukazovatele.items():
 </details>
 ::::::
 
-:::: {.mtab .two data-name="Dlh a ROE"}
-::: {.mathcard}
-$$
-\text{ROE} = \frac{(\text{EBIT} - i\,D)(1-\tau)}{A - D}
-$$
-
-návratnosť vlastného kapitálu; $A$ majetok, $D$ dlh, $i$ úrok, $\tau$ daň
-:::
-
-::: {.mathcard}
-$$
-\text{úrokové krytie} = \frac{\text{EBIT}}{i\,D}, \qquad \text{D/E} = \frac{D}{A - D}
-$$
-
-schopnosť platiť úroky a zadlženie
-:::
-
-::: {.example}
-**Príklad**
-
-A = 1 000, D = 400, i = 5 %, τ = 20 %: EBIT 120 → 80 / 600 = 13,3 % (bez dlhu 9,6 %).
-
-EBIT 20 → 0 % (bez dlhu 1,6 %), krytie 1.
-:::
-::::
 
 :::::: {.mtab .sl data-name="Násobky" data-card="Násobky: ukazovatele ocenenia"}
 | Ukazovateľ | Vzorec | Čo hovorí |
@@ -1248,46 +867,6 @@ férový interval: 5. a 95. percentil hodnoty zo 4 000 simulácií
 P/E 17 ± 3, EPS 2 ± 0,1 → hodnota 34 €, interval asi 29,8 až 38,2 €.
 :::
 ::::
-
-## Dlh a návratnosť kapitálu
-
-::: {#w-roe .widget}
-:::
-
-<details class="code-drawer"><summary>Kód: ROE pri inom dlhu</summary>
-
-::: {.drawer-what}
-Spočíta D/E, ROE a úrokové krytie modelovej firmy pri 0, 40 a 70 % dlhu v dobrom a zlom roku (tabuľka na snímke).
-:::
-
-::: {.code-tab data-name="podla_dlhu"}
-```{.python}
-import pandas as pd
-
-
-def podla_dlhu(podiel_dlhu, ebit, majetok=1000.0, urok=0.05, dan=0.20):
-    """D/E, ROE a úrokové krytie modelovej firmy pri danom podiele dlhu na financovaní"""
-    dlh = podiel_dlhu * majetok
-    vk = majetok - dlh                                  # vlastný kapitál
-    ebt = ebit - urok * dlh                             # zisk pred zdanením
-    zisk = ebt * (1 - dan) if ebt > 0 else ebt          # strata sa nedaní
-    kryt = ebit / (urok * dlh) if dlh > 0 else float("inf")
-    return {"D/E": dlh / vk, "ROE": zisk / vk, "krytie": kryt}
-```
-:::
-
-::: {.code-tab data-name="Výpočet"}
-```{.python}
-tab = {}
-for p in (0.0, 0.4, 0.7):
-    dobry, zly = podla_dlhu(p, ebit=120), podla_dlhu(p, ebit=20)
-    tab[f"{p:.0%} dlhu"] = {"D/E": dobry["D/E"], "ROE dobrý rok": dobry["ROE"],
-                            "ROE zlý rok": zly["ROE"], "krytie zlý rok": zly["krytie"]}
-print(pd.DataFrame(tab).round(3))
-```
-:::
-
-</details>
 
 ## Hodnota firmy: kalkulačky {.math .charts}
 
@@ -1536,11 +1115,11 @@ print("medián metód:", round(sorted(x[0] for x in vysledky.values())[len(vysle
 </details>
 ::::::
 
-# Indexy, dlhopisy a deriváty {.dark background-gradient="linear-gradient(135deg, #002a4d 0%, #005596 60%, #0a78c2 100%)"}
+# Indexy a deriváty {.dark background-gradient="linear-gradient(135deg, #002a4d 0%, #005596 60%, #0a78c2 100%)"}
 
 [03]{.secnum}
 
-[Indexy a ETF · váženie · dlhopisy a výnosová krivka · deriváty · opcie · páka]{.secline}
+[Indexy a ETF · váženie v indexe · deriváty · opcie a Black–Scholes · páka]{.secline}
 
 ## Indexy a ETF
 
@@ -1622,31 +1201,8 @@ print("strop 20 %", w.round(3), "súčet", w.sum().round(6))
 
 </details>
 
-## Matematika: indexy, fondy a dlhopisy {.math}
+## Matematika: váženie indexu {.math}
 
-:::: {.mtab .two data-name="ETF"}
-::: {.mathcard}
-$$
-I_t = \frac{\sum_i P_{i,t}\,q_i}{d}
-$$
-
-index: ceny $P_i$, voľne obchodovateľné akcie $q_i$, deliteľ $d$
-:::
-
-::: {.mathcard}
-$$
-V_T = V_0\,\bigl((1+r)(1-\text{TER})\bigr)^T
-$$
-
-ETF kopíruje index fyzicky alebo cez swap; TER je ročný náklad
-:::
-
-::: {.example}
-**Príklad**
-
-10 000 €, 7 % ročne, 30 rokov: bez nákladu 76 123 €, TER 0,07 % 74 540 €, TER 1,5 % 48 373 €.
-:::
-::::
 
 
 :::: {.mtab .two data-name="Váženie"}
@@ -1673,71 +1229,9 @@ Váhy 50 %, 30 %, 20 % → 1 / (0,25 + 0,09 + 0,04) = 2,6 firmy namiesto 3.
 :::
 ::::
 
-:::: {.mtab data-name="Dlhopisy"}
-::: {.mathcard}
-$$
-P = \sum_{t=1}^{T} \frac{C}{(1+y)^t} + \frac{N}{(1+y)^T}
-$$
 
-cena; $C$ kupón, $N$ istina, $y$ výnos do splatnosti
-:::
+## Váženie v indexe {.math .charts}
 
-::: {.mathcard}
-$$
-D = \frac1P\sum_{t=1}^{T} \frac{t\,CF_t}{(1+y)^t}, \qquad \frac{\Delta P}{P} \approx -\frac{D}{1+y}\,\Delta y
-$$
-
-durácia a citlivosť ceny na sadzbu
-:::
-
-::: {.mathcard}
-$$
-s = y_{10r} - y_{3m}
-$$
-
-sklon výnosovej krivky; inverzia: $s < 0$. IB01: štátne dlhopisy USA do 1 roka
-:::
-
-::: {.example}
-**Príklad**
-
-Istina 100, kupón 4 %, 10 rokov: y = 4 % → 100; y = 5 % → 92,28; y = 3 % → 108,53.
-
-Ten istý dlhopis na 1 rok: y = 5 % → 104 / 1,05 = 99,05.
-:::
-::::
-
-## Indexy a fondy {.math .charts}
-
-:::::: {.mtab .sl .auto data-name="Od trhu k fondu" data-card="Akciový index a ETF: od trhu k fondu"}
-::: {#w-ter .widget}
-:::
-
-<details class="code-drawer"><summary>Kód: vplyv TER</summary>
-
-::: {.drawer-what}
-Hodnota fondu po rokoch pri rôznych priebežných nákladoch (TER) a rozdiel oproti indexu.
-:::
-
-::: {.code-tab data-name="po_rokoch"}
-```{.python}
-def po_rokoch(vklad, vynos, ter, roky):
-    return vklad * ((1 + vynos) * (1 - ter)) ** roky
-```
-:::
-
-::: {.code-tab data-name="Výpočet"}
-```{.python}
-vklad, vynos, roky = 10_000, 0.07, 30                       # zvolené na ukážku
-bez = po_rokoch(vklad, vynos, 0.0, roky)
-for ter in (0.0, 0.0007, 0.002, 0.005, 0.015):
-    v = po_rokoch(vklad, vynos, ter, roky)
-    print(f"TER {ter:.2%}: {v:9,.0f} €, chýba {1 - v / bez:.1%}")
-```
-:::
-
-</details>
-::::::
 
 :::::: {.mtab .sl .auto data-name="Tri spôsoby váženia" data-card="Tri spôsoby váženia na modelovom trhu"}
 ::: {#w-index .widget}
@@ -1799,42 +1293,6 @@ for p in ["kapitalizačné", "rovnaké", "dividendový výber"]:
 </details>
 ::::::
 
-## Dlhopisy a výnosová krivka
-
-::: {#w-bond .widget}
-:::
-
-<details class="code-drawer"><summary>Kód: dlhopis</summary>
-
-::: {.drawer-what}
-Cena dlhopisu pri rôznych výnosoch, durácia a porovnanie s odhadom z durácie.
-:::
-
-::: {.code-tab data-name="cena_dlhopisu"}
-```{.python}
-import numpy as np
-
-
-def cena_dlhopisu(y, kupon=4.0, roky=10, istina=100.0):
-    t = np.arange(1, roky + 1)
-    toky = np.full(roky, kupon)
-    toky[-1] += istina
-    pv = toky / (1 + y) ** t
-    return pv.sum(), (t * pv).sum() / pv.sum()              # cena, Macaulayho durácia
-```
-:::
-
-::: {.code-tab data-name="Výpočet"}
-```{.python}
-for roky in (1, 10, 30):
-    p0, d = cena_dlhopisu(0.04, roky=roky)
-    for y in (0.03, 0.05):
-        print(f"{roky:2} rokov, výnos {y:.0%}: cena {cena_dlhopisu(y, roky=roky)[0]:.2f}, odhad z durácie {p0 * (1 - d / 1.04 * (y - 0.04)):.2f}")
-```
-:::
-
-</details>
-
 ## Deriváty: základ
 
 Derivát = zmluva, ktorej hodnota závisí od ceny iného aktíva $S$ (akcia, index, mena, komodita).
@@ -1879,37 +1337,37 @@ print("parita platí:", np.allclose(np.maximum(ST - K, 0) - np.maximum(K - ST, 0
 
 ## Matematika: opcie a páka {.math}
 
-:::: {.mtab data-name="Opcie"}
+:::: {.mtab data-name="Opcie: Black–Scholes"}
 ::: {.mathcard}
 $$
-\text{call: } \max(S_T - K, 0) - C, \qquad \text{put: } \max(K - S_T, 0) - P
+\Pi = V - \Delta\,S,\quad \Delta = \frac{\partial V}{\partial S} \;\Rightarrow\; d\Pi = r\,\Pi\,dt
 $$
 
-zisk kupujúceho; $S_T$ cena pri splatnosti, $K$ strike, $C$, $P$ prémie
+opcia a $\Delta$ predaných akcií: náhodný pohyb ceny sa vyruší, takže portfólio musí zarábať ako bezriziková sadzba $r$
 :::
 
 ::: {.mathcard}
 $$
-C = S\,\Phi(d_1) - K e^{-rT}\,\Phi(d_2)
+\frac{\partial V}{\partial t} + \tfrac12\sigma^2 S^2\,\frac{\partial^2 V}{\partial S^2} + r\,S\,\frac{\partial V}{\partial S} - r\,V = 0, \qquad V(S, T) = \max(S - K, 0)
 $$
 
-Black–Scholes; $\Phi$ distribučná funkcia $N(0,1)$
+parciálna diferenciálna rovnica pre cenu opcie $V(S, t)$; podmienka pri splatnosti $T$ je výplata callu so strikom $K$
 :::
 
 ::: {.mathcard}
 $$
-d_1 = \frac{\ln(S/K) + (r + \frac12\sigma^2)T}{\sigma\sqrt T}, \qquad d_2 = d_1 - \sigma\sqrt T
+C = S\,\Phi(d_1) - K e^{-rT}\,\Phi(d_2), \qquad d_{1,2} = \frac{\ln(S/K) + (r \pm \frac12\sigma^2)T}{\sigma\sqrt T}
 $$
 
-$\sigma$ volatilita, $r$ bezriziková sadzba, $T$ čas
+riešenie rovnice; $\Phi$ distribučná funkcia $N(0,1)$, $\sigma$ volatilita akcie
 :::
 
 ::: {.example}
 **Príklad**
 
-S = 100, K = 105, pol roka, σ = 30 %, r = 4,3 % → call 7,25, put 10,02.
+S = 100, K = 105, pol roka, σ = 30 %, r = 4,3 % → call 7,25 €, put 10,02 €. Cena nezávisí od očakávaného rastu akcie, len od σ, r, T a K.
 
-Pri splatnosti 120 → zisk kupujúceho callu 15 − 7,25 = 7,75.
+F. Black a M. Scholes (1973), R. C. Merton (1973); Nobelova pamätná cena za ekonómiu 1997 pre Mertona a Scholesa „za novú metódu určenia hodnoty derivátov“ (Black zomrel v roku 1995).
 :::
 ::::
 
@@ -3046,6 +2504,8 @@ pri rovnakých $\sigma$ a $\rho$
 **Príklad**
 
 σ = 30 %, ρ = 0,3: N = 1 → 30 %, N = 20 → 17,4 %, N → ∞ → 16,4 %.
+
+ρ = 0: výnos ostáva μ, volatilita σ/√N; N = 25 → 30 % / 5 = 6 % (ďalší slajd).
 :::
 ::::
 
@@ -3104,6 +2564,43 @@ koncentrácia a hodnota po $T$ rokoch pri nákladoch $n$
 10, 20, 50, 20 % s limitom 40 % → 12, 24, 40, 24 %; efektívny počet 2,9 → 3,5.
 :::
 ::::
+
+## Diverzifikácia: rovnaký výnos, menší rozptyl
+
+<p class="money-lead">N akcií, každá s očakávaným výnosom 8 % a volatilitou 30 % ročne, navzájom nezávislé (korelácia 0). Do každej rovnaký diel peňazí.</p>
+
+::: {#w-indep .widget}
+:::
+
+<details class="code-drawer"><summary>Kód: N nezávislých akcií</summary>
+
+::: {.drawer-what}
+Mesačné výnosy N nezávislých akcií s rovnakým μ a σ, portfólio s rovnakými váhami: jeho priemerný výnos a volatilita pre rôzne N.
+:::
+
+::: {.code-tab data-name="portfolio_n"}
+```{.python}
+import numpy as np
+
+
+def portfolio_n(N, mu=0.08, sigma=0.30, roky=20, seed=4):
+    """ročný priemerný výnos a ročná volatilita portfólia z N nezávislých akcií s rovnakými váhami"""
+    rng = np.random.default_rng(seed)
+    R = mu / 12 + sigma / np.sqrt(12) * rng.standard_normal((roky * 12, N))
+    p = R.mean(axis=1)
+    return 12 * p.mean(), np.sqrt(12) * p.std(ddof=1)
+```
+:::
+
+::: {.code-tab data-name="Výpočet"}
+```{.python}
+for N in (1, 4, 25, 50):
+    vynos, vol = portfolio_n(N)
+    print(f"N = {N:2d}: výnos {vynos:5.1%} (očakávaný 8 %), volatilita {vol:5.1%} (teória {0.30 / np.sqrt(N):5.1%})")
+```
+:::
+
+</details>
 
 ## Diverzifikácia a voľba váh {.math .charts}
 
@@ -4438,20 +3935,6 @@ r = rng.normal(0.0004, 0.015, 500)
 prices = pd.Series(100 * np.exp(np.cumsum(r)), name="cena")
 y = prices.to_numpy()
 t = np.arange(len(y))
-
-
-def cena_dlhopisu(y, kupon=4.0, roky=10, istina=100.0):
-    t = np.arange(1, roky + 1)
-    toky = np.full(roky, kupon)
-    toky[-1] += istina
-    pv = toky / (1 + y) ** t
-    return pv.sum(), (t * pv).sum() / pv.sum()              # cena, Macaulayho durácia
-
-
-for roky in (1, 10, 30):
-    p0, d = cena_dlhopisu(0.04, roky=roky)
-    for y in (0.03, 0.05):
-        print(f"{roky:2} rokov, výnos {y:.0%}: cena {cena_dlhopisu(y, roky=roky)[0]:.2f}, odhad z durácie {p0 * (1 - d / 1.04 * (y - 0.04)):.2f}")
 ```
 :::
 
@@ -6656,7 +6139,7 @@ if __name__ == "__main__":
 
 [07]{.secnum}
 
-[P/E · výnosová krivka · Monte Carlo · podnájom alebo hypotéka · tisíc pravidiel · čo si odniesť]{.secline}
+[P/E · výnosová krivka · Monte Carlo · agentový trh · podnájom alebo hypotéka · tisíc pravidiel · čo si odniesť]{.secline}
 
 ## Matematika: P/E a výnosová krivka {.math}
 
@@ -8284,6 +7767,142 @@ print(pd.DataFrame({k: portfolio_mc(w, m, C, sok=s) for k, (m, C, s) in scenare.
 </details>
 ::::::
 
+:::::: {.mtab .sl .auto data-name="Kto obchoduje" data-card="Agentový trh: kto obchoduje"}
+::: {.tags}
+[VADA]{.tag .sim title="Vybrané aplikácie dátovej analýzy, ÚFV/VADA/19 (ADUIb, povinne voliteľný)"}
+:::
+
+Cena **vzniká** z rozhodnutí 100 agentov. $x_t = \ln(\text{cena}/\text{hodnota})$, výnosy v %, $n^f + n^c = 1$.
+
+| Kto | Pravidlo | Parametre |
+|---|---|---|
+| **Fundamentalista** | $D^f_t = -\varphi\,x_t + \sigma_f\,\varepsilon_t$ | $\varphi = 0{,}20$, $\sigma_f = 0{,}15$ |
+| **Chartista** | $D^c_t = \chi\,\Delta x_t + \sigma_c\,\varepsilon_t$ | $\chi = 1{,}0$, $\sigma_c = 4{,}30$ |
+| **Tvorca trhu** | $x_{t+1} = (1-\kappa)\,x_t + n^f D^f + n^c D^c$ | $\kappa = 0{,}010$ |
+| **Prepínanie** | $\pi = 1/(1+e^{-2a})$, $\;a = \alpha_0 + \alpha_n(n^f - n^c) + \alpha_p x^2 + c\,m_t - \eta\,(k_t - 1)$ | $\alpha_0 = 0{,}39$, $\alpha_n = 0{,}30$, $\alpha_p = 0{,}91$ |
+| **Strach a nervozita** | $m_t$: priemer výnosov, $k_t$: priemer $\lvert$výnosov$\rvert$ (váha nového dňa 5 %) | $c = 0{,}87$, $\eta = 0{,}46$ |
+| **Hospodárske fázy** | krivka, recesia: $S_{t+1} \sim P(S_t, \cdot)$, rast hodnoty $\mu + f_S$ | $f$: 0,07; 0,05; −1,03; 0,15 % mes. |
+
+: {tbl-colwidths="[19,52,29]"}
+
+<details class="code-drawer"><summary>Kód: agenti</summary>
+
+::: {.drawer-what}
+Trh so 100 agentmi: prepínanie stratégií, strach, nervozita, hospodárske fázy a cena; momenty na porovnanie s SPY.
+:::
+
+::: {.code-tab data-name="Nastavenie"}
+```{.python}
+import numpy as np
+AG = dict(phi=0.2, chi=1.0, sf=0.15, sc=4.3036, a0=0.3914, an=0.3, ap=0.9149, c=0.8695, sv=0.1251, kap=0.0104, ner=0.4588)
+FAZY = np.array([[0.9796, 0.0167, 0.0037, 0.0], [0.0362, 0.9276, 0.0362, 0.0], [0.0, 0.0357, 0.8214, 0.1429], [0.0638, 0.1064, 0.0, 0.8298]])      # 0 pokoj, 1 po inverzii, 2 začiatok recesie, 3 zvyšok recesie; mesačne
+RAST_FAZY = np.array([0.0724, 0.0525, -1.0332, 0.1523])      # % mesačne navyše
+```
+:::
+
+::: {.code-tab data-name="trh_agentov"}
+```{.python}
+def trh_agentov(dni, cesty, rast=0.0, neistota=0.0, faza=0, krach=0.0, den=0, mierka=1.0, rho=0.0, seed=1):
+    """vráti ln cien v % (začiatok 0) a podiel fundamentalistov; rast: % ročne (log), neistota: jeho smerodajná chyba; mierka a rho: dlhodobá kalibrácia"""
+    g, q = np.random.default_rng(seed), AG
+    n, x, dx, m, k = np.full(cesty, 0.80), np.zeros(cesty), np.zeros(cesty), np.full(cesty, -0.1), np.full(cesty, 0.6)
+    mu, S = (rast + neistota * g.standard_normal(cesty)) / 252, np.full(cesty, faza)
+    c, odchylka, P = np.zeros(cesty), np.zeros(cesty), np.cumsum(FAZY, 1)
+    ceny, podiel = [c], [n]
+    for t in range(1, dni + 1):
+        if t % 21 == 0:
+            S = np.minimum((g.random(cesty)[:, None] > P[S]).sum(1), 3)
+        a = q["a0"] + q["an"] * (2 * n - 1) + q["ap"] * x**2 + q["c"] * m - q["ner"] * (k - 1)
+        n = g.binomial(100, 1 / (1 + np.exp(np.clip(-2 * a, -50, 50)))) / 100      # každý zo 100 agentov si vyberie stratégiu
+        dopyt_f = -q["phi"] * x * n                                          # fundamentalisti: späť k hodnote
+        dopyt_c = q["chi"] * dx / 100 * (1 - n)                              # chartisti: za trendom
+        dx = dopyt_f + dopyt_c + np.hypot(n * q["sf"], (1 - n) * q["sc"]) * g.standard_normal(cesty)
+        e = dx + q["sv"] * g.standard_normal(cesty)
+        if krach and t == den:
+            dx, e = dx + 100 * np.log(1 - krach), e + 100 * np.log(1 - krach)
+        x = (1 - q["kap"]) * x + dx / 100
+        m, k = 0.95 * m + 0.05 * e, 0.95 * k + 0.05 * np.minimum(np.abs(e), 20)   # strach a nervozita
+        skok = 100 * np.log(1 - krach) if krach and t == den else 0.0
+        pohyb = mierka * (e - skok + RAST_FAZY[S] / 21) + skok - rho / 252 * odchylka
+        odchylka = odchylka + pohyb
+        c = c + mu + pohyb
+        ceny.append(c)
+        podiel.append(n)
+    return np.array(ceny), np.array(podiel)
+```
+:::
+
+::: {.code-tab data-name="Výpočet"}
+```{.python}
+p, nf = trh_agentov(6700, 30)
+r = np.diff(p, axis=0)
+z, b = (r - r.mean(0)) / r.std(0), np.abs(r)
+print(f"denná volatilita {r.std(0).mean():.2f} %, špicatosť {((z**4).mean(0) - 3).mean():.1f}")
+print("autokorelácia |r|:", [round(float(np.mean([np.corrcoef(b[:-k, j], b[k:, j])[0, 1] for j in range(30)])), 2) for k in (1, 10, 50)])
+```
+:::
+
+</details>
+::::::
+
+:::: {.mtab data-name="Agenti: dlhý odhad"}
+::: {.mathcard}
+$$
+\ln\frac{V_{t+1}}{V_t} = \mu + s\,(e_t + f_S) - \rho\,x^{\text{trend}}_t
+$$
+
+$e_t$ pohyb z agentov, $f_S$ hospodárska fáza, $s = 0{,}85$, $\rho = 6\,\%$ ročne
+:::
+
+::: {.mathcard}
+$$
+\text{priemerný výnos} = \Bigl(\frac{1}{M}\sum_{m=1}^{M} \frac{V_T^{(m)}}{V_0}\Bigr)^{1/T} - 1
+$$
+
+$M = 200$ trhov
+:::
+
+::: {.mathcard}
+$$
+\text{dno} = \frac1M\sum_m \min_{t \le T}\Bigl(\frac{V_t^{(m)}}{\max_{s\le t} V_s^{(m)}} - 1\Bigr)
+$$
+
+priemerné dno; návrat: čas od vrcholu po nové maximum
+:::
+
+::: {.example}
+**Príklad**
+
+Priemerný výnos je vyšší než medián: 10 trhov, deväť skončí na 100 a jeden na 1 000 → priemer 190, medián 100.
+
+Pád −50 % a rast 9,9 % ročne → návrat za ln 2 / 0,094 = 7,4 roka (bez odrazu).
+:::
+::::
+
+:::: {.mtab .two data-name="Agenti: skúška"}
+::: {.mathcard}
+$$
+\text{v pásme} = \frac1n\sum_{o=1}^{n} \mathbf 1\bigl[q_{5\,\%}^{(o)} < \text{skutočnosť}^{(o)} < q_{95\,\%}^{(o)}\bigr]
+$$
+
+podiel začiatkov $o$ (každý január), ideál 90 %
+:::
+
+::: {.mathcard}
+$$
+\text{CRPS} = \mathrm E|X - y| - \tfrac12\,\mathrm E|X - Y|
+$$
+
+chyba rozdelenia; $X$, $Y$ dve nezávislé simulácie, $y$ skutočnosť, menej je lepšie
+:::
+
+::: {.example}
+**Príklad**
+
+10 rokov, 81 okien: dno v pásme 98 % → 79 okien vnútri, 2 mimo.
+:::
+::::
+
 ## Monte Carlo: simulácia
 
 ::: {.tags}
@@ -8333,6 +7952,222 @@ print("t-rozdelenie, percentily 5/50/95:", np.percentile(konec_t, [5, 50, 95]).r
 :::
 
 </details>
+
+## Agentový trh {.math .charts}
+
+:::::: {.mtab .sl .auto data-name="Jedna história" data-card="Agentový trh: jedna história"}
+::: {.tags}
+[VADA]{.tag .sim title="Vybrané aplikácie dátovej analýzy, ÚFV/VADA/19 (ADUIb, povinne voliteľný)"}
+:::
+
+::: {#w-abm .widget}
+:::
+
+<details class="code-drawer"><summary>Kód: jedna história</summary>
+
+::: {.drawer-what}
+Jedna história trhu: volatilita v dňoch, keď prevládajú fundamentalisti, a keď chartisti.
+:::
+
+::: {.code-tab .gen data-name="Príprava"}
+```{.python}
+import numpy as np
+AG = dict(phi=0.2, chi=1.0, sf=0.15, sc=4.3036, a0=0.3914, an=0.3, ap=0.9149, c=0.8695, sv=0.1251, kap=0.0104, ner=0.4588)
+FAZY = np.array([[0.9796, 0.0167, 0.0037, 0.0], [0.0362, 0.9276, 0.0362, 0.0], [0.0, 0.0357, 0.8214, 0.1429], [0.0638, 0.1064, 0.0, 0.8298]])      # 0 pokoj, 1 po inverzii, 2 začiatok recesie, 3 zvyšok recesie; mesačne
+RAST_FAZY = np.array([0.0724, 0.0525, -1.0332, 0.1523])      # % mesačne navyše
+
+
+def trh_agentov(dni, cesty, rast=0.0, neistota=0.0, faza=0, krach=0.0, den=0, mierka=1.0, rho=0.0, seed=1):
+    """vráti ln cien v % (začiatok 0) a podiel fundamentalistov; rast: % ročne (log), neistota: jeho smerodajná chyba; mierka a rho: dlhodobá kalibrácia"""
+    g, q = np.random.default_rng(seed), AG
+    n, x, dx, m, k = np.full(cesty, 0.80), np.zeros(cesty), np.zeros(cesty), np.full(cesty, -0.1), np.full(cesty, 0.6)
+    mu, S = (rast + neistota * g.standard_normal(cesty)) / 252, np.full(cesty, faza)
+    c, odchylka, P = np.zeros(cesty), np.zeros(cesty), np.cumsum(FAZY, 1)
+    ceny, podiel = [c], [n]
+    for t in range(1, dni + 1):
+        if t % 21 == 0:
+            S = np.minimum((g.random(cesty)[:, None] > P[S]).sum(1), 3)
+        a = q["a0"] + q["an"] * (2 * n - 1) + q["ap"] * x**2 + q["c"] * m - q["ner"] * (k - 1)
+        n = g.binomial(100, 1 / (1 + np.exp(np.clip(-2 * a, -50, 50)))) / 100      # každý zo 100 agentov si vyberie stratégiu
+        dopyt_f = -q["phi"] * x * n                                          # fundamentalisti: späť k hodnote
+        dopyt_c = q["chi"] * dx / 100 * (1 - n)                              # chartisti: za trendom
+        dx = dopyt_f + dopyt_c + np.hypot(n * q["sf"], (1 - n) * q["sc"]) * g.standard_normal(cesty)
+        e = dx + q["sv"] * g.standard_normal(cesty)
+        if krach and t == den:
+            dx, e = dx + 100 * np.log(1 - krach), e + 100 * np.log(1 - krach)
+        x = (1 - q["kap"]) * x + dx / 100
+        m, k = 0.95 * m + 0.05 * e, 0.95 * k + 0.05 * np.minimum(np.abs(e), 20)   # strach a nervozita
+        skok = 100 * np.log(1 - krach) if krach and t == den else 0.0
+        pohyb = mierka * (e - skok + RAST_FAZY[S] / 21) + skok - rho / 252 * odchylka
+        odchylka = odchylka + pohyb
+        c = c + mu + pohyb
+        ceny.append(c)
+        podiel.append(n)
+    return np.array(ceny), np.array(podiel)
+```
+:::
+
+::: {.code-tab data-name="Kód"}
+```{.python}
+import numpy as np
+p1, nf1 = trh_agentov(1500, 1, rast=9.0, seed=3)
+r1, m1 = np.diff(p1[:, 0]), nf1[1:, 0] >= 0.5                # výnos dňa t tvoria agenti dňa t
+for meno, maska in (("prevládajú fundamentalisti", m1), ("prevládajú chartisti", ~m1)):
+    print(f"{meno}: {maska.mean():.0%} dní, denná volatilita {r1[maska].std():.2f} %")
+```
+:::
+
+</details>
+::::::
+
+:::::: {.mtab .sl .auto data-name="1, 5, 10 a 30 rokov" data-card="Agentový trh: 1, 5, 10 a 30 rokov"}
+::: {.tags}
+[VADA]{.tag .sim title="Vybrané aplikácie dátovej analýzy, ÚFV/VADA/19 (ADUIb, povinne voliteľný)"}
+:::
+
+::: {#w-abmf .widget}
+:::
+
+<details class="code-drawer"><summary>Kód: dlhý odhad</summary>
+
+::: {.drawer-what}
+Priemerný výnos, priemerné dno a čas návratu po 1, 5, 10 a 30 rokoch (iné náhodné čísla než graf).
+:::
+
+::: {.code-tab .gen data-name="Príprava"}
+```{.python}
+import numpy as np
+AG = dict(phi=0.2, chi=1.0, sf=0.15, sc=4.3036, a0=0.3914, an=0.3, ap=0.9149, c=0.8695, sv=0.1251, kap=0.0104, ner=0.4588)
+FAZY = np.array([[0.9796, 0.0167, 0.0037, 0.0], [0.0362, 0.9276, 0.0362, 0.0], [0.0, 0.0357, 0.8214, 0.1429], [0.0638, 0.1064, 0.0, 0.8298]])      # 0 pokoj, 1 po inverzii, 2 začiatok recesie, 3 zvyšok recesie; mesačne
+RAST_FAZY = np.array([0.0724, 0.0525, -1.0332, 0.1523])      # % mesačne navyše
+
+
+def trh_agentov(dni, cesty, rast=0.0, neistota=0.0, faza=0, krach=0.0, den=0, mierka=1.0, rho=0.0, seed=1):
+    """vráti ln cien v % (začiatok 0) a podiel fundamentalistov; rast: % ročne (log), neistota: jeho smerodajná chyba; mierka a rho: dlhodobá kalibrácia"""
+    g, q = np.random.default_rng(seed), AG
+    n, x, dx, m, k = np.full(cesty, 0.80), np.zeros(cesty), np.zeros(cesty), np.full(cesty, -0.1), np.full(cesty, 0.6)
+    mu, S = (rast + neistota * g.standard_normal(cesty)) / 252, np.full(cesty, faza)
+    c, odchylka, P = np.zeros(cesty), np.zeros(cesty), np.cumsum(FAZY, 1)
+    ceny, podiel = [c], [n]
+    for t in range(1, dni + 1):
+        if t % 21 == 0:
+            S = np.minimum((g.random(cesty)[:, None] > P[S]).sum(1), 3)
+        a = q["a0"] + q["an"] * (2 * n - 1) + q["ap"] * x**2 + q["c"] * m - q["ner"] * (k - 1)
+        n = g.binomial(100, 1 / (1 + np.exp(np.clip(-2 * a, -50, 50)))) / 100      # každý zo 100 agentov si vyberie stratégiu
+        dopyt_f = -q["phi"] * x * n                                          # fundamentalisti: späť k hodnote
+        dopyt_c = q["chi"] * dx / 100 * (1 - n)                              # chartisti: za trendom
+        dx = dopyt_f + dopyt_c + np.hypot(n * q["sf"], (1 - n) * q["sc"]) * g.standard_normal(cesty)
+        e = dx + q["sv"] * g.standard_normal(cesty)
+        if krach and t == den:
+            dx, e = dx + 100 * np.log(1 - krach), e + 100 * np.log(1 - krach)
+        x = (1 - q["kap"]) * x + dx / 100
+        m, k = 0.95 * m + 0.05 * e, 0.95 * k + 0.05 * np.minimum(np.abs(e), 20)   # strach a nervozita
+        skok = 100 * np.log(1 - krach) if krach and t == den else 0.0
+        pohyb = mierka * (e - skok + RAST_FAZY[S] / 21) + skok - rho / 252 * odchylka
+        odchylka = odchylka + pohyb
+        c = c + mu + pohyb
+        ceny.append(c)
+        podiel.append(n)
+    return np.array(ceny), np.array(podiel)
+```
+:::
+
+::: {.code-tab data-name="najhlbsi_pad"}
+```{.python}
+import numpy as np
+
+
+def najhlbsi_pad(c, T):
+    """c: ln cien v %; hĺbka, roky od vrcholu po dno a po návrat na vrchol (inf: do konca nie)"""
+    c = c[:T + 1]
+    pad = c - np.maximum.accumulate(c)
+    dno = int(pad.argmin())
+    vrchol = int(c[:dno + 1].argmax())
+    navrat = np.nonzero(c[dno:] >= c[vrchol])[0]
+    return np.expm1(pad[dno] / 100), (dno - vrchol) / 252, (dno - vrchol + navrat[0]) / 252 if len(navrat) else np.inf
+```
+:::
+
+::: {.code-tab data-name="Výpočet"}
+```{.python}
+for meno, s in {"dnešná nálada": {}, "krivka sa invertuje": {"faza": 1}, "začína sa recesia": {"faza": 2}, "krach -30 % po 6 mesiacoch": {"krach": 0.3, "den": 126}}.items():
+    c, _ = trh_agentov(252 * 30, 300, rast=9.42, neistota=1.75, mierka=0.85, rho=0.06, **s)
+    print(meno)
+    for roky in (1, 5, 10, 30):
+        k = c[252 * roky] / 100
+        d = np.array([najhlbsi_pad(c[:, j], 252 * roky) for j in range(c.shape[1])])
+        print(f"  {roky:2} r.: priemerný výnos {np.mean(np.exp(k)) ** (1 / roky) - 1:+.1%} p. a., medián {np.expm1(np.median(k) / roky):+.1%}, "
+              f"dno {d[:, 0].mean():.0%}, po dno {np.median(d[:, 1]):.1f} r., návrat {np.median(d[:, 2]):.1f} r., P(strata) {np.mean(k < 0):.0%}")
+```
+:::
+
+</details>
+::::::
+
+:::::: {.mtab .sl .auto data-name="Skúška na histórii" data-card="Agentový trh: skúška na histórii"}
+::: {.tags}
+[VADA]{.tag .sim title="Vybrané aplikácie dátovej analýzy, ÚFV/VADA/19 (ADUIb, povinne voliteľný)"}
+:::
+
+::: {#w-abmt .widget}
+:::
+
+<details class="code-drawer"><summary>Kód: skúška</summary>
+
+::: {.drawer-what}
+Koľko skutočností padlo do 90 % pásma simulácie: ukážka na simulovaných dátach (na slajde to isté na CRSP, program agents_long.py).
+:::
+
+::: {.code-tab .gen data-name="Príprava"}
+```{.python}
+import numpy as np
+AG = dict(phi=0.2, chi=1.0, sf=0.15, sc=4.3036, a0=0.3914, an=0.3, ap=0.9149, c=0.8695, sv=0.1251, kap=0.0104, ner=0.4588)
+FAZY = np.array([[0.9796, 0.0167, 0.0037, 0.0], [0.0362, 0.9276, 0.0362, 0.0], [0.0, 0.0357, 0.8214, 0.1429], [0.0638, 0.1064, 0.0, 0.8298]])      # 0 pokoj, 1 po inverzii, 2 začiatok recesie, 3 zvyšok recesie; mesačne
+RAST_FAZY = np.array([0.0724, 0.0525, -1.0332, 0.1523])      # % mesačne navyše
+
+
+def trh_agentov(dni, cesty, rast=0.0, neistota=0.0, faza=0, krach=0.0, den=0, mierka=1.0, rho=0.0, seed=1):
+    """vráti ln cien v % (začiatok 0) a podiel fundamentalistov; rast: % ročne (log), neistota: jeho smerodajná chyba; mierka a rho: dlhodobá kalibrácia"""
+    g, q = np.random.default_rng(seed), AG
+    n, x, dx, m, k = np.full(cesty, 0.80), np.zeros(cesty), np.zeros(cesty), np.full(cesty, -0.1), np.full(cesty, 0.6)
+    mu, S = (rast + neistota * g.standard_normal(cesty)) / 252, np.full(cesty, faza)
+    c, odchylka, P = np.zeros(cesty), np.zeros(cesty), np.cumsum(FAZY, 1)
+    ceny, podiel = [c], [n]
+    for t in range(1, dni + 1):
+        if t % 21 == 0:
+            S = np.minimum((g.random(cesty)[:, None] > P[S]).sum(1), 3)
+        a = q["a0"] + q["an"] * (2 * n - 1) + q["ap"] * x**2 + q["c"] * m - q["ner"] * (k - 1)
+        n = g.binomial(100, 1 / (1 + np.exp(np.clip(-2 * a, -50, 50)))) / 100      # každý zo 100 agentov si vyberie stratégiu
+        dopyt_f = -q["phi"] * x * n                                          # fundamentalisti: späť k hodnote
+        dopyt_c = q["chi"] * dx / 100 * (1 - n)                              # chartisti: za trendom
+        dx = dopyt_f + dopyt_c + np.hypot(n * q["sf"], (1 - n) * q["sc"]) * g.standard_normal(cesty)
+        e = dx + q["sv"] * g.standard_normal(cesty)
+        if krach and t == den:
+            dx, e = dx + 100 * np.log(1 - krach), e + 100 * np.log(1 - krach)
+        x = (1 - q["kap"]) * x + dx / 100
+        m, k = 0.95 * m + 0.05 * e, 0.95 * k + 0.05 * np.minimum(np.abs(e), 20)   # strach a nervozita
+        skok = 100 * np.log(1 - krach) if krach and t == den else 0.0
+        pohyb = mierka * (e - skok + RAST_FAZY[S] / 21) + skok - rho / 252 * odchylka
+        odchylka = odchylka + pohyb
+        c = c + mu + pohyb
+        ceny.append(c)
+        podiel.append(n)
+    return np.array(ceny), np.array(podiel)
+```
+:::
+
+::: {.code-tab data-name="Kód"}
+```{.python}
+import numpy as np
+sim_c, _ = trh_agentov(252 * 5, 400, rast=9.0, neistota=1.1, seed=1)
+skut, _ = trh_agentov(252 * 5, 100, rast=9.0, neistota=1.1, seed=2)          # "skutočnosť" z rovnakého modelu
+lo, hi = np.quantile(sim_c[-1] / 5, [0.05, 0.95])
+print(f"pásmo rastu {lo:.1f} až {hi:.1f} % ročne, v pásme {np.mean((skut[-1] / 5 > lo) & (skut[-1] / 5 < hi)):.0%}")
+```
+:::
+
+</details>
+::::::
 
 ## Matematika: podnájom alebo hypotéka {.math}
 
@@ -8520,6 +8355,7 @@ for a, b, meno in ((0, rez, "minulosť"), (rez, len(r), "test")):
 - Výnosová krivka: Bauer, Mertens, [FRBSF Economic Letter 2018-07](https://www.frbsf.org/research-and-insights/publications/economic-letter/2018/03/economic-forecasts-with-yield-curve/); FRED (GS10, TB3MS, BAA, AAA, USREC); Fama a French (2019) podľa [B. Carlsona](https://awealthofcommonsense.com/2019/08/you-probably-cant-use-the-yield-curve-to-time-the-market/).
 - K. R. French: [Data Library](https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html), 10 Industry Portfolios a Factors [Daily], Portfolios Formed on E/P, databáza CRSP 9/2026 (stiahnuté 29. 11. 2026).
 - R. J. Shiller: [Online Data](https://shillerdata.com/), ceny a zisky S&P od 1871; SEC: [EDGAR API](https://www.sec.gov/search-filings/edgar-application-programming-interfaces), EPS podľa dátumu podania (stiahnuté 29. 11. 2026).
+- The Nobel Prize: [Sveriges Riksbank Prize in Economic Sciences 1997, press release](https://www.nobelprize.org/prizes/economic-sciences/1997/press-release/) (Merton a Scholes; čítané 1. 12. 2026).
 - Bitcoin.org: [FAQ](https://bitcoin.org/en/faq) (najviac 21 miliónov bitcoinov; čítané 1. 12. 2026). Yahoo Finance: denné ceny BTC-USD a zlata GC=F, stiahnuté 1. 12. 2026 (neoficiálne rozhranie).
 - MSCI: [MSCI World Index](https://www.msci.com/indexes/index/990100) (23 vyspelých krajín, asi 85 % voľne obchodovateľnej trhovej hodnoty v každej krajine; factsheet 30. 10. 2026: 1 248 firiem, USA 72,77 %). Nasdaq: [Nasdaq-100](https://indexes.nasdaqomx.com/Index/Overview/NDX) a [metodika](https://indexes.nasdaqomx.com/docs/methodology_NDX.pdf) (čítané 1. 12. 2026).
 - H. Bessembinder: [Do stocks outperform Treasury bills?](https://doi.org/10.1016/j.jfineco.2018.06.004), Journal of Financial Economics 129 (2018), 440–457; čísla podľa [zhrnutia ASU](https://wpcarey.asu.edu/sites/default/files/2021-10/do-stocks-outperform-treasury-bills.pdf). M. Cembalest, J.P. Morgan: [The Agony & the Ecstasy](https://www.chase.com/content/dam/privatebanking/en/mobile/documents/eotm/eotm_2014_09_02_agonyescstasy.pdf), Eye on the Market, 2014. Innosight: [2021 Corporate Longevity Forecast](https://www.huronconsultinggroup.com/insights/creative-destruction) (čítané 1. 12. 2026).

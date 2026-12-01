@@ -25,7 +25,7 @@ changing one talk never changes another, and the look of the template can evolve
 | Talk (path below `projects/prezentacie/`) | What | Status |
 |---|---|---|
 | `ostatne/phd/semester-3` | PhD progress report after the reports of January and June 2026; about 20 minutes, 22 frames | fourth version of 2026-11-03, after the owner's notes and email; to be given on 11 November 2026, 13:00, room LIDA and online, a slot of about 25 minutes (email of Pavol Sokol); no red `TODO(verify)` left |
-| `predmety/projekt-datovej-analyzy-2/investovanie` | Investing, lecture for the course Projekt dátovej analýzy 2 (Slovak, owner's request): seven parts (how a price forms; firm and share; indexes, bonds and derivatives; how to invest; methods of stock analysis; testing portfolios; signals, simulations and decisions incl. rent or mortgage), closing slide; 69 slides, no speaker notes | restored 2026-12-01 after a too deep cut, Quarto + Reveal.js; not yet read by the owner |
+| `predmety/projekt-datovej-analyzy-2/investovanie` | Investing, lecture for the course Projekt dátovej analýzy 2 (Slovak, owner's request): seven parts (how a price forms; firm and share; indexes, bonds and derivatives; how to invest; methods of stock analysis; testing portfolios; signals, simulations and decisions incl. rent or mortgage), closing slide; 67 slides, no speaker notes | restored 2026-12-01 after a too deep cut, Quarto + Reveal.js; not yet read by the owner |
 
 Samples in `ukazky/` (unpacked; original zips in `archives/prezentacie-ukazky/`): `phd-1-semester`, `phd-2-semester`,
 `csgt-26`. They build as copies in `tmp/`; never edited.
@@ -412,6 +412,18 @@ P/E and inversion reworked on 2026-11-29 (night, owner's request; supersede slid
   curve, Monte Carlo, rent or mortgage, a thousand rules, closing slide), then Zdroje, Reprodukcia, Ďakujem. Not restored:
   the "Meny a krypto" math tab and the old "Meny a kryptomeny" slide (the owner called the tab meaningless; the new
   crypto-and-gold slide replaces them). State before the restore: `archives/.../2026-12-01-before-restore/`.
+- Owner's cuts of 2026-12-01 (named slides only): "Dlh a návratnosť kapitálu" with its math tab "Dlh a ROE", the tab "Od
+  trhu k fondu" with the math tab "ETF", "Dlhopisy a výnosová krivka" with the math tab "Dlhopisy"; part 03 is now "Indexy a
+  deriváty", the weighting slides are "Matematika: váženie indexu" and "Váženie v indexe". The options math tab became
+  "Opcie: Black–Scholes": hedged portfolio, the partial differential equation with the payoff at expiry, its solution and the
+  1997 prize to Merton and Scholes (Nobel press release, on "Zdroje"); example rechecked (call 7.25, put 10.02). 67 slides.
+- Slide "Diverzifikácia: rovnaký výnos, menší rozptyl" (2026-12-01, owner), after "Matematika: diverzifikácia a váhy":
+  `w-indep`, N independent model stocks (8 % a year, volatility 30 %, correlation 0), slider N 1-50: paths of the stocks and
+  of the equal-weight portfolio, expected return flat, volatility 30 %/sqrt(N); one line added to the math example (N = 25 ->
+  6 %); drawer checked (N = 25: 5.8 % vs 6.0 %). 68 slides.
+- Agent market back in its original place (2026-12-01, owner): its three math tabs are again in "Matematika: simulácia
+  budúcnosti" (Monte Carlo, Scenáre čo ak, Kto obchoduje, Agenti: dlhý odhad, Agenti: skúška) and the chart slide "Agentový
+  trh" follows "Monte Carlo: simulácia"; part 01 no longer lists bubbles. 67 slides.
 - Speaker notes removed on 2026-12-01 (owner): all 62 `::: {.notes}` blocks; the numbers and sources they held are in
   `archives/.../2026-12-01-before-notes-removal/main.qmd` and in these notes. Statements above that say a number is "in
   the notes" now refer to that archived copy.
