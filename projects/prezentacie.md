@@ -509,6 +509,48 @@ P/E and inversion reworked on 2026-11-29 (night, owner's request; supersede slid
   programovanie" is now "Regresia L1 (LP)" (the portfolio LP tab keeps its name).
 - Quiz "Ktorý graf je skutočný?" moved 2026-12-01 (owner) from the start of part 06 to the end of part 05 "Kvízová pauza";
   part 05 now has five quizzes.
+- 2026-12-01 (owner): quiz titles hide the card button (title already ends with "?"); "Čo si odniesť" item 2 no longer
+  cites the removed crypto data, item 4 is "Široký index" without costs (no costs slide). The legend "kto vlastní firmu"
+  under the five steps of "Ako firma príde na burzu" was removed. The owner declined the content ideas (inflation, how
+  to start, merging the synthetic backtest table and the two weight-network slides).
+- 2026-12-01 (owner: first the firm, then what a share is; make the share slide better): "Ako firma príde na burzu" now
+  comes before "Akcia = podiel na firme". The share slide shows the firm as 100 squares with 7 highlighted (7 of 100 shares
+  = 7 %), three cards for the rights (dividend, vote, rest of the assets after debts) and three formula cards with one
+  number example each (capitalisation 25 € x 10 mil. = 250 mil. €; return (27 - 25 + 0.5) / 25 = 10 %; Gordon 1 € /
+  (8 % - 3 %) = 20 €); the old bullet list and the symbol line are gone.
+  Same day (owner): the cards are headed "Výhody akcie": vote (deciding what happens with the firm), dividend (passive
+  income, a share of the profit), rest of the assets after debts.
+- 2026-12-01 (owner: slide 37 drawn badly): the four panels of "Ktorý graf je skutočný?" had a fixed width and left a gap on
+  the right; they now fill their column (CSS width 100 %, plot 600 x 200) and the answer row still fits above the footer.
+- 2026-12-01 (owner): the closing quiz asks plainly "Z tisícky pravidiel nájdeme to, ktoré v rokoch 2000–2012 fungovalo
+  najlepšie. Bude fungovať aj v posledných rokoch 2013–2026?" with options A Áno, s istotou / B Skôr áno / C Ako hod mincou /
+  D Skôr nie; that the rules are coin flips is told only with the answer. Chart height factor 0.86.
+- Facts slide 2026-12-01 (owner): the question band is gone (the KVÍZ badge stays: `decor.js` also marks slides with
+  `.facts`); two cards added before the all-time-high cards: Altria, highest cumulative return of 29 078 US stocks
+  1925-2023, 1 $ -> 2.65 mil. $ (Bessembinder 2024, SSRN 4897069, read via Marginal Revolution; SSRN itself returned 403);
+  Monster Beverage, highest return since 1 Jan 2000, about 197 800 % vs Nvidia 136 300 % (Motley Fool, 3 Feb 2026; the
+  article also says 179 800 % in its key points; with an end in January 2025 Nvidia led). The owner guessed Nvidia for
+  since-2000; Nvidia has the highest annualised return (33.38 %) among stocks with 20+ years (Bessembinder), noted in
+  Zdroje. Both sources added to "Zdroje". 14 cards.
+  Same day (owner): the card says only "Monster"; the cards "9 %" (new highs) and "320+ firiem" are gone, and the
+  all-time-high cards no longer say "vlastný výpočet". 12 cards.
+- Tab "Vzory" added 2026-12-01 as the first tab of "CNN na sviečkových grafoch" (owner: are these patterns? show them):
+  sketches of doji, hammer, bullish and bearish engulfing, and the real AAPL candles of the last 90 trading days
+  (2026-06-25 to 2026-10-30, OHLC from the data cache) with the patterns found by `vzorJS` (same rules as `vzor` in
+  `prebuild.py`): 13 doji, 2 hammers, 5 bullish, 2 bearish engulfings. The CNN learnt on 18 stocks, not on the S&P 500
+  index; the deck has no OHLC of SPY.
+- Candlestick weight network 2026-12-01 (owner: build it like the weight CNN, test 2000-2026, train before 2000; then
+  "add it, the 950"): `prezentacie.submission/.../sviecky_vahy/cnn_sviecky_vahy.py` (in the reproduction package) is
+  `nn2000/nets.py` with one more input: besides the 52 blocks of 5 days (return, volatility of the sector and the
+  market) a candle image of the same 52 blocks (sector and market, 4 x 32 x 156). Sector ETFs start in Dec 1998, so it
+  learns 1974-1999 on one stock per sector (IBM, AXP, XOM, JNJ, PG, DIS, CAT, DD, ED; ^GSPC as the market; Yahoo OHLC in
+  `raw/`, git-ignored; T-bills from nn2000/raw) and is tested on the nine sector ETFs, month ends from 31 Jan 2000.
+  Choice on 1985-1994 and 1990-1999: every setting was best after 1 epoch (more epochs only lowered the validation),
+  so the frozen nets give near-equal weights (largest 10 %, cash about 9 %). Median of 5 nets 950 from 100 to
+  30 Oct 2026 (907-963); the numbers-only twin on the same data 944, so the candles add nothing here. Written to
+  `data-cnnsv.js`; `w-art` adds the row "Sviečková CNN (ETF)" (cut at 30 Sep 2026 like the other rows: 899, 8.6 % p.a.,
+  S&P 500 831, 1/10 1 040). Earlier tries (in the session scratchpad only): 20-day images with log growth, 1985-1997
+  proxies: median 320; up/down CNN on sectors 2020-2026: 175.
 - Tab "Lineárne programovanie" first on "Matematika: optimalizácia portfólia" (owner): max mu'w on the simplex with a cap c
   per stock, `w-lp` (sliders mu A-D, cap): without a cap 100 % in the best stock, with a cap greedy fill; drawer with scipy
   linprog checked (cap 100 % -> C only; 50 % -> B, C; 30 % -> 10/30/30/30).

@@ -911,3 +911,33 @@ $shadow: 0 6px 22px rgba(0, 40, 80, 0.10), 0 1px 3px rgba(0, 40, 80, 0.08);
 .reveal table.pftab.c3tab tr.med td { font-style: italic; color: #4a5563; }
 /* quiz slides: the title already ends with a question mark and the card could give the answer away */
 .reveal .slides section:has(.quiz-lead) > h2 .card-btn { display: none; }
+
+/* slide "Akcia = podiel na firme": the firm as 100 squares, the rights, three formulas */
+.reveal .share-top { display: flex; gap: 28px; align-items: center; margin: 4px 0 18px; }
+.reveal .share-firm { display: flex; align-items: center; gap: 22px; background: #ffffff; border-radius: 14px; box-shadow: $shadow; padding: 14px 22px; }
+.reveal .share-firm p { margin: 0; font-size: 26px; line-height: 1.35; color: $blue-dark; max-width: 7em; }
+.reveal .share-firm p b { color: $red; }
+.reveal .share-rights { flex: 1; display: grid; gap: 12px; }
+.reveal .share-rights > div { background: #ffffff; border-radius: 12px; box-shadow: $shadow; border-left: 6px solid var(--acc, #{$blue}); padding: 10px 18px; font-size: 21px; color: #3a4a5c; }
+.reveal .share-rights > div b { display: block; font-size: 25px; color: $blue-dark; }
+.reveal .share-f { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.reveal .share-f > div { background: #ffffff; border-radius: 12px; box-shadow: $shadow; border-top: 5px solid var(--acc, #{$blue}); padding: 4px 16px 12px; text-align: center; font-size: 19px; color: #3a4a5c; }
+.reveal .share-f > div p { margin: 0.3em 0; }
+.reveal .share-f .ex { display: inline-block; margin-top: 4px; padding: 3px 10px; border-radius: 8px; background: color-mix(in srgb, var(--acc, #{$blue}) 9%, white); color: $blue-dark; font-weight: 600; }
+.reveal .share-firm svg { width: 300px; height: 300px; }
+.reveal .share-firm p { font-size: 30px; }
+.reveal .share-rights > div { padding: 14px 20px; }
+.reveal .share-f > div { font-size: 21px; padding: 10px 18px 16px; }
+.reveal .share-f math[display="block"] { font-size: 1.75em; margin: 0.25em 0; }
+.reveal .share-rights .share-rh { margin: 0 0 -2px; font-size: 20px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--acc, #{$blue}); }
+.reveal .rw-p > svg, .reveal .rw-p > figure { width: 100% !important; max-width: 100%; height: auto; box-sizing: border-box; }
+.reveal .quiz-reveal { margin: 0 0 8px; font-size: 21px; font-weight: 600; color: var(--acc, #{$blue}); }
+.reveal .slides section:has(.facts) > h2 .card-btn { display: none; }
+.reveal .facts > div b i { display: block; margin: 2px 0 0; }
+
+/* tab "Vzory": sketches of the four candlestick patterns */
+.reveal .vz-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 10px; }
+.reveal .vz-card { background: #ffffff; border-radius: 12px; box-shadow: $shadow; border-top: 5px solid; padding: 6px 10px 4px; text-align: center; }
+.reveal .vz-card b { display: block; font-size: 19px; color: $blue-dark; }
+.reveal .vz-card svg[class^="plot"], .reveal .vz-card figure { box-shadow: none !important; padding: 0 !important; margin: 0 auto; }
+.reveal #w-cnn-vz .kpis { margin-right: 240px; }

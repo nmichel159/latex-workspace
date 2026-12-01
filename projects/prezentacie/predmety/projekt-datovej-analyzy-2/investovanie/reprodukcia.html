@@ -75,6 +75,7 @@ projects/prezentacie.submission/predmety-projekt-datovej-analyzy-2-investovanie/
 projects/prezentacie.submission/predmety-projekt-datovej-analyzy-2-investovanie/nn2000/siete.py
 projects/prezentacie.submission/predmety-projekt-datovej-analyzy-2-investovanie/nn2000/siete_check.py
 projects/prezentacie.submission/predmety-projekt-datovej-analyzy-2-investovanie/rent/data.py
+projects/prezentacie.submission/predmety-projekt-datovej-analyzy-2-investovanie/sviecky_vahy/cnn_sviecky_vahy.py
 projects/prezentacie.submission/predmety-projekt-datovej-analyzy-2-investovanie/sp500/fetch.py
 projects/prezentacie.submission/predmety-projekt-datovej-analyzy-2-investovanie/sp500/nn.py
 projects/prezentacie.submission/predmety-projekt-datovej-analyzy-2-investovanie/sp500/nn.json
@@ -121,7 +122,7 @@ kody_slajdov/LP_priemerná_absolútna_odchýlka_MAD_.py
 kody_slajdov/LP_CVaR_podmienená_hodnota_v_riziku_.py
 kody_slajdov/Portfóliá_bez_odhadu_.py
 kody_slajdov/slajd_002.py
-kody_slajdov/slajd_004.py
+kody_slajdov/slajd_005.py
 kody_slajdov/slajd_009.py
 kody_slajdov/slajd_009b.py
 kody_slajdov/slajd_012.py
@@ -161,6 +162,7 @@ kody_slajdov/slajd_043d.py
 kody_slajdov/slajd_045.py
 kody_slajdov/slajd_045b.py
 kody_slajdov/slajd_045c.py
+kody_slajdov/slajd_045d.py
 kody_slajdov/slajd_047.py
 kody_slajdov/slajd_049.py
 kody_slajdov/slajd_050.py
@@ -2899,6 +2901,342 @@ def main(talk):
 
 if __name__ == "__main__":
     main(sys.argv[1])
+=====KONIEC=====
+=====SUBOR: projects/prezentacie.submission/predmety-projekt-datovej-analyzy-2-investovanie/sviecky_vahy/cnn_sviecky_vahy.py=====
+"""Candlestick CNN for portfolio weights, built like the weight networks of the deck (nn2000/nets.py):
+input 52 blocks of 5 days of every sector and of the market, here drawn as candles (block open, high, low, close);
+the same encoder for every sector, one score per sector and one for cash, softmax; utility mean - GAMMA/2 var - cost
+turnover; training in blocks of 260 samples in time order; setting and epochs chosen on validation decades before 2000;
+frozen networks traded at month ends 2000-2026 with weights from data up to the day before.
+Each sample has two inputs: the candle image (52 weekly candles of the sector and of the market) and the numbers of
+nets.py (return and volatility of every block, sector and market), so the network also knows the size of the moves.
+Before 2000 sector ETFs do not exist: training uses one large stock per sector (IBM, AXP, XOM, JNJ, PG, DIS, CAT, DD, ED)
+and the S&amp;P 500 index (^GSPC) as the market; cash = one-month T-bills (K. French) before 2000, 4.3 % a year from 2000.
+Data: Yahoo Finance (chart API), downloaded once into raw/ (git ignores raw/). Run: python cnn_sviecky_vahy.py
+(about 15 minutes on a laptop CPU); QUICK=1 skips the choice of the setting and uses dropout 0.2 and 1 epoch, the
+result of the full run. Output: sviecky_vahy.json here and data-cnnsv.js in the talk folder.
+"""
+import importlib.util
+import io
+import json
+import os
+import sys
+import time
+import zipfile
+
+import numpy as np
+import pandas as pd
+import torch
+from torch import nn
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+OHLC = ETF = os.path.join(HERE, "raw")
+RAW = os.path.join(HERE, "..", "nn2000", "raw")                        # K. French factors (T-bills)
+TALK = os.path.join(HERE, "..", "..", "..", "prezentacie", "predmety", "projekt-datovej-analyzy-2", "investovanie")
+H, BLOCK, LEN, GAMMA, COST, STEP, EPOCHS = 21, 5, 52, 5.0, 0.001, 5, 40
+GRID = [(h, d) for h in (8, 16) for d in (0.0, 0.2)]
+FOLDS = [1984, 1989]
+PROXY = ["IBM", "AXP", "XOM", "JNJ", "PG", "DIS", "CAT", "DD", "ED"]
+SECT = ["XLK", "XLF", "XLE", "XLV", "XLP", "XLY", "XLI", "XLB", "XLU"]
+VYSKA = 32
+torch.set_num_threads(8)
+
+
+def rf_daily():
+    z = zipfile.ZipFile(os.path.join(RAW, "ff_factors_daily.zip"))
+    t = z.read(z.namelist()[0]).decode("latin1").splitlines()
+    i = next(k for k, x in enumerate(t) if x.startswith(",Mkt-RF"))
+    j = next(k for k in range(i + 1, len(t)) if not t[k][:8].strip().isdigit())
+    df = pd.read_csv(io.StringIO("\n".join(t[i:j])), index_col=0)
+    df.index = pd.to_datetime(df.index.astype(str).str.strip(), format="%Y%m%d")
+    return df["RF"].astype(float) / 100
+
+
+def download():
+    """daily OHLC from Yahoo with the stiahni() of the talk (prebuild.py), once"""
+    os.makedirs(OHLC, exist_ok=True)
+    spec = importlib.util.spec_from_file_location("pb", os.path.join(TALK, "prebuild.py"))
+    pb = importlib.util.module_from_spec(spec)
+    argv, sys.argv = sys.argv, ["x"]
+    spec.loader.exec_module(pb)
+    sys.argv = argv
+    for t, a in [(t, "1962-01-01") for t in PROXY + ["^GSPC"]] + [(t, "1998-12-22") for t in SECT + ["SPY"]]:
+        f = os.path.join(OHLC, t.replace("^", "") + ".csv")
+        if not os.path.exists(f):
+            pb.stiahni(t, a, "2026-10-31").to_csv(f)
+            time.sleep(1.0)
+
+
+download()
+
+
+def panel(folder, tickers, market, start, end):
+    px = {t: pd.read_csv(os.path.join(folder, t.replace("^", "") + ".csv"), index_col=0, parse_dates=True) for t in tickers + [market]}
+    d = px[market].index
+    d = d[(d &gt;= start) &amp; (d &lt;= end)]
+    for t in tickers:
+        d = d.intersection(px[t].index)
+    A = np.stack([px[t][["open", "high", "low", "close"]].reindex(d).to_numpy() for t in tickers + [market]], 0)   # asset, day, OHLC
+    return d, A
+
+
+def candles(a):
+    """a: (LEN, 4) block O, H, L, C -&gt; image (2, VYSKA, 3*LEN), like obrazok() of the CNN slide but with 52 candles"""
+    lo, hi = np.log(a[:, 2].min()), np.log(a[:, 1].max())
+    y = lambda p: int(round((np.log(p) - lo) / (hi - lo + 1e-12) * (VYSKA - 1)))
+    img = np.zeros((2, VYSKA, 3 * LEN), np.uint8)
+    for d, (o, h, l, c) in enumerate(a):
+        k, x = (0 if c &gt;= o else 1), 3 * d
+        img[k, y(l):y(h) + 1, x + 1] = 1
+        p, q = sorted((y(o), y(c)))
+        img[k, p:q + 1, x:x + 3] = 1
+    return img[:, ::-1, :]
+
+
+def blocks(A, t):
+    """52 blocks of 5 days ending at day t for every asset: (asset, LEN, 4)"""
+    s = A[:, t - LEN * BLOCK + 1:t + 1].reshape(A.shape[0], LEN, BLOCK, 4)
+    return np.stack([s[:, :, 0, 0], s[:, :, :, 1].max(2), s[:, :, :, 2].min(2), s[:, :, -1, 3]], 2)
+
+
+def inputs(A, idx):
+    """(n, 9, 4, VYSKA, 3*LEN) uint8: channels 0-1 the sector's candles, 2-3 the market's candles"""
+    out = np.zeros((len(idx), 9, 4, VYSKA, 3 * LEN), np.uint8)
+    for n, t in enumerate(idx):
+        b = blocks(A, t)
+        m = candles(b[9])
+        for k in range(9):
+            out[n, k, :2] = candles(b[k])
+            out[n, k, 2:] = m
+    return out
+
+
+def targets(A, cash, idx):
+    C = A[:9, :, 3].T
+    i = np.asarray(idx)
+    g = C[i + 1 + H] / C[i + 1] - 1
+    c = np.exp(np.array([np.log1p(cash[k + 2:k + 2 + H]).sum() for k in i])) - 1
+    return np.c_[g, c].astype(np.float32)
+
+
+def inputs_num(A, idx):
+    """(n, 9, 4, LEN): block return and block volatility of the sector, and of the market (as inputs() in nets.py)"""
+    C = A[:, :, 3]
+    r = np.vstack([np.zeros((1, A.shape[0])), np.diff(np.log(C), axis=1).T]).T          # daily log returns
+    out = np.zeros((len(idx), 9, 4, LEN), np.float32)
+    for n, t in enumerate(idx):
+        s = r[:, t - LEN * BLOCK + 1:t + 1].reshape(A.shape[0], LEN, BLOCK)
+        br, bv = s.sum(2), s.std(2)
+        out[n, :, 0], out[n, :, 1] = br[:9], bv[:9]
+        out[n, :, 2], out[n, :, 3] = br[9], bv[9]
+    return out
+
+
+class NumEnc(nn.Module):
+    """the 1-D CNN of nets.py"""
+    def __init__(self, h):
+        super().__init__()
+        self.f = nn.Sequential(nn.Conv1d(4, h, 5), nn.ReLU(), nn.MaxPool1d(2), nn.Conv1d(h, h, 5), nn.ReLU(), nn.AdaptiveAvgPool1d(1), nn.Flatten())
+
+    def forward(self, x):
+        return self.f(x)
+
+
+class Encoder(nn.Module):
+    """two convolutions over the candle image, as the 1-D CNN of nets.py has two convolutions over the 52 blocks"""
+    def __init__(self, h):
+        super().__init__()
+        self.f = nn.Sequential(nn.Conv2d(4, h, (5, 5)), nn.ReLU(), nn.MaxPool2d(2), nn.Conv2d(h, h, (5, 5)), nn.ReLU(),
+                               nn.AdaptiveAvgPool2d(1), nn.Flatten())
+
+    def forward(self, x):
+        return self.f(x)
+
+
+class Net(nn.Module):
+    """mode "obe": candle image and numbers; mode "cisla": numbers only (the weight CNN of the deck)"""
+    def __init__(self, h, drop, mode):
+        super().__init__()
+        self.mode = mode
+        self.num = NumEnc(h)
+        self.img = Encoder(h) if mode == "obe" else None
+        k = 2 * h if mode == "obe" else h
+        self.drop, self.s, self.b = nn.Dropout(drop), nn.Linear(k, 1), nn.Linear(k, 1)
+
+    def forward(self, x):
+        xi, xn = x
+        n, k = xn.shape[:2]
+        e = self.num(xn.flatten(0, 1))
+        if self.mode == "obe":
+            e = torch.cat([e, self.img(xi.flatten(0, 1).float())], 1)
+        e = self.drop(e).view(n, k, -1)
+        return torch.softmax(torch.cat([self.s(e).squeeze(-1), self.b(e.mean(1))], 1), 1)
+
+
+def utility(w, y):
+    r = (w * y).sum(1)
+    turn = (w[4:] - w[:-4]).abs().sum(1)
+    return (r.mean() - COST * turn.mean()) * 252 / H - GAMMA / 2 * r.var() * 252 / H
+
+
+def days(d, a, b, first):
+    lo, hi = d.searchsorted(pd.Timestamp(a)), d.searchsorted(pd.Timestamp(b), side="right") - 1
+    return np.arange(max(lo, first), hi - H, STEP)
+
+
+dP, AP = panel(OHLC, PROXY, "^GSPC", "1973-06-01", "1999-12-31")
+rf = rf_daily().reindex(dP).ffill().fillna(0).to_numpy()
+FIRST = dP.searchsorted(pd.Timestamp("1974-07-01"))            # 52 blocks of DD and AXP before the first sample
+print(f"zástupcovia {dP[0].date()} - {dP[-1].date()}, prvá vzorka {dP[FIRST].date()}", flush=True)
+cacheX = {}
+
+
+_n0 = inputs_num(AP, days(dP, "1974-01-01", "1999-12-31", FIRST))
+NMEAN, NSD = _n0.mean((0, 1, 3))[:, None], _n0.std((0, 1, 3))[:, None]
+
+
+def num(A, idx):
+    return torch.tensor(np.clip((inputs_num(A, idx) - NMEAN) / NSD, -5, 5))
+
+
+def data(a, b):
+    idx = days(dP, a, b, FIRST)
+    key = (a, b)
+    if key not in cacheX:
+        cacheX[key] = ((torch.tensor(inputs(AP, idx)), num(AP, idx)), torch.tensor(targets(AP, rf, idx)))
+    return cacheX[key]
+
+
+def train(h, drop, seed, year, epochs, mode):
+    torch.manual_seed(seed)
+    X, Y = data("1974-01-01", f"{year}-12-31")
+    Xv, Yv = data(f"{year + 1}-01-01", f"{year + 10}-12-31") if year &lt; 1999 else (None, None)
+    net = Net(h, drop, mode)
+    opt = torch.optim.Adam(net.parameters(), lr=0.001, weight_decay=1e-3)
+    g = np.random.default_rng(seed)
+    val = []
+    for _ in range(epochs):
+        net.train()
+        for a in g.permutation(np.arange(g.integers(0, 260), len(Y) - 260, 260)):
+            loss = -utility(net((X[0][a:a + 260], X[1][a:a + 260])), Y[a:a + 260])
+            opt.zero_grad()
+            loss.backward()
+            nn.utils.clip_grad_norm_(net.parameters(), 1.0)
+            opt.step()
+        if Xv is not None:
+            net.eval()
+            with torch.no_grad():
+                val.append(utility(net(Xv), Yv).item())
+    return net, val
+
+
+
+t0 = time.time()
+dE, AE = panel(ETF, SECT, "^GSPC", "1998-12-22", "2026-10-31")
+R = np.vstack([np.zeros((1, 10)), np.c_[AE[:9, 1:, 3].T / AE[:9, :-1, 3].T - 1, np.full(len(dE) - 1, 1.043 ** (1 / 252) - 1)]])
+mm = dE.to_period("M")
+me = [i for i in range(len(dE) - 1) if mm[i] != mm[i + 1] and i - 1 &gt;= LEN * BLOCK - 1]
+ZI, ZN = torch.tensor(inputs(AE, [i - 1 for i in me])), num(AE, [i - 1 for i in me])
+
+
+def simulate(W):
+    i0, i1 = me[0], len(dE) - 1
+    v, turn, vs = 1 - COST, 0.0, [1 - COST]
+    hld = v * W[i0]
+    for i in range(i0 + 1, i1 + 1):
+        hld = hld * (1 + R[i])
+        v = hld.sum()
+        if i in W and i &lt; i1:
+            tv = np.abs(W[i] - hld / v).sum()
+            v *= 1 - COST * tv
+            turn += tv
+            hld = v * W[i]
+        vs.append(v)
+    vs = np.array(vs)
+    r = vs[1:] / vs[:-1] - 1
+    y = len(r) / 252
+    return {"koniec": 100 * vs[-1], "pa": vs[-1] ** (1 / y) - 1, "vol": r.std() * np.sqrt(252), "dd": (vs / np.maximum.accumulate(vs) - 1).min(), "obrat": turn / y}, vs
+
+
+def show(n, s, x=""):
+    print(f"{n:34s} zo 100 {s['koniec']:6.0f}  p. a. {s['pa']:6.1%}  volat. {s['vol']:5.1%}  max. prepad {s['dd']:6.1%}  obrat {s.get('obrat', 0):4.1f}x {x}", flush=True)
+
+
+
+QUICK = bool(os.environ.get("QUICK"))
+mode = "obe"
+res = {}
+for drop in ([] if QUICK else (0.0, 0.2)):
+    curves = [train(16, drop, s, y, EPOCHS, mode)[1] for y in FOLDS for s in range(2)]
+    v = np.mean(curves, 0)
+    res[drop] = (float(v.max()), int(v.argmax()) + 1)
+    print(f"drop={drop}: najlepšia validácia {v.max():.4f} po {v.argmax() + 1} ep. (po 40.: {v[-1]:.4f}) [{time.time() - t0:.0f} s]", flush=True)
+drop, (vb, ep) = max(res.items(), key=lambda kv: kv[1][0]) if res else (0.2, (None, 1))
+cash_d = 1.043 ** (1 / 252) - 1
+
+
+def run(W):
+    """simulate() of nets.py with the turnover of every trade kept"""
+    i0, i1 = me[0], len(dE) - 1
+    v, vs, tvs = 1 - COST, [1 - COST], {}
+    hld = v * W[i0]
+    for i in range(i0 + 1, i1 + 1):
+        hld = hld * (1 + R[i])
+        v = hld.sum()
+        if i in W and i &lt; i1:
+            tv = np.abs(W[i] - hld / v).sum()
+            v *= 1 - COST * tv
+            tvs[i] = tv
+            hld = v * W[i]
+        vs.append(v)
+    return np.array(vs), tvs
+
+
+PER = {"2000–2026": ("1999-12-31", "2026-09-30"), "2000–2009": ("1999-12-31", "2009-12-31"), "2010–2019": ("2009-12-31", "2019-12-31"), "2020–2026": ("2019-12-31", "2026-09-30")}
+days_ = dE[me[0]:]
+
+
+def stats(vs, tvs, a, b):
+    """as stats() of nets.py: end, cagr, daily volatility, drawdown, Sharpe over the cash return, turnover a year"""
+    j0 = max(0, days_.searchsorted(pd.Timestamp(a), side="right") - 1)
+    j1 = days_.searchsorted(pd.Timestamp(b), side="right") - 1
+    x = vs[j0:j1 + 1] / vs[j0]
+    r = x[1:] / x[:-1] - 1
+    y = len(r) / 252
+    turn = sum(t for i, t in tvs.items() if days_[j0] &lt; dE[i] &lt;= days_[j1])
+    return {"end": float(x[-1]), "cagr": float(x[-1] ** (1 / y) - 1), "vol": float(r.std(ddof=1) * np.sqrt(252)),
+            "mdd": float((x / np.maximum.accumulate(x) - 1).min()), "sharpe": float((r - cash_d).mean() / (r - cash_d).std(ddof=1) * np.sqrt(252)),
+            "turn": float(turn / y)}
+
+
+runs = []
+for s_ in range(5):
+    net = train(16, drop, 100 + s_, 1999, ep, mode)[0].eval()
+    with torch.no_grad():
+        W = net((ZI, ZN)).numpy()
+    vs, tvs = run({i: W[n] for n, i in enumerate(me)})
+    runs.append({"vs": vs, "tvs": tvs, "top": float(W[:, :9].max(1).mean()), "cash": float(W[:, 9].mean())})
+    print(f"seed {s_}: zo 100 {100 * vs[-1]:.0f}, hotovosť Ø {W[:, 9].mean():.0%}, najv. váha Ø {W[:, :9].max(1).mean():.0%}", flush=True)
+ends = [r["vs"][-1] for r in runs]
+mid = int(np.argsort(ends)[len(ends) // 2])
+print(f"5 sietí: {', '.join(f'{100 * e:.0f}' for e in ends)}; medián seed {mid} [{time.time() - t0:.0f} s]", flush=True)
+
+# the weekly grid of data-articles.js: value on the last trading day on or before each date, 1 before the first trade
+art = open(os.path.join(TALK, "data-articles.js"), encoding="utf-8").read()
+grid = json.loads(art[art.index("{"):art.rindex("}") + 1])["d"]
+vsm = runs[mid]["vs"]
+line = []
+for g in grid:
+    j = days_.searchsorted(pd.Timestamp(g), side="right") - 1
+    line.append(1.0 if j &lt; 0 else round(float(vsm[j] / vsm[0]), 5))
+out = {"name": "Sviečková CNN (ETF)", "start": str(days_[0].date()), "drop": drop, "epochs": ep, "line": line,
+       "stats": {p: stats(vsm, runs[mid]["tvs"], a, b) for p, (a, b) in PER.items()},
+       "seeds": {p: [stats(r["vs"], r["tvs"], a, b) for r in runs] for p, (a, b) in PER.items()},
+       "top": runs[mid]["top"], "cash": runs[mid]["cash"]}
+json.dump(out, open(os.path.join(HERE, "sviecky_vahy.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=0)
+open(os.path.join(TALK, "data-cnnsv.js"), "w", encoding="utf-8", newline="\n").write("window.CNNSV = " + json.dumps(out, ensure_ascii=False, separators=(",", ":")) + ";\n")
+for p in PER:
+    print(p, {k: round(v, 3) for k, v in out["stats"][p].items()}, "seeds", [round(100 * x["end"]) for x in out["seeds"][p]])
 =====KONIEC=====
 =====SUBOR: projects/prezentacie.submission/predmety-projekt-datovej-analyzy-2-investovanie/sp500/fetch.py=====
 import json
@@ -7814,7 +8152,7 @@ window.MANIFEST = {
   const dateLabel = d =&gt; d.getUTCDate() !== 1 ? `${d.getUTCDate()}. ${d.getUTCMonth() + 1}. ${d.getUTCFullYear()}`
     : d.getUTCMonth() === 0 ? String(d.getUTCFullYear()) : `${d.getUTCMonth() + 1}/${d.getUTCFullYear()}`;
   // size of the charts of every widget: height factor (fitted to the slide by tmp/rebal/fit2.py) and width factor
-  const FIT = {"w-cmp3": [1, 1], "w-rw": [1, 1], "w-al-mark": [1, 1.1], "w-al-minv": [1, 1.1], "w-al-shrp": [1, 1.1], "w-al-aver": [1, 1.1], "w-al-shrk": [1, 1.1], "w-al-mad": [1, 1.1], "w-al-cvar": [1, 1.1], "w-al-nomu": [1, 1.1], "w-lp": [0.8, 1.1], "w-indep": [1.05, 1.1], "w-sd": [1.0, 1.1], "w-book": [1.0, 1.1], "w-cmd": [1.0, 1.1], "w-early": [0.78, 1.1], "w-random": [1.0, 1.1], "w-missed": [1.05, 1.1], "w-timing": [1.05, 1.1], "w-dca": [1.22, 1.1], "w-dcax": [1.25, 1.1], "w-beta": [1.5, 1.1], "w-cap": [1.68, 1.145], "w-ter": [2.3, 1.1], "w-index": [1.48, 1.145], "w-bond": [1.75, 1.1], "w-option": [1.22, 1.1], "w-lev": [1.36, 1.1], "w-fxc": [1.57, 1.1], "w-roe": [1.41, 1.1], "w-real": [1.32, 1.1], "w-tails": [1.12, 1.145], "w-fit": [1.28, 1.1], "w-ma": [1.32, 1.1], "w-strat": [1.06, 1.093], "w-scan": [1.2, 1.1], "w-xsmom": [1.44, 1.1], "w-cnn-train": [1.75, 1.123], "w-cnn-pat": [1.43, 1.397], "w-cnn-dir": [1.52, 1.259], "w-risk": [1.66, 1.1], "w-order": [1.62, 1.1], "w-hrp": [1.23, 1.114], "w-pca": [1.28, 1.1], "w-divn": [1.37, 1.1], "w-mix": [1.24, 1.1], "w-front": [1.27, 1.136], "w-build": [1.75, 1.1], "w-pfcmp": [1.35, 1.093], "w-rebal": [2.25, 1.013], "w-sphow": [0.84, 1.1], "w-spcmp": [0.9, 1.1], "w-art": [0.93, 1.1], "w-ep": [1.03, 1.072], "w-eptr": [0.76, 1.036], "w-inv": [0.96, 1.093], "w-invr": [0.9, 1.061], "w-mc": [1.45, 1.093], "w-abm": [1.02, 1.093], "w-abmf": [1.27, 1.1], "w-dcf": [0.89, 1.093], "w-valx": [1.01, 1.093], "w-val": [1.36, 1.093]};
+  const FIT = {"w-cnn-vz": [1, 1], "w-cmp3": [1, 1], "w-rw": [1, 1], "w-al-mark": [1, 1.1], "w-al-minv": [1, 1.1], "w-al-shrp": [1, 1.1], "w-al-aver": [1, 1.1], "w-al-shrk": [1, 1.1], "w-al-mad": [1, 1.1], "w-al-cvar": [1, 1.1], "w-al-nomu": [1, 1.1], "w-lp": [0.8, 1.1], "w-indep": [1.05, 1.1], "w-sd": [1.0, 1.1], "w-book": [1.0, 1.1], "w-cmd": [1.0, 1.1], "w-early": [0.78, 1.1], "w-random": [0.86, 1.1], "w-missed": [1.05, 1.1], "w-timing": [1.05, 1.1], "w-dca": [1.22, 1.1], "w-dcax": [1.25, 1.1], "w-beta": [1.5, 1.1], "w-cap": [1.68, 1.145], "w-ter": [2.3, 1.1], "w-index": [1.48, 1.145], "w-bond": [1.75, 1.1], "w-option": [1.22, 1.1], "w-lev": [1.36, 1.1], "w-fxc": [1.57, 1.1], "w-roe": [1.41, 1.1], "w-real": [1.32, 1.1], "w-tails": [1.12, 1.145], "w-fit": [1.28, 1.1], "w-ma": [1.32, 1.1], "w-strat": [1.06, 1.093], "w-scan": [1.2, 1.1], "w-xsmom": [1.44, 1.1], "w-cnn-train": [1.75, 1.123], "w-cnn-pat": [1.43, 1.397], "w-cnn-dir": [1.52, 1.259], "w-risk": [1.66, 1.1], "w-order": [1.62, 1.1], "w-hrp": [1.23, 1.114], "w-pca": [1.28, 1.1], "w-divn": [1.37, 1.1], "w-mix": [1.24, 1.1], "w-front": [1.27, 1.136], "w-build": [1.75, 1.1], "w-pfcmp": [1.35, 1.093], "w-rebal": [2.25, 1.013], "w-sphow": [0.84, 1.1], "w-spcmp": [0.9, 1.1], "w-art": [0.93, 1.1], "w-ep": [1.03, 1.072], "w-eptr": [0.76, 1.036], "w-inv": [0.96, 1.093], "w-invr": [0.9, 1.061], "w-mc": [1.45, 1.093], "w-abm": [1.02, 1.093], "w-abmf": [1.27, 1.1], "w-dcf": [0.89, 1.093], "w-valx": [1.01, 1.093], "w-val": [1.36, 1.093]};
   let CUR = "";
   function plot(o) {
     if (CUR !== "w-rent") { o.width = Math.round(o.width * (FIT[CUR]?.[1] ?? 1.1)); o.height = Math.round(o.height * (FIT[CUR]?.[0] ?? 1)); }
@@ -8248,7 +8586,7 @@ window.MANIFEST = {
     const ac = x =&gt; { const a = x.map(Math.abs), m = d3.mean(a), s2 = d3.sum(a, v =&gt; (v - m) ** 2); return d3.sum(d3.range(1, a.length), i =&gt; (a[i] - m) * (a[i - 1] - m)) / s2; };
     const pct = v =&gt; sk.format(".0f")(100 * v) + " %", ys = order.map(path), lo = d3.min(ys.flat()), hi = d3.max(ys.flat());
     const span = `${D[0].slice(0, 4)}–${D[D.length - 1].slice(0, 4)}`;
-    const panels = ys.map((v, k) =&gt; html`&lt;div class=${"rw-p" + (k === REAL ? " real" : "")}&gt;&lt;span class="rw-n"&gt;${"ABCD"[k]}&lt;/span&gt;${plot({width: 574, height: 196, marginLeft: 8, marginRight: 8, marginTop: 8, marginBottom: 8,
+    const panels = ys.map((v, k) =&gt; html`&lt;div class=${"rw-p" + (k === REAL ? " real" : "")}&gt;&lt;span class="rw-n"&gt;${"ABCD"[k]}&lt;/span&gt;${plot({width: 600, height: 200, marginLeft: 8, marginRight: 8, marginTop: 8, marginBottom: 8,
         x: {axis: null}, y: {axis: null, type: "log", domain: [lo, hi]}, marks: [Plot.line(v.map((y, i) =&gt; ({i, y})), {x: "i", y: "y", stroke: blue, strokeWidth: 1.4})]})}
       &lt;div class="rw-lab"&gt;&lt;b&gt;${k === REAL ? `S&amp;P 500 (SPY), ${span}` : "tie isté dni, náhodné poradie"}&lt;/b&gt; · prepad ${pct(dd(v))}&lt;/div&gt;&lt;/div&gt;`);
     const acs = order.map(ac);
@@ -8833,6 +9171,33 @@ window.MANIFEST = {
     return [html`&lt;div class="row"&gt;${one("vzor", "Presnosť: vzory")}${one("smer", "Presnosť: smer o 5 dní")}&lt;/div&gt;`,
             html`&lt;div&gt;${stat("Obrázkov na učenie:", sk.format(",")(CNN.n.ucenie))}${stat("validácia:", sk.format(",")(CNN.n.validacia))}${stat("test:", sk.format(",")(CNN.n.test))}${stat("akcií:", CNN.n.akcie)}&lt;/div&gt;`];
   });
+  // ---------- the four candlestick patterns: a sketch of each and where they occur on the real stock ----------
+  const VZ = ["žiadny", "doji", "kladivo", "býčie pohltenie", "medvedie pohltenie"], VZC = ["#9aa5b3", "#6b4fb3", "#c77700", green, red];
+  const vzorJS = (p, d) =&gt; {                                      // the same rules as vzor() in prebuild.py
+    const [po, , , pc] = p, [o, h, l, c] = d, telo = Math.abs(c - o), roz = h - l;
+    if (roz &lt;= 0) return 0;
+    if (pc &lt; po &amp;&amp; c &gt; o &amp;&amp; o &lt;= pc &amp;&amp; c &gt;= po &amp;&amp; telo &gt; Math.abs(pc - po)) return 3;
+    if (pc &gt; po &amp;&amp; c &lt; o &amp;&amp; o &gt;= pc &amp;&amp; c &lt;= po &amp;&amp; telo &gt; Math.abs(pc - po)) return 4;
+    if (telo &lt;= 0.1 * roz) return 1;
+    if (Math.min(o, c) - l &gt;= 2 * telo &amp;&amp; h - Math.max(o, c) &lt;= 0.5 * telo) return 2;
+    return 0;
+  };
+  const vzCandles = (rows, o) =&gt; [Plot.ruleX(rows, {x: "i", y1: "l", y2: "h", stroke: "#3a4a5c", strokeWidth: 1.2}),
+    Plot.ruleX(rows, {x: "i", y1: "o", y2: "c", stroke: q =&gt; q.c &gt;= q.o ? green : red, strokeWidth: o.w || 7})];
+  widgets["w-cnn-vz"] = () =&gt; mount("w-cnn-vz", {}, () =&gt; {
+    const SK = [["doji", [[10, 12, 8, 10.1]]], ["kladivo", [[10.6, 11.1, 7.6, 11]]], ["býčie pohltenie", [[11, 11.3, 9.3, 9.5], [9.3, 11.7, 9.1, 11.5]]], ["medvedie pohltenie", [[9.5, 11.2, 9.3, 11], [11.2, 11.4, 9, 9.2]]]];
+    const sketch = ([n, cs], k) =&gt; html`&lt;div class="vz-card" style=${`border-top-color:${VZC[k + 1]}`}&gt;&lt;b&gt;${n}&lt;/b&gt;${plot({width: 230, height: 150, marginLeft: 20, marginRight: 20, marginTop: 10, marginBottom: 10,
+      x: {axis: null, domain: [-0.8, 2.8]}, y: {axis: null, domain: [7.3, 12.2]}, marks: vzCandles(cs.map(([o, h, l, c], i) =&gt; ({i: i + (cs.length === 1 ? 1 : 0.5), o, h, l, c})), {w: 26})})}&lt;/div&gt;`;
+    if (!DATA) return html`&lt;div class="vz-row"&gt;${SK.map(sketch)}&lt;/div&gt;`;
+    const px = DATA.px, N = px.d.length, T = 90, rows = d3.range(N - T, N).map(i =&gt; ({i: i - (N - T), d: px.d[i], o: px.o[i], h: px.h[i], l: px.l[i], c: px.c[i]}));
+    const hits = rows.slice(1).map((q, k) =&gt; ({...q, v: vzorJS([rows[k].o, rows[k].h, rows[k].l, rows[k].c], [q.o, q.h, q.l, q.c])})).filter(q =&gt; q.v &gt; 0);
+    const pad = (d3.max(rows, q =&gt; q.h) - d3.min(rows, q =&gt; q.l)) * 0.06;
+    return [html`&lt;div class="vz-row"&gt;${SK.map(sketch)}&lt;/div&gt;`,
+      plot({width: 1150, height: 250, marginLeft: 50, grid: true, x: {label: `${REAL}: posledných ${T} obchodných dní (${rows[0].d} – ${rows[T - 1].d})`, ticks: 0},
+        y: {label: "Cena ($)"}, color: {legend: true, domain: VZ.slice(1), range: VZC.slice(1)},
+        marks: [...vzCandles(rows, {w: 5}), Plot.dot(hits, {x: "i", y: q =&gt; q.h + pad, fill: q =&gt; VZ[q.v], r: 6, stroke: "#fff"})]}),
+      kpis(VZ.slice(1).map((n, k) =&gt; ({l: n, v: String(hits.filter(q =&gt; q.v === k + 1).length), s: `za ${T} dní`, c: VZC[k + 1]})))];
+  });
   widgets["w-cnn-pat"] = () =&gt; mount("w-cnn-pat", {}, () =&gt; {
     if (!CNN) return html`&lt;span class="stat"&gt;výsledky siete nie sú v tomto súbore&lt;/span&gt;`;
     const V = CNN.vzory, M = CNN.vzor.matica;
@@ -9290,6 +9655,15 @@ window.MANIFEST = {
   const ARTC = {"MLP": "#f2cf8a", "CNN": "#c9a27e", "TCN": "#d8cb5c", "LSTM": "#7cc9a8", "GRU": "#eb8be6", "Transformer": "#b6a5e0",
                 "MLP + P/E a krivka": "#e09c00", "CNN + P/E a krivka": "#8c5a2b", "TCN + P/E a krivka": "#8f7f00", "LSTM + P/E a krivka": "#1f9e74", "GRU + P/E a krivka": "#d100c9",
                 "Transformer + P/E a krivka": "#6b4fb3", "1/10 mesačne": "#222222", "Kúp a drž S&amp;P 500 (SPY)": "rgb(250,0,75)", "P/E a EPS (index)": "rgb(0,85,150)"};
+  // the candlestick weight network (sviecky_vahy/cnn_sviecky_vahy.py): one more row, the same periods; trained on stocks, tested on sector ETFs
+  const CSV = typeof window !== "undefined" ? window.CNNSV : null;
+  if (ART &amp;&amp; CSV) {
+    ARTC[CSV.name] = "#0a9bd6";
+    for (const B of Object.values(ART.modes)) {
+      B.lines[CSV.name] = CSV.line; B.top[CSV.name] = CSV.top;
+      for (const p of Object.keys(B.stats)) { B.stats[p][CSV.name] = CSV.stats[p]; B.seeds[p][CSV.name] = CSV.seeds[p].map(x =&gt; ({...x})); }
+    }
+  }
   widgets["w-art"] = () =&gt; mount("w-art", {
     mode: wide(Inputs.select(ART ? Object.keys(ART.modes) : [], {label: "Učenie"}), "auto"),
     per: wide(Inputs.select(["2000–2026", "2000–2009", "2010–2019", "2020–2026"], {label: "Obdobie"}), "auto"),
@@ -10431,8 +10805,8 @@ for trieda, vynos in {"hotovosť": 0.0, "vklad": 0.02, "dlhopisy": 0.035, "akcie
     r = realny(vynos, inflacia)
     print(f"{trieda:9s} nominálne {vynos:5.1%}  reálne {r:6.2%}  kúpna sila 100 € po {roky} rokoch: {100 * (1 + r) ** roky:6.1f} €")
 =====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_004.py=====
-# slajd 4: Akcia = podiel na firme
+=====SUBOR: kody_slajdov/slajd_005.py=====
+# slajd 5: Akcia = podiel na firme
 
 pocet_akcii, cena = 10_000_000, 25.0
 moje_akcie = 100_000
@@ -11399,6 +11773,18 @@ print(pd.DataFrame({"momentum k=5": vykon(rm), "1/N všetkých 18": vykon(rw)}).
 # pozor: 18 dnešných veľkých firiem je výber po fakte (skreslenie preživších)
 =====KONIEC=====
 =====SUBOR: kody_slajdov/slajd_045.py=====
+# slajd 45: CNN: vzory sviečok
+# potrebuje: slajd 22, Volatilita pri pravidelnom nákupe: skutočná akcia
+# potrebuje: slajd 45, CNN: učenie a validácia
+
+df = stiahni("AAPL")[["open", "high", "low", "close"]].iloc[-90:]
+a = df.to_numpy()
+for k in range(1, len(a)):
+    v = vzor(a[k - 1], a[k])
+    if v:
+        print(df.index[k].date(), VZORY[v])
+=====KONIEC=====
+=====SUBOR: kody_slajdov/slajd_045b.py=====
 # slajd 45: CNN: učenie a validácia
 # potrebuje: CNN: sviečkový graf ako obrázok
 
@@ -11480,7 +11866,7 @@ def pravdepodobnosti(model, X):
 def presnost(model, X, y):
     return float((pravdepodobnosti(model, X).argmax(1) == y).mean())
 =====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_045b.py=====
+=====SUBOR: kody_slajdov/slajd_045c.py=====
 # slajd 45: CNN: rozpoznanie vzorov
 
 import numpy as np
@@ -11493,7 +11879,7 @@ tab["F1"] = 2 * tab["úplnosť"] * tab["presnosť triedy"] / (tab["úplnosť"] +
 print(f"celková presnosť {presnost:.1%}, vyvážená presnosť {tab['úplnosť'].mean():.1%}")
 print(tab.round(2))
 =====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_045c.py=====
+=====SUBOR: kody_slajdov/slajd_045d.py=====
 # slajd 45: CNN: predpoveď smeru
 
 import numpy as np

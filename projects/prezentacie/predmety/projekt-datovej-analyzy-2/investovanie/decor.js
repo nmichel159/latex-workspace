@@ -117,7 +117,7 @@
   const quizSlides = () => {
     for (const s of slides()) {
       const h = s.querySelector(":scope > h2");
-      if (!h || !s.querySelector(".quiz-lead") || h.querySelector(".qbadge")) continue;
+      if (!h || !s.querySelector(".quiz-lead, .facts") || h.querySelector(".qbadge")) continue;
       const b = document.createElement("span"); b.className = "qbadge"; b.setAttribute("aria-label", "Kvíz"); h.prepend(b);
     }
   };

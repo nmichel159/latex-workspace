@@ -11,6 +11,7 @@ S, T = "projects/prezentacie.submission/predmety-projekt-datovej-analyzy-2-inves
 FILES = [S + "nn2000/" + f for f in ("fetch.py", "fetch_rest.py", "shiller_csv.ps1", "fetch_firms.py", "nets.py", "pe.py", "articles.py", "growth.py", "growth_results.py", "growth.json",
                                      "ep.py", "inv.py", "siete.py", "siete_check.py")]
 FILES += [S + "rent/data.py"]
+FILES += [S + "sviecky_vahy/cnn_sviecky_vahy.py"]
 FILES += [S + "sp500/" + f for f in ("fetch.py", "nn.py", "nn.json", "weights.js")] + [S + f for f in ("verify.py", "verify-js.json", "manifest.py", *(f"agents_{x}" for x in ("fit.py", "curve.py", "mood.py", "long.py", "calib.py", "calib.json", "data.py", "2015.json", "2026.json", "long.json")), "code_tabs.py", "new_code.py", "moved_code.py")]
 FILES += [T + f for f in ("prebuild.py", "precompute.js", "manifest.js", "cards.js", "algos.js", "widgets.js")]
 A, B = "=====SUBOR: {}=====\n", "=====KONIEC=====\n"

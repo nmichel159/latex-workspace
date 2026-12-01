@@ -23,6 +23,7 @@ format:
       - text: |
           <script src="data-sp500.js"></script>
           <script src="data-articles.js"></script>
+          <script src="data-cnnsv.js"></script>
           <script src="data-ep.js"></script>
           <script src="data-agents.js"></script>
           <script src="data-rent.js"></script>
@@ -99,7 +100,13 @@ for trieda, vynos in {"hotovosť": 0.0, "vklad": 0.02, "dlhopisy": 0.035, "akcie
 
 [01]{.secnum}
 
-[Akcia · cesta na burzu · čo firma robí s peniazmi]{.secline}
+[Cesta na burzu · akcia · čo firma robí s peniazmi]{.secline}
+
+## Ako firma príde na burzu {.math .charts}
+
+:::::: {.mtab .sl .auto data-name="Cesta na burzu"}
+<div class="ipo-path"><div class="ipo-step"><span class="n">1</span><b>Nápad</b><p class="who">zakladatelia</p><svg viewBox="0 0 74 74" width="74" height="74" aria-hidden="true"><circle cx="37.0" cy="37.0" r="35.0" fill="#005596"/></svg><p class="give"><span>dáva</span>nápad, práca, úspory</p><p class="get"><span>dostane</span>celá firma</p></div><div class="ipo-step fragment"><span class="n">2</span><b>Startup</b><p class="who">anjelskí investori: skúsení podnikatelia</p><svg viewBox="0 0 74 74" width="74" height="74" aria-hidden="true"><path d="M37.0,37.0 L37.0,2.0 A35.0,35.0 0 1 1 3.7,26.2 Z" fill="#005596" stroke="#fff" stroke-width="1.5"/><path d="M37.0,37.0 L3.7,26.2 A35.0,35.0 0 0 1 37.0,2.0 Z" fill="#c4003b" stroke="#fff" stroke-width="1.5"/></svg><p class="give"><span>dáva</span>peniaze, rady, kontakty</p><p class="get"><span>dostane</span>akcie = časť firmy</p></div><div class="ipo-step fragment"><span class="n">3</span><b>Rast</b><p class="who">fondy rizikového kapitálu (VC)</p><svg viewBox="0 0 74 74" width="74" height="74" aria-hidden="true"><path d="M37.0,37.0 L37.0,2.0 A35.0,35.0 0 1 1 26.2,70.3 Z" fill="#005596" stroke="#fff" stroke-width="1.5"/><path d="M37.0,37.0 L26.2,70.3 A35.0,35.0 0 0 1 3.7,47.8 Z" fill="#c4003b" stroke="#fff" stroke-width="1.5"/><path d="M37.0,37.0 L3.7,47.8 A35.0,35.0 0 0 1 37.0,2.0 Z" fill="#e8a33d" stroke="#fff" stroke-width="1.5"/></svg><p class="give"><span>dáva</span>milióny €</p><p class="get"><span>dostane</span>akcie = časť firmy</p></div><div class="ipo-step fragment"><span class="n">4</span><b>IPO</b><p class="who">verejnosť cez investičnú banku</p><svg viewBox="0 0 74 74" width="74" height="74" aria-hidden="true"><path d="M37.0,37.0 L37.0,2.0 A35.0,35.0 0 0 1 47.8,70.3 Z" fill="#005596" stroke="#fff" stroke-width="1.5"/><path d="M37.0,37.0 L47.8,70.3 A35.0,35.0 0 0 1 22.1,68.7 Z" fill="#c4003b" stroke="#fff" stroke-width="1.5"/><path d="M37.0,37.0 L22.1,68.7 A35.0,35.0 0 0 1 5.3,22.1 Z" fill="#e8a33d" stroke="#fff" stroke-width="1.5"/><path d="M37.0,37.0 L5.3,22.1 A35.0,35.0 0 0 1 37.0,2.0 Z" fill="#9aa5b3" stroke="#fff" stroke-width="1.5"/></svg><p class="give"><span>dáva</span>peniaze firme za nové akcie, predávajúcim za staré</p><p class="get"><span>dostane</span>akcie</p></div><div class="ipo-step fragment last"><span class="n">5</span><b>Burza</b><p class="who">investori medzi sebou</p><svg viewBox="0 0 74 74" width="74" height="74" aria-hidden="true"><path d="M37.0,37.0 L37.0,2.0 A35.0,35.0 0 0 1 47.8,70.3 Z" fill="#005596" stroke="#fff" stroke-width="1.5"/><path d="M37.0,37.0 L47.8,70.3 A35.0,35.0 0 0 1 22.1,68.7 Z" fill="#c4003b" stroke="#fff" stroke-width="1.5"/><path d="M37.0,37.0 L22.1,68.7 A35.0,35.0 0 0 1 5.3,22.1 Z" fill="#e8a33d" stroke="#fff" stroke-width="1.5"/><path d="M37.0,37.0 L5.3,22.1 A35.0,35.0 0 0 1 37.0,2.0 Z" fill="#9aa5b3" stroke="#fff" stroke-width="1.5"/></svg><p class="give"><span>dáva</span>peniaze predávajúcemu</p><p class="get"><span>dostane</span>akcie od predávajúceho</p><p class="firm0">firma: 0 €</p></div></div>
+::::::
 
 ## Akcia = podiel na firme
 
@@ -107,14 +114,47 @@ for trieda, vynos in {"hotovosť": 0.0, "vklad": 0.02, "dlhopisy": 0.035, "akcie
 [FMT]{.tag .ext title="Finančná matematika, ÚMV/FMT/10 (iný program: ekonomická a finančná matematika (EFMb), povinný)"}
 :::
 
-- **Akcia**: podiel na majetku a zisku firmy; $k$ z $N$ akcií = podiel $k/N$.
-- Práva akcionára: **dividenda**, **hlas**, **zvyšok** majetku po splatení dlhov.
+<div class="share-top">
+<div class="share-firm"><svg viewBox="0 0 264 264" width="250" height="250" role="img" aria-label="Firma rozdelená na 100 akcií, 7 z nich je zvýraznených"><rect x="4" y="4" width="22" height="22" rx="4" fill="#fa004b"/><rect x="30" y="4" width="22" height="22" rx="4" fill="#fa004b"/><rect x="56" y="4" width="22" height="22" rx="4" fill="#fa004b"/><rect x="82" y="4" width="22" height="22" rx="4" fill="#fa004b"/><rect x="108" y="4" width="22" height="22" rx="4" fill="#fa004b"/><rect x="134" y="4" width="22" height="22" rx="4" fill="#fa004b"/><rect x="160" y="4" width="22" height="22" rx="4" fill="#fa004b"/><rect x="186" y="4" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="212" y="4" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="238" y="4" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="4" y="30" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="30" y="30" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="56" y="30" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="82" y="30" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="108" y="30" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="134" y="30" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="160" y="30" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="186" y="30" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="212" y="30" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="238" y="30" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="4" y="56" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="30" y="56" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="56" y="56" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="82" y="56" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="108" y="56" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="134" y="56" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="160" y="56" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="186" y="56" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="212" y="56" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="238" y="56" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="4" y="82" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="30" y="82" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="56" y="82" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="82" y="82" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="108" y="82" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="134" y="82" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="160" y="82" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="186" y="82" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="212" y="82" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="238" y="82" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="4" y="108" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="30" y="108" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="56" y="108" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="82" y="108" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="108" y="108" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="134" y="108" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="160" y="108" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="186" y="108" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="212" y="108" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="238" y="108" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="4" y="134" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="30" y="134" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="56" y="134" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="82" y="134" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="108" y="134" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="134" y="134" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="160" y="134" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="186" y="134" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="212" y="134" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="238" y="134" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="4" y="160" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="30" y="160" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="56" y="160" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="82" y="160" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="108" y="160" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="134" y="160" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="160" y="160" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="186" y="160" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="212" y="160" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="238" y="160" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="4" y="186" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="30" y="186" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="56" y="186" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="82" y="186" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="108" y="186" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="134" y="186" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="160" y="186" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="186" y="186" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="212" y="186" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="238" y="186" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="4" y="212" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="30" y="212" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="56" y="212" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="82" y="212" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="108" y="212" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="134" y="212" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="160" y="212" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="186" y="212" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="212" y="212" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="238" y="212" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="4" y="238" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="30" y="238" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="56" y="238" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="82" y="238" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="108" y="238" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="134" y="238" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="160" y="238" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="186" y="238" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="212" y="238" width="22" height="22" rx="4" fill="#c9d9ea"/><rect x="238" y="238" width="22" height="22" rx="4" fill="#c9d9ea"/></svg><p><b>7</b> zo <b>100</b> akcií = <b>7 %</b> firmy</p></div>
+<div class="share-rights">
+<p class="share-rh">Výhody akcie</p>
+<div><b>Hlas</b>rozhodovanie o tom, čo sa bude diať s firmou</div>
+<div><b>Dividenda</b>pasívny príjem: podiel zo zisku</div>
+<div><b>Zvyšok majetku</b>po splatení dlhov</div>
+</div>
+</div>
 
+:::: {.share-f}
+::: {}
 $$
-\text{trhová kapitalizácia} = P \cdot N, \qquad \text{výnos: } r = \frac{P_1 - P_0 + D}{P_0}, \qquad \text{cena (Gordon): } P_0 = \frac{D_1}{r - g}
+\text{kapitalizácia} = P \cdot N
 $$
 
-$P$ cena akcie, $N$ počet akcií, $D$ dividenda, $g$ jej rast, $r$ požadovaný výnos.
+cena akcie · počet akcií
+
+[25 € · 10 mil. = 250 mil. €]{.ex}
+:::
+
+::: {}
+$$
+r = \frac{P_1 - P_0 + D}{P_0}
+$$
+
+výnos: zmena ceny a dividenda $D$
+
+[(27 − 25 + 0,5) / 25 = 10 %]{.ex}
+:::
+
+::: {}
+$$
+P_0 = \frac{D_1}{r - g}
+$$
+
+cena (Gordon): dividenda rastie o $g$, požadovaný výnos $r$
+
+[1 € / (8 % − 3 %) = 20 €]{.ex}
+:::
+::::
 
 <details class="code-drawer"><summary>Kód: podiel a výnos</summary>
 
@@ -149,13 +189,6 @@ print(f"na podiel pripadá zisk {podiel * zisk_firmy / 1e3:.0f} tis. €")
 :::
 
 </details>
-
-## Ako firma príde na burzu {.math .charts}
-
-:::::: {.mtab .sl .auto data-name="Cesta na burzu"}
-<div class="ipo-path"><div class="ipo-step"><span class="n">1</span><b>Nápad</b><p class="who">zakladatelia</p><svg viewBox="0 0 74 74" width="74" height="74" aria-hidden="true"><circle cx="37.0" cy="37.0" r="35.0" fill="#005596"/></svg><p class="give"><span>dáva</span>nápad, práca, úspory</p><p class="get"><span>dostane</span>celá firma</p></div><div class="ipo-step fragment"><span class="n">2</span><b>Startup</b><p class="who">anjelskí investori: skúsení podnikatelia</p><svg viewBox="0 0 74 74" width="74" height="74" aria-hidden="true"><path d="M37.0,37.0 L37.0,2.0 A35.0,35.0 0 1 1 3.7,26.2 Z" fill="#005596" stroke="#fff" stroke-width="1.5"/><path d="M37.0,37.0 L3.7,26.2 A35.0,35.0 0 0 1 37.0,2.0 Z" fill="#c4003b" stroke="#fff" stroke-width="1.5"/></svg><p class="give"><span>dáva</span>peniaze, rady, kontakty</p><p class="get"><span>dostane</span>akcie = časť firmy</p></div><div class="ipo-step fragment"><span class="n">3</span><b>Rast</b><p class="who">fondy rizikového kapitálu (VC)</p><svg viewBox="0 0 74 74" width="74" height="74" aria-hidden="true"><path d="M37.0,37.0 L37.0,2.0 A35.0,35.0 0 1 1 26.2,70.3 Z" fill="#005596" stroke="#fff" stroke-width="1.5"/><path d="M37.0,37.0 L26.2,70.3 A35.0,35.0 0 0 1 3.7,47.8 Z" fill="#c4003b" stroke="#fff" stroke-width="1.5"/><path d="M37.0,37.0 L3.7,47.8 A35.0,35.0 0 0 1 37.0,2.0 Z" fill="#e8a33d" stroke="#fff" stroke-width="1.5"/></svg><p class="give"><span>dáva</span>milióny €</p><p class="get"><span>dostane</span>akcie = časť firmy</p></div><div class="ipo-step fragment"><span class="n">4</span><b>IPO</b><p class="who">verejnosť cez investičnú banku</p><svg viewBox="0 0 74 74" width="74" height="74" aria-hidden="true"><path d="M37.0,37.0 L37.0,2.0 A35.0,35.0 0 0 1 47.8,70.3 Z" fill="#005596" stroke="#fff" stroke-width="1.5"/><path d="M37.0,37.0 L47.8,70.3 A35.0,35.0 0 0 1 22.1,68.7 Z" fill="#c4003b" stroke="#fff" stroke-width="1.5"/><path d="M37.0,37.0 L22.1,68.7 A35.0,35.0 0 0 1 5.3,22.1 Z" fill="#e8a33d" stroke="#fff" stroke-width="1.5"/><path d="M37.0,37.0 L5.3,22.1 A35.0,35.0 0 0 1 37.0,2.0 Z" fill="#9aa5b3" stroke="#fff" stroke-width="1.5"/></svg><p class="give"><span>dáva</span>peniaze firme za nové akcie, predávajúcim za staré</p><p class="get"><span>dostane</span>akcie</p></div><div class="ipo-step fragment last"><span class="n">5</span><b>Burza</b><p class="who">investori medzi sebou</p><svg viewBox="0 0 74 74" width="74" height="74" aria-hidden="true"><path d="M37.0,37.0 L37.0,2.0 A35.0,35.0 0 0 1 47.8,70.3 Z" fill="#005596" stroke="#fff" stroke-width="1.5"/><path d="M37.0,37.0 L47.8,70.3 A35.0,35.0 0 0 1 22.1,68.7 Z" fill="#c4003b" stroke="#fff" stroke-width="1.5"/><path d="M37.0,37.0 L22.1,68.7 A35.0,35.0 0 0 1 5.3,22.1 Z" fill="#e8a33d" stroke="#fff" stroke-width="1.5"/><path d="M37.0,37.0 L5.3,22.1 A35.0,35.0 0 0 1 37.0,2.0 Z" fill="#9aa5b3" stroke="#fff" stroke-width="1.5"/></svg><p class="give"><span>dáva</span>peniaze predávajúcemu</p><p class="get"><span>dostane</span>akcie od predávajúceho</p><p class="firm0">firma: 0 €</p></div></div>
-<div class="ipo-legend fragment">kto vlastní firmu: <span><i style="background:#005596"></i>zakladatelia</span><span><i style="background:#c4003b"></i>anjel</span><span><i style="background:#e8a33d"></i>fond</span><span><i style="background:#9aa5b3"></i>verejnosť</span></div>
-::::::
 
 ## Čo firma robí s peniazmi {.math}
 
@@ -3290,8 +3323,6 @@ print(f"{blizko} z 10 najlepších dní do 14 dní od niektorého z 20 najhorš�
 
 ## Pár víťazov, veľa porazených: prečo index
 
-<p class="quiz-lead">Koľko amerických akcií prinieslo za celý život viac než štátne pokladničné poukážky? Koľko firiem sa na burze rozpadne? A ako často je S&P 500 na novom historickom maxime?</p>
-
 <div class="facts">
 <div class="fragment"><b>58 %</b>akcií malo za celý život výnos nižší ako 1-mesačné pokladničné poukážky<span>USA 1926–2016 · Bessembinder</span></div>
 <div class="fragment"><b>4,3 %<i>1 092 z takmer 26 000</i></b>akcií vytvorilo celý čistý zisk trhu, 35 bil. $ nad poukážkami<span>USA 1926–2016 · Bessembinder</span></div>
@@ -3299,12 +3330,12 @@ print(f"{blizko} z 10 najlepších dní do 14 dní od niektorého z 20 najhorš�
 <div class="fragment"><b>7,5 roka</b>je medián doby, počas ktorej je akcia na burze<span>USA 1926–2016 · Bessembinder</span></div>
 <div class="bad fragment"><b>40 %</b>akcií trvalo stratilo 70 % a viac zo svojho vrcholu a nezotavilo sa<span>Russell 3000 od 1980 · J.P. Morgan</span></div>
 <div class="bad fragment"><b>40 %</b>akcií malo za celý život záporný výnos, dve tretiny boli horšie ako index<span>Russell 3000 od 1980 · J.P. Morgan</span></div>
-<div class="bad fragment"><b>320+ firiem</b>vyradili z S&P 500 pre problémy firmy<span>1980–2014 · J.P. Morgan</span></div>
 <div class="fragment"><b>15–20 rokov</b>priemerný pobyt firmy v S&P 500 v 20. rokoch (prognóza); koncom 70. rokov 30–35 rokov<span>Innosight 2021</span></div>
-<div class="ath fragment"><b>9 %<i>654 zo 7 007</i></b>obchodných dní je nové historické maximum<span>S&P 500 (SPY s dividendami) 1998–2026 · vlastný výpočet</span></div>
-<div class="ath fragment"><b>15 dní<i>medián 3 dni</i></b>priemerne medzi dvoma maximami<span>S&P 500 (SPY s dividendami) 1998–2026 · vlastný výpočet</span></div>
-<div class="ath bad fragment"><b>6,6 roka<i>24. 3. 2000 → 26. 10. 2006</i></b>najdlhšie čakanie na nové maximum<span>S&P 500 (SPY s dividendami) 1998–2026 · vlastný výpočet</span></div>
-<div class="ath fragment"><b>79 %<i>ľubovoľný deň: 78 %</i></b>nákupov na maxime bolo o rok v pluse<span>S&P 500 (SPY s dividendami) 1998–2026 · vlastný výpočet</span></div>
+<div class="fragment"><b>Altria<i>1 $ → 2,65 mil. $</i></b>akcia s najvyšším celkovým výnosom od roku 1925 (Philip Morris)<span>29 078 akcií USA 1925–2023 · Bessembinder 2024</span></div>
+<div class="fragment"><b>Monster<i>≈ 197 800 %; Nvidia ≈ 136 300 %</i></b>akcia s najvyšším výnosom od roku 2000<span>1. 1. 2000 – február 2026 · Motley Fool</span></div>
+<div class="ath fragment"><b>15 dní<i>medián 3 dni</i></b>priemerne medzi dvoma maximami<span>S&P 500 (SPY s dividendami) 1998–2026</span></div>
+<div class="ath bad fragment"><b>6,6 roka<i>24. 3. 2000 → 26. 10. 2006</i></b>najdlhšie čakanie na nové maximum<span>S&P 500 (SPY s dividendami) 1998–2026</span></div>
+<div class="ath fragment"><b>79 %<i>ľubovoľný deň: 78 %</i></b>nákupov na maxime bolo o rok v pluse<span>S&P 500 (SPY s dividendami) 1998–2026</span></div>
 </div>
 
 <details class="code-drawer"><summary>Kód: historické maximá</summary>
@@ -4749,6 +4780,77 @@ Test: presnosť 51,3 %, vždy rast 54,8 %, AUC 0,503.
 ::::
 
 ## CNN na sviečkových grafoch {.math .charts}
+
+:::::: {.mtab .sl .auto data-name="Vzory" data-card="CNN: vzory sviečok"}
+::: {#w-cnn-vz .widget}
+:::
+
+<details class="code-drawer"><summary>Kód: vzory na Apple</summary>
+
+::: {.drawer-what}
+Pravidlami nájde štyri sviečkové vzory (doji, kladivo, býčie a medvedie pohltenie) v posledných 90 obchodných dňoch Apple.
+:::
+
+::: {.code-tab .gen data-name="Príprava"}
+```{.python}
+from datetime import datetime, timezone
+import json
+import pandas as pd
+import urllib.request
+
+
+def stiahni(ticker, start="2006-01-01", end="2026-10-31"):
+    """Denné ceny z Yahoo Finance (chart API), upravené o splity a dividendy."""
+    p1, p2 = (int(datetime.fromisoformat(d).replace(tzinfo=timezone.utc).timestamp()) for d in (start, end))
+    url = (f"https://query1.finance.yahoo.com/v8/finance/chart/{ticker}"
+           f"?period1={p1}&period2={p2}&interval=1d&events=split%2Cdiv")
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    r = json.load(urllib.request.urlopen(req, timeout=60))["chart"]["result"][0]
+    q = r["indicators"]["quote"][0]
+    adj = r["indicators"].get("adjclose", [{"adjclose": q["close"]}])[0]["adjclose"]   # kryptomeny a komodity nemajú dividendy
+    df = pd.DataFrame({"open": q["open"], "high": q["high"], "low": q["low"], "close": q["close"], "adj": adj},
+                      index=pd.to_datetime(r["timestamp"], unit="s").normalize()).dropna()
+    k = df["adj"] / df["close"]                    # faktor dividend (splity sú už v cenách)
+    return pd.DataFrame({"open": df["open"] * k, "high": df["high"] * k,
+                         "low": df["low"] * k, "close": df["adj"]})
+
+
+VZORY = ["žiadny", "doji", "kladivo", "býčie pohltenie", "medvedie pohltenie"]
+
+
+def vzor(pred, dnes):
+    """pravidlá pre posledné dve sviečky (O, H, L, C); vráti index do VZORY"""
+    po, ph, pl, pc = pred
+    o, h, l, c = dnes
+    telo, rozpatie = abs(c - o), h - l
+    if rozpatie <= 0:
+        return 0
+    if pc < po and c > o and o <= pc and c >= po and telo > abs(pc - po):
+        return 3                                    # býčie pohltenie
+    if pc > po and c < o and o >= pc and c <= po and telo > abs(pc - po):
+        return 4                                    # medvedie pohltenie
+    if telo <= 0.1 * rozpatie:
+        return 1                                    # doji
+    dolny, horny = min(o, c) - l, h - max(o, c)
+    if dolny >= 2 * telo and horny <= 0.5 * telo:
+        return 2                                    # kladivo
+    return 0
+```
+:::
+
+::: {.code-tab data-name="Kód"}
+```{.python}
+df = stiahni("AAPL")[["open", "high", "low", "close"]].iloc[-90:]
+a = df.to_numpy()
+for k in range(1, len(a)):
+    v = vzor(a[k - 1], a[k])
+    if v:
+        print(df.index[k].date(), VZORY[v])
+```
+:::
+
+</details>
+::::::
 
 :::::: {.mtab .sl .auto data-name="Učenie a validácia" data-card="CNN: učenie a validácia"}
 ::: {.tags}
@@ -8366,9 +8468,18 @@ if __name__ == "__main__":
 [MST]{.tag .stat title="Matematická štatistika, ÚMV/MST/19 (ADUIb, povinný)"}
 :::
 
-<p class="quiz-lead">Každé pravidlo hodí mincou, či byť v S&P 500 alebo v hotovosti, bez akejkoľvek informácie o trhu. Vyberieme to, ktoré bolo najlepšie v rokoch 2000–2012. Ako dopadne v rokoch 2013–2026?</p>
+<p class="quiz-lead">Z tisícky pravidiel nájdeme to, ktoré v rokoch 2000–2012 fungovalo najlepšie. Bude fungovať aj v posledných rokoch 2013–2026?</p>
+
+<div class="quiz">
+<div><i>A</i>Áno, s istotou<span>fungovalo najlepšie z tisícky</span></div>
+<div><i>B</i>Skôr áno<span>lepšie ako priemerné pravidlo</span></div>
+<div><i>C</i>Ako hod mincou<span>minulosť nič nehovorí</span></div>
+<div><i>D</i>Skôr nie<span>horšie ako ostatné</span></div>
+</div>
 
 ::: {.fragment}
+<p class="quiz-reveal">Všetkých 1 000 pravidiel hádzalo mincou: byť v S&P 500, alebo v hotovosti.</p>
+
 ::: {#w-random .widget}
 :::
 :::
@@ -8477,6 +8588,8 @@ for a, b, meno in ((0, rez, "minulosť"), (rez, len(r), "test")):
 - The Nobel Prize: [Sveriges Riksbank Prize in Economic Sciences 1997, press release](https://www.nobelprize.org/prizes/economic-sciences/1997/press-release/) (Merton a Scholes; čítané 1. 12. 2026).
 - Bitcoin.org: [FAQ](https://bitcoin.org/en/faq) (najviac 21 miliónov bitcoinov; čítané 1. 12. 2026). Yahoo Finance: denné ceny BTC-USD a zlata GC=F, stiahnuté 1. 12. 2026 (neoficiálne rozhranie).
 - MSCI: [MSCI World Index](https://www.msci.com/indexes/index/990100) (23 vyspelých krajín, asi 85 % voľne obchodovateľnej trhovej hodnoty v každej krajine; factsheet 30. 10. 2026: 1 248 firiem, USA 72,77 %). Nasdaq: [Nasdaq-100](https://indexes.nasdaqomx.com/Index/Overview/NDX) a [metodika](https://indexes.nasdaqomx.com/docs/methodology_NDX.pdf) (čítané 1. 12. 2026).
+- H. Bessembinder: [Which U.S. stocks generated the highest long-term returns?](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=4897069), SSRN 4897069 (2024): CRSP 1925–2023, Altria najvyšší celkový výnos, Nvidia najvyšší ročný výnos (33,38 % p. a., akcie s aspoň 20 rokmi dát); čítané cez [Marginal Revolution](https://marginalrevolution.com/marginalrevolution/2024/09/which-u-s-stocks-generated-the-highest-long-term-returns.html) 1. 12. 2026.
+- The Motley Fool: [Top-performing stock of the 21st century](https://www.fool.com/investing/2026/02/03/never-guess-top-performing-stock-21st-century-mnst) (3. 2. 2026): Monster Beverage 197 800 % od 1. 1. 2000, Nvidia 136 300 %; poradie závisí od dátumu (k januáru 2025 bola prvá Nvidia).
 - H. Bessembinder: [Do stocks outperform Treasury bills?](https://doi.org/10.1016/j.jfineco.2018.06.004), Journal of Financial Economics 129 (2018), 440–457; čísla podľa [zhrnutia ASU](https://wpcarey.asu.edu/sites/default/files/2021-10/do-stocks-outperform-treasury-bills.pdf). M. Cembalest, J.P. Morgan: [The Agony & the Ecstasy](https://www.chase.com/content/dam/privatebanking/en/mobile/documents/eotm/eotm_2014_09_02_agonyescstasy.pdf), Eye on the Market, 2014. Innosight: [2021 Corporate Longevity Forecast](https://www.huronconsultinggroup.com/insights/creative-destruction) (čítané 1. 12. 2026).
 - Yahoo Finance: denné ceny 18 akcií (a 29. 11. 2026 fondov SPY a 9 sektorov S&P 500) z chart API, upravené o splity a dividendy, stiahnuté 26. 11. 2026 (neoficiálne rozhranie).
 

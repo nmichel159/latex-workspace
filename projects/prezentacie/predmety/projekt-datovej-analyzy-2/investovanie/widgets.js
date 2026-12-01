@@ -537,7 +537,7 @@
   const dateLabel = d => d.getUTCDate() !== 1 ? `${d.getUTCDate()}. ${d.getUTCMonth() + 1}. ${d.getUTCFullYear()}`
     : d.getUTCMonth() === 0 ? String(d.getUTCFullYear()) : `${d.getUTCMonth() + 1}/${d.getUTCFullYear()}`;
   // size of the charts of every widget: height factor (fitted to the slide by tmp/rebal/fit2.py) and width factor
-  const FIT = {"w-cmp3": [1, 1], "w-rw": [1, 1], "w-al-mark": [1, 1.1], "w-al-minv": [1, 1.1], "w-al-shrp": [1, 1.1], "w-al-aver": [1, 1.1], "w-al-shrk": [1, 1.1], "w-al-mad": [1, 1.1], "w-al-cvar": [1, 1.1], "w-al-nomu": [1, 1.1], "w-lp": [0.8, 1.1], "w-indep": [1.05, 1.1], "w-sd": [1.0, 1.1], "w-book": [1.0, 1.1], "w-cmd": [1.0, 1.1], "w-early": [0.78, 1.1], "w-random": [1.0, 1.1], "w-missed": [1.05, 1.1], "w-timing": [1.05, 1.1], "w-dca": [1.22, 1.1], "w-dcax": [1.25, 1.1], "w-beta": [1.5, 1.1], "w-cap": [1.68, 1.145], "w-ter": [2.3, 1.1], "w-index": [1.48, 1.145], "w-bond": [1.75, 1.1], "w-option": [1.22, 1.1], "w-lev": [1.36, 1.1], "w-fxc": [1.57, 1.1], "w-roe": [1.41, 1.1], "w-real": [1.32, 1.1], "w-tails": [1.12, 1.145], "w-fit": [1.28, 1.1], "w-ma": [1.32, 1.1], "w-strat": [1.06, 1.093], "w-scan": [1.2, 1.1], "w-xsmom": [1.44, 1.1], "w-cnn-train": [1.75, 1.123], "w-cnn-pat": [1.43, 1.397], "w-cnn-dir": [1.52, 1.259], "w-risk": [1.66, 1.1], "w-order": [1.62, 1.1], "w-hrp": [1.23, 1.114], "w-pca": [1.28, 1.1], "w-divn": [1.37, 1.1], "w-mix": [1.24, 1.1], "w-front": [1.27, 1.136], "w-build": [1.75, 1.1], "w-pfcmp": [1.35, 1.093], "w-rebal": [2.25, 1.013], "w-sphow": [0.84, 1.1], "w-spcmp": [0.9, 1.1], "w-art": [0.93, 1.1], "w-ep": [1.03, 1.072], "w-eptr": [0.76, 1.036], "w-inv": [0.96, 1.093], "w-invr": [0.9, 1.061], "w-mc": [1.45, 1.093], "w-abm": [1.02, 1.093], "w-abmf": [1.27, 1.1], "w-dcf": [0.89, 1.093], "w-valx": [1.01, 1.093], "w-val": [1.36, 1.093]};
+  const FIT = {"w-cnn-vz": [1, 1], "w-cmp3": [1, 1], "w-rw": [1, 1], "w-al-mark": [1, 1.1], "w-al-minv": [1, 1.1], "w-al-shrp": [1, 1.1], "w-al-aver": [1, 1.1], "w-al-shrk": [1, 1.1], "w-al-mad": [1, 1.1], "w-al-cvar": [1, 1.1], "w-al-nomu": [1, 1.1], "w-lp": [0.8, 1.1], "w-indep": [1.05, 1.1], "w-sd": [1.0, 1.1], "w-book": [1.0, 1.1], "w-cmd": [1.0, 1.1], "w-early": [0.78, 1.1], "w-random": [0.86, 1.1], "w-missed": [1.05, 1.1], "w-timing": [1.05, 1.1], "w-dca": [1.22, 1.1], "w-dcax": [1.25, 1.1], "w-beta": [1.5, 1.1], "w-cap": [1.68, 1.145], "w-ter": [2.3, 1.1], "w-index": [1.48, 1.145], "w-bond": [1.75, 1.1], "w-option": [1.22, 1.1], "w-lev": [1.36, 1.1], "w-fxc": [1.57, 1.1], "w-roe": [1.41, 1.1], "w-real": [1.32, 1.1], "w-tails": [1.12, 1.145], "w-fit": [1.28, 1.1], "w-ma": [1.32, 1.1], "w-strat": [1.06, 1.093], "w-scan": [1.2, 1.1], "w-xsmom": [1.44, 1.1], "w-cnn-train": [1.75, 1.123], "w-cnn-pat": [1.43, 1.397], "w-cnn-dir": [1.52, 1.259], "w-risk": [1.66, 1.1], "w-order": [1.62, 1.1], "w-hrp": [1.23, 1.114], "w-pca": [1.28, 1.1], "w-divn": [1.37, 1.1], "w-mix": [1.24, 1.1], "w-front": [1.27, 1.136], "w-build": [1.75, 1.1], "w-pfcmp": [1.35, 1.093], "w-rebal": [2.25, 1.013], "w-sphow": [0.84, 1.1], "w-spcmp": [0.9, 1.1], "w-art": [0.93, 1.1], "w-ep": [1.03, 1.072], "w-eptr": [0.76, 1.036], "w-inv": [0.96, 1.093], "w-invr": [0.9, 1.061], "w-mc": [1.45, 1.093], "w-abm": [1.02, 1.093], "w-abmf": [1.27, 1.1], "w-dcf": [0.89, 1.093], "w-valx": [1.01, 1.093], "w-val": [1.36, 1.093]};
   let CUR = "";
   function plot(o) {
     if (CUR !== "w-rent") { o.width = Math.round(o.width * (FIT[CUR]?.[1] ?? 1.1)); o.height = Math.round(o.height * (FIT[CUR]?.[0] ?? 1)); }
@@ -971,7 +971,7 @@
     const ac = x => { const a = x.map(Math.abs), m = d3.mean(a), s2 = d3.sum(a, v => (v - m) ** 2); return d3.sum(d3.range(1, a.length), i => (a[i] - m) * (a[i - 1] - m)) / s2; };
     const pct = v => sk.format(".0f")(100 * v) + " %", ys = order.map(path), lo = d3.min(ys.flat()), hi = d3.max(ys.flat());
     const span = `${D[0].slice(0, 4)}–${D[D.length - 1].slice(0, 4)}`;
-    const panels = ys.map((v, k) => html`<div class=${"rw-p" + (k === REAL ? " real" : "")}><span class="rw-n">${"ABCD"[k]}</span>${plot({width: 574, height: 196, marginLeft: 8, marginRight: 8, marginTop: 8, marginBottom: 8,
+    const panels = ys.map((v, k) => html`<div class=${"rw-p" + (k === REAL ? " real" : "")}><span class="rw-n">${"ABCD"[k]}</span>${plot({width: 600, height: 200, marginLeft: 8, marginRight: 8, marginTop: 8, marginBottom: 8,
         x: {axis: null}, y: {axis: null, type: "log", domain: [lo, hi]}, marks: [Plot.line(v.map((y, i) => ({i, y})), {x: "i", y: "y", stroke: blue, strokeWidth: 1.4})]})}
       <div class="rw-lab"><b>${k === REAL ? `S&P 500 (SPY), ${span}` : "tie isté dni, náhodné poradie"}</b> · prepad ${pct(dd(v))}</div></div>`);
     const acs = order.map(ac);
@@ -1556,6 +1556,33 @@
     return [html`<div class="row">${one("vzor", "Presnosť: vzory")}${one("smer", "Presnosť: smer o 5 dní")}</div>`,
             html`<div>${stat("Obrázkov na učenie:", sk.format(",")(CNN.n.ucenie))}${stat("validácia:", sk.format(",")(CNN.n.validacia))}${stat("test:", sk.format(",")(CNN.n.test))}${stat("akcií:", CNN.n.akcie)}</div>`];
   });
+  // ---------- the four candlestick patterns: a sketch of each and where they occur on the real stock ----------
+  const VZ = ["žiadny", "doji", "kladivo", "býčie pohltenie", "medvedie pohltenie"], VZC = ["#9aa5b3", "#6b4fb3", "#c77700", green, red];
+  const vzorJS = (p, d) => {                                      // the same rules as vzor() in prebuild.py
+    const [po, , , pc] = p, [o, h, l, c] = d, telo = Math.abs(c - o), roz = h - l;
+    if (roz <= 0) return 0;
+    if (pc < po && c > o && o <= pc && c >= po && telo > Math.abs(pc - po)) return 3;
+    if (pc > po && c < o && o >= pc && c <= po && telo > Math.abs(pc - po)) return 4;
+    if (telo <= 0.1 * roz) return 1;
+    if (Math.min(o, c) - l >= 2 * telo && h - Math.max(o, c) <= 0.5 * telo) return 2;
+    return 0;
+  };
+  const vzCandles = (rows, o) => [Plot.ruleX(rows, {x: "i", y1: "l", y2: "h", stroke: "#3a4a5c", strokeWidth: 1.2}),
+    Plot.ruleX(rows, {x: "i", y1: "o", y2: "c", stroke: q => q.c >= q.o ? green : red, strokeWidth: o.w || 7})];
+  widgets["w-cnn-vz"] = () => mount("w-cnn-vz", {}, () => {
+    const SK = [["doji", [[10, 12, 8, 10.1]]], ["kladivo", [[10.6, 11.1, 7.6, 11]]], ["býčie pohltenie", [[11, 11.3, 9.3, 9.5], [9.3, 11.7, 9.1, 11.5]]], ["medvedie pohltenie", [[9.5, 11.2, 9.3, 11], [11.2, 11.4, 9, 9.2]]]];
+    const sketch = ([n, cs], k) => html`<div class="vz-card" style=${`border-top-color:${VZC[k + 1]}`}><b>${n}</b>${plot({width: 230, height: 150, marginLeft: 20, marginRight: 20, marginTop: 10, marginBottom: 10,
+      x: {axis: null, domain: [-0.8, 2.8]}, y: {axis: null, domain: [7.3, 12.2]}, marks: vzCandles(cs.map(([o, h, l, c], i) => ({i: i + (cs.length === 1 ? 1 : 0.5), o, h, l, c})), {w: 26})})}</div>`;
+    if (!DATA) return html`<div class="vz-row">${SK.map(sketch)}</div>`;
+    const px = DATA.px, N = px.d.length, T = 90, rows = d3.range(N - T, N).map(i => ({i: i - (N - T), d: px.d[i], o: px.o[i], h: px.h[i], l: px.l[i], c: px.c[i]}));
+    const hits = rows.slice(1).map((q, k) => ({...q, v: vzorJS([rows[k].o, rows[k].h, rows[k].l, rows[k].c], [q.o, q.h, q.l, q.c])})).filter(q => q.v > 0);
+    const pad = (d3.max(rows, q => q.h) - d3.min(rows, q => q.l)) * 0.06;
+    return [html`<div class="vz-row">${SK.map(sketch)}</div>`,
+      plot({width: 1150, height: 250, marginLeft: 50, grid: true, x: {label: `${REAL}: posledných ${T} obchodných dní (${rows[0].d} – ${rows[T - 1].d})`, ticks: 0},
+        y: {label: "Cena ($)"}, color: {legend: true, domain: VZ.slice(1), range: VZC.slice(1)},
+        marks: [...vzCandles(rows, {w: 5}), Plot.dot(hits, {x: "i", y: q => q.h + pad, fill: q => VZ[q.v], r: 6, stroke: "#fff"})]}),
+      kpis(VZ.slice(1).map((n, k) => ({l: n, v: String(hits.filter(q => q.v === k + 1).length), s: `za ${T} dní`, c: VZC[k + 1]})))];
+  });
   widgets["w-cnn-pat"] = () => mount("w-cnn-pat", {}, () => {
     if (!CNN) return html`<span class="stat">výsledky siete nie sú v tomto súbore</span>`;
     const V = CNN.vzory, M = CNN.vzor.matica;
@@ -2013,6 +2040,15 @@
   const ARTC = {"MLP": "#f2cf8a", "CNN": "#c9a27e", "TCN": "#d8cb5c", "LSTM": "#7cc9a8", "GRU": "#eb8be6", "Transformer": "#b6a5e0",
                 "MLP + P/E a krivka": "#e09c00", "CNN + P/E a krivka": "#8c5a2b", "TCN + P/E a krivka": "#8f7f00", "LSTM + P/E a krivka": "#1f9e74", "GRU + P/E a krivka": "#d100c9",
                 "Transformer + P/E a krivka": "#6b4fb3", "1/10 mesačne": "#222222", "Kúp a drž S&P 500 (SPY)": "rgb(250,0,75)", "P/E a EPS (index)": "rgb(0,85,150)"};
+  // the candlestick weight network (sviecky_vahy/cnn_sviecky_vahy.py): one more row, the same periods; trained on stocks, tested on sector ETFs
+  const CSV = typeof window !== "undefined" ? window.CNNSV : null;
+  if (ART && CSV) {
+    ARTC[CSV.name] = "#0a9bd6";
+    for (const B of Object.values(ART.modes)) {
+      B.lines[CSV.name] = CSV.line; B.top[CSV.name] = CSV.top;
+      for (const p of Object.keys(B.stats)) { B.stats[p][CSV.name] = CSV.stats[p]; B.seeds[p][CSV.name] = CSV.seeds[p].map(x => ({...x})); }
+    }
+  }
   widgets["w-art"] = () => mount("w-art", {
     mode: wide(Inputs.select(ART ? Object.keys(ART.modes) : [], {label: "Učenie"}), "auto"),
     per: wide(Inputs.select(["2000–2026", "2000–2009", "2010–2019", "2020–2026"], {label: "Obdobie"}), "auto"),
