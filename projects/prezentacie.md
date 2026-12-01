@@ -25,7 +25,7 @@ changing one talk never changes another, and the look of the template can evolve
 | Talk (path below `projects/prezentacie/`) | What | Status |
 |---|---|---|
 | `ostatne/phd/semester-3` | PhD progress report after the reports of January and June 2026; about 20 minutes, 22 frames | fourth version of 2026-11-03, after the owner's notes and email; to be given on 11 November 2026, 13:00, room LIDA and online, a slot of about 25 minutes (email of Pavol Sokol); no red `TODO(verify)` left |
-| `predmety/projekt-datovej-analyzy-2/investovanie` | Investing, lecture for the course Projekt dátovej analýzy 2 (Slovak, owner's request): how the market works, in four parts (how a price forms: supply and demand, order book, assets with and without cash flow, crypto and gold, bubbles in an agent market; firm and share; how to invest; why not to trust strategies) and a closing slide; 37 slides, math slides only where they explain the chart after them, no speaker notes | restructured 2026-12-01 around the market mechanism, Quarto + Reveal.js; not yet read by the owner |
+| `predmety/projekt-datovej-analyzy-2/investovanie` | Investing, lecture for the course Projekt dátovej analýzy 2 (Slovak, owner's request): seven parts (how a price forms; firm and share; indexes, bonds and derivatives; how to invest; methods of stock analysis; testing portfolios; signals, simulations and decisions incl. rent or mortgage), closing slide; 69 slides, no speaker notes | restored 2026-12-01 after a too deep cut, Quarto + Reveal.js; not yet read by the owner |
 
 Samples in `ukazky/` (unpacked; original zips in `archives/prezentacie-ukazky/`): `phd-1-semester`, `phd-2-semester`,
 `csgt-26`. They build as copies in `tmp/`; never edited.
@@ -403,6 +403,15 @@ P/E and inversion reworked on 2026-11-29 (night, owner's request; supersede slid
   portfolio optimisation, backtests and S&P methodologies, P/E, Monte Carlo, rent or mortgage, the reproduction slide. The
   Yahoo download in the drawers now sends a generic User-Agent (the known problem about the talk name is solved). State before:
   `archives/.../2026-12-01-before-market-restructure/`.
+- Restore of 2026-12-01 (owner: methods, CNN, Monte Carlo and above all rent or mortgage are the most important slides):
+  every slide cut by the restructure came back from `archives/.../2026-12-01-before-market-restructure/main.qmd`, 69 slides
+  in seven parts: 01 Ako vzniká cena (new part kept, agent math with all three agent tabs), 02 Firma a akcia (story with the
+  Burza tab, full valuation math, Dlh a návratnosť kapitálu, all three calculators), 03 Indexy, dlhopisy a deriváty, 04 Ako
+  investovať (with risk, PCA, beta, optimisation), 05 Metódy analýzy akcií (trend, rules, CNN), 06 Testovanie portfólií
+  (backtest, methods, rebalancing, S&P methodologies, networks on weights), 07 Signály, simulácie a rozhodnutia (P/E, yield
+  curve, Monte Carlo, rent or mortgage, a thousand rules, closing slide), then Zdroje, Reprodukcia, Ďakujem. Not restored:
+  the "Meny a krypto" math tab and the old "Meny a kryptomeny" slide (the owner called the tab meaningless; the new
+  crypto-and-gold slide replaces them). State before the restore: `archives/.../2026-12-01-before-restore/`.
 - Speaker notes removed on 2026-12-01 (owner): all 62 `::: {.notes}` blocks; the numbers and sources they held are in
   `archives/.../2026-12-01-before-notes-removal/main.qmd` and in these notes. Statements above that say a number is "in
   the notes" now refer to that archived copy.
