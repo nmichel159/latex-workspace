@@ -803,3 +803,29 @@ $shadow: 0 6px 22px rgba(0, 40, 80, 0.10), 0 1px 3px rgba(0, 40, 80, 0.08);
 
 /* the cards of the robust weights leave room for the code button at the bottom right */
 .reveal #w-al-nomu .kpis { margin-right: 200px; }
+
+/* ---------- path of a firm to the stock exchange: five steps shown one by one ---------- */
+.reveal .ipo-path { display: grid; grid-template-columns: repeat(5, 1fr); gap: 30px; margin: 50px 0 0; font-size: 0.72em; }
+.reveal .ipo-step {
+  position: relative; background: #ffffff; border-radius: 14px; box-shadow: $shadow;
+  padding: 0.7em 0.6em 0.6em; text-align: center; border-top: 5px solid $blue;
+}
+.reveal .ipo-step:not(.last)::after {
+  content: "→"; position: absolute; right: -26px; top: 42%; color: $red; font-weight: 700; font-size: 1.5em;
+}
+.reveal .ipo-step .n {
+  display: inline-block; width: 1.6em; height: 1.6em; line-height: 1.6em; border-radius: 50%;
+  background: $blue; color: #fff; font-weight: 700; margin-right: 0.35em;
+}
+.reveal .ipo-step b { font-size: 1.15em; color: $blue-dark; }
+.reveal .ipo-step p { margin: 0.35em 0; line-height: 1.25; }
+.reveal .ipo-step .who { min-height: 2.6em; color: #4a5563; }
+.reveal .ipo-step svg { display: block; margin: 0.6em auto; width: 130px; height: 130px; }
+.reveal .ipo-step .give span, .reveal .ipo-step .get span {
+  display: block; font-size: 0.75em; text-transform: uppercase; letter-spacing: 0.06em; color: #8a94a3;
+}
+.reveal .ipo-step .get { font-weight: 600; color: $red; }
+.reveal .ipo-step .firm0 { font-weight: 700; color: $blue-dark; }
+.reveal .ipo-legend { margin-top: 40px; font-size: 0.6em; color: #4a5563; text-align: center; }
+.reveal .ipo-legend span { margin-left: 1.2em; }
+.reveal .ipo-legend i { display: inline-block; width: 0.9em; height: 0.9em; border-radius: 3px; margin-right: 0.35em; vertical-align: -0.1em; }

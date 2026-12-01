@@ -25,7 +25,7 @@ changing one talk never changes another, and the look of the template can evolve
 | Talk (path below `projects/prezentacie/`) | What | Status |
 |---|---|---|
 | `ostatne/phd/semester-3` | PhD progress report after the reports of January and June 2026; about 20 minutes, 22 frames | fourth version of 2026-11-03, after the owner's notes and email; to be given on 11 November 2026, 13:00, room LIDA and online, a slot of about 25 minutes (email of Pavol Sokol); no red `TODO(verify)` left |
-| `predmety/projekt-datovej-analyzy-2/investovanie` | Investing, lecture for the course Projekt dátovej analýzy 2 (Slovak, owner's request): seven parts (how a price forms; firm and share; indexes, bonds and derivatives; how to invest; methods of stock analysis; testing portfolios; signals, simulations and decisions incl. rent or mortgage), closing slide; 68 slides, no speaker notes | restored 2026-12-01 after a too deep cut, Quarto + Reveal.js; not yet read by the owner |
+| `predmety/projekt-datovej-analyzy-2/investovanie` | Investing, lecture for the course Projekt dátovej analýzy 2 (Slovak, owner's request): seven parts (firm and share; how a price forms, with firm valuation; indexes, bonds and derivatives; how to invest; methods of stock analysis; testing portfolios; signals, simulations and decisions incl. rent or mortgage), closing slide; 68 slides, no speaker notes | restored 2026-12-01 after a too deep cut, Quarto + Reveal.js; not yet read by the owner |
 
 Samples in `ukazky/` (unpacked; original zips in `archives/prezentacie-ukazky/`): `phd-1-semester`, `phd-2-semester`,
 `csgt-26`. They build as copies in `tmp/`; never edited.
@@ -428,6 +428,19 @@ P/E and inversion reworked on 2026-11-29 (night, owner's request; supersede slid
   topic (FMT for share valuation, cash-flow value, derivatives, future value, rent or mortgage; TPP for the normal
   distribution in Black-Scholes and the variance of a mean; MST, UAD, KOP, USU, UNS1 by topic). Untagged on purpose: supply
   and demand, order book, indexes, firm story, DCA and the facts slides (no bachelor outline has the topic).
+- Slide "Kryptomeny a zlato: cenu robí len dopyt" (`w-cmd`) removed 2026-12-01 (owner: slide 7 useless); archived in
+  `archives/removed-from-projects/prezentacie/predmety/projekt-datovej-analyzy-2/investovanie/2026-12-01-crypto-slide/`.
+  Its hand-written `stiahni` panes moved to the DCA drawer; `data-cmd.js` no longer loaded. The tab "Bez toku peňazí"
+  (bitcoin, gold) stays. 67 slides.
+- Part 02 split 2026-12-01 (owner: the firm-story slide only about how a firm gets to the stock exchange, dilution
+  belongs to what a listed firm does): "Príbeh firmy" renamed "Ako firma príde na burzu" with a new first tab "Cesta na
+  burzu" (five fragment steps: idea, angels, VC fund, IPO, exchange; ownership pies without numbers) and the tabs
+  "Prví investori", "IPO", "Burza"; "Matematika: riedenie podielov" and the new chart slide "Riedenie podielov" (`w-cap`)
+  follow "Čo firma robí s peniazmi". Snapshot in `.../2026-12-01-before-ipo-path/`. 68 slides.
+- Parts 01 and 02 swapped 2026-12-01 (owner: types of investment, then how a share arises, only then valuation): 01 "Firma
+  a akcia" (share, path to the exchange, what a firm does with money, dilution), 02 "Ako vzniká cena" (supply and demand,
+  order book, value with and without cash flow, then "Matematika: ocenenie firmy" and "Hodnota firmy: kalkulačky");
+  topic lines updated. Snapshot in `.../2026-12-01-before-part-swap/`.
 - Tab "Lineárne programovanie" first on "Matematika: optimalizácia portfólia" (owner): max mu'w on the simplex with a cap c
   per stock, `w-lp` (sliders mu A-D, cap): without a cap 100 % in the best stock, with a cap greedy fill; drawer with scipy
   linprog checked (cap 100 % -> C only; 50 % -> B, C; 30 % -> 10/30/30/30).

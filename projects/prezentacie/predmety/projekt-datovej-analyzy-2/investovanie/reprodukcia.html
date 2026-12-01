@@ -121,14 +121,13 @@ kody_slajdov/LP_priemerná_absolútna_odchýlka_MAD_.py
 kody_slajdov/LP_CVaR_podmienená_hodnota_v_riziku_.py
 kody_slajdov/Portfóliá_bez_odhadu_.py
 kody_slajdov/slajd_002.py
+kody_slajdov/slajd_004.py
 kody_slajdov/slajd_005.py
 kody_slajdov/slajd_005b.py
-kody_slajdov/slajd_007.py
-kody_slajdov/slajd_009.py
+kody_slajdov/slajd_005c.py
+kody_slajdov/slajd_008.py
 kody_slajdov/slajd_011.py
 kody_slajdov/slajd_011b.py
-kody_slajdov/slajd_011c.py
-kody_slajdov/slajd_011d.py
 kody_slajdov/slajd_014.py
 kody_slajdov/slajd_014b.py
 kody_slajdov/slajd_014c.py
@@ -10380,82 +10379,8 @@ for trieda, vynos in {"hotovosť": 0.0, "vklad": 0.02, "dlhopisy": 0.035, "akcie
     r = realny(vynos, inflacia)
     print(f"{trieda:9s} nominálne {vynos:5.1%}  reálne {r:6.2%}  kúpna sila 100 € po {roky} rokoch: {100 * (1 + r) ** roky:6.1f} €")
 =====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_005.py=====
-# slajd 5: Ponuka a dopyt: rovnovážna cena
-
-def rovnovaha(a, b, c, d):
-    """dopyt Q = a - b P, ponuka Q = c + d P; cena a množstvo, pri ktorých sa rovnajú"""
-    P = (a - c) / (b + d)
-    return P, a - b * P
-
-
-for d in (2, 1, 0.25):
-    P0, Q0 = rovnovaha(100, 2, 10, d)
-    P1, Q1 = rovnovaha(115, 2, 10, d)
-    print(f"pružnosť ponuky {d}: cena {P0:.1f} → {P1:.1f} € (o {P1 - P0:+.1f} €), množstvo {Q0:.0f} → {Q1:.0f}")
-=====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_005b.py=====
-# slajd 5: Kniha pokynov: ako sa páruje obchod
-
-PREDAJ = [(100.05, 300), (100.10, 400), (100.20, 500), (100.35, 600), (100.55, 800), (100.80, 1000)]   # ask (ilustračné)
-
-
-def nakup(kniha, pocet):
-    """priemerná cena a cena posledného obchodu trhového nákupu"""
-    zaplatene, ostava, posledna = 0.0, pocet, kniha[0][0]
-    for cena, mnozstvo in kniha:
-        n = min(ostava, mnozstvo)
-        if n:
-            zaplatene, ostava, posledna = zaplatene + n * cena, ostava - n, cena
-    return zaplatene / (pocet - ostava), posledna
-
-
-for pocet in (100, 900, 3000):
-    priemer, posledna = nakup(PREDAJ, pocet)
-    print(f"nákup {pocet:5d} akcií: priemerná cena {priemer:.3f} €, nová cena {posledna:.2f} €")
-=====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_007.py=====
-# slajd 7: Bitcoin, zlato a S&amp;P 500: rast a prepady
-
-import json
-import urllib.request
-from datetime import datetime, timezone
-import pandas as pd
-
-
-def stiahni(ticker, start="2006-01-01", end="2026-10-31"):
-    """Denné ceny z Yahoo Finance (chart API), upravené o splity a dividendy."""
-    p1, p2 = (int(datetime.fromisoformat(d).replace(tzinfo=timezone.utc).timestamp()) for d in (start, end))
-    url = (f"https://query1.finance.yahoo.com/v8/finance/chart/{ticker}"
-           f"?period1={p1}&amp;period2={p2}&amp;interval=1d&amp;events=split%2Cdiv")
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-    r = json.load(urllib.request.urlopen(req, timeout=60))["chart"]["result"][0]
-    q = r["indicators"]["quote"][0]
-    adj = r["indicators"].get("adjclose", [{"adjclose": q["close"]}])[0]["adjclose"]   # kryptomeny a komodity nemajú dividendy
-    df = pd.DataFrame({"open": q["open"], "high": q["high"], "low": q["low"], "close": q["close"], "adj": adj},
-                      index=pd.to_datetime(r["timestamp"], unit="s").normalize()).dropna()
-    k = df["adj"] / df["close"]                    # faktor dividend (splity sú už v cenách)
-    return pd.DataFrame({"open": df["open"] * k, "high": df["high"] * k,
-                         "low": df["low"] * k, "close": df["adj"]})
-
-
-import numpy as np
-
-
-def statistiky(ceny, dni_v_roku):
-    """ročný výnos, ročná volatilita a najhorší prepad od maxima"""
-    roky = (ceny.index[-1] - ceny.index[0]).days / 365.25
-    r = np.log(ceny).diff().dropna()
-    return (ceny.iloc[-1] / ceny.iloc[0]) ** (1 / roky) - 1, r.std() * np.sqrt(dni_v_roku), (ceny / ceny.cummax() - 1).min()
-
-
-for meno, ticker, dni in (("Bitcoin", "BTC-USD", 365), ("Zlato", "GC=F", 252), ("S&amp;P 500", "SPY", 252)):
-    ceny = stiahni(ticker, start="2014-09-17")["close"]
-    vynos, vol, prepad = statistiky(ceny, dni)
-    print(f"{meno:8s} {vynos:6.1%} ročne, volatilita {vol:5.0%}, najhorší prepad {prepad:5.0%}")
-=====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_009.py=====
-# slajd 9: Akcia = podiel na firme
+=====SUBOR: kody_slajdov/slajd_004.py=====
+# slajd 4: Akcia = podiel na firme
 
 pocet_akcii, cena = 10_000_000, 25.0
 moje_akcie = 100_000
@@ -10473,8 +10398,8 @@ print(f"výnos {vynos(25.0, 27.0, 0.5):.1%}")                # (27 − 25 + 0,5)
 zisk_firmy = 30e6
 print(f"na podiel pripadá zisk {podiel * zisk_firmy / 1e3:.0f} tis. €")
 =====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_011.py=====
-# slajd 11: Príbeh firmy: prví investori
+=====SUBOR: kody_slajdov/slajd_005.py=====
+# slajd 5: Príbeh firmy: prví investori
 
 def kolo(akcie, pre_money, investicia):
     """pre-money: hodnota pred vkladom; nové akcie sa predajú za tú istú cenu"""
@@ -10487,30 +10412,8 @@ cena, nove, podiel, post = kolo(akcie=1_000_000, pre_money=400_000, investicia=1
 print(f"cena akcie {cena:.2f} €, nové akcie {nove:,.0f}, podiel investora {podiel:.0%}, post-money {post:,.0f} €")
 print(f"zakladatelia: {1 - podiel:.0%} firmy v hodnote {(1 - podiel) * post:,.0f} €")
 =====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_011b.py=====
-# slajd 11: Príbeh firmy: riedenie podielov
-
-import pandas as pd
-
-
-def cap_table(nove=(0.25, 0.50, 0.20), rast=4.0, akcie0=1_000_000, cena0=0.10):
-    """podiely po kolách: v kole vznikne nove[k] × doterajší počet akcií, cena akcie rastie rast-krát"""
-    drz = {"zakladatelia": akcie0}
-    riadky = [("založenie", dict(drz), cena0)]
-    for k, (kto, n) in enumerate(zip(["anjel", "fond (VC)", "IPO investori"], nove), start=1):
-        drz[kto] = n * sum(drz.values())
-        riadky.append((kto, dict(drz), cena0 * rast**k))
-    return pd.DataFrame([{**{h: a / sum(d.values()) for h, a in d.items()},
-                          "hodnota akcií zakladateľov (€)": akcie0 * c,
-                          "hodnota firmy (€)": sum(d.values()) * c}
-                         for _, d, c in riadky], index=[r[0] for r in riadky]).fillna(0)
-
-
-print(cap_table().round(3))
-print(cap_table(rast=0.5).round(3))          # klesajúca cena: menší podiel aj nižšia hodnota
-=====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_011c.py=====
-# slajd 11: Príbeh firmy: IPO
+=====SUBOR: kody_slajdov/slajd_005b.py=====
+# slajd 5: Príbeh firmy: IPO
 
 def ipo(cena, nove, existujuce, akcie_pred, provizia=0.06):
     """provízia upisovateľa z predanej sumy (zvolená)"""
@@ -10524,8 +10427,8 @@ def ipo(cena, nove, existujuce, akcie_pred, provizia=0.06):
 for meno, (n, e) in {"len nové akcie": (5e6, 0), "len existujúce": (0, 5e6), "zmiešané": (3e6, 2e6)}.items():
     print(meno, {k: round(v, 3) for k, v in ipo(20, n, e, 20e6).items()})
 =====KONIEC=====
-=====SUBOR: kody_slajdov/slajd_011d.py=====
-# slajd 11: Príbeh firmy: burza
+=====SUBOR: kody_slajdov/slajd_005c.py=====
+# slajd 5: Príbeh firmy: burza
 
 predaj = [(100.05, 200), (100.10, 300), (100.20, 500)]      # ask: cena, počet akcií (ilustračné)
 
@@ -10556,6 +10459,62 @@ def limitny_nakup(kniha, pocet, limit):
 
 
 print("limit 100,10 €:", limitny_nakup(predaj, 900, 100.10))    # zvyšok čaká v knihe
+=====KONIEC=====
+=====SUBOR: kody_slajdov/slajd_008.py=====
+# slajd 8: Príbeh firmy: riedenie podielov
+
+import pandas as pd
+
+
+def cap_table(nove=(0.25, 0.50, 0.20), rast=4.0, akcie0=1_000_000, cena0=0.10):
+    """podiely po kolách: v kole vznikne nove[k] × doterajší počet akcií, cena akcie rastie rast-krát"""
+    drz = {"zakladatelia": akcie0}
+    riadky = [("založenie", dict(drz), cena0)]
+    for k, (kto, n) in enumerate(zip(["anjel", "fond (VC)", "IPO investori"], nove), start=1):
+        drz[kto] = n * sum(drz.values())
+        riadky.append((kto, dict(drz), cena0 * rast**k))
+    return pd.DataFrame([{**{h: a / sum(d.values()) for h, a in d.items()},
+                          "hodnota akcií zakladateľov (€)": akcie0 * c,
+                          "hodnota firmy (€)": sum(d.values()) * c}
+                         for _, d, c in riadky], index=[r[0] for r in riadky]).fillna(0)
+
+
+print(cap_table().round(3))
+print(cap_table(rast=0.5).round(3))          # klesajúca cena: menší podiel aj nižšia hodnota
+=====KONIEC=====
+=====SUBOR: kody_slajdov/slajd_011.py=====
+# slajd 11: Ponuka a dopyt: rovnovážna cena
+
+def rovnovaha(a, b, c, d):
+    """dopyt Q = a - b P, ponuka Q = c + d P; cena a množstvo, pri ktorých sa rovnajú"""
+    P = (a - c) / (b + d)
+    return P, a - b * P
+
+
+for d in (2, 1, 0.25):
+    P0, Q0 = rovnovaha(100, 2, 10, d)
+    P1, Q1 = rovnovaha(115, 2, 10, d)
+    print(f"pružnosť ponuky {d}: cena {P0:.1f} → {P1:.1f} € (o {P1 - P0:+.1f} €), množstvo {Q0:.0f} → {Q1:.0f}")
+=====KONIEC=====
+=====SUBOR: kody_slajdov/slajd_011b.py=====
+# slajd 11: Kniha pokynov: ako sa páruje obchod
+
+PREDAJ = [(100.05, 300), (100.10, 400), (100.20, 500), (100.35, 600), (100.55, 800), (100.80, 1000)]   # ask (ilustračné)
+
+
+def nakup(kniha, pocet):
+    """priemerná cena a cena posledného obchodu trhového nákupu"""
+    zaplatene, ostava, posledna = 0.0, pocet, kniha[0][0]
+    for cena, mnozstvo in kniha:
+        n = min(ostava, mnozstvo)
+        if n:
+            zaplatene, ostava, posledna = zaplatene + n * cena, ostava - n, cena
+    return zaplatene / (pocet - ostava), posledna
+
+
+for pocet in (100, 900, 3000):
+    priemer, posledna = nakup(PREDAJ, pocet)
+    print(f"nákup {pocet:5d} akcií: priemerná cena {priemer:.3f} €, nová cena {posledna:.2f} €")
 =====KONIEC=====
 =====SUBOR: kody_slajdov/slajd_014.py=====
 # slajd 14: DCF: kalkulačka
@@ -10799,7 +10758,28 @@ print(pd.DataFrame({"μ": mu, "σ": sigma}).round(3))
 =====KONIEC=====
 =====SUBOR: kody_slajdov/slajd_024.py=====
 # slajd 24: Volatilita pri pravidelnom nákupe: skutočná akcia
-# potrebuje: slajd 7, Bitcoin, zlato a S&amp;P 500: rast a prepady
+
+import json
+import urllib.request
+from datetime import datetime, timezone
+import pandas as pd
+
+
+def stiahni(ticker, start="2006-01-01", end="2026-10-31"):
+    """Denné ceny z Yahoo Finance (chart API), upravené o splity a dividendy."""
+    p1, p2 = (int(datetime.fromisoformat(d).replace(tzinfo=timezone.utc).timestamp()) for d in (start, end))
+    url = (f"https://query1.finance.yahoo.com/v8/finance/chart/{ticker}"
+           f"?period1={p1}&amp;period2={p2}&amp;interval=1d&amp;events=split%2Cdiv")
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    r = json.load(urllib.request.urlopen(req, timeout=60))["chart"]["result"][0]
+    q = r["indicators"]["quote"][0]
+    adj = r["indicators"].get("adjclose", [{"adjclose": q["close"]}])[0]["adjclose"]   # kryptomeny a komodity nemajú dividendy
+    df = pd.DataFrame({"open": q["open"], "high": q["high"], "low": q["low"], "close": q["close"], "adj": adj},
+                      index=pd.to_datetime(r["timestamp"], unit="s").normalize()).dropna()
+    k = df["adj"] / df["close"]                    # faktor dividend (splity sú už v cenách)
+    return pd.DataFrame({"open": df["open"] * k, "high": df["high"] * k,
+                         "low": df["low"] * k, "close": df["adj"]})
+
 
 import numpy as np
 
@@ -10826,7 +10806,7 @@ for meno, ceny in tri_cesty(mesacne).items():
 =====KONIEC=====
 =====SUBOR: kody_slajdov/slajd_024b.py=====
 # slajd 24: DCA v kríze: nákupy od vrcholu v roku 2000
-# potrebuje: slajd 7, Bitcoin, zlato a S&amp;P 500: rast a prepady
+# potrebuje: slajd 24, Volatilita pri pravidelnom nákupe: skutočná akcia
 
 def dca_a_naraz(ceny, vklad=100):
     """výnos mesačného nákupu a výnos celej sumy vloženej naraz na začiatku"""
@@ -10843,7 +10823,7 @@ for ticker, koniec in [("SPY", "2010-12-31"), ("XLK", "2015-12-31")]:
 =====KONIEC=====
 =====SUBOR: kody_slajdov/slajd_025.py=====
 # slajd 25: Kedy v mesiaci nakupovať?
-# potrebuje: slajd 7, Bitcoin, zlato a S&amp;P 500: rast a prepady
+# potrebuje: slajd 24, Volatilita pri pravidelnom nákupe: skutočná akcia
 
 def strategie(ceny, vklad=100):
     """počet akcií pri štyroch spôsoboch mesačného nákupu; ceny: denné zatváracie ceny s dátumom v indexe"""
@@ -10862,7 +10842,7 @@ for meno, akcie in strategie(ceny).items():
 =====KONIEC=====
 =====SUBOR: kody_slajdov/slajd_026.py=====
 # slajd 26: Prečo nie trading: zmeškané najlepšie dni
-# potrebuje: slajd 7, Bitcoin, zlato a S&amp;P 500: rast a prepady
+# potrebuje: slajd 24, Volatilita pri pravidelnom nákupe: skutočná akcia
 
 def bez_najlepsich(r, n, najhorsich=0):
     """hodnota 10 000 $, keď sa vynechá n najlepších (a najhorsich najhorších) denných výnosov r"""
@@ -10941,7 +10921,7 @@ for podiel in (0.0, 0.4, 1.0):
 =====KONIEC=====
 =====SUBOR: kody_slajdov/slajd_031.py=====
 # slajd 31: Beta: citlivosť akcie na trh
-# potrebuje: slajd 7, Bitcoin, zlato a S&amp;P 500: rast a prepady
+# potrebuje: slajd 24, Volatilita pri pravidelnom nákupe: skutočná akcia
 # potrebuje: slajd 43, Osem pravidiel na 18 akciách
 
 def beta(akcia, trh):
@@ -11326,7 +11306,7 @@ print(df[["kup_a_drz", "strategia"]].iloc[-1].round(3))
 =====SUBOR: kody_slajdov/slajd_043b.py=====
 # slajd 43: Pravidlá na jednej akcii: trend, momentum, návrat k priemeru
 # potrebuje: slajd 42, Pravidlá z grafu
-# potrebuje: slajd 7, Bitcoin, zlato a S&amp;P 500: rast a prepady
+# potrebuje: slajd 24, Volatilita pri pravidelnom nákupe: skutočná akcia
 
 PRIKLADY = [("JPM", "RSI 14: návrat", "2007", "2012"), ("INTC", "SMA 50/200", "2020", "2026"), ("PFE", "Momentum 12–1", "2020", "2026"),
             ("CAT", "Cena nad SMA 200", "2007", "2012"), ("XOM", "RSI 14: návrat", "2013", "2019"),
@@ -11341,7 +11321,7 @@ for t, meno, od, do in PRIKLADY:
 =====KONIEC=====
 =====SUBOR: kody_slajdov/slajd_043c.py=====
 # slajd 43: Osem pravidiel na 18 akciách
-# potrebuje: slajd 7, Bitcoin, zlato a S&amp;P 500: rast a prepady
+# potrebuje: slajd 24, Volatilita pri pravidelnom nákupe: skutočná akcia
 # potrebuje: slajd 42, Pravidlá z grafu
 
 import pandas as pd
@@ -11364,7 +11344,7 @@ print(pd.DataFrame(riadky).groupby(["obdobie", "pravidlo"]).sum())
 =====KONIEC=====
 =====SUBOR: kody_slajdov/slajd_043d.py=====
 # slajd 43: Momentum naprieč akciami
-# potrebuje: slajd 7, Bitcoin, zlato a S&amp;P 500: rast a prepady
+# potrebuje: slajd 24, Volatilita pri pravidelnom nákupe: skutočná akcia
 # potrebuje: slajd 42, Pravidlá z grafu
 
 import pandas as pd
@@ -11642,7 +11622,7 @@ print(porovnaj_metody(R).round(3))
 =====KONIEC=====
 =====SUBOR: kody_slajdov/slajd_050.py=====
 # slajd 50: Rebalansovanie: drift a obchod
-# potrebuje: slajd 7, Bitcoin, zlato a S&amp;P 500: rast a prepady
+# potrebuje: slajd 24, Volatilita pri pravidelnom nákupe: skutočná akcia
 
 import numpy as np
 
@@ -11738,7 +11718,7 @@ print(jeden_obchod(np.array([70_000.0, 30_000.0]), np.array([0.6, 0.4])))
 # potrebuje: slajd 51, S&amp;P 500: obchody každej metodiky
 # potrebuje: slajd 14, DCF: kalkulačka
 # potrebuje: slajd 14, Ostatné metódy: kalkulačky
-# potrebuje: slajd 7, Bitcoin, zlato a S&amp;P 500: rast a prepady
+# potrebuje: slajd 24, Volatilita pri pravidelnom nákupe: skutočná akcia
 
 import numpy as np
 import pandas as pd
@@ -13289,7 +13269,7 @@ if __name__ == "__main__":
 =====KONIEC=====
 =====SUBOR: kody_slajdov/slajd_063.py=====
 # slajd 63: Ukážka na záver: tisíc pravidiel, jeden „génius“
-# potrebuje: slajd 7, Bitcoin, zlato a S&amp;P 500: rast a prepady
+# potrebuje: slajd 24, Volatilita pri pravidelnom nákupe: skutočná akcia
 
 import numpy as np
 
