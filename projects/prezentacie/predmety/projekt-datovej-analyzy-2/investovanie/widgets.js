@@ -537,7 +537,7 @@
   const dateLabel = d => d.getUTCDate() !== 1 ? `${d.getUTCDate()}. ${d.getUTCMonth() + 1}. ${d.getUTCFullYear()}`
     : d.getUTCMonth() === 0 ? String(d.getUTCFullYear()) : `${d.getUTCMonth() + 1}/${d.getUTCFullYear()}`;
   // size of the charts of every widget: height factor (fitted to the slide by tmp/rebal/fit2.py) and width factor
-  const FIT = {"w-early": [0.78, 1.1], "w-random": [1.0, 1.1], "w-missed": [1.05, 1.1], "w-timing": [1.05, 1.1], "w-dca": [1.22, 1.1], "w-dcax": [1.25, 1.1], "w-beta": [1.5, 1.1], "w-cap": [1.68, 1.145], "w-ter": [2.3, 1.1], "w-index": [1.48, 1.145], "w-bond": [1.75, 1.1], "w-option": [1.22, 1.1], "w-lev": [1.36, 1.1], "w-fxc": [1.57, 1.1], "w-roe": [1.41, 1.1], "w-real": [1.32, 1.1], "w-tails": [1.12, 1.145], "w-fit": [1.28, 1.1], "w-ma": [1.32, 1.1], "w-strat": [1.06, 1.093], "w-scan": [1.2, 1.1], "w-xsmom": [1.44, 1.1], "w-cnn-train": [1.75, 1.123], "w-cnn-pat": [1.43, 1.397], "w-cnn-dir": [1.52, 1.259], "w-risk": [1.66, 1.1], "w-order": [1.62, 1.1], "w-hrp": [1.23, 1.114], "w-pca": [1.28, 1.1], "w-divn": [1.37, 1.1], "w-mix": [1.24, 1.1], "w-front": [1.27, 1.136], "w-build": [1.75, 1.1], "w-pfcmp": [1.35, 1.093], "w-rebal": [2.25, 1.013], "w-sphow": [0.84, 1.1], "w-spcmp": [0.9, 1.1], "w-art": [0.93, 1.1], "w-ep": [1.03, 1.072], "w-eptr": [0.76, 1.036], "w-inv": [0.96, 1.093], "w-invr": [0.9, 1.061], "w-mc": [1.45, 1.093], "w-abm": [1.02, 1.093], "w-abmf": [1.27, 1.1], "w-dcf": [0.89, 1.093], "w-valx": [1.01, 1.093], "w-val": [1.36, 1.093]};
+  const FIT = {"w-sd": [1.0, 1.1], "w-book": [1.0, 1.1], "w-cmd": [1.0, 1.1], "w-early": [0.78, 1.1], "w-random": [1.0, 1.1], "w-missed": [1.05, 1.1], "w-timing": [1.05, 1.1], "w-dca": [1.22, 1.1], "w-dcax": [1.25, 1.1], "w-beta": [1.5, 1.1], "w-cap": [1.68, 1.145], "w-ter": [2.3, 1.1], "w-index": [1.48, 1.145], "w-bond": [1.75, 1.1], "w-option": [1.22, 1.1], "w-lev": [1.36, 1.1], "w-fxc": [1.57, 1.1], "w-roe": [1.41, 1.1], "w-real": [1.32, 1.1], "w-tails": [1.12, 1.145], "w-fit": [1.28, 1.1], "w-ma": [1.32, 1.1], "w-strat": [1.06, 1.093], "w-scan": [1.2, 1.1], "w-xsmom": [1.44, 1.1], "w-cnn-train": [1.75, 1.123], "w-cnn-pat": [1.43, 1.397], "w-cnn-dir": [1.52, 1.259], "w-risk": [1.66, 1.1], "w-order": [1.62, 1.1], "w-hrp": [1.23, 1.114], "w-pca": [1.28, 1.1], "w-divn": [1.37, 1.1], "w-mix": [1.24, 1.1], "w-front": [1.27, 1.136], "w-build": [1.75, 1.1], "w-pfcmp": [1.35, 1.093], "w-rebal": [2.25, 1.013], "w-sphow": [0.84, 1.1], "w-spcmp": [0.9, 1.1], "w-art": [0.93, 1.1], "w-ep": [1.03, 1.072], "w-eptr": [0.76, 1.036], "w-inv": [0.96, 1.093], "w-invr": [0.9, 1.061], "w-mc": [1.45, 1.093], "w-abm": [1.02, 1.093], "w-abmf": [1.27, 1.1], "w-dcf": [0.89, 1.093], "w-valx": [1.01, 1.093], "w-val": [1.36, 1.093]};
   let CUR = "";
   function plot(o) {
     if (CUR !== "w-rent") { o.width = Math.round(o.width * (FIT[CUR]?.[1] ?? 1.1)); o.height = Math.round(o.height * (FIT[CUR]?.[0] ?? 1)); }
@@ -886,6 +886,77 @@
             {l: "Kúp a drž: minulosť / test", v: `${pct(bh.a)} / ${pct(bh.b)}`, s: "S&P 500 s dividendami", c: blue},
             {l: "Medián pravidiel v teste", v: pct(d3.median(rules, q => q.b)), s: "náhoda bez informácie", c: "#9aa5b3"}]),
       takeaway(`Každé pravidlo je hod mincou s pamäťou, bez akejkoľvek informácie o trhu. Medzi ${N} pokusmi sa vždy nájde „génius“: `, html`<b>čím viac pokusov, tým krajší backtest a tým menej znamená</b>`, ".")
+    ];
+  });
+
+  // ---------- price from supply and demand: linear curves Q_D = a - b P, Q_S = c + d P; a demand shift moves the price by Δa / (b + d) ----------
+  widgets["w-sd"] = () => mount("w-sd", {
+    da: range([-30, 30], 1, 15, "Posun dopytu Δa (kusy)"),
+    d: range([0, 3], 0.25, 1, "Pružnosť ponuky d")
+  }, ({da, d}) => {
+    const a = 100, b = 2, c = d === 0 ? 40 : 40 - 30 * d, eq = (aa) => d === 0 ? {P: (aa - 40) / b, Q: 40} : {P: (aa - c) / (b + d), Q: c + d * (aa - c) / (b + d)};
+    const E0 = eq(a), E1 = eq(a + da), Ps = d3.range(0, 50.01, 0.5);
+    const line = (f, k) => Ps.map(P => ({P, Q: f(P), k})).filter(q => q.Q >= 0 && q.Q <= 110);
+    const rows = [...line(P => a - b * P, "dopyt pred správou"), ...line(P => a + da - b * P, "dopyt po správe")];
+    const sup = d === 0 ? [{P: 0, Q: 40, k: "ponuka"}, {P: 50, Q: 40, k: "ponuka"}] : line(P => c + d * P, "ponuka");
+    const col = {domain: ["dopyt pred správou", "dopyt po správe", "ponuka"], range: ["#9aa5b3", blue, red]};
+    const f1 = v => sk.format(".1f")(v);
+    return [
+      plot({width: 1100, height: 250, grid: true, x: {label: "Množstvo Q (kusy)", domain: [0, 110]}, y: {label: "Cena P (€)", domain: [0, 50]}, color: {...col, legend: true},
+        marks: [Plot.line(rows.filter(q => q.k === "dopyt pred správou"), {x: "Q", y: "P", stroke: "k", strokeWidth: 2.5, strokeDasharray: "5,4"}),
+                Plot.line([...rows.filter(q => q.k !== "dopyt pred správou"), ...sup], {x: "Q", y: "P", stroke: "k", strokeWidth: 2.5}),
+                Plot.dot([{...E0, f: "#9aa5b3"}, {...E1, f: blue}], {x: "Q", y: "P", r: 7, fill: "f"}),
+                Plot.text([E1], {x: "Q", y: "P", text: q => `nová cena ${f1(q.P)} €`, dx: 12, textAnchor: "start", fontSize: 15, fontWeight: 700, fill: blue, stroke: "white", strokeWidth: 4, paintOrder: "stroke"})]}),
+      kpis([{l: "Cena pred správou", v: f1(E0.P) + " €", s: `predá sa ${f1(E0.Q)} kusov`, c: "#9aa5b3"},
+            {l: "Cena po správe", v: f1(E1.P) + " €", s: `predá sa ${f1(E1.Q)} kusov`, c: blue},
+            {l: "Zmena ceny", v: (E1.P >= E0.P ? "+" : "") + sk.format(".0f")(100 * (E1.P / E0.P - 1)) + " %", s: `Δa / (b + d) = ${da} / ${f1(b + d)}`, c: red, best: true}]),
+      takeaway(d === 0 ? "Ponuka je pevná: " : "Ponuka sa prispôsobí, časť zmeny dopytu pohltí množstvo. ", html`<b>${d === 0 ? "celá zmena dopytu sa prejaví len v cene" : "čím menej pružná ponuka, tým viac sa hýbe cena"}</b>`, ".")
+    ];
+  });
+
+  // ---------- order book: limit orders wait, a market buy takes the cheapest asks and moves the last price ----------
+  widgets["w-book"] = () => mount("w-book", {
+    q: range([0, 3000], 100, 900, "Trhový nákup (akcie)")
+  }, ({q}) => {
+    const asks = [[100.05, 300], [100.10, 400], [100.20, 500], [100.35, 600], [100.55, 800], [100.80, 1000]], bids = [[99.95, 350], [99.90, 450], [99.80, 500], [99.65, 700], [99.45, 900], [99.20, 1000]];
+    let left = q, cost = 0, last = asks[0][0];
+    const taken = asks.map(([p, n]) => { const t = Math.min(left, n); left -= t; cost += t * p; if (t > 0) last = p; return t; });
+    const done = q - left, avg = done ? cost / done : asks[0][0], mid = (asks[0][0] + bids[0][0]) / 2;
+    const rows = [...bids.map(([p, n]) => ({p: p.toFixed(2), n, k: "kupujúci čakajú (bid)"})),
+                  ...asks.map(([p, n], i) => ({p: p.toFixed(2), n: n - taken[i], k: "predávajúci čakajú (ask)"})),
+                  ...asks.map(([p], i) => ({p: p.toFixed(2), n: taken[i], k: "zobral váš nákup"}))];
+    const P = [...bids.map(b => b[0]).reverse(), ...asks.map(a => a[0])].map(p => p.toFixed(2));
+    const f2 = v => sk.format(".2f")(v) + " €";
+    return [
+      plot({width: 1100, height: 240, grid: true, x: {label: "Cena (€)", domain: P, type: "band", padding: 0.15}, y: {label: "Počet akcií v knihe"},
+        color: {legend: true, domain: ["kupujúci čakajú (bid)", "predávajúci čakajú (ask)", "zobral váš nákup"], range: [blue, "#f4a3b8", red]},
+        marks: [Plot.barY(rows, {x: "p", y: "n", fill: "k"}), Plot.ruleY([0])]}),
+      kpis([{l: "Najlepšia ponuka predať / kúpiť", v: `${f2(asks[0][0])} / ${f2(bids[0][0])}`, s: `spread ${f2(asks[0][0] - bids[0][0])}`, c: blue},
+            {l: "Priemerná cena nákupu", v: done ? f2(avg) : "—", s: `${sk.format(",")(done)} akcií kúpených`, c: red},
+            {l: "Posledný obchod = nová cena", v: f2(last), s: `${(last >= mid ? "+" : "") + sk.format(".2f")(100 * (last / mid - 1))} % od stredu ${f2(mid)}`, c: red, best: true}]),
+      takeaway("Cena je cena posledného obchodu: ", html`<b>veľký nákup vyčerpá lacné ponuky a cena stúpne</b>`, ", hoci sa o firme nič nové nedozvedel nikto.")
+    ];
+  });
+
+  // ---------- bitcoin, gold and the S&P 500 from the first bitcoin price in the data: growth and drawdowns ----------
+  widgets["w-cmd"] = () => mount("w-cmd", {
+    view: Inputs.radio(["Rast 100 $", "Prepad od maxima"], {label: "Zobraziť", value: "Rast 100 $"})
+  }, ({view}) => {
+    if (!window.CMD || !window.SP500) return html`<span class="stat">dáta nie sú v tomto súbore</span>`;
+    const start = window.CMD.BTC.d[0], S = window.SP500, i0 = S.d.findIndex(x => x >= start);
+    const sets = [["Bitcoin", window.CMD.BTC.d, window.CMD.BTC.c, 365, "#e09a00"], ["Zlato", window.CMD.GOLD.d.filter(x => x >= start), window.CMD.GOLD.c.slice(window.CMD.GOLD.d.findIndex(x => x >= start)), 252, "#9a7b00"], ["S&P 500", S.d.slice(i0), S.c.SPY.slice(i0), 252, blue]];
+    const st = sets.map(([k, d, c, per, col]) => {
+      let top = 0, dd = 0; const rows = c.map((v, i) => { top = Math.max(top, v); dd = Math.min(dd, v / top - 1); return {x: new Date(d[i]), g: 100 * v / c[0], dd: 100 * (v / top - 1), k}; });
+      const r = d3.range(1, c.length).map(i => Math.log(c[i] / c[i - 1])), yrs = (new Date(d.at(-1)) - new Date(d[0])) / 3.156e10;
+      return {k, col, rows, pa: Math.pow(c.at(-1) / c[0], 1 / yrs) - 1, vol: d3.deviation(r) * Math.sqrt(per), dd};
+    });
+    const pct = v => sk.format(".0f")(100 * v) + " %", g = view === "Rast 100 $";
+    return [
+      plot({width: 1100, height: 245, grid: true, x: {label: null, type: "utc"}, y: g ? {label: "Hodnota 100 $ (log)", type: "log"} : {label: "Prepad od maxima (%)"},
+        color: {legend: true, domain: st.map(q => q.k), range: st.map(q => q.col)},
+        marks: [Plot.line(st.flatMap(q => q.rows), {x: "x", y: g ? "g" : "dd", stroke: "k", strokeWidth: 1.8}), ...(g ? [] : [Plot.ruleY([0])])]}),
+      kpis(st.map(q => ({l: q.k, v: `${pct(q.pa)} ročne`, s: `volatilita ${pct(q.vol)} · najhorší prepad ${pct(q.dd)}`, c: q.col}))),
+      takeaway("Bitcoin ani zlato neplatia zisk ani úrok: ", html`<b>ich cenu drží len to, koľko ľudí ich chce mať</b>`, ", preto pri zmene nálady padajú o desiatky percent.")
     ];
   });
 

@@ -25,7 +25,7 @@ changing one talk never changes another, and the look of the template can evolve
 | Talk (path below `projects/prezentacie/`) | What | Status |
 |---|---|---|
 | `ostatne/phd/semester-3` | PhD progress report after the reports of January and June 2026; about 20 minutes, 22 frames | fourth version of 2026-11-03, after the owner's notes and email; to be given on 11 November 2026, 13:00, room LIDA and online, a slot of about 25 minutes (email of Pavol Sokol); no red `TODO(verify)` left |
-| `predmety/projekt-datovej-analyzy-2/investovanie` | Investing, lecture for the course Projekt dátovej analýzy 2 (Slovak, owner's request): one slide of asset classes, then stocks and stock portfolios only; main line in five parts (the stock and the company's way to the exchange; analysis methods; risk and portfolio; honest testing and simulation; the whole process with a case study, a project proposal and sources) and an optional appendix; 108 slides, 42 widgets, 95 code drawers, speaker notes on all but the title | third restructure 2026-11-28/29 (method cards), Quarto + Reveal.js; not yet read by the owner |
+| `predmety/projekt-datovej-analyzy-2/investovanie` | Investing, lecture for the course Projekt dátovej analýzy 2 (Slovak, owner's request): how the market works, in four parts (how a price forms: supply and demand, order book, assets with and without cash flow, crypto and gold, bubbles in an agent market; firm and share; how to invest; why not to trust strategies) and a closing slide; 37 slides, math slides only where they explain the chart after them, no speaker notes | restructured 2026-12-01 around the market mechanism, Quarto + Reveal.js; not yet read by the owner |
 
 Samples in `ukazky/` (unpacked; original zips in `archives/prezentacie-ukazky/`): `phd-1-semester`, `phd-2-semester`,
 `csgt-26`. They build as copies in `tmp/`; never edited.
@@ -389,6 +389,20 @@ P/E and inversion reworked on 2026-11-29 (night, owner's request; supersede slid
   (dividend, buyback, reinvestment) and tab "Keď potrebuje peniaze" (new shares and dilution, loans or bonds, convertible
   bonds), each card with a worked example on one model firm (profit 100 mil. €, 50 mil. shares at 40 €; buyback 2.5 mil.
   shares, EPS 2.00 -> 2.11 €; 5 mil. new shares, old holders 90.9 %); textbook definitions, no sources needed.
+- Restructure of 2026-12-01 (owner: goal is the market mechanism; most slides were "meh"; math stays only where it explains
+  something), 63 -> 37 slides. Part 01 "Ako vzniká cena" is new: math and chart slides on supply and demand (`w-sd`, linear
+  curves, demand shift, supply elasticity) and the order book (`w-book`); math on value with and without cash flow (P0 = CF/r
+  vs price from Q_D = Q_S, dP/P = (dD/D)/(e_D + e_S), bitcoin capped at 21 million per bitcoin.org FAQ); "Kryptomeny a zlato"
+  (`w-cmd`, BTC-USD and gold GC=F from Yahoo Finance downloaded on 2026-12-01 with the owner's consent by
+  `prezentacie.submission/.../crypto/fetch.py` into `data-cmd.js`; from 2014-09-17: bitcoin 53 % a year, volatility 66 %,
+  worst drawdown -83 %; gold 10 %, 17 %, -27 % (peak January 2026); S&P 500 13 %, 17 %, -34 %); the agent market as "Bubliny a
+  panika". Kept: firm and share (story with IPO tab, what a firm does with money, one DCF calculator), how to invest (Indexy a
+  ETF as its own slide with the carousel, TER and weighting, return and volatility, DCA, when in the month, missed days, few
+  winners, start early, risk, diversification), why not to trust strategies (trading rules, a thousand random rules), closing
+  slide rewritten. Removed: derivatives and options, currencies, bonds and the yield curve, trend, networks and CNN, PCA,
+  portfolio optimisation, backtests and S&P methodologies, P/E, Monte Carlo, rent or mortgage, the reproduction slide. The
+  Yahoo download in the drawers now sends a generic User-Agent (the known problem about the talk name is solved). State before:
+  `archives/.../2026-12-01-before-market-restructure/`.
 - Speaker notes removed on 2026-12-01 (owner): all 62 `::: {.notes}` blocks; the numbers and sources they held are in
   `archives/.../2026-12-01-before-notes-removal/main.qmd` and in these notes. Statements above that say a number is "in
   the notes" now refer to that archived copy.
@@ -494,7 +508,7 @@ Rebalancing slide and factual fixes of 2026-11-29 (owner's request; structure un
 - Same talk: checked only in the built-in browser (Chrome 156) at 1280×720; not in Edge or Firefox, not on a projector.
   Slides 6, 7, 16, 29, 31, 54 and 77 end within 5 px of their limit.
 - Same talk: the links on "Zdroje" were not opened again on 2026-11-29 (an automatic status check was refused).
-- Same talk: `prebuild.py` and the drawer "Kód: ceny a štatistiky" send the header User-Agent "investovanie-prezentacia/1.0"
+- Same talk: `prebuild.py` (not the drawers, generic since 2026-12-01) sends the header User-Agent "investovanie-prezentacia/1.0"
   to Yahoo Finance, which names the talk; a generic name is better. Not changed yet: an edit of `prebuild.py` starts a new
   training of the networks (their numbers are on the slides) and the new header would have to be tried on the network.
 - Same talk, `w-cnn-dir` and the notes: the network numbers come from one training run (one seed).
