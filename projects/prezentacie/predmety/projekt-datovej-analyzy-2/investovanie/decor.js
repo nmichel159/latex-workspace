@@ -117,16 +117,45 @@
 
   // ---------- motion: lines draw themselves, numbers count up ----------
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const drawLines = root => {
+  // every mark of an Observable Plot chart enters in its own way; the browser drops the effect afterwards
+  const EASE = "cubic-bezier(.25,.7,.3,1)";
+  const shown = el => el.getClientRects().length > 0;
+  const reveal = g => g.animate([{clipPath: "inset(-5% 100% -5% -5%)"}, {clipPath: "inset(-5% -5% -5% -5%)"}], {duration: 1200, easing: EASE});
+  const fadeIn = (el, delay = 0, dur = 450) => el.animate([{opacity: 0}, {opacity: 1}], {duration: dur, delay, easing: "ease-out", fill: "backwards"});
+  const growBars = g => {
+    const R = [...g.querySelectorAll("rect")].filter(r => +r.getAttribute("height") > 0 && +r.getAttribute("width") > 0);
+    if (!R.length || R.length > 600) return R.length && fadeIn(g);
+    const W = new Set(R.map(r => Math.round(+r.getAttribute("width")))), H = new Set(R.map(r => Math.round(+r.getAttribute("height"))));
+    const vertical = W.size <= H.size;                                            // equal widths: bars rise; equal heights: bars grow sideways
+    const end = vertical ? R.map(r => Math.round(+r.getAttribute("y") + +r.getAttribute("height"))) : R.map(r => Math.round(+r.getAttribute("x")));
+    const mode = a => { const c = new Map(); a.forEach(v => c.set(v, (c.get(v) || 0) + 1)); return [...c].sort((x, y) => y[1] - x[1])[0][0]; };
+    const base = mode(end), step = Math.min(40, 500 / R.length);
+    R.forEach((r, k) => {
+      r.style.transformBox = "fill-box";
+      r.style.transformOrigin = vertical ? (Math.abs(end[k] - base) <= 1 ? "50% 100%" : "50% 0%") : (Math.abs(end[k] - base) <= 1 ? "0% 50%" : "100% 50%");
+      r.animate([{transform: vertical ? "scaleY(0)" : "scaleX(0)"}, {transform: "none"}], {duration: 750, delay: k * step, easing: EASE, fill: "backwards"});
+    });
+  };
+  const popDots = g => {
+    const C = [...g.querySelectorAll("circle, path")];
+    if (!C.length) return;
+    if (C.length > 400) return fadeIn(g, 0, 700);
+    const x = C.map(c => c.getBBox ? c.getBBox().x : 0), lo = Math.min(...x), hi = Math.max(...x) || 1;
+    C.forEach((c, k) => {
+      c.style.transformBox = "fill-box"; c.style.transformOrigin = "50% 50%";
+      c.animate([{opacity: 0, transform: "scale(0.2)"}, {opacity: 1, transform: "none"}], {duration: 500, delay: 700 * (x[k] - lo) / (hi - lo || 1), easing: "cubic-bezier(.3,1.5,.5,1)", fill: "backwards"});
+    });
+  };
+  const charts = root => {
     let n = 0;
-    for (const p of root.querySelectorAll(".widget svg path")) {
-      if (n >= 40) break;
-      const cs = getComputedStyle(p);
-      if (cs.fill !== "none" || cs.stroke === "none" || (cs.strokeDasharray && cs.strokeDasharray !== "none") || !p.getClientRects().length) continue;
-      let L = 0; try { L = p.getTotalLength(); } catch (e) { continue; }
-      if (L < 60 || L > 30000) continue;
+    for (const svg of root.querySelectorAll(".widget svg")) {
+      if (n >= 12 || !shown(svg) || !svg.querySelector(":scope > g[aria-label]")) continue;
       n++;
-      p.animate([{strokeDasharray: `${L} ${L}`, strokeDashoffset: L}, {strokeDasharray: `${L} ${L}`, strokeDashoffset: 0}], {duration: 1100, easing: "cubic-bezier(.3,.6,.3,1)"});
+      for (const g of svg.querySelectorAll(':scope > g[aria-label="line"], :scope > g[aria-label="area"], :scope > g[aria-label="link"]')) reveal(g);
+      for (const g of svg.querySelectorAll(':scope > g[aria-label="bar"], :scope > g[aria-label="rect"]')) growBars(g);
+      for (const g of svg.querySelectorAll(':scope > g[aria-label="cell"]')) [...g.children].forEach((c, k, a) => fadeIn(c, 600 * k / a.length, 350));
+      for (const g of svg.querySelectorAll(':scope > g[aria-label="dot"]')) popDots(g);
+      for (const g of svg.querySelectorAll(':scope > g[aria-label="text"], :scope > g[aria-label="tip"]')) fadeIn(g, 650, 400);
     }
   };
   const NUM = /([−-]?)(\d{1,3}(?:[   ]\d{3})+|\d+)(?:,(\d+))?/;
@@ -144,13 +173,16 @@
       el._counting = true; requestAnimationFrame(step);
     }
   };
-  const animate = root => { if (calm || !root) return; setTimeout(() => { drawLines(root); countUp(root); }, 120); };
+  const animate = root => { if (calm || !root) return; setTimeout(() => { charts(root); countUp(root); }, 120); };
 
   const init = () => {
     assign(); motifs(); mathSlides(); buildMap();
-    updateMap(Reveal.getCurrentSlide());
+    updateMap(Reveal.getCurrentSlide()); animate(Reveal.getCurrentSlide());
     Reveal.on("slidechanged", e => { updateMap(e.currentSlide); animate(e.currentSlide); });
     Reveal.on("fragmentshown", e => animate(e.fragment));
+    document.addEventListener("click", e => {                     // a chart tab chosen with the mouse enters the same way
+      const b = e.target.closest(".tabbar button"); if (b && !b.classList.contains("card-btn")) setTimeout(() => animate(b.closest("section")), 0);
+    });
   };
   if (window.Reveal && Reveal.isReady && Reveal.isReady()) init();
   else window.addEventListener("load", () => { if (Reveal.isReady()) init(); else Reveal.on("ready", init); });

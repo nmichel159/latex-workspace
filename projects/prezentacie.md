@@ -459,6 +459,12 @@ P/E and inversion reworked on 2026-11-29 (night, owner's request; supersede slid
   and even rows tinted 9 %; the 16 slides titled "Matematika: ..." get class `puremath` from `decor.js`: squared paper
   background, the word shown as a badge "∑ Matematika" (the title text itself is unchanged, `algos.js` finds cards by
   it) and a left border in the part colour on the formula cards.
+- Chart entrances 2026-12-01 (owner: charts should have an effect): `decor.js` animates every Observable Plot chart on
+  slide entry, on a shown fragment, on a tab click and on the first loaded slide: lines and areas are revealed left to
+  right (clip-path), bars grow from their baseline (vertical or horizontal found from the bar sizes, negative bars from
+  the other side), heatmap cells fade in, dots pop in from left to right, labels fade in last; result numbers count up.
+  Slider changes redraw without effect. Checked on all 29 chart slides without errors; the browser pane was hidden, so
+  the motion itself was not watched.
 - Tab "Lineárne programovanie" first on "Matematika: optimalizácia portfólia" (owner): max mu'w on the simplex with a cap c
   per stock, `w-lp` (sliders mu A-D, cap): without a cap 100 % in the best stock, with a cap greedy fill; drawer with scipy
   linprog checked (cap 100 % -> C only; 50 % -> B, C; 30 % -> 10/30/30/30).
