@@ -1,0 +1,219 @@
+:::::: {.mtab .sl .auto data-name="Prví investori" data-card="Príbeh firmy: prví investori"}
+::: {.story}
+```{=html}
+<svg viewBox="0 0 1100 258" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Investor dáva firme peniaze a dostáva nové akcie"><defs><marker id="aR2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#fa004b"/></marker><marker id="aB2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#005596"/></marker><marker id="aG2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#677487"/></marker></defs><rect x="10" y="6" width="300" height="196" rx="14" fill="#f7fafd" stroke="#d5deea" stroke-width="2"/><text x="160" y="40" text-anchor="middle" font-size="22" font-weight="600" fill="#00335c">Investor</text><circle cx="115" cy="86" r="14" fill="#005596"/><path d="M91,138 Q91,106 115,106 Q139,106 139,138 Z" fill="#005596"/><circle cx="185" cy="136" r="17" fill="#ffd75e" stroke="#e09a00" stroke-width="2.5"/><text x="185" y="142" text-anchor="middle" font-size="18" font-weight="700" fill="#8a5a00">€</text><text x="160" y="186" text-anchor="middle" font-size="18" font-weight="400" fill="#677487">anjel alebo fond (VC)</text><rect x="790" y="6" width="300" height="196" rx="14" fill="#f7fafd" stroke="#d5deea" stroke-width="2"/><text x="940" y="40" text-anchor="middle" font-size="22" font-weight="600" fill="#00335c">Modelová firma</text><rect x="898" y="68" width="84" height="76" rx="4" fill="#e8f0f8" stroke="#005596" stroke-width="3"/><rect x="910" y="78" width="14" height="14" fill="#005596" opacity="0.55"/><rect x="910" y="100" width="14" height="14" fill="#005596" opacity="0.55"/><rect x="932" y="78" width="14" height="14" fill="#005596" opacity="0.55"/><rect x="932" y="100" width="14" height="14" fill="#005596" opacity="0.55"/><rect x="954" y="78" width="14" height="14" fill="#005596" opacity="0.55"/><rect x="954" y="100" width="14" height="14" fill="#005596" opacity="0.55"/><rect x="931" y="122" width="18" height="22" fill="#005596"/><text x="940" y="186" text-anchor="middle" font-size="18" font-weight="400" fill="#677487">potrebuje peniaze na rast</text><g class="fragment" data-fragment-index="1"><line x1="320" y1="80" x2="778" y2="80" stroke="#fa004b" stroke-width="5" marker-end="url(#aR2)"/><circle cx="550" cy="80" r="17" fill="#ffd75e" stroke="#e09a00" stroke-width="2.5"/><text x="550" y="86" text-anchor="middle" font-size="18" font-weight="700" fill="#8a5a00">€</text><text x="550" y="53" text-anchor="middle" font-size="20" font-weight="600" fill="#fa004b">peniaze na rast</text></g><g class="fragment" data-fragment-index="2"><line x1="778" y1="142" x2="322" y2="142" stroke="#005596" stroke-width="5" marker-end="url(#aB2)"/><rect x="533" y="121" width="34" height="42" rx="3" fill="#ffffff" stroke="#005596" stroke-width="2.5"/><line x1="541" y1="133" x2="559" y2="133" stroke="#005596" stroke-width="2"/><line x1="541" y1="141" x2="559" y2="141" stroke="#005596" stroke-width="2"/><circle cx="550" cy="152" r="5" fill="#fa004b"/><text x="550" y="190" text-anchor="middle" font-size="20" font-weight="600" fill="#005596">nové akcie: podiel vo firme a hlasovacie práva</text></g><g class="fragment" data-fragment-index="3"><rect x="10" y="210" width="1080" height="44" rx="10" fill="#fff0f4" stroke="#fa004b" stroke-width="2"/><text x="550" y="239" text-anchor="middle" font-size="19" font-weight="600" fill="#c4003b">Riziko: ak firma zanikne, investor môže prísť o celý vklad.</text></g></svg>
+```
+:::
+
+
+::: {.more}
+- Prvé peniaze: úspory zakladateľov, **anjelskí investori** (súkromné osoby), **fondy rizikového kapitálu** (VC).
+- Pre-money $V$, vklad $I$: cena akcie $V/N$, nové akcie $I N/V$, podiel investora $\dfrac{I}{V+I}$.
+:::
+
+<details class="code-drawer"><summary>Kód: hodnota firmy v kole</summary>
+
+::: {.drawer-what}
+Hodnota firmy pred investíciou a po nej, nové akcie a podiel investora.
+:::
+
+::: {.code-tab data-name="kolo"}
+```{.python}
+def kolo(akcie, pre_money, investicia):
+    """pre-money: hodnota pred vkladom; nové akcie sa predajú za tú istú cenu"""
+    cena = pre_money / akcie
+    nove = investicia / cena
+    return cena, nove, nove / (akcie + nove), pre_money + investicia
+```
+:::
+
+::: {.code-tab data-name="Výpočet"}
+```{.python}
+cena, nove, podiel, post = kolo(akcie=1_000_000, pre_money=400_000, investicia=100_000)
+print(f"cena akcie {cena:.2f} €, nové akcie {nove:,.0f}, podiel investora {podiel:.0%}, post-money {post:,.0f} €")
+print(f"zakladatelia: {1 - podiel:.0%} firmy v hodnote {(1 - podiel) * post:,.0f} €")
+```
+:::
+
+</details>
+::::::
+
+:::::: {.mtab .sl .auto data-name="IPO" data-card="Príbeh firmy: IPO"}
+::: {.story}
+```{=html}
+<svg viewBox="0 0 1100 262" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pri IPO peniaze za nové akcie dostane firma, za predané existujúce akcie predávajúci"><defs><marker id="aR3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#fa004b"/></marker><marker id="aB3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#005596"/></marker><marker id="aG3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#677487"/></marker></defs><rect x="10" y="6" width="530" height="250" rx="14" fill="#f7fafd" stroke="#005596" stroke-width="2"/><text x="275" y="36" text-anchor="middle" font-size="22" font-weight="700" fill="#00335c">Firma vydá nové akcie</text><text x="275" y="58" text-anchor="middle" font-size="17" font-weight="400" fill="#677487">primárna ponuka</text><circle cx="85" cy="118" r="12" fill="#005596"/><path d="M65,162 Q65,135 85,135 Q105,135 105,162 Z" fill="#005596"/><circle cx="140" cy="128" r="12" fill="#00335c"/><path d="M120,172 Q120,145 140,145 Q160,145 160,172 Z" fill="#00335c"/><text x="112" y="202" text-anchor="middle" font-size="17" font-weight="400" fill="#677487">noví investori</text><rect x="398" y="95" width="84" height="76" rx="4" fill="#e8f0f8" stroke="#005596" stroke-width="3"/><rect x="410" y="105" width="14" height="14" fill="#005596" opacity="0.55"/><rect x="410" y="127" width="14" height="14" fill="#005596" opacity="0.55"/><rect x="432" y="105" width="14" height="14" fill="#005596" opacity="0.55"/><rect x="432" y="127" width="14" height="14" fill="#005596" opacity="0.55"/><rect x="454" y="105" width="14" height="14" fill="#005596" opacity="0.55"/><rect x="454" y="127" width="14" height="14" fill="#005596" opacity="0.55"/><rect x="431" y="149" width="18" height="22" fill="#005596"/><text x="440" y="202" text-anchor="middle" font-size="17" font-weight="400" fill="#677487">firma</text><line x1="182" y1="108" x2="384" y2="108" stroke="#fa004b" stroke-width="5" marker-end="url(#aR3)"/><circle cx="282" cy="108" r="17" fill="#ffd75e" stroke="#e09a00" stroke-width="2.5"/><text x="282" y="114" text-anchor="middle" font-size="18" font-weight="700" fill="#8a5a00">€</text><text x="282" y="84" text-anchor="middle" font-size="18" font-weight="600" fill="#fa004b">peniaze</text><line x1="384" y1="166" x2="184" y2="166" stroke="#005596" stroke-width="5" marker-end="url(#aB3)"/><rect x="265" y="145" width="34" height="42" rx="3" fill="#ffffff" stroke="#005596" stroke-width="2.5"/><line x1="273" y1="157" x2="291" y2="157" stroke="#005596" stroke-width="2"/><line x1="273" y1="165" x2="291" y2="165" stroke="#005596" stroke-width="2"/><circle cx="282" cy="176" r="5" fill="#fa004b"/><text x="275" y="238" text-anchor="middle" font-size="19" font-weight="700" fill="#00335c">Peniaze dostane firma: kapitál na rast.</text><g class="fragment" data-fragment-index="1"><rect x="560" y="6" width="530" height="250" rx="14" fill="#f7fafd" stroke="#d5deea" stroke-width="2"/><text x="825" y="36" text-anchor="middle" font-size="22" font-weight="700" fill="#00335c">Akcionári predajú svoje akcie</text><text x="825" y="58" text-anchor="middle" font-size="17" font-weight="400" fill="#677487">predávajúci akcionári (selling shareholders)</text><circle cx="635" cy="118" r="12" fill="#005596"/><path d="M615,162 Q615,135 635,135 Q655,135 655,162 Z" fill="#005596"/><circle cx="690" cy="128" r="12" fill="#00335c"/><path d="M670,172 Q670,145 690,145 Q710,145 710,172 Z" fill="#00335c"/><text x="662" y="202" text-anchor="middle" font-size="17" font-weight="400" fill="#677487">noví investori</text><circle cx="985" cy="113" r="13" fill="#e09a00"/><path d="M962,163 Q962,132 985,132 Q1008,132 1008,163 Z" fill="#e09a00"/><text x="985" y="202" text-anchor="middle" font-size="17" font-weight="400" fill="#677487">zakladatelia, fond</text><line x1="732" y1="108" x2="942" y2="108" stroke="#fa004b" stroke-width="5" marker-end="url(#aR3)"/><circle cx="837" cy="108" r="17" fill="#ffd75e" stroke="#e09a00" stroke-width="2.5"/><text x="837" y="114" text-anchor="middle" font-size="18" font-weight="700" fill="#8a5a00">€</text><text x="837" y="84" text-anchor="middle" font-size="18" font-weight="600" fill="#fa004b">peniaze</text><line x1="942" y1="166" x2="734" y2="166" stroke="#005596" stroke-width="5" marker-end="url(#aB3)"/><rect x="820" y="145" width="34" height="42" rx="3" fill="#ffffff" stroke="#005596" stroke-width="2.5"/><line x1="828" y1="157" x2="846" y2="157" stroke="#005596" stroke-width="2"/><line x1="828" y1="165" x2="846" y2="165" stroke="#005596" stroke-width="2"/><circle cx="837" cy="176" r="5" fill="#fa004b"/><text x="825" y="238" text-anchor="middle" font-size="19" font-weight="700" fill="#c4003b">Peniaze dostanú predávajúci, nie firma.</text></g></svg>
+```
+:::
+
+
+::: {.more}
+- Proces: **upisovateľ** (investičná banka), **prospekt** u regulátora (v USA SEC), záujem investorov (**order book**), cena, prvý obchodný deň; insideri potom zvyčajne 180 dní nepredávajú (**lock-up**).
+:::
+
+<details class="code-drawer"><summary>Kód: komu idú peniaze</summary>
+
+::: {.drawer-what}
+Rozdelí výnos z IPO na peniaze pre firmu a pre predávajúcich akcionárov.
+:::
+
+::: {.code-tab data-name="ipo"}
+```{.python}
+def ipo(cena, nove, existujuce, akcie_pred, provizia=0.06):
+    """provízia upisovateľa z predanej sumy (zvolená)"""
+    firma = nove * cena * (1 - provizia)
+    predavajuci = existujuce * cena * (1 - provizia)
+    akcie_po = akcie_pred + nove
+    return {"firma dostane (mil. €)": firma / 1e6, "predávajúci dostanú (mil. €)": predavajuci / 1e6,
+            "kapitalizácia po IPO (mil. €)": akcie_po * cena / 1e6, "riedenie starých akcií": nove / akcie_po}
+```
+:::
+
+::: {.code-tab data-name="Výpočet"}
+```{.python}
+for meno, (n, e) in {"len nové akcie": (5e6, 0), "len existujúce": (0, 5e6), "zmiešané": (3e6, 2e6)}.items():
+    print(meno, {k: round(v, 3) for k, v in ipo(20, n, e, 20e6).items()})
+```
+:::
+
+</details>
+::::::
+
+:::::: {.mtab .sl .auto data-name="Burza" data-card="Príbeh firmy: burza"}
+::: {.story}
+```{=html}
+<svg viewBox="0 0 1100 226" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Na burze si akcie vymieňajú investori; firma z obchodu nič nedostane"><defs><marker id="aR4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#fa004b"/></marker><marker id="aB4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#005596"/></marker><marker id="aG4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#677487"/></marker></defs><circle cx="120" cy="74" r="14" fill="#005596"/><path d="M96,126 Q96,94 120,94 Q144,94 144,126 Z" fill="#005596"/><text x="120" y="160" text-anchor="middle" font-size="18" font-weight="600" fill="#00335c">investor A predáva</text><rect x="400" y="6" width="300" height="166" rx="14" fill="#ffffff" stroke="#005596" stroke-width="2"/><text x="550" y="36" text-anchor="middle" font-size="21" font-weight="700" fill="#00335c">Burza: kniha pokynov</text><text x="490" y="68" text-anchor="middle" font-size="17" font-weight="700" fill="#005596">bid</text><text x="610" y="68" text-anchor="middle" font-size="17" font-weight="700" fill="#fa004b">ask</text><text x="490" y="94" text-anchor="middle" font-size="18" font-weight="400" fill="#005596">99,95</text><text x="610" y="94" text-anchor="middle" font-size="18" font-weight="400" fill="#fa004b">100,05</text><text x="490" y="120" text-anchor="middle" font-size="18" font-weight="400" fill="#005596">99,90</text><text x="610" y="120" text-anchor="middle" font-size="18" font-weight="400" fill="#fa004b">100,10</text><text x="550" y="156" text-anchor="middle" font-size="18" font-weight="400" fill="#677487">spread = ask − bid</text><circle cx="980" cy="74" r="14" fill="#005596"/><path d="M956,126 Q956,94 980,94 Q1004,94 1004,126 Z" fill="#005596"/><text x="980" y="160" text-anchor="middle" font-size="18" font-weight="600" fill="#00335c">investor B kupuje</text><line x1="170" y1="66" x2="392" y2="66" stroke="#005596" stroke-width="5" marker-end="url(#aB4)"/><line x1="708" y1="66" x2="928" y2="66" stroke="#005596" stroke-width="5" marker-end="url(#aB4)"/><text x="281" y="52" text-anchor="middle" font-size="18" font-weight="600" fill="#005596">akcie</text><text x="818" y="52" text-anchor="middle" font-size="18" font-weight="600" fill="#005596">akcie</text><line x1="928" y1="128" x2="710" y2="128" stroke="#fa004b" stroke-width="5" marker-end="url(#aR4)"/><line x1="392" y1="128" x2="172" y2="128" stroke="#fa004b" stroke-width="5" marker-end="url(#aR4)"/><text x="281" y="154" text-anchor="middle" font-size="18" font-weight="600" fill="#fa004b">peniaze</text><text x="818" y="154" text-anchor="middle" font-size="18" font-weight="600" fill="#fa004b">peniaze</text><rect x="420" y="182" width="260" height="38" rx="10" fill="#f2f4f7" stroke="#c9d1dc" stroke-width="2"/><text x="550" y="207" text-anchor="middle" font-size="18" font-weight="600" fill="#677487">firma: z tohto obchodu 0 €</text></svg>
+```
+:::
+
+
+::: {.more}
+- Pokyn cez brokera: **trhový** (hneď, za najlepšiu dostupnú cenu) alebo **limitný** (len za zadanú cenu alebo lepšiu); rozdiel **ask − bid** je **spread**, skrytý náklad obchodu.
+:::
+
+
+::: {.more}
+- Pri obchode na burze (**sekundárny trh**) dostane peniaze predávajúci; firma len pri vydaní nových akcií (**primárny trh**).
+:::
+
+<details class="code-drawer"><summary>Kód: kniha pokynov</summary>
+
+::: {.drawer-what}
+Trhový nákup prejde knihou pokynov; priemerná cena a spread.
+:::
+
+::: {.code-tab data-name="trhovy_nakup"}
+```{.python}
+predaj = [(100.05, 200), (100.10, 300), (100.20, 500)]      # ask: cena, počet akcií (ilustračné)
+
+
+nakup = [(99.95, 250), (99.90, 400)]                        # bid
+
+
+def trhovy_nakup(kniha, pocet):
+    """berie najlacnejšie ponuky, kým nekúpi celý počet"""
+    zaplatene, ostava = 0.0, pocet
+    for cena, mnozstvo in kniha:
+        n = min(ostava, mnozstvo)
+        zaplatene, ostava = zaplatene + n * cena, ostava - n
+        if ostava == 0:
+            break
+    return zaplatene / (pocet - ostava), ostava
+```
+:::
+
+::: {.code-tab data-name="Krok"}
+```{.python}
+ask, bid = predaj[0][0], nakup[0][0]
+print(f"spread {ask - bid:.2f} €, t. j. {(ask - bid) / ((ask + bid) / 2):.2%} ceny")
+for pocet in (100, 400, 900):
+    cena, ostava = trhovy_nakup(predaj, pocet)
+    print(f"nákup {pocet} akcií: priemerná cena {cena:.3f} €, firma z obchodu dostane 0 €")
+```
+:::
+
+::: {.code-tab data-name="limitny_nakup"}
+```{.python}
+def limitny_nakup(kniha, pocet, limit):
+    return trhovy_nakup([x for x in kniha if x[0] <= limit], pocet)
+```
+:::
+
+::: {.code-tab data-name="Výpočet"}
+```{.python}
+print("limit 100,10 €:", limitny_nakup(predaj, 900, 100.10))    # zvyšok čaká v knihe
+```
+:::
+
+</details>
+::::::
+
+
+## Matematika: riedenie podielov {.math}
+
+:::: {.mtab .two}
+::: {.mathcard}
+$$
+p_K = \prod_{k=1}^{K} \frac{N_{k-1}}{N_{k-1} + m_k}
+$$
+
+podiel zakladateľov po $K$ kolách; $N_{k-1}$ akcie pred kolom, $m_k$ nové akcie
+:::
+
+::: {.mathcard}
+$$
+H_K = p_K \cdot N_K \cdot P_K
+$$
+
+hodnota ich akcií; $P_K$ cena akcie v kole $K$
+:::
+
+::: {.example}
+**Príklad**
+
+Dve kolá, v každom 20 % nových akcií → 1 / 1,2² = 69,4 %.
+
+Cena v každom kole dvojnásobná → hodnota akcií zakladateľov je 4-násobná.
+:::
+::::
+
+## Riedenie podielov {.math .charts}
+
+:::::: {.mtab .sl .auto data-name="Riedenie" data-card="Príbeh firmy: riedenie podielov"}
+::: {#w-cap .widget}
+:::
+
+<details class="code-drawer"><summary>Kód: riedenie v kolách</summary>
+
+::: {.drawer-what}
+Spočíta podiely a hodnotu akcií zakladateľov po kolách financovania (základné nastavenie grafu, vymyslené čísla) a to isté pri klesajúcej cene.
+:::
+
+::: {.code-tab data-name="cap_table"}
+```{.python}
+import pandas as pd
+
+
+def cap_table(nove=(0.25, 0.50, 0.20), rast=4.0, akcie0=1_000_000, cena0=0.10):
+    """podiely po kolách: v kole vznikne nove[k] × doterajší počet akcií, cena akcie rastie rast-krát"""
+    drz = {"zakladatelia": akcie0}
+    riadky = [("založenie", dict(drz), cena0)]
+    for k, (kto, n) in enumerate(zip(["anjel", "fond (VC)", "IPO investori"], nove), start=1):
+        drz[kto] = n * sum(drz.values())
+        riadky.append((kto, dict(drz), cena0 * rast**k))
+    return pd.DataFrame([{**{h: a / sum(d.values()) for h, a in d.items()},
+                          "hodnota akcií zakladateľov (€)": akcie0 * c,
+                          "hodnota firmy (€)": sum(d.values()) * c}
+                         for _, d, c in riadky], index=[r[0] for r in riadky]).fillna(0)
+```
+:::
+
+::: {.code-tab data-name="Výpočet"}
+```{.python}
+print(cap_table().round(3))
+print(cap_table(rast=0.5).round(3))          # klesajúca cena: menší podiel aj nižšia hodnota
+```
+:::
+
+</details>
+::::::
+

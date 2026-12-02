@@ -14,6 +14,21 @@ from nets import HERE, RAW, load, month_ends, simulate, stats
 PERIODS = {"2000–2026": ("1999-12-31", "2026-12-31"), "2000–2009": ("1999-12-31", "2009-12-31"), "2010–2019": ("2009-12-31", "2019-12-31"), "2020–2026": ("2019-12-31", "2026-12-31")}
 
 
+def buys(df, W, i0, i1, cost=0.001):
+    """number of purchases: at the start every asset with a weight, then at each monthly trade every asset whose weight rises by more than 0.1 % of the portfolio"""
+    R = np.c_[df.iloc[:, :10].to_numpy(), df["CASH"].to_numpy()]
+    v = 1 - cost
+    h, n = v * W[i0], int((W[i0] > 0.001).sum())
+    for i in range(i0 + 1, i1 + 1):
+        h = h * (1 + R[i])
+        v = h.sum()
+        if i in W and i < i1:
+            n += int((W[i] - h / v > 0.001).sum())
+            v *= 1 - cost * np.abs(W[i] - h / v).sum()
+            h = v * W[i]
+    return n
+
+
 def main(talk):
     df = load()
     me = month_ends(df)
@@ -36,10 +51,10 @@ def main(talk):
                 o[i] = np.mean([tab[(a, k, y, q)][i] for q in seeds], 0)
             return o
         P, SW = {}, {}
-        for k in SETS:
-            for a in ARCH:
-                n = a + (" + P/E a krivka" if k != "výnosy" else "")
-                P[n], SW[n] = w(a, k, S), [w(a, k, [q]) for q in S]
+        extra = sorted({(r["arch"], r["set"]) for r in res if r["arch"] not in ARCH})          # e.g. "CNN + sviečky" of candles.py
+        for a, k in [(a, k) for k in SETS for a in ARCH] + extra:
+            n = a + (" + P/E a krivka" if k != "výnosy" else "")
+            P[n], SW[n] = w(a, k, S), [w(a, k, [q]) for q in S]
         P["1/10 mesačne"] = {i: ten for i in me}
         P["P/E a EPS (index)"] = pew
         block = {"lines": {}, "stats": {}, "seeds": {}, "cash": {n: round(float(np.mean([x[10] for x in W.values()])), 3) for n, W in P.items()},
@@ -50,6 +65,8 @@ def main(talk):
             r = {n: simulate(df, W, i0, i1) for n, W in P.items()}
             r["Kúp a drž S&P 500 (SPY)"] = (0.999 * spy.reindex(days).to_numpy() / spy.loc[days[0]], 0.0)
             block["stats"][per] = {n: {x: round(y, 5) for x, y in stats(*q, f).items()} for n, q in r.items()}
+            for n in r:
+                block["stats"][per][n]["buys"] = 1 if n not in P else buys(df, P[n], i0, i1)
             block["seeds"][per] = {n: [{x: round(y, 4) for x, y in stats(*simulate(df, x_, i0, i1), f).items()} for x_ in l] for n, l in SW.items()}
             if per == "2000–2026":
                 keep = list(range(0, len(days) - 1, 5)) + [len(days) - 1]

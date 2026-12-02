@@ -1,0 +1,196 @@
+## Matematika: neurónová sieť {.math}
+
+:::::: {.mtab .sl data-name="Sieť" data-card="Neurónová sieť v skratke"}
+::: {.tags}
+[UNS1]{.tag .inf title="Úvod do neurónových sietí, ÚINF/UNS1/15 (ADUIb, povinný)"}
+:::
+
+- **Neurón**: $a = \sigma(w^\top x + b)$, kde $\sigma$ je nelineárna funkcia, napr. ReLU $\max(0, z)$.
+- **Sieť**: vrstvy neurónov za sebou; posledná vrstva dá pravdepodobnosti tried cez softmax $\;p_k = e^{z_k} / \textstyle\sum_j e^{z_j}$.
+- **Učenie**: minimalizácia krížovej entropie $-\frac{1}{N} \sum_i \log p_{y_i}$ gradientným zostupom; gradient počíta spätné šírenie chyby.
+- **Konvolúcia**: ten istý malý filter sa posúva po obrázku a hľadá lokálny tvar, napr. dlhý knôt pod malým telom.
+
+<details class="code-drawer"><summary>Kód: sieť od nuly</summary>
+
+::: {.drawer-what}
+Dvojvrstvová sieť v numpy: softmax, krížová entropia, spätné šírenie a kontrola gradientu.
+:::
+
+::: {.code-tab data-name="Nastavenie"}
+```{.python}
+import numpy as np
+rng = np.random.default_rng(0)
+X = rng.normal(size=(400, 2))
+y = (X[:, 0] * X[:, 1] > 0).astype(int)                     # XOR: lineárny model ho neoddelí
+W1, b1, W2, b2 = rng.normal(0, 0.5, (2, 16)), np.zeros(16), rng.normal(0, 0.5, (16, 2)), np.zeros(2)
+```
+:::
+
+::: {.code-tab data-name="dopredu a spat"}
+```{.python}
+def dopredu(W1, b1, W2, b2):
+    z = np.maximum(X @ W1 + b1, 0)                          # ReLU
+    s = z @ W2 + b2
+    p = np.exp(s - s.max(1, keepdims=True))
+    p /= p.sum(1, keepdims=True)                            # softmax
+    return z, p, -np.log(p[np.arange(len(y)), y] + 1e-12).mean()
+
+
+def spat(z, p):
+    """gradienty krížovej entropie reťazovým pravidlom"""
+    d = p.copy()
+    d[np.arange(len(y)), y] -= 1
+    d /= len(y)
+    dz = (d @ W2.T) * (z > 0)
+    return X.T @ dz, dz.sum(0), z.T @ d, d.sum(0)
+```
+:::
+
+::: {.code-tab data-name="Výpočet"}
+```{.python}
+z, p, L = dopredu(W1, b1, W2, b2)
+e, W = 1e-6, W1.copy()
+W[0, 0] += e
+print("gradient: vzorec", round(spat(z, p)[0][0, 0], 6), "číselne", round((dopredu(W, b1, W2, b2)[2] - L) / e, 6))
+for krok in range(2001):
+    z, p, L = dopredu(W1, b1, W2, b2)
+    if krok % 500 == 0:
+        print(f"krok {krok}: strata {L:.3f}, presnosť {(p.argmax(1) == y).mean():.1%}")
+    g = spat(z, p)
+    W1, b1, W2, b2 = W1 - g[0], b1 - g[1], W2 - g[2], b2 - g[3]
+```
+:::
+
+</details>
+::::::
+
+:::::: {.mtab .sl data-name="Obrázok a CNN" data-card="CNN: sviečkový graf ako obrázok"}
+::: {.tags}
+[UNS1]{.tag .inf title="Úvod do neurónových sietí, ÚINF/UNS1/15 (ADUIb, povinný)"}
+:::
+
+::: {.flow}
+[**Obrázok**<br>20 dní, 2 × 32 × 60]{.step}
+[**Konvolúcia 1**<br>16 filtrov 5×3]{.step}
+[**Konvolúcia 2**<br>32 filtrov 5×3]{.step}
+[**Konvolúcia 3**<br>64 filtrov 3×3]{.step}
+[**Softmax**<br>trieda]{.step .hl}
+:::
+
+$$
+(x * k)_{ij} = \sum_{a,b} k_{ab}\,x_{i+a,\,j+b}, \qquad \text{ReLU}(z) = \max(0, z), \qquad p_k = \frac{e^{z_k}}{\sum_j e^{z_j}}, \qquad L = -\frac1N\sum_i \log p_{y_i}
+$$
+
+
+::: {.more}
+- Kanál 0 rastúce, kanál 1 klesajúce sviečky; 3 pixely na deň, logaritmická mierka.
+- 65 109 parametrov (vzory, 5 tried), 42 066 (smer, 2 triedy); dáta 18 akcií, učenie do 2017, validácia 2018, test 2019–2026.
+:::
+
+<details class="code-drawer"><summary>Kód: obrázok a sieť</summary>
+
+::: {.drawer-what}
+Prevedie 20 dní cien na obrázok 2 × 32 × 60 pixelov a definuje malú konvolučnú sieť.
+:::
+
+::: {.code-tab data-name="obrazok"}
+```{.python}
+import numpy as np
+
+
+DNI, VYSKA = 20, 32                                 # 20 sviečok, 32 riadkov, 3 pixely na deň
+
+
+def obrazok(okno):
+    """okno: pole (20, 4) s O, H, L, C -> obrázok (2, 32, 60); kanál 0 rastúce, kanál 1 klesajúce sviečky"""
+    lo, hi = np.log(okno[:, 2].min()), np.log(okno[:, 1].max())
+    y = lambda p: int(round((np.log(p) - lo) / (hi - lo + 1e-12) * (VYSKA - 1)))
+    img = np.zeros((2, VYSKA, 3 * DNI), np.uint8)
+    for d, (o, h, l, c) in enumerate(okno):
+        k, x = (0 if c >= o else 1), 3 * d
+        img[k, y(l):y(h) + 1, x + 1] = 1            # knôt
+        a, b = sorted((y(o), y(c)))
+        img[k, a:b + 1, x:x + 3] = 1                # telo
+    return img[:, ::-1, :].copy()                   # vysoká cena hore
+```
+:::
+
+::: {.code-tab data-name="Krok"}
+```{.python}
+import torch
+import torch.nn as nn
+```
+:::
+
+::: {.code-tab data-name="SviecokCNN"}
+```{.python}
+class SviecokCNN(nn.Module):
+    """3 konvolučné vrstvy (lokálne tvary sviečok) + lineárna vrstva (poloha tvarov v okne)"""
+    def __init__(self, triedy):
+        super().__init__()
+        self.konv = nn.Sequential(
+            nn.Conv2d(2, 16, (5, 3), padding=(2, 1)), nn.ReLU(), nn.MaxPool2d((2, 1)),
+            nn.Conv2d(16, 32, (5, 3), padding=(2, 1)), nn.ReLU(), nn.MaxPool2d((2, 1)),
+            nn.Conv2d(32, 64, (3, 3), padding=1), nn.ReLU(), nn.MaxPool2d((2, 2)))
+        self.hlava = nn.Sequential(nn.Flatten(), nn.Dropout(0.3), nn.Linear(64 * 4 * 30, triedy))
+
+    def forward(self, x):
+        return self.hlava(self.konv(x))
+```
+:::
+
+</details>
+::::::
+
+:::: {.mtab .two data-name="Vzory"}
+::: {.mathcard}
+$$
+\text{presnosť} = \frac{\sum_k n_{kk}}{\sum_{k,l} n_{kl}}
+$$
+
+$n_{kl}$ počet obrázkov triedy $k$, ktoré sieť označila ako $l$
+:::
+
+::: {.mathcard}
+$$
+\text{úplnosť}_k = \frac{n_{kk}}{\sum_l n_{kl}}, \qquad \text{precíznosť}_k = \frac{n_{kk}}{\sum_l n_{lk}}
+$$
+
+podiel nájdených a podiel správne označených
+:::
+
+::: {.example}
+**Príklad**
+
+Kladivo: skutočných 432, nájdených 325 → úplnosť 75 %.
+
+Označených 1 238 → precíznosť 325 / 1 238 = 26 %.
+:::
+::::
+
+:::: {.mtab .two data-name="Smer"}
+::: {.mathcard}
+$$
+y_t = \begin{cases} 1 & P_{t+5} > P_t \\ 0 & \text{inak} \end{cases}
+$$
+
+cieľ: rast ceny za 5 obchodných dní
+:::
+
+::: {.mathcard}
+$$
+\text{AUC} = P\bigl(\hat p_{\text{rast}} > \hat p_{\text{pokles}}\bigr)
+$$
+
+0,5 hádanie, 1 dokonalé zoradenie
+:::
+
+::: {.example}
+**Príklad**
+
+Skóre rastov 0,6 a 0,4, poklesov 0,5 a 0,3: zo 4 dvojíc sú 3 správne → AUC 0,75.
+
+Test: presnosť 51,3 %, tip „vždy rast“ 54,8 %, AUC 0,503.
+:::
+::::
+

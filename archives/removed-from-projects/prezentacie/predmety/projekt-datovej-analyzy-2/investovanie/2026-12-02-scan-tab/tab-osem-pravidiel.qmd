@@ -1,0 +1,134 @@
+:::::: {.mtab .sl .auto data-name="Osem pravidiel, 18 akcií" data-card="Osem pravidiel na 18 akciách"}
+::: {.tags}
+[MST]{.tag .stat title="Matematická štatistika, ÚMV/MST/19 (ADUIb, povinný)"}
+:::
+
+::: {#w-scan .widget}
+:::
+
+<details class="code-drawer"><summary>Kód: 18 akcií × 8 pravidiel</summary>
+
+::: {.drawer-what}
+Pre každú akciu, pravidlo a obdobie porovná pravidlo s kúp a drž s poplatkom 0,1 % a spočíta, kde vyhralo; funkcie pravidiel.
+:::
+
+::: {.code-tab .gen data-name="Príprava"}
+```{.python}
+from datetime import datetime, timezone
+import json
+import numpy as np
+import pandas as pd
+import urllib.request
+
+
+def stiahni(ticker, start="2006-01-01", end="2026-10-31"):
+    """Denné ceny z Yahoo Finance (chart API), upravené o splity a dividendy."""
+    p1, p2 = (int(datetime.fromisoformat(d).replace(tzinfo=timezone.utc).timestamp()) for d in (start, end))
+    url = (f"https://query1.finance.yahoo.com/v8/finance/chart/{ticker}"
+           f"?period1={p1}&period2={p2}&interval=1d&events=split%2Cdiv")
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    r = json.load(urllib.request.urlopen(req, timeout=60))["chart"]["result"][0]
+    q = r["indicators"]["quote"][0]
+    adj = r["indicators"].get("adjclose", [{"adjclose": q["close"]}])[0]["adjclose"]   # kryptomeny a komodity nemajú dividendy
+    df = pd.DataFrame({"open": q["open"], "high": q["high"], "low": q["low"], "close": q["close"], "adj": adj},
+                      index=pd.to_datetime(r["timestamp"], unit="s").normalize()).dropna()
+    k = df["adj"] / df["close"]                    # faktor dividend (splity sú už v cenách)
+    return pd.DataFrame({"open": df["open"] * k, "high": df["high"] * k,
+                         "low": df["low"] * k, "close": df["adj"]})
+
+
+def drz(vstup, vystup):
+    """1 od vstupného signálu po výstupný, inak 0"""
+    stav = np.where(vstup, 1.0, np.where(vystup, 0.0, np.nan))
+    return pd.Series(stav, index=vstup.index).ffill().fillna(0.0)
+
+
+def momentum_12_1(c):
+    """raz za 21 dní: držím, ak cena pred mesiacom > cena pred rokom"""
+    i = np.arange(len(c))
+    sig = (c.shift(21) > c.shift(252)).astype(float).where((i % 21 == 0) & (i >= 252))
+    return sig.ffill().fillna(0.0)
+
+
+def rsi(c, n=14):
+    """RSI: 100 - 100 / (1 + priemerný rast / priemerný pokles), kĺzavé priemery s váhou 1/n"""
+    d = c.diff().to_numpy()
+    out, g, l = np.full(len(c), np.nan), 0.0, 0.0
+    for i in range(1, len(c)):
+        up, dn = max(d[i], 0), max(-d[i], 0)
+        if i <= n:
+            g, l = g + up, l + dn
+            if i == n:
+                g, l = g / n, l / n
+                out[i] = 100 if l == 0 else 100 - 100 / (1 + g / l)
+        else:
+            g, l = (g * (n - 1) + up) / n, (l * (n - 1) + dn) / n
+            out[i] = 100 if l == 0 else 100 - 100 / (1 + g / l)
+    return pd.Series(out, index=c.index)
+
+
+def sma(c, w):
+    return c.rolling(w).mean()
+
+
+PRAVIDLA = {
+    "SMA 50/200": lambda c: (sma(c, 50) > sma(c, 200)).astype(float),
+    "Kĺzavý medián 50/200": lambda c: (c.rolling(50).median() > c.rolling(200).median()).astype(float),
+    "Cena nad SMA 200": lambda c: (c > sma(c, 200)).astype(float),
+    "Prielom 55/20": lambda c: drz(c > c.shift(1).rolling(55).max(), c < c.shift(1).rolling(20).min()),
+    "Momentum 12–1": momentum_12_1,
+    "Bollinger: návrat": lambda c: drz(c < sma(c, 20) - 2 * c.rolling(20).std(), c > sma(c, 20)),
+    "RSI 14: návrat": lambda c: drz(rsi(c) < 30, rsi(c) > 55),
+    "Cielená volatilita 15 %": lambda c: (0.15 / (np.log(c).diff().rolling(20).std() * np.sqrt(252))).clip(upper=1).fillna(0.0),
+}
+
+
+def ib01(dni):
+    """denný výnos peňazí mimo akcie: IB01, predpoklad pevných 4,3 % ročne, úročené za kalendárne dni"""
+    return pd.Series(1.043 ** (pd.Series(dni).diff().dt.days.fillna(0).to_numpy() / 365) - 1, index=dni)
+
+
+def backtest(c, poz, od, do, naklad=0.001, hotovost=[]):
+    """pozícia zo záveru dňa t platí v dni t+1; zvyšok je v IB01; poplatok 0,1 % z obchodu s akciou aj s IB01"""
+    if not hotovost:
+        hotovost.append(ib01(c.index))
+    r = c.pct_change().loc[od:do].iloc[1:]
+    p = poz.shift(1).loc[r.index]
+    zmena = p.diff().abs()
+    zmena.iloc[0] = abs(p.iloc[0])
+    return p * r + (1 - p) * hotovost[0].reindex(r.index) - 2 * naklad * zmena, r
+
+
+def vykon(rs):
+    eq = pd.concat([pd.Series([1.0]), (1 + rs).cumprod()], ignore_index=True)
+    return {"výnos p.a.": eq.iloc[-1] ** (252 / len(rs)) - 1,
+            "Sharpe": (rs.mean() - (1.043 ** (1 / 252) - 1)) / rs.std() * np.sqrt(252),      # nad IB01 4,3 % ročne
+            "max. prepad": (eq / eq.cummax() - 1).min()}
+```
+:::
+
+::: {.code-tab data-name="Kód"}
+```{.python}
+import pandas as pd
+TICKERY = ["AAPL", "MSFT", "AMZN", "GOOGL", "JPM", "XOM", "JNJ", "PG", "KO",
+           "WMT", "INTC", "CSCO", "PFE", "IBM", "DIS", "MCD", "CAT", "HD"]
+OBDOBIA = [("2007", "2026"), ("2007", "2012"), ("2013", "2019"), ("2020", "2026")]
+ceny = {t: stiahni(t)["close"] for t in TICKERY}
+riadky = []
+for od, do in OBDOBIA:
+    for t, c in ceny.items():
+        for meno, pravidlo in PRAVIDLA.items():
+            rs, r = backtest(c, pravidlo(c), od, do)
+            s, b = ({k: round(v, 4) for k, v in vykon(x).items()} for x in (rs, r))     # ako v mape: zhoda nie je výhra
+            riadky.append({"obdobie": f"{od}–{do}", "pravidlo": meno,
+                           "lepší Sharpe": s["Sharpe"] > b["Sharpe"],
+                           "menší prepad": s["max. prepad"] > b["max. prepad"],
+                           "vyšší výnos": s["výnos p.a."] > b["výnos p.a."]})
+# v koľkých z 18 akcií bolo pravidlo lepšie ako kúp a drž
+print(pd.DataFrame(riadky).groupby(["obdobie", "pravidlo"]).sum())
+```
+:::
+
+</details>
+::::::
+

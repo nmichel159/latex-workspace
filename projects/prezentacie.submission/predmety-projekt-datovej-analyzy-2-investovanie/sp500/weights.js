@@ -13,5 +13,7 @@ for (const s of core.SP_SOURCES) if (s !== "1/N" && s !== core.NN) D.w[s] = Obje
 const N = JSON.parse(fs.readFileSync(path.join(__dirname, "nn.json"), "utf8")), nn = {start: N.start, years: N.years, scores: N.scores, hist: N.hist};
 D.w[core.NN] = N.w;
 N.seeds.forEach((w, k) => { D.w["NN" + k] = w; });
+// the two linear programs (lp.py): Min. MAD and Min. CVaR 95 %
+Object.assign(D.w, JSON.parse(fs.readFileSync(path.join(__dirname, "lp.json"), "utf8")));
 fs.writeFileSync(file, "window.SP500 = " + JSON.stringify({d: D.d, c: D.c, w: D.w, nn}) + ";\n");
 console.log(ends.length, "month ends,", D.d[ends[0]], "to", D.d[ends.at(-1)], fs.statSync(file).size, "bytes");

@@ -1,0 +1,76 @@
+## Rebalansovanie: drift a obchod
+
+::: {#w-rebal .widget}
+:::
+
+<details class="code-drawer"><summary>Kód: rebalansovanie</summary>
+
+::: {.drawer-what}
+Tri pravidlá pre dve akcie s cieľom 60/40 na rovnakých dátach: konečná hodnota, obrat za rok, počet obchodných dní a náklady (tabuľka v grafe).
+:::
+
+::: {.code-tab .gen data-name="Príprava"}
+```{.python}
+from datetime import datetime, timezone
+import json
+import pandas as pd
+import urllib.request
+
+
+def stiahni(ticker, start="2006-01-01", end="2026-10-31"):
+    """Denné ceny z Yahoo Finance (chart API), upravené o splity a dividendy."""
+    p1, p2 = (int(datetime.fromisoformat(d).replace(tzinfo=timezone.utc).timestamp()) for d in (start, end))
+    url = (f"https://query1.finance.yahoo.com/v8/finance/chart/{ticker}"
+           f"?period1={p1}&period2={p2}&interval=1d&events=split%2Cdiv")
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    r = json.load(urllib.request.urlopen(req, timeout=60))["chart"]["result"][0]
+    q = r["indicators"]["quote"][0]
+    adj = r["indicators"].get("adjclose", [{"adjclose": q["close"]}])[0]["adjclose"]   # kryptomeny a komodity nemajú dividendy
+    df = pd.DataFrame({"open": q["open"], "high": q["high"], "low": q["low"], "close": q["close"], "adj": adj},
+                      index=pd.to_datetime(r["timestamp"], unit="s").normalize()).dropna()
+    k = df["adj"] / df["close"]                    # faktor dividend (splity sú už v cenách)
+    return pd.DataFrame({"open": df["open"] * k, "high": df["high"] * k,
+                         "low": df["low"] * k, "close": df["adj"]})
+```
+:::
+
+::: {.code-tab data-name="rebalansuj"}
+```{.python}
+import numpy as np
+
+
+import pandas as pd
+
+
+def rebalansuj(ceny, pravidlo, ciel=0.6, hranica=0.10, naklad=0.001, start=10_000):
+    """ceny: dva stĺpce A, B (upravené o dividendy); váhy sa kontrolujú a obchodujú pri dennej zatváracej cene"""
+    G = (ceny / ceny.shift()).to_numpy()
+    q = ceny.index.quarter
+    v, w = start * (1 - naklad), ciel                    # počiatočný nákup stojí všetky varianty rovnako
+    naklady, obrat, obchody, hodnoty = start * naklad, 0.0, 0, [v]
+    for i in range(1, len(G)):
+        g = w * G[i, 0] + (1 - w) * G[i, 1]
+        v, w = v * g, w * G[i, 0] / g
+        koniec_q = i + 1 < len(G) and q[i] != q[i + 1]
+        if (pravidlo == "štvrťročne" and koniec_q) or (pravidlo == "hranica" and abs(w - ciel) > hranica):
+            o = 2 * abs(w - ciel)                        # nákup aj predaj, podiel z portfólia
+            obrat, obchody, naklady = obrat + o, obchody + 1, naklady + naklad * o * v
+            v, w = v * (1 - naklad * o), ciel
+        hodnoty.append(v)
+    h = pd.Series(hodnoty)
+    return {"koniec": v, "obrat za rok": obrat / ((len(G) - 1) / 252), "obchodné dni": obchody, "náklady": naklady,
+            "váha A": w, "volatilita": h.pct_change().std() * np.sqrt(252), "prepad": (h / h.cummax() - 1).min()}
+```
+:::
+
+::: {.code-tab data-name="Výpočet"}
+```{.python}
+a, b = 6000 * 1.5, 4000
+print(f"váha A {a / (a + b):.1%}, predať z A {a - 0.6 * (a + b):.0f} €")
+ceny = pd.DataFrame({t: stiahni(t)["close"] for t in ["MSFT", "KO"]}).dropna().loc["2009":]
+print(pd.DataFrame({p: rebalansuj(ceny, p) for p in ["štvrťročne", "hranica", "kúp a drž"]}).T.round(3))
+```
+:::
+
+</details>
+

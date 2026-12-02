@@ -1,0 +1,21 @@
+## Siete na váhy: ako fungujú
+
+::: {.tags}
+[UNS1]{.tag .inf title="Úvod do neurónových sietí, ÚINF/UNS1/15 (ADUIb, povinný)"}
+:::
+
+$$
+w = \text{softmax}\bigl(s(f_\theta(x_1)),\dots,s_{\text{IB01}}\bigr), \qquad \max_\theta\ \tfrac1T\textstyle\sum_t \ln(1 + w_t^\top y_t) - c\,\tfrac1T\sum_t \lVert w_t - w_{t-4}\rVert_1
+$$
+
+| Kodér $f_\theta$ | Výpočet | Šírka |
+|---|---|---|
+| **MLP** | $h = \tanh(W_2\tanh(W_1 x + b_1) + b_2)$ | 16, 16 |
+| **CNN** | $h_t = \text{ReLU}\bigl(\sum_k w_k x_{t+k}\bigr)$, max-pool, priemer cez čas | 16 filtrov |
+| **TCN** | $h_t = \text{ReLU}\bigl(\sum_k w_k x_{t - dk}\bigr)$, rozostupy $d = 1, 2, 4, 8$ | 16 filtrov |
+| **LSTM** | $c_t = f_t\odot c_{t-1} + i_t\odot\tilde c_t$, $\;h_t = o_t\odot\tanh c_t$ | 16 |
+| **GRU** | $h_t = (1-z_t)\odot h_{t-1} + z_t\odot\tilde h_t$ | 16 |
+| **Transformer** | $\text{softmax}\bigl(QK^\top/\sqrt{d}\bigr)V$, 2 hlavy | 16 |
+
+: {tbl-colwidths="[18,64,18]"}
+

@@ -4,7 +4,10 @@ Two sets of inputs: returns and volatilities of 52 five-day blocks (nets.py), an
 returns over 1 to 252 days, MACD) with P/E, EPS growth, yield spread and T-bill rate known at the time (articles.py).
 The number of epochs is chosen on four expanding folds before 2000 (validation 1960-69, 70-79, 80-89, 90-99) and fixed.
 Final networks: trained up to 1999 (frozen), and again up to 2009 and 2019 (a trading system retrained every ten years).
-python growth.py select | final | check"""
+python growth.py select | final | check
+Only some networks again: python growth.py select LSTM,GRU 60 (epoch cap 60, rows replaced in growth.json), then
+python growth.py final LSTM,GRU (their entries replaced in raw/growth.pt). On 2026-12-02 LSTM and GRU were redone this way:
+with the cap of 25 their best epoch was the last one (validation still rising)."""
 import json
 import os
 import sys
@@ -93,10 +96,12 @@ def days(df, a, b):
 
 
 def fit(job):
-    arch, kind, year, seed, epochs = job
+    arch, kind, year, seed, epochs = job                                        # epochs: None or -cap = selection, n > 0 = final
     torch.set_num_threads(1)
     torch.manual_seed(1000 + seed)
-    final = epochs is not None
+    final = epochs is not None and epochs > 0
+    if not final:
+        epochs = -epochs if epochs else EPOCHS
     df = load()
     end = df.index.searchsorted(pd.Timestamp(f"{year if final else year + 10}-12-31"), side="right")
     d = df.iloc[:end]                                                           # nothing after the last needed year
@@ -111,7 +116,7 @@ def fit(job):
     net = Net(arch, X.shape[2], X.shape[3])
     opt = torch.optim.Adam(net.parameters(), lr=LR)
     g, val = np.random.default_rng(seed), []
-    for _ in range(epochs or EPOCHS):
+    for _ in range(epochs):
         net.train()
         for a in g.permutation(np.arange(g.integers(0, 260), len(X) - 260, 260)):
             loss = -growth(net(X[a:a + 260]), Y[a:a + 260])
@@ -147,22 +152,30 @@ def pool(jobs, key):
 
 
 if __name__ == "__main__":
+    only = sys.argv[2].split(",") if len(sys.argv) > 2 else ARCH
+    cap = int(sys.argv[3]) if len(sys.argv) > 3 else EPOCHS                    # passed to the workers in the job
     if sys.argv[1] == "select":
-        res = pool([(a, k, y, s, None) for a in ARCH for k in SETS for y in FOLDS for s in range(2)], "select")
-        tab = []
-        for a in ARCH:
+        res = pool([(a, k, y, s, -cap) for a in only for k in SETS for y in FOLDS for s in range(2)], "select")
+        old = json.load(open(os.path.join(HERE, "growth.json"))) if only != ARCH else []
+        tab = [t for t in old if t["arch"] not in only]
+        for a in only:
             for k in SETS:
                 c = [r for r in res if (r["arch"], r["set"]) == (a, k)]
                 v = np.mean([r["val"] for r in c], 0)
                 sm = np.convolve(np.r_[v[0], v, v[-1]], np.ones(3) / 3, "valid")  # average of three neighbouring epochs, not one lucky epoch
                 e = int(sm.argmax()) + 1
+                if e == len(v):
+                    print("WARNING", a, k, "best epoch is the last one; raise the cap")
                 tab.append({"arch": a, "set": k, "epochs": e, "val": float(v[e - 1]), "base": float(np.mean([r["base"] for r in c])),
                             "folds": [round(float(np.mean([r["val"][e - 1] - r["base"] for r in c if r["year"] == y])), 4) for y in FOLDS], "curve": v.round(5).tolist()})
+        tab.sort(key=lambda t: (ARCH.index(t["arch"]), SETS.index(t["set"])))
         json.dump(tab, open(os.path.join(HERE, "growth.json"), "w"), indent=1)
         print(pd.DataFrame(tab).drop(columns="curve").round(4).to_string())
     elif sys.argv[1] == "final":
         tab = json.load(open(os.path.join(HERE, "growth.json")))
-        res = pool([(t["arch"], t["set"], y, s, t["epochs"]) for t in tab for y in YEARS for s in range(SEEDS)], "final")
+        res = pool([(t["arch"], t["set"], y, s, t["epochs"]) for t in tab if t["arch"] in only for y in YEARS for s in range(SEEDS)], "final")
+        if only != ARCH:
+            res = [r for r in torch.load(os.path.join(RAW, "growth.pt"), weights_only=True) if r["arch"] not in only] + res
         torch.save(res, os.path.join(RAW, "growth.pt"))
     else:
         df = load()

@@ -1,0 +1,386 @@
+## Backtest: test portfólia v čase
+
+::: {.tags}
+[MST]{.tag .stat title="Matematická štatistika, ÚMV/MST/19 (ADUIb, povinný)"}
+:::
+
+::: {.flow}
+[**Okno odhadu**<br>dni $t-L,\dots,t-1$]{.step}
+[**Váhy** $w_t$<br>z $\hat\mu, \hat\Sigma$]{.step}
+[**Obdobie**<br>21 dní, drift váh]{.step .hl}
+[**Posun okna**<br>$t \leftarrow t + 21$]{.step}
+:::
+
+$$
+V_t = V_{t-1}\,(1 + w_{t-1}^\top r_t)\,\bigl(1 - c\,\textstyle\sum_i |\Delta w_{t,i}|\bigr), \qquad w_{t,i}^{\text{drift}} = \frac{w_{t-1,i}(1+r_{t,i})}{1 + w_{t-1}^\top r_t}, \qquad c = 0{,}1\,\%
+$$
+
+| Stratégia (syntetické akcie A–D, 2 roky testu) | Sharpe na dátach odhadu | Výnos p. a. | Volatilita | Sharpe v teste | Max. prepad |
+|---|---|---|---|---|---|
+| **1/N** | 0,45 | 5,6 % | 13,0 % | 0,58 | −11,4 % |
+| **Minimálny rozptyl** | 1,30 | 7,3 % | 10,1 % | 0,83 | −6,7 % |
+| **Max Sharpe** | 1,77 | 4,4 % | 12,6 % | 0,48 | −13,1 % |
+
+: {tbl-colwidths="[31,17,12,12,13,15]"}
+
+<details class="code-drawer"><summary>Kód: posuvné okno</summary>
+
+::: {.drawer-what}
+Každý mesiac nové váhy len z minulého roka, potom mesiac naživo s poplatkami; Sharpe na dátach odhadu a bootstrapový interval rozdielu Sharpeovho pomeru (čísla na snímke).
+:::
+
+::: {.code-tab .gen data-name="Príprava"}
+```{.python}
+from scipy.optimize import minimize
+import numpy as np
+import pandas as pd
+
+
+def markowitz(mu, S, r_min):
+    """min w' S w  s.t.  mu' w >= r_min, sum w = 1, w >= 0"""
+    n = len(mu)
+    ohr = [{"type": "eq",   "fun": lambda w: w.sum() - 1},
+           {"type": "ineq", "fun": lambda w: mu @ w - r_min}]
+    res = minimize(lambda w: w @ S @ w, np.ones(n) / n,
+                   bounds=[(0, 1)] * n, constraints=ohr, method="SLSQP")
+    return res.x
+
+
+def max_sharpe(mu, S, rf=0.02):
+    """max (mu'w - rf) / sqrt(w'Sw) ako QP: min y'Sy  s.t. (mu - rf)'y = 1, y >= 0; w = y / sum y"""
+    n = len(mu)
+    ohr = [{"type": "eq", "fun": lambda y: (mu - rf) @ y - 1}]
+    res = minimize(lambda y: y @ S @ y, np.ones(n), bounds=[(0, None)] * n,
+                   constraints=ohr, method="SLSQP")
+    return res.x / res.x.sum()
+
+
+rng = np.random.default_rng(7)
+r = rng.normal(0.0004, 0.015, 500)
+kor = np.array([[1.0, 0.3, 0.2, 0.1], [0.3, 1.0, 0.4, 0.2],
+                [0.2, 0.4, 1.0, 0.3], [0.1, 0.2, 0.3, 1.0]])
+mu_d = np.array([0.0002, 0.0004, 0.0005, 0.0003])
+vol_d = np.array([0.008, 0.012, 0.018, 0.010])
+R = rng.multivariate_normal(mu_d, kor * np.outer(vol_d, vol_d), size=756)   # 3 roky
+R = pd.DataFrame(R, columns=["A", "B", "C", "D"])
+```
+:::
+
+::: {.code-tab data-name="backtest"}
+```{.python}
+import numpy as np
+
+
+import pandas as pd
+
+
+def backtest(R, strategia, okno=252, krok=21, naklad=0.001, cesta_von=False):
+    """Každých `krok` dní nové váhy len z posledných `okno` dní (žiadny pohľad do budúcnosti)."""
+    R = np.asarray(R)
+    n = R.shape[1]
+    w = np.ones(n) / n
+    hodnota, cesta = 1.0, []
+    for t0 in range(okno, len(R), krok):
+        hist = R[t0 - okno:t0]
+        w_new = strategia(hist.mean(0) * 252, np.cov(hist, rowvar=False) * 252)
+        hodnota *= 1 - naklad * np.abs(w_new - w).sum()            # poplatok za obrat
+        w = w_new
+        for r_den in R[t0:t0 + krok]:
+            hodnota *= 1 + r_den @ w
+            w = w * (1 + r_den) / (1 + r_den @ w)                  # váhy sa posunú s cenami
+            cesta.append(hodnota)
+    cesta = pd.Series(cesta)
+    if cesta_von:
+        return cesta                                               # hodnota portfólia po dňoch
+    vyn = cesta.pct_change().dropna()
+    return {"výnos p.a.": cesta.iloc[-1] ** (252 / len(cesta)) - 1,
+            "volatilita": vyn.std() * np.sqrt(252),
+            "Sharpe": vyn.mean() / vyn.std() * np.sqrt(252),
+            "max. prepad": (cesta / cesta.cummax() - 1).min()}
+```
+:::
+
+::: {.code-tab data-name="Krok"}
+```{.python}
+strategie = {
+    "1/N":        lambda mu, S: np.ones(len(mu)) / len(mu),
+    "min. rozptyl": lambda mu, S: markowitz(mu, S, mu.min()),
+    "max Sharpe": lambda mu, S: max_sharpe(mu, S, rf=0.0),       # r_f = 0 ako pri hodnotení
+}
+print(pd.DataFrame({k: backtest(R, f) for k, f in strategie.items()}).round(3))
+```
+:::
+
+::: {.code-tab data-name="sharpe_na_odhade"}
+```{.python}
+def sharpe_na_odhade(R, strategia, okno=252, krok=21):
+    """priemerný Sharpe váh na tých istých dňoch, z ktorých sa odhadli (učenie)"""
+    R = np.asarray(R)
+    s = []
+    for t0 in range(okno, len(R), krok):
+        hist = R[t0 - okno:t0]
+        rp = hist @ strategia(hist.mean(0) * 252, np.cov(hist, rowvar=False) * 252)
+        s.append(rp.mean() / rp.std() * np.sqrt(252))
+    return np.mean(s)
+```
+:::
+
+::: {.code-tab data-name="Krok 2"}
+```{.python}
+print({k: round(sharpe_na_odhade(R, f), 2) for k, f in strategie.items()})
+```
+:::
+
+::: {.code-tab data-name="sharpe a bootstrap_rozdiel"}
+```{.python}
+def sharpe(r):
+    return r.mean() / r.std() * np.sqrt(252)
+
+
+def bootstrap_rozdiel(ra, rb, n=5000, blok=21, seed=0):
+    """95 % interval rozdielu Sharpeových pomerov; ťahajú sa celé bloky dní (zachová závislosť v čase)"""
+    rng = np.random.default_rng(seed)
+    T = len(ra)
+    zaciatky = rng.integers(0, T - blok, size=(n, T // blok))
+    idx = (zaciatky[..., None] + np.arange(blok)).reshape(n, -1)
+    rozdiely = [sharpe(ra[i]) - sharpe(rb[i]) for i in idx]
+    return np.percentile(rozdiely, [2.5, 97.5])
+```
+:::
+
+::: {.code-tab data-name="Výpočet"}
+```{.python}
+# denné výnosy stratégií z backtestu (rovnaké dni, s poplatkami)
+r_mv = backtest(R, strategie["min. rozptyl"], cesta_von=True).pct_change().dropna().to_numpy()
+r_1n = backtest(R, strategie["1/N"], cesta_von=True).pct_change().dropna().to_numpy()
+print(f"Sharpe min. rozptyl {sharpe(r_mv):.2f}, 1/N {sharpe(r_1n):.2f}; "
+      f"95 % interval rozdielu {np.round(bootstrap_rozdiel(r_mv, r_1n), 2)}")
+```
+:::
+
+</details>
+
+## Matematika: portfólio v čase {.math}
+
+:::: {.mtab .two data-name="Porovnanie metód"}
+::: {.mathcard}
+$$
+V_t = V_{t-1}\,(1 + w_{t-1}^\top r_t)\,\bigl(1 - c\textstyle\sum_i |\Delta w_{t,i}|\bigr)
+$$
+
+nové váhy každých 21 dní z posledného 1 alebo 3 rokov, $c = 0{,}1\,\%$
+:::
+
+::: {.mathcard}
+$$
+\text{obrat} = \sum_i |\Delta w_i|, \qquad N_{\text{ef}} = \frac{1}{\sum_i w_i^2}, \qquad \text{Sharpe} = \frac{\mu_p}{\sigma_p}
+$$
+
+miery v tabuľke ($r_f = 0$)
+:::
+
+::: {.example}
+**Príklad**
+
+Obrat 3,8-krát ročne pri náklade 0,1 % stojí 0,38 p. b. výnosu ročne.
+:::
+::::
+
+:::: {.mtab data-name="Rebalansovanie"}
+::: {.mathcard}
+$$
+w_i' = \frac{w_i(1+r_i)}{1+r_p}
+$$
+
+drift váh
+:::
+
+::: {.mathcard}
+$$
+\text{náklad} = c\sum_i|w_i^* - w_i'|
+$$
+
+obchod do cieľa $w^*$
+:::
+
+::: {.mathcard}
+$$
+\max_i |w_i' - w_i^*| > h
+$$
+
+pravidlo hranice; štvrťročné pravidlo obchoduje na konci štvrťroka
+:::
+
+::: {.example}
+**Príklad**
+
+Cieľ 60/40, A +20 %, B −10 %: 72 / 108 = 66,7 %. Predať A za 7,2, kúpiť B za 7,2 → 64,8 / 43,2.
+:::
+::::
+
+:::: {.mtab data-name="Metodiky S&P 500"}
+::: {.mathcard}
+$$
+w_{(k)} = \frac{9-k}{36}
+$$
+
+momentum: $k$ je poradie sektora podľa výnosu za rok bez posledného mesiaca
+:::
+
+::: {.mathcard}
+$$
+\text{akcie} = \min\Bigl(1, \frac{12\,\%}{\sigma_{60}}\Bigr)
+$$
+
+cielená volatilita, zvyšok IB01
+:::
+
+::: {.mathcard}
+$$
+w_i = \tfrac19 \text{, ak } P_i > \text{SMA}_{200}
+$$
+
+trend, inak IB01
+:::
+
+::: {.example}
+**Príklad**
+
+Stav 70 000 / 30 000, cieľ 60/40: predať a kúpiť 10 000, obrat 20 000, náklad 20 €.
+:::
+::::
+
+## Porovnanie metód na 18 akciách
+
+::: {.tags}
+[KOP]{.tag .opt title="Konvexné programovanie, ÚMV/KOP/10 (ADUIb, povinne voliteľný)"}
+:::
+
+::: {#w-pfcmp .widget}
+:::
+
+<details class="code-drawer"><summary>Kód: metódy na 18 akciách</summary>
+
+::: {.drawer-what}
+Posuvné okno (3 roky) pre všetky metódy na skutočných dátach 18 akcií; vráti tabuľku mier ako v grafe, krivky a váhy v čase nie.
+:::
+
+::: {.code-tab .gen data-name="Príprava"}
+```{.python}
+from datetime import datetime, timezone
+import json
+import pandas as pd
+import urllib.request
+
+
+def soucasna(toky, r):
+    """súčasná hodnota tokov v rokoch 1, 2, …"""
+    return sum(c / (1 + r) ** t for t, c in enumerate(toky, 1))
+
+
+def ocen_dvojfazovy(d=1.0, g1=0.08, g=0.03, r=0.10, roky=5):
+    toky = [d * (1 + g1) ** t for t in range(1, roky + 1)]
+    return soucasna(toky, r) + toky[-1] * (1 + g) / (r - g) / (1 + r) ** roky
+
+
+def ocen_epv(eps=2.0, r=0.10):
+    return eps / r
+
+
+def ocen_ev_ebitda(ebitda=200, nasobok=9, dlh=300, akcie=50):
+    return (ebitda * nasobok - dlh) / akcie
+
+
+def ocen_gordon(d=1.0, g=0.05, r=0.10):
+    return d * (1 + g) / (r - g)
+
+
+def ocen_pb(b=12, nasobok=2.5):
+    return b * nasobok
+
+
+def ocen_pe(eps=2.0, nasobok=17):
+    return eps * nasobok
+
+
+def ocen_ps(trzby=20, nasobok=1.5):
+    return trzby * nasobok
+
+
+def ocen_rezidualny(b=12, roe=0.17, r=0.10, vyplata=0.5, roky=15):
+    """účtovná hodnota + súčasná hodnota zisku nad požadovaným výnosom; účtovná hodnota rastie o nevyplatený zisk"""
+    return b + sum((roe - r) * b * (1 + roe * (1 - vyplata)) ** (t - 1) / (1 + r) ** t for t in range(1, round(roky) + 1))
+
+
+METODY = {"P/E": (ocen_pe, {"eps": 2.0, "nasobok": 17}, {"eps": 0.1, "nasobok": 3}),
+          "EV/EBITDA": (ocen_ev_ebitda, {"ebitda": 200, "nasobok": 9}, {"ebitda": 10, "nasobok": 1.5}),
+          "P/B": (ocen_pb, {"b": 12, "nasobok": 2.5}, {"b": 0.5, "nasobok": 0.5}),
+          "P/S": (ocen_ps, {"trzby": 20, "nasobok": 1.5}, {"trzby": 1, "nasobok": 0.3}),
+          "Gordon": (ocen_gordon, {"d": 1.0, "g": 0.05, "r": 0.10}, {"g": 0.005, "r": 0.01}),
+          "dvojfázový": (ocen_dvojfazovy, {"d": 1.0, "g1": 0.08, "g": 0.03, "r": 0.10}, {"g1": 0.02, "g": 0.005, "r": 0.01}),
+          "reziduálny zisk": (ocen_rezidualny, {"b": 12, "roe": 0.17, "r": 0.10, "roky": 15}, {"roe": 0.02, "r": 0.01, "roky": 3}),
+          "EPV": (ocen_epv, {"eps": 2.0, "r": 0.10}, {"eps": 0.1, "r": 0.01})}
+
+
+def stiahni(ticker, start="2006-01-01", end="2026-10-31"):
+    """Denné ceny z Yahoo Finance (chart API), upravené o splity a dividendy."""
+    p1, p2 = (int(datetime.fromisoformat(d).replace(tzinfo=timezone.utc).timestamp()) for d in (start, end))
+    url = (f"https://query1.finance.yahoo.com/v8/finance/chart/{ticker}"
+           f"?period1={p1}&period2={p2}&interval=1d&events=split%2Cdiv")
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    r = json.load(urllib.request.urlopen(req, timeout=60))["chart"]["result"][0]
+    q, adj = r["indicators"]["quote"][0], r["indicators"]["adjclose"][0]["adjclose"]
+    df = pd.DataFrame({"open": q["open"], "high": q["high"], "low": q["low"], "close": q["close"], "adj": adj},
+                      index=pd.to_datetime(r["timestamp"], unit="s").normalize()).dropna()
+    k = df["adj"] / df["close"]                    # faktor dividend (splity sú už v cenách)
+    return pd.DataFrame({"open": df["open"] * k, "high": df["high"] * k,
+                         "low": df["low"] * k, "close": df["adj"]})
+```
+:::
+
+::: {.code-tab data-name="porovnaj_metody"}
+```{.python}
+import numpy as np
+
+
+import pandas as pd
+
+
+def porovnaj_metody(R, okno=756, krok=21, naklad=0.001, od="2008"):
+    """každých 21 dní nové váhy len z posledných `okno` dní; medzi tým sa váhy posúvajú s cenami"""
+    X, start = R.to_numpy(), max(okno, R.index.get_loc(R.loc[od:].index[0]))
+    vysl = {}
+    for meno, metoda in METODY.items():
+        w, rs, obrat, pocet = np.zeros(X.shape[1]), [], 0.0, 0
+        for t in range(start, len(X)):
+            poplatok = 0.0
+            if (t - start) % krok == 0:
+                hist = X[t - okno:t]
+                nw = metoda(hist.mean(0) * 252, np.cov(hist, rowvar=False) * 252)
+                if pocet:
+                    obrat += np.abs(nw - w).sum()
+                poplatok, w, pocet = naklad * np.abs(nw - w).sum(), nw, pocet + 1
+            r = X[t] @ w
+            rs.append((1 - poplatok) * (1 + r) - 1)
+            w = w * (1 + X[t]) / (1 + r)
+        rs = np.array(rs)
+        eq = np.cumprod(1 + rs)
+        vysl[meno] = {"výnos p.a.": eq[-1] ** (252 / len(rs)) - 1, "volatilita": rs.std(ddof=1) * np.sqrt(252),
+                      "Sharpe": rs.mean() / rs.std(ddof=1) * np.sqrt(252),
+                      "max. prepad": (eq / np.maximum.accumulate(np.r_[1, eq])[1:] - 1).min(),
+                      "obrat za rok": obrat / max(1, pocet - 1) * 12}
+    return pd.DataFrame(vysl).T
+```
+:::
+
+::: {.code-tab data-name="Výpočet"}
+```{.python}
+TICKERY = ["AAPL", "MSFT", "AMZN", "GOOGL", "JPM", "XOM", "JNJ", "PG", "KO",
+           "WMT", "INTC", "CSCO", "PFE", "IBM", "DIS", "MCD", "CAT", "HD"]
+R = pd.DataFrame({t: stiahni(t)["close"] for t in TICKERY}).pct_change().dropna()
+print(porovnaj_metody(R).round(3))
+```
+:::
+
+</details>
+

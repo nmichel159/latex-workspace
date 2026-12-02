@@ -532,7 +532,7 @@ $shadow: 0 6px 22px rgba(0, 40, 80, 0.10), 0 1px 3px rgba(0, 40, 80, 0.08);
 .reveal #w-inv table.pftab { font-size: 0.45em; line-height: 1.15; flex: 1; }
 .reveal #w-ep table.pftab td, .reveal #w-eptr table.pftab td, .reveal #w-invr table.pftab td, .reveal #w-inv table.pftab td { padding: 0.16em 0.5em !important; white-space: nowrap; }
 .reveal :is(#w-inv, #w-invr) td.buy { color: #157a55; font-weight: 700; }
-.reveal #w-eptr .note { font-size: 0.5em; color: #4f5b6b; }
+.reveal #w-eptr .note, .reveal #w-sptr .note, .reveal #w-inv .note { font-size: 0.5em; color: #4f5b6b; }
 .reveal #w-eptr figure h2, .reveal #w-invr figure h2 { font-size: 13px; margin: 0; padding: 0; border: 0; color: #003a66; }
 .reveal #w-eptr figure h2::before, .reveal #w-eptr figure h2::after, .reveal #w-invr figure h2::before, .reveal #w-invr figure h2::after { display: none; }
 /* sortable tables and code split into tabs */
@@ -690,6 +690,9 @@ $shadow: 0 6px 22px rgba(0, 40, 80, 0.10), 0 1px 3px rgba(0, 40, 80, 0.08);
 .reveal section.math .mtab.sl { position: static; }
 .reveal section.math .card-btn.tabq { float: right; width: 30px; height: 30px; margin: 0 0 0 12px; padding: 0; border: 0; border-radius: 50%; background: #dbe9f7; color: $blue-dark; font: 700 18px/30px "Fira Sans", "Segoe UI", sans-serif; cursor: pointer; }
 .reveal section.math .card-btn.tabq:hover { background: $red; color: #ffffff; }
+/* a slide with one tab has no tab bar: its "?" ends the control row of the widget (algos.js moves it there) */
+.reveal .widget > .ctl:has(> .card-btn.tabq) { grid-template-columns: repeat(3, minmax(0, 1fr)) auto; }
+.reveal section.math .widget > .ctl > .card-btn.tabq { float: none; align-self: center; margin: 0; grid-column: -2 / -1; }
 .reveal section.math .tabbar button { white-space: nowrap; }
 
 /* charts of one topic as tabs; the "?" of the shown tab stands at the end of the tab bar; .more is read in the "?" window */
@@ -713,6 +716,11 @@ $shadow: 0 6px 22px rgba(0, 40, 80, 0.10), 0 1px 3px rgba(0, 40, 80, 0.08);
 .reveal .widget .kpi.best::after { content: "najviac"; position: absolute; top: 7px; right: 10px; padding: 1px 8px; border-radius: 999px; background: $red; color: #ffffff; font-size: 12px; font-weight: 700; }
 .reveal .widget .takeaway { margin: 10px 0 0; padding: 7px 14px; border-radius: 10px; background: $blue-light; color: $blue-dark; font-size: 17px; line-height: 1.3; }
 .reveal .widget .takeaway b { color: $red; }
+
+/* the result cards of a slide with an empty .kpi-step fragment appear on the next arrow press (survives redraws of the widget) */
+.reveal .kpi-step { display: none !important; }
+.reveal .widget .kpis { transition: opacity 0.4s ease; }
+.reveal section:has(.kpi-step:not(.visible)) .widget .kpis { opacity: 0; pointer-events: none; }
 
 /* ---------- every result under a chart as a row of cards (label above, value below), same look as .kpis ---------- */
 .reveal .widget div:has(> .stat.kc) { display: flex; flex-wrap: wrap; gap: 8px 10px; margin-top: 8px; }
@@ -783,6 +791,8 @@ $shadow: 0 6px 22px rgba(0, 40, 80, 0.10), 0 1px 3px rgba(0, 40, 80, 0.08);
 .reveal .peek { position: relative; margin-top: 60px; }
 .reveal .peek > div > p { transition: filter 0.4s ease, opacity 0.4s ease; }
 .reveal .peek.hid > div > p { filter: blur(9px); opacity: 0.35; user-select: none; pointer-events: none; }
+.reveal .money.peek > div > b { transition: filter 0.4s ease, opacity 0.4s ease; }
+.reveal .money.peek.hid > div > b { filter: blur(9px); opacity: 0.35; user-select: none; }
 .reveal .peek > .eye {
   position: absolute; top: -52px; right: 0; display: inline-flex; align-items: center; gap: 8px;
   height: 44px; padding: 0 20px 0 14px; border: 1.5px solid var(--acc, #{$blue}); border-radius: 999px;
@@ -960,3 +970,6 @@ $shadow: 0 6px 22px rgba(0, 40, 80, 0.10), 0 1px 3px rgba(0, 40, 80, 0.08);
 .reveal .vz-card b { display: block; font-size: 19px; color: $blue-dark; }
 .reveal .vz-card svg[class^="plot"], .reveal .vz-card figure { box-shadow: none !important; padding: 0 !important; margin: 0 auto; }
 .reveal #w-cnn-vz .kpis { margin-right: 240px; }
+.reveal #w-sptr .sptr-q { position: relative; margin-top: 0.5em; }
+.reveal #w-sptr .sptr-q select { position: absolute; top: 4px; right: 12px; z-index: 2; font-family: inherit; font-size: 15px; padding: 0.1em 0.4em; border: 1px solid #c9d1dc; border-radius: 4px; color: #33465c; background: #fff; }
+.reveal #w-inv .inv-stack { display: flex; flex-direction: column; gap: 16px; }

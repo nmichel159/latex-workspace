@@ -1,0 +1,19 @@
+<details class="code-drawer"><summary>Kód: pravidlá na SPY</summary>
+
+::: {.drawer-what}
+Každé pravidlo drží SPY alebo IB01; výnos, Sharpe a prepad od roku 2000 oproti kúp a drž.
+:::
+
+::: {.code-tab data-name="Kód"}
+```{.python}
+c = stiahni("SPY", start="1998-12-22")["close"]
+for meno in ["SMA 50/200", "Kĺzavý medián 50/200", "Cena nad SMA 200", "Prielom 55/20", "Momentum 12–1", "Bollinger: návrat", "RSI 14: návrat"]:
+    poz = PRAVIDLA[meno](c)
+    rs, r = backtest(c, poz, "1999-12-31", "2026-12-31")
+    s, b = vykon(rs), vykon(r)
+    print(f"{meno:22s} výnos {s['výnos p.a.']:+.1%} / {b['výnos p.a.']:+.1%}, Sharpe {s['Sharpe']:.2f} / {b['Sharpe']:.2f}, "
+          f"prepad {s['max. prepad']:.1%} / {b['max. prepad']:.1%}, v SPY {poz.shift(1).loc[rs.index].mean():.0%}")
+```
+:::
+
+</details>

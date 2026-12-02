@@ -23,7 +23,6 @@ format:
       - text: |
           <script src="data-sp500.js"></script>
           <script src="data-articles.js"></script>
-          <script src="data-cnnsv.js"></script>
           <script src="data-ep.js"></script>
           <script src="data-agents.js"></script>
           <script src="data-rent.js"></script>
@@ -641,6 +640,10 @@ EPS = 2 €, $r$ = 10 % → EPV = 20 €.
 ::::
 
 :::: {.mtab .two data-name="Interval"}
+::: {.tags}
+[MST]{.tag .stat title="Matematická štatistika, ÚMV/MST/19 (ADUIb, povinný)"}
+:::
+
 ::: {.mathcard}
 $$
 x_k = \bar x_k + u_k\,(U_1 + U_2 - 1), \qquad U_1, U_2 \sim U(0,1)
@@ -1399,6 +1402,9 @@ print(pd.DataFrame({"μ": mu, "σ": sigma}).round(3))
 
 ## Volatilita pri pravidelnom nákupe {.math .charts}
 
+::: {.fragment .kpi-step}
+:::
+
 :::::: {.mtab .sl .auto data-name="Akcie" data-card="Volatilita pri pravidelnom nákupe: skutočná akcia"}
 ::: {#w-dca .widget}
 :::
@@ -1532,7 +1538,7 @@ for ticker, koniec in [("SPY", "2010-12-31"), ("XLK", "2015-12-31")]:
 </details>
 ::::::
 
-## Matematika: riziko, zhluky a PCA {.math}
+## Matematika: spoločný pohyb akcií {.math}
 
 :::::: {.mtab .sl data-name="Korelácia" data-card="Korelácia a riziko portfólia"}
 ::: {.tags}
@@ -1626,91 +1632,6 @@ regresia: $\alpha$ výnos navyše, trhové a špecifické riziko; diverzifikáci
 :::
 ::::
 
-:::: {.mtab data-name="Prepad, VaR, CVaR"}
-::: {.mathcard}
-$$
-DD_t = \frac{P_t}{\max_{s \le t} P_s} - 1, \qquad \text{MDD} = \min_t DD_t
-$$
-
-prepad od doterajšieho maxima a maximálny prepad
-:::
-
-::: {.mathcard}
-$$
-\text{VaR}_{95} = -q_{0{,}05}(r)
-$$
-
-strata, ktorú prekročí 5 % dní
-:::
-
-::: {.mathcard}
-$$
-\text{CVaR}_{95} = -\,\mathrm E\,[\,r \mid r \le -\text{VaR}_{95}\,]
-$$
-
-priemer najhorších 5 % dní
-:::
-
-::: {.example}
-**Príklad**
-
-Cena 100 → 120 → 90: prepad 90/120 − 1 = −25 %.
-
-100 dní, päť najhorších −8, −6, −5, −4, −3 % → VaR asi 3 %, CVaR 5,2 %.
-:::
-::::
-:::: {.mtab data-name="Sortino a Calmar"}
-::: {.mathcard}
-$$
-\text{Sortino} = \frac{\mu_{\text{rok}} - r_f}{\sigma_-}, \qquad \sigma_- = \sqrt{252\cdot\tfrac{1}{T}\textstyle\sum_t \min(r_t, 0)^2}
-$$
-
-ako Sharpe, ale trestá len poklesy
-:::
-
-::: {.mathcard}
-$$
-\text{Calmar} = \frac{\text{CAGR}}{|\text{MDD}|}, \qquad \text{CAGR} = \Bigl(\frac{P_T}{P_0}\Bigr)^{1/\text{roky}} - 1
-$$
-
-ročný rast na jednotku najhoršieho prepadu
-:::
-
-::: {.example}
-**Príklad**
-
-CAGR 10 %, max. prepad −40 % → Calmar 0,25.
-
-Dve akcie s rovnakou σ: tá, ktorej kolísanie je viac nahor, má vyšší Sortino.
-:::
-::::
-
-:::: {.mtab .two data-name="Poradie výnosov"}
-::: {.mathcard}
-$$
-V_T = V_0\prod_{t=1}^{T}(1+r_t), \qquad \sigma = \sqrt{\tfrac{1}{T-1}\textstyle\sum_t (r_t-\bar r)^2}
-$$
-
-konečná hodnota a $\sigma$ od poradia výnosov nezávisia
-:::
-
-::: {.mathcard}
-$$
-\text{MDD} = \min_t \Bigl(\frac{V_t}{\max_{s\le t} V_s} - 1\Bigr)
-$$
-
-maximálny prepad od poradia závisí
-:::
-
-::: {.example}
-**Príklad**
-
-+10 %, −10 %, +10 %, −10 % → koniec 0,980, prepad −10,9 %.
-
-+10 %, +10 %, −10 %, −10 % → koniec 0,980, prepad −19 %.
-:::
-::::
-
 :::: {.mtab .two data-name="Zhluky"}
 ::: {.mathcard}
 $$
@@ -1758,107 +1679,6 @@ prvý komponent je spoločný pohyb trhu
 Dve akcie, ρ = 0,6: vlastné čísla 1,6 a 0,4 → 80 % a 20 %. Prvý smer: obe rovnako (trh), druhý: jedna proti druhej.
 :::
 ::::
-
-## Riziko: straty a ich poradie {.math .charts}
-
-:::::: {.mtab .sl .auto data-name="Prepad, VaR, CVaR" data-card="Miery rizika: prepad, VaR, CVaR"}
-::: {.tags}
-[TPP]{.tag .stat title="Teória pravdepodobnosti, ÚMV/TPP/19 (ADUIb, povinný)"}
-:::
-
-::: {#w-risk .widget}
-:::
-
-<details class="code-drawer"><summary>Kód: prepad, VaR, CVaR</summary>
-
-::: {.drawer-what}
-Spočíta prepad od maxima, maximálny prepad, VaR95 a CVaR95 syntetickej akcie.
-:::
-
-::: {.code-tab .gen data-name="Príprava"}
-```{.python}
-import numpy as np
-import pandas as pd
-rng = np.random.default_rng(7)
-r = rng.normal(0.0004, 0.015, 500)
-prices = pd.Series(100 * np.exp(np.cumsum(r)), name="cena")
-kor = np.array([[1.0, 0.3, 0.2, 0.1], [0.3, 1.0, 0.4, 0.2],
-                [0.2, 0.4, 1.0, 0.3], [0.1, 0.2, 0.3, 1.0]])
-mu_d = np.array([0.0002, 0.0004, 0.0005, 0.0003])
-vol_d = np.array([0.008, 0.012, 0.018, 0.010])
-R = rng.multivariate_normal(mu_d, kor * np.outer(vol_d, vol_d), size=756)   # 3 roky
-R = pd.DataFrame(R, columns=["A", "B", "C", "D"])
-```
-:::
-
-::: {.code-tab data-name="Kód"}
-```{.python}
-import numpy as np
-prepad = prices / prices.cummax() - 1                 # DD_t
-print(f"max. prepad {prepad.min():.1%}")
-r_c = R["C"].to_numpy()                               # denné výnosy akcie C
-var95 = -np.quantile(r_c, 0.05)                       # strata prekročená v 5 % dní
-cvar95 = -r_c[r_c <= -var95].mean()                   # priemerná strata v týchto dňoch
-print(f"VaR95 {var95:.2%}, CVaR95 {cvar95:.2%}")
-for d in (0.2, 0.3, 0.5):
-    print(f"pokles {d:.0%} dožene rast o {1 / (1 - d) - 1:.0%}")
-dole = np.sqrt(np.mean(np.minimum(r_c, 0) ** 2) * 252)        # σ₋: len poklesy
-print(f"Sortino akcie C {r_c.mean() * 252 / dole:.2f}")
-cagr = (prices.iloc[-1] / prices.iloc[0]) ** (252 / (len(prices) - 1)) - 1
-print(f"Calmar ceny {cagr / -prepad.min():.2f}")
-```
-:::
-
-</details>
-::::::
-
-:::::: {.mtab .sl .auto data-name="Poradie výnosov" data-card="Rovnaká volatilita, iný prepad"}
-::: {.tags}
-[TPP]{.tag .stat title="Teória pravdepodobnosti, ÚMV/TPP/19 (ADUIb, povinný)"}
-:::
-
-::: {#w-order .widget}
-:::
-
-<details class="code-drawer"><summary>Kód: rovnaká σ, iné poradie</summary>
-
-::: {.drawer-what}
-Tie isté výnosy v inom poradí: volatilita a koniec sú rovnaké, maximálny prepad nie (vlastné náhodné čísla, iné než v grafe).
-:::
-
-::: {.code-tab data-name="Nastavenie"}
-```{.python}
-import numpy as np
-rng_o = np.random.default_rng(7)
-vynosy = 0.0004 + 0.012 * rng_o.standard_normal(500)           # denné výnosy (vymyslené)
-```
-:::
-
-::: {.code-tab data-name="straty_za_sebou"}
-```{.python}
-def straty_za_sebou(x, podiel):
-    """danú časť strát presunie do jedného súvislého bloku; ostatné dni ostanú v pôvodnom poradí"""
-    straty = np.flatnonzero(x < 0)
-    vybrane = straty[:round(podiel * len(straty))]
-    zvysok = np.delete(x, vybrane)
-    k = int(0.4 * len(zvysok))
-    return np.concatenate([zvysok[:k], x[vybrane], zvysok[k:]])
-```
-:::
-
-::: {.code-tab data-name="Výpočet"}
-```{.python}
-for podiel in (0.0, 0.4, 1.0):
-    x = straty_za_sebou(vynosy, podiel)
-    hodnota = np.cumprod(1 + x)
-    prepad = (hodnota / np.maximum.accumulate(np.r_[1, hodnota])[1:] - 1).min()
-    print(f"straty za sebou {podiel:.0%}: σ {x.std(ddof=1) * np.sqrt(252):.1%} p.a., "
-          f"koniec {100 * hodnota[-1]:.1f}, max. prepad {prepad:.1%}")
-```
-:::
-
-</details>
-::::::
 
 ## Spoločný pohyb akcií {.math .charts}
 
@@ -1965,7 +1785,7 @@ def stiahni(ticker, start="2006-01-01", end="2026-10-31"):
                          "low": df["low"] * k, "close": df["adj"]})
 
 
-R = pd.DataFrame({t: stiahni(t)["close"] for t in TICKERY}).pct_change().dropna()   # stiahni zo slajdu Vlastnosti výnosov
+R = pd.DataFrame({t: stiahni(t)["close"] for t in TICKERY}).pct_change().dropna()
 
 
 def hrp(S):
@@ -2064,7 +1884,7 @@ def stiahni(ticker, start="2006-01-01", end="2026-10-31"):
                          "low": df["low"] * k, "close": df["adj"]})
 
 
-R = pd.DataFrame({t: stiahni(t)["close"] for t in TICKERY}).pct_change().dropna()   # stiahni zo slajdu Vlastnosti výnosov
+R = pd.DataFrame({t: stiahni(t)["close"] for t in TICKERY}).pct_change().dropna()
 ```
 :::
 
@@ -2174,13 +1994,12 @@ koncentrácia a hodnota po $T$ rokoch pri nákladoch $n$
 :::
 ::::
 
-## Diverzifikácia: rovnaký výnos, menší rozptyl
+## Diverzifikácia: rovnaký výnos, menší rozptyl {.math .charts}
 
+:::::: {.mtab .sl .auto data-name="N nezávislých akcií" data-card="N nezávislých akcií"}
 ::: {.tags}
 [TPP]{.tag .stat title="Teória pravdepodobnosti, ÚMV/TPP/19 (ADUIb, povinný)"}
 :::
-
-<p class="money-lead">N akcií, každá s očakávaným výnosom 8 % a volatilitou 30 % ročne, navzájom nezávislé (korelácia 0). Do každej rovnaký diel peňazí.</p>
 
 ::: {#w-indep .widget}
 :::
@@ -2214,6 +2033,7 @@ for N in (1, 4, 25, 50):
 :::
 
 </details>
+::::::
 
 ## Diverzifikácia a voľba váh {.math .charts}
 
@@ -2863,7 +2683,7 @@ print("MAD váhy:", np.round(mad_portfolio(R, np.median(R.mean())), 3))
 [LCO]{.tag .opt title="Lineárna a celočíselná optimalizácia, ÚMV/LCO/10 (ADUIb, povinný)"} [TPP]{.tag .stat title="Teória pravdepodobnosti, ÚMV/TPP/19 (ADUIb, povinný)"}
 :::
 
-**CVaR$_\alpha$** (slajd Riziko: straty a ich poradie): priemerná strata v $1-\alpha$ najhorších prípadoch. Pre scenáre $r_t$ a stratu $-r_t^\top w$ je jeho minimalizácia lineárny program:
+**CVaR$_\alpha$**: priemerná strata v $1-\alpha$ najhorších prípadoch. Pre scenáre $r_t$ a stratu $-r_t^\top w$ je jeho minimalizácia lineárny program:
 
 $$
 \begin{aligned}
@@ -3556,69 +3376,32 @@ for meno, x in (("A", rng.permutation(r)), ("B", rng.permutation(r)), ("C skuto�
 
 ## Matematika: výnosy a trend {.math}
 
-:::: {.mtab data-name="Výnosy"}
-::: {.mathcard}
-$$
-\text{špicatosť} = \frac{\mathrm E[(r-\mu)^4]}{\sigma^4} - 3
-$$
-
-normálne rozdelenie má 0
-:::
-
-::: {.mathcard}
-$$
-\rho_k = \operatorname{corr}(r_t, r_{t-k}), \qquad |\rho_k| \lesssim \frac{1{,}96}{\sqrt T}
-$$
-
-autokorelácia a pásmo náhody
-:::
-
-::: {.example}
-**Príklad**
-
-T = 5 239 dní → pásmo ±0,027. Autokorelácia |r| 0,2 je vysoko nad ním.
-:::
-::::
-
-:::: {.mtab .two data-name="Ťažké chvosty"}
-::: {.mathcard}
-$$
-f_\nu(x) \propto \Bigl(1 + \frac{x^2}{\nu}\Bigr)^{-\frac{\nu+1}{2}}
-$$
-
-hustota Studentovho rozdelenia; $\nu$ stupne voľnosti
-:::
-
-::: {.mathcard}
-$$
-\operatorname{Var} = \frac{\nu}{\nu-2}\ (\nu > 2), \qquad \text{nadbytočná špicatosť} = \frac{6}{\nu-4}\ (\nu > 4)
-$$
-
-menej stupňov voľnosti, ťažší chvost
-:::
-
-::: {.example}
-**Príklad**
-
-Normálne rozdelenie: pohyb nad 4σ raz za asi 63 rokov obchodovania (P = 0,006 %).
-
-ν = 5 → nadbytočná špicatosť 6.
-:::
-::::
-
 :::::: {.mtab .sl data-name="Najmenšie štvorce" data-card="Najmenšie štvorce: priamka a parabola"}
 ::: {.tags}
 [ADA]{.tag .stat title="Analýza dát, ÚMV/ADA/19 (ADUIb, povinný)"} [MST]{.tag .stat title="Matematická štatistika, ÚMV/MST/19 (ADUIb, povinný)"} [NUM]{.tag .lin title="Numerické metódy, ÚMV/NUM/19 (ADUIb, povinný)"}
 :::
 
-Model **trend + šum** $y_t = f(t) + \varepsilon_t$; priamka $f(t) = a + b\,t$ minimalizuje **súčet štvorcov** odchýlok (riešenie vzorcom):
-
+::: {.mathcard}
 $$
 \min_{a,b} \sum_{t=1}^{n} \bigl(y_t - a - b\,t\bigr)^2
-\qquad\Rightarrow\qquad
-b = \frac{\sum (t-\bar t)(y_t-\bar y)}{\sum (t-\bar t)^2},\quad a = \bar y - b\,\bar t
 $$
 
+priamka $a + b\,t$ s najmenším súčtom štvorcov odchýlok
+:::
+
+::: {.mathcard}
+$$
+b = \frac{\sum (t-\bar t)(y_t-\bar y)}{\sum (t-\bar t)^2}, \qquad a = \bar y - b\,\bar t
+$$
+
+riešenie vzorcom
+:::
+
+::: {.example}
+**Príklad**
+
+Body (1, 1), (2, 3), (3, 2): $\bar t = 2$, $\bar y = 2$, b = (1 + 0 + 0) / 2 = 0,5, a = 2 − 0,5 · 2 = 1 → y = 1 + 0,5 t.
+:::
 
 ::: {.more}
 - **Parabola** $f(t) = a + b\,t + c\,t^2$ zachytí **zrýchľovanie** alebo **spomaľovanie** rastu; je lineárna v neznámych $a, b, c$, teda normálne rovnice $3 \times 3$.
@@ -3805,121 +3588,29 @@ Predpoveď 100 a 101, skutočnosť 102 a 97 → MAE = (2 + 4) / 2 = 3.
 :::
 ::::
 
-## Ako sa správajú výnosy {.math .charts}
+:::: {.mtab data-name="Výnosy"}
+::: {.mathcard}
+$$
+\text{špicatosť} = \frac{\mathrm E[(r-\mu)^4]}{\sigma^4} - 3
+$$
 
-:::::: {.mtab .sl .auto data-name="Apple (AAPL)" data-card="Vlastnosti výnosov: Apple (AAPL)"}
-::: {.tags}
-[ADA]{.tag .stat title="Analýza dát, ÚMV/ADA/19 (ADUIb, povinný)"} [TPP]{.tag .stat title="Teória pravdepodobnosti, ÚMV/TPP/19 (ADUIb, povinný)"}
+normálne rozdelenie má 0
 :::
 
-::: {#w-real .widget}
+::: {.mathcard}
+$$
+\rho_k = \operatorname{corr}(r_t, r_{t-k}), \qquad |\rho_k| \lesssim \frac{1{,}96}{\sqrt T}
+$$
+
+autokorelácia a pásmo náhody
 :::
 
-<details class="code-drawer"><summary>Kód: ceny a štatistiky</summary>
+::: {.example}
+**Príklad**
 
-::: {.drawer-what}
-Stiahne denné ceny z Yahoo Finance (funkciu stiahni používajú ďalšie snímky) a spočíta výnos, volatilitu, špicatosť, najhoršie dni, autokoreláciu r a |r| a max. prepad; histogram nekreslí.
+T = 5 239 dní → pásmo ±0,027. Autokorelácia |r| 0,2 je vysoko nad ním.
 :::
-
-::: {.code-tab data-name="Nastavenie"}
-```{.python}
-import json
-import time
-import urllib.request
-from datetime import datetime, timezone
-import pandas as pd
-```
-:::
-
-::: {.code-tab data-name="stiahni"}
-```{.python}
-def stiahni(ticker, start="2006-01-01", end="2026-10-31"):
-    """Denné ceny z Yahoo Finance (chart API), upravené o splity a dividendy."""
-    p1, p2 = (int(datetime.fromisoformat(d).replace(tzinfo=timezone.utc).timestamp()) for d in (start, end))
-    url = (f"https://query1.finance.yahoo.com/v8/finance/chart/{ticker}"
-           f"?period1={p1}&period2={p2}&interval=1d&events=split%2Cdiv")
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-    r = json.load(urllib.request.urlopen(req, timeout=60))["chart"]["result"][0]
-    q, adj = r["indicators"]["quote"][0], r["indicators"]["adjclose"][0]["adjclose"]
-    df = pd.DataFrame({"open": q["open"], "high": q["high"], "low": q["low"], "close": q["close"], "adj": adj},
-                      index=pd.to_datetime(r["timestamp"], unit="s").normalize()).dropna()
-    k = df["adj"] / df["close"]                    # faktor dividend (splity sú už v cenách)
-    return pd.DataFrame({"open": df["open"] * k, "high": df["high"] * k,
-                         "low": df["low"] * k, "close": df["adj"]})
-```
-:::
-
-::: {.code-tab data-name="Výpočet"}
-```{.python}
-import numpy as np
-import pandas as pd
-from scipy import stats
-df = stiahni("AAPL")                                   # funkcia stiahni z bloku vyššie
-r = np.log(df["close"]).diff().dropna()                # denné log-výnosy
-print(f"výnos p.a. {np.exp(r.mean() * 252) - 1:.1%}, volatilita p.a. {r.std() * np.sqrt(252):.1%}")
-print(f"špicatosť {stats.kurtosis(r):.1f} (normálne rozdelenie: 0)")
-print("najhoršie dni:", (np.exp(r.nsmallest(3)) - 1).round(3).to_dict())
-# štylizované fakty: výnosy takmer bez autokorelácie, |r| výrazne kladná (zhluky volatility)
-oneskorenia = [1, 5, 10, 20]
-print(pd.DataFrame({"r": [r.autocorr(k) for k in oneskorenia],
-                    "|r|": [r.abs().autocorr(k) for k in oneskorenia]}, index=oneskorenia).round(3))
-prepad = df["close"] / df["close"].cummax() - 1
-print(f"max. prepad {prepad.min():.1%} ({prepad.idxmin().date()})")
-```
-:::
-
-</details>
-::::::
-
-:::::: {.mtab .sl .auto data-name="Ťažké chvosty" data-card="Ťažké chvosty"}
-::: {.tags}
-[TPP]{.tag .stat title="Teória pravdepodobnosti, ÚMV/TPP/19 (ADUIb, povinný)"} [ADA]{.tag .stat title="Analýza dát, ÚMV/ADA/19 (ADUIb, povinný)"} [UAD]{.tag .stat title="Úvod do analýzy dát, ÚMV/UAD/10 (ADUIb, povinný)"}
-:::
-
-::: {#w-tails .widget}
-:::
-
-<details class="code-drawer"><summary>Kód: normálne vs. t</summary>
-
-::: {.drawer-what}
-Porovná podiel pohybov nad 3σ pri normálnom a Studentovom rozdelení (3 stupne voľnosti) s rovnakou volatilitou a odhadne stupne voľnosti z výnosov akcie C.
-:::
-
-::: {.code-tab .gen data-name="Príprava"}
-```{.python}
-import numpy as np
-import pandas as pd
-rng = np.random.default_rng(7)
-r = rng.normal(0.0004, 0.015, 500)
-kor = np.array([[1.0, 0.3, 0.2, 0.1], [0.3, 1.0, 0.4, 0.2],
-                [0.2, 0.4, 1.0, 0.3], [0.1, 0.2, 0.3, 1.0]])
-mu_d = np.array([0.0002, 0.0004, 0.0005, 0.0003])
-vol_d = np.array([0.008, 0.012, 0.018, 0.010])
-R = rng.multivariate_normal(mu_d, kor * np.outer(vol_d, vol_d), size=756)   # 3 roky
-R = pd.DataFrame(R, columns=["A", "B", "C", "D"])
-```
-:::
-
-::: {.code-tab data-name="Kód"}
-```{.python}
-import numpy as np
-from scipy import stats
-r_c = R["C"].to_numpy()          # pri skutočných akciách vyjde špicatosť výrazne nad 0
-print("šikmosť:", stats.skew(r_c).round(3), " nadbytočná špicatosť:", stats.kurtosis(r_c).round(3))
-# porovnanie: normálne vs. Studentovo t s rovnakou volatilitou
-n, s = 100_000, 0.01
-normal = rng.normal(0, s, n)
-df_t = 3
-student = stats.t.rvs(df_t, size=n, random_state=1) * s / np.sqrt(df_t / (df_t - 2))
-for meno, x in [("normálne", normal), ("t (3 st. v.)", student)]:
-    print(f"{meno:12s} špicatosť {stats.kurtosis(x):6.2f}  P(|r| > 3σ) = {np.mean(np.abs(x) > 3 * s):.4f}")
-# odhad stupňov voľnosti t-rozdelenia z dát
-df_hat, loc, scale = stats.t.fit(r_c)
-```
-:::
-
-</details>
-::::::
+::::
 
 ## Trend: učenie na minulosti, test na budúcnosti
 
@@ -4001,6 +3692,30 @@ print(porovnaj(t, y))
 </details>
 
 ## Matematika: pravidlá obchodovania {.math}
+
+:::: {.mtab .two data-name="Kĺzavé priemery"}
+::: {.mathcard}
+$$
+\text{SMA}_n(t) = \frac1n\sum_{i=0}^{n-1} P_{t-i}
+$$
+
+priemer posledných $n$ cien
+:::
+
+::: {.mathcard}
+$$
+p_{t+1} = \begin{cases} 1 & \text{SMA}_{\text{rýchly}}(t) > \text{SMA}_{\text{pomalý}}(t) \\ 0 & \text{inak (IB01)} \end{cases}
+$$
+
+pozícia na ďalší deň
+:::
+
+::: {.example}
+**Príklad**
+
+Ceny 10, 11, 12, 13: SMA₂ = 12,5, SMA₄ = 11,5 → rýchly je vyššie, akcia sa drží.
+:::
+::::
 
 :::::: {.mtab .sl .auto data-name="Prehľad pravidiel" data-card="Pravidlá z grafu"}
 ::: {.tags}
@@ -4140,7 +3855,7 @@ def vykon(rs):
 
 ::: {.code-tab data-name="Výpočet"}
 ```{.python}
-c = stiahni("INTC")["close"]                          # stiahni zo slajdu Vlastnosti výnosov
+c = stiahni("INTC")["close"]                       
 tab = {}
 for meno, pravidlo in PRAVIDLA.items():
     rs, r = backtest(c, pravidlo(c), "2020", "2026")
@@ -4152,30 +3867,6 @@ print(pd.DataFrame(tab).T.round(3))
 
 </details>
 ::::::
-
-:::: {.mtab .two data-name="Kĺzavé priemery"}
-::: {.mathcard}
-$$
-\text{SMA}_n(t) = \frac1n\sum_{i=0}^{n-1} P_{t-i}
-$$
-
-priemer posledných $n$ cien
-:::
-
-::: {.mathcard}
-$$
-p_{t+1} = \begin{cases} 1 & \text{SMA}_{\text{rýchly}}(t) > \text{SMA}_{\text{pomalý}}(t) \\ 0 & \text{inak (IB01)} \end{cases}
-$$
-
-pozícia na ďalší deň
-:::
-
-::: {.example}
-**Príklad**
-
-Ceny 10, 11, 12, 13: SMA₂ = 12,5, SMA₄ = 11,5 → rýchly je vyššie, akcia sa drží.
-:::
-::::
 
 :::: {.mtab .two data-name="Pravidlo na akcii"}
 ::: {.mathcard}
@@ -4229,52 +3920,7 @@ Výnosy A 30 %, B 10 %, C −5 %, k = 2 → A 50 %, B 50 %, C 0 %.
 
 ## Pravidlá obchodovania na dátach {.math .charts}
 
-:::::: {.mtab .sl .auto data-name="Kĺzavé priemery" data-card="Kĺzavé priemery: pravidlo oproti kúp a drž"}
-::: {.tags}
-[STMG]{.tag .ext title="Štatistické metódy v geografii, ÚGE/STMG/21 (iný program: geografické bakalárske programy, povinný)"}
-:::
-
-::: {#w-ma .widget}
-:::
-
-<details class="code-drawer"><summary>Kód: kĺzavé priemery</summary>
-
-::: {.drawer-what}
-Pravidlo „priemer 10 dní nad 50 dňami“ so signálom až na ďalší deň a poplatkom 0,1 % na syntetickej cene; graf má iné dĺžky, skutočné ceny a je bez poplatku.
-:::
-
-::: {.code-tab .gen data-name="Príprava"}
-```{.python}
-import numpy as np
-import pandas as pd
-rng = np.random.default_rng(7)
-r = rng.normal(0.0004, 0.015, 500)
-prices = pd.Series(100 * np.exp(np.cumsum(r)), name="cena")
-```
-:::
-
-::: {.code-tab data-name="Kód"}
-```{.python}
-import pandas as pd
-rychly, pomaly = 10, 50
-df = pd.DataFrame({"cena": prices})
-df["f"] = df["cena"].rolling(rychly).mean()
-df["s"] = df["cena"].rolling(pomaly).mean()
-df["drzim"] = (df["f"] > df["s"]).astype(int).shift(1).fillna(0)   # signál až na druhý deň
-df["vynos"] = df["cena"].pct_change().fillna(0)
-naklad = 0                                                       # graf je bez poplatkov; skúste 0.001
-obchody = df["drzim"].diff().abs().fillna(0)
-ib01_model = 1.043 ** (1 / 252) - 1                               # IB01: predpoklad 4,3 % ročne
-df["strategia"] = (1 + df["drzim"] * df["vynos"] + (1 - df["drzim"]) * ib01_model - 2 * naklad * obchody).cumprod()
-df["kup_a_drz"] = (1 + df["vynos"]).cumprod()
-print(df[["kup_a_drz", "strategia"]].iloc[-1].round(3))
-```
-:::
-
-</details>
-::::::
-
-:::::: {.mtab .sl .auto data-name="Jedna akcia" data-card="Pravidlá na jednej akcii: trend, momentum, návrat k priemeru"}
+:::::: {.mtab .sl .auto data-name="Pravidlo na akcii" data-card="Pravidlá na jednej akcii: trend, momentum, návrat k priemeru"}
 ::: {#w-strat .widget}
 :::
 
@@ -4397,140 +4043,6 @@ for t, meno, od, do in PRIKLADY:
 </details>
 ::::::
 
-:::::: {.mtab .sl .auto data-name="Osem pravidiel, 18 akcií" data-card="Osem pravidiel na 18 akciách"}
-::: {.tags}
-[MST]{.tag .stat title="Matematická štatistika, ÚMV/MST/19 (ADUIb, povinný)"}
-:::
-
-::: {#w-scan .widget}
-:::
-
-<details class="code-drawer"><summary>Kód: 18 akcií × 8 pravidiel</summary>
-
-::: {.drawer-what}
-Pre každú akciu, pravidlo a obdobie porovná pravidlo s kúp a drž s poplatkom 0,1 % a spočíta, kde vyhralo; funkcie pravidiel.
-:::
-
-::: {.code-tab .gen data-name="Príprava"}
-```{.python}
-from datetime import datetime, timezone
-import json
-import numpy as np
-import pandas as pd
-import urllib.request
-
-
-def stiahni(ticker, start="2006-01-01", end="2026-10-31"):
-    """Denné ceny z Yahoo Finance (chart API), upravené o splity a dividendy."""
-    p1, p2 = (int(datetime.fromisoformat(d).replace(tzinfo=timezone.utc).timestamp()) for d in (start, end))
-    url = (f"https://query1.finance.yahoo.com/v8/finance/chart/{ticker}"
-           f"?period1={p1}&period2={p2}&interval=1d&events=split%2Cdiv")
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-    r = json.load(urllib.request.urlopen(req, timeout=60))["chart"]["result"][0]
-    q = r["indicators"]["quote"][0]
-    adj = r["indicators"].get("adjclose", [{"adjclose": q["close"]}])[0]["adjclose"]   # kryptomeny a komodity nemajú dividendy
-    df = pd.DataFrame({"open": q["open"], "high": q["high"], "low": q["low"], "close": q["close"], "adj": adj},
-                      index=pd.to_datetime(r["timestamp"], unit="s").normalize()).dropna()
-    k = df["adj"] / df["close"]                    # faktor dividend (splity sú už v cenách)
-    return pd.DataFrame({"open": df["open"] * k, "high": df["high"] * k,
-                         "low": df["low"] * k, "close": df["adj"]})
-
-
-def drz(vstup, vystup):
-    """1 od vstupného signálu po výstupný, inak 0"""
-    stav = np.where(vstup, 1.0, np.where(vystup, 0.0, np.nan))
-    return pd.Series(stav, index=vstup.index).ffill().fillna(0.0)
-
-
-def momentum_12_1(c):
-    """raz za 21 dní: držím, ak cena pred mesiacom > cena pred rokom"""
-    i = np.arange(len(c))
-    sig = (c.shift(21) > c.shift(252)).astype(float).where((i % 21 == 0) & (i >= 252))
-    return sig.ffill().fillna(0.0)
-
-
-def rsi(c, n=14):
-    """RSI: 100 - 100 / (1 + priemerný rast / priemerný pokles), kĺzavé priemery s váhou 1/n"""
-    d = c.diff().to_numpy()
-    out, g, l = np.full(len(c), np.nan), 0.0, 0.0
-    for i in range(1, len(c)):
-        up, dn = max(d[i], 0), max(-d[i], 0)
-        if i <= n:
-            g, l = g + up, l + dn
-            if i == n:
-                g, l = g / n, l / n
-                out[i] = 100 if l == 0 else 100 - 100 / (1 + g / l)
-        else:
-            g, l = (g * (n - 1) + up) / n, (l * (n - 1) + dn) / n
-            out[i] = 100 if l == 0 else 100 - 100 / (1 + g / l)
-    return pd.Series(out, index=c.index)
-
-
-def sma(c, w):
-    return c.rolling(w).mean()
-
-
-PRAVIDLA = {
-    "SMA 50/200": lambda c: (sma(c, 50) > sma(c, 200)).astype(float),
-    "Kĺzavý medián 50/200": lambda c: (c.rolling(50).median() > c.rolling(200).median()).astype(float),
-    "Cena nad SMA 200": lambda c: (c > sma(c, 200)).astype(float),
-    "Prielom 55/20": lambda c: drz(c > c.shift(1).rolling(55).max(), c < c.shift(1).rolling(20).min()),
-    "Momentum 12–1": momentum_12_1,
-    "Bollinger: návrat": lambda c: drz(c < sma(c, 20) - 2 * c.rolling(20).std(), c > sma(c, 20)),
-    "RSI 14: návrat": lambda c: drz(rsi(c) < 30, rsi(c) > 55),
-    "Cielená volatilita 15 %": lambda c: (0.15 / (np.log(c).diff().rolling(20).std() * np.sqrt(252))).clip(upper=1).fillna(0.0),
-}
-
-
-def ib01(dni):
-    """denný výnos peňazí mimo akcie: IB01, predpoklad pevných 4,3 % ročne, úročené za kalendárne dni"""
-    return pd.Series(1.043 ** (pd.Series(dni).diff().dt.days.fillna(0).to_numpy() / 365) - 1, index=dni)
-
-
-def backtest(c, poz, od, do, naklad=0.001, hotovost=[]):
-    """pozícia zo záveru dňa t platí v dni t+1; zvyšok je v IB01; poplatok 0,1 % z obchodu s akciou aj s IB01"""
-    if not hotovost:
-        hotovost.append(ib01(c.index))
-    r = c.pct_change().loc[od:do].iloc[1:]
-    p = poz.shift(1).loc[r.index]
-    zmena = p.diff().abs()
-    zmena.iloc[0] = abs(p.iloc[0])
-    return p * r + (1 - p) * hotovost[0].reindex(r.index) - 2 * naklad * zmena, r
-
-
-def vykon(rs):
-    eq = pd.concat([pd.Series([1.0]), (1 + rs).cumprod()], ignore_index=True)
-    return {"výnos p.a.": eq.iloc[-1] ** (252 / len(rs)) - 1,
-            "Sharpe": (rs.mean() - (1.043 ** (1 / 252) - 1)) / rs.std() * np.sqrt(252),      # nad IB01 4,3 % ročne
-            "max. prepad": (eq / eq.cummax() - 1).min()}
-```
-:::
-
-::: {.code-tab data-name="Kód"}
-```{.python}
-import pandas as pd
-TICKERY = ["AAPL", "MSFT", "AMZN", "GOOGL", "JPM", "XOM", "JNJ", "PG", "KO",
-           "WMT", "INTC", "CSCO", "PFE", "IBM", "DIS", "MCD", "CAT", "HD"]
-OBDOBIA = [("2007", "2026"), ("2007", "2012"), ("2013", "2019"), ("2020", "2026")]
-ceny = {t: stiahni(t)["close"] for t in TICKERY}
-riadky = []
-for od, do in OBDOBIA:
-    for t, c in ceny.items():
-        for meno, pravidlo in PRAVIDLA.items():
-            rs, r = backtest(c, pravidlo(c), od, do)
-            s, b = ({k: round(v, 4) for k, v in vykon(x).items()} for x in (rs, r))     # ako v mape: zhoda nie je výhra
-            riadky.append({"obdobie": f"{od}–{do}", "pravidlo": meno,
-                           "lepší Sharpe": s["Sharpe"] > b["Sharpe"],
-                           "menší prepad": s["max. prepad"] > b["max. prepad"],
-                           "vyšší výnos": s["výnos p.a."] > b["výnos p.a."]})
-# v koľkých z 18 akcií bolo pravidlo lepšie ako kúp a drž
-print(pd.DataFrame(riadky).groupby(["obdobie", "pravidlo"]).sum())
-```
-:::
-
-</details>
-::::::
-
 :::::: {.mtab .sl .auto data-name="Výber podľa momentum" data-card="Momentum naprieč akciami"}
 ::: {#w-xsmom .widget}
 :::
@@ -4623,15 +4135,52 @@ print(pd.DataFrame({"momentum k=5": vykon(rm), "1/N všetkých 18": vykon(rw)}).
 
 ## Matematika: neurónová sieť {.math}
 
-:::::: {.mtab .sl data-name="Sieť" data-card="Neurónová sieť v skratke"}
+:::::: {.mtab .sl data-name="Siete v prednáške"}
 ::: {.tags}
 [UNS1]{.tag .inf title="Úvod do neurónových sietí, ÚINF/UNS1/15 (ADUIb, povinný)"}
 :::
 
-- **Neurón**: $a = \sigma(w^\top x + b)$, kde $\sigma$ je nelineárna funkcia, napr. ReLU $\max(0, z)$.
-- **Sieť**: vrstvy neurónov za sebou; posledná vrstva dá pravdepodobnosti tried cez softmax $\;p_k = e^{z_k} / \textstyle\sum_j e^{z_j}$.
-- **Učenie**: minimalizácia krížovej entropie $-\frac{1}{N} \sum_i \log p_{y_i}$ gradientným zostupom; gradient počíta spätné šírenie chyby.
-- **Konvolúcia**: ten istý malý filter sa posúva po obrázku a hľadá lokálny tvar, napr. dlhý knôt pod malým telom.
+| Sieť | Vstup | Kde v prednáške |
+|---|---|---|
+| **MLP** | vektor čísel (ukazovatele, celé okno naraz) | P/E: hranice a sieť; inverzia krivky; váhy odvetví |
+| **CNN** (2D) | obrázok 20 sviečok, 2 × 32 × 60 pixelov | vzory sviečok, smer ceny o 5 dní |
+| **CNN, TCN** (1D) | okno 52 krokov po 5 dní × 4 vstupy (alebo 21 × 12) | váhy 10 odvetví |
+| **LSTM, GRU** | to isté okno, krok po kroku so stavom $h_t$ | váhy 10 odvetví |
+| **Transformer** | to isté okno, pozornosť medzi krokmi | váhy 10 odvetví |
+
+: {tbl-colwidths="[18,46,36]"}
+
+$$
+\text{vstup } x \;\xrightarrow{\;f_\theta\;}\; h \in \mathbb R^{16} \;\xrightarrow{\;\text{softmax}\;}\; \text{trieda alebo váhy portfólia}
+$$
+::::::
+
+:::::: {.mtab .sl data-name="Neurón a MLP" data-card="Neurónová sieť v skratke"}
+::: {.tags}
+[UNS1]{.tag .inf title="Úvod do neurónových sietí, ÚINF/UNS1/15 (ADUIb, povinný)"}
+:::
+
+::: {.mathcard}
+$$
+h^{(\ell)} = \sigma\bigl(W^{(\ell)} h^{(\ell-1)} + b^{(\ell)}\bigr), \qquad \sigma(z) = \max(0, z) \ \text{alebo}\ \tanh z
+$$
+
+vrstva: lineárna kombinácia a nelineárna funkcia; MLP je niekoľko vrstiev za sebou
+:::
+
+::: {.mathcard}
+$$
+L(\theta) = -\frac1N \sum_{i=1}^{N} \log p_{y_i}(\theta), \qquad \theta \leftarrow \theta - \eta\, \nabla_\theta L
+$$
+
+krížová entropia a krok gradientného zostupu; gradient dá spätné šírenie chyby
+:::
+
+::: {.example}
+**Príklad**
+
+Okno 52 × 4 = 208 čísel, dve vrstvy po 16: (208 + 1) · 16 + (16 + 1) · 16 = 3 616 parametrov.
+:::
 
 <details class="code-drawer"><summary>Kód: sieť od nuly</summary>
 
@@ -4687,7 +4236,7 @@ for krok in range(2001):
 </details>
 ::::::
 
-:::::: {.mtab .sl data-name="Obrázok a CNN" data-card="CNN: sviečkový graf ako obrázok"}
+:::::: {.mtab .sl data-name="CNN" data-card="CNN: sviečkový graf ako obrázok"}
 ::: {.tags}
 [UNS1]{.tag .inf title="Úvod do neurónových sietí, ÚINF/UNS1/15 (ADUIb, povinný)"}
 :::
@@ -4707,6 +4256,7 @@ $$
 
 ::: {.more}
 - Kanál 0 rastúce, kanál 1 klesajúce sviečky; 3 pixely na deň, logaritmická mierka.
+- Váhy odvetví: 1D konvolúcia v čase $h_t = \text{ReLU}\bigl(\sum_k w_k x_{t+k}\bigr)$; TCN s rozostupmi 1, 2, 4, 8 a filtrom dĺžky 3 vidí 1 + 2 · 15 = 31 krokov.
 - 65 109 parametrov (vzory, 5 tried), 42 066 (smer, 2 triedy); dáta 18 akcií, učenie do 2017, validácia 2018, test 2019–2026.
 :::
 
@@ -4765,55 +4315,51 @@ class SviecokCNN(nn.Module):
 </details>
 ::::::
 
-:::: {.mtab .two data-name="Vzory"}
+:::: {.mtab .two data-name="LSTM a GRU"}
 ::: {.mathcard}
 $$
-\text{presnosť} = \frac{\sum_k n_{kk}}{\sum_{k,l} n_{kl}}
+c_t = f_t \odot c_{t-1} + i_t \odot \tilde c_t, \qquad h_t = o_t \odot \tanh c_t, \qquad f_t = \sigma\bigl(W_f [h_{t-1}, x_t] + b_f\bigr)
 $$
 
-$n_{kl}$ počet obrázkov triedy $k$, ktoré sieť označila ako $l$
+LSTM: pamäť $c_t$; brány $f_t, i_t, o_t \in (0, 1)$ zabúdajú, zapisujú, čítajú
 :::
 
 ::: {.mathcard}
 $$
-\text{úplnosť}_k = \frac{n_{kk}}{\sum_l n_{kl}}, \qquad \text{precíznosť}_k = \frac{n_{kk}}{\sum_l n_{lk}}
+h_t = (1 - z_t) \odot h_{t-1} + z_t \odot \tilde h_t
 $$
 
-podiel nájdených a podiel správne označených
+GRU: dve brány, bez samostatnej pamäte
 :::
 
 ::: {.example}
 **Príklad**
 
-Kladivo: skutočných 432, nájdených 325 → úplnosť 75 %.
-
-Označených 1 238 → precíznosť 325 / 1 238 = 26 %.
+Brána zabúdania $f_t = 0{,}9$ v každom kroku: po 21 krokoch ostane 0,9²¹ = 0,11 pôvodnej pamäte.
 :::
 ::::
 
-:::: {.mtab .two data-name="Smer"}
+:::: {.mtab .two data-name="Transformer"}
 ::: {.mathcard}
 $$
-y_t = \begin{cases} 1 & P_{t+5} > P_t \\ 0 & \text{inak} \end{cases}
+\operatorname{Att}(Q, K, V) = \operatorname{softmax}\Bigl(\frac{Q K^\top}{\sqrt d}\Bigr) V, \qquad Q = X W_Q,\ K = X W_K,\ V = X W_V
 $$
 
-cieľ: rast ceny za 5 obchodných dní
+pozornosť: každý krok okna sa pozrie na všetky ostatné
 :::
 
 ::: {.mathcard}
 $$
-\text{AUC} = P\bigl(\hat p_{\text{rast}} > \hat p_{\text{pokles}}\bigr)
+x'_t = W x_t + p_t, \qquad h = \frac1T \sum_{t=1}^{T} h_t
 $$
 
-0,5 hádanie, 1 dokonalé zoradenie
+naučené pozície $p_t$ (inak by poradie krokov nehralo rolu), priemer cez čas
 :::
 
 ::: {.example}
 **Príklad**
 
-Skóre rastov 0,6 a 0,4, poklesov 0,5 a 0,3: zo 4 dvojíc sú 3 správne → AUC 0,75.
-
-Test: presnosť 51,3 %, tip „vždy rast“ 54,8 %, AUC 0,503.
+Skóre $q^\top k / \sqrt d$ voči dvom krokom 2 a 0: váhy $e^2 / (e^2 + 1) = 0{,}88$ a 0,12.
 :::
 ::::
 
@@ -5107,469 +4653,26 @@ for meno, sila in {"žiadny signál": 0.0, "slabý signál": 0.2, "silný signá
 
 [07]{.secnum}
 
-[Backtest · porovnanie metód · rebalansovanie · metodiky S&P 500 · neurónové siete na váhy]{.secline}
+[Trendové pravidlá na S&P 500 · rebalansovanie · porovnanie metodík · neurónové siete na váhy]{.secline}
 
-## Backtest: test portfólia v čase
+## Trendové pravidlá na S&P 500 {.math .charts}
 
 ::: {.tags}
 [MST]{.tag .stat title="Matematická štatistika, ÚMV/MST/19 (ADUIb, povinný)"}
 :::
 
-::: {.flow}
-[**Okno odhadu**<br>dni $t-L,\dots,t-1$]{.step}
-[**Váhy** $w_t$<br>z $\hat\mu, \hat\Sigma$]{.step}
-[**Obdobie**<br>21 dní, drift váh]{.step .hl}
-[**Posun okna**<br>$t \leftarrow t + 21$]{.step}
+:::::: {.mtab .sl .auto data-name="Kúp alebo predaj SPY" data-card="Trendové pravidlá na S&P 500"}
+::: {#w-sptr .widget}
 :::
 
-$$
-V_t = V_{t-1}\,(1 + w_{t-1}^\top r_t)\,\bigl(1 - c\,\textstyle\sum_i |\Delta w_{t,i}|\bigr), \qquad w_{t,i}^{\text{drift}} = \frac{w_{t-1,i}(1+r_{t,i})}{1 + w_{t-1}^\top r_t}, \qquad c = 0{,}1\,\%
-$$
+::::::
 
-| Stratégia (syntetické akcie A–D, 2 roky testu) | Sharpe na dátach odhadu | Výnos p. a. | Volatilita | Sharpe v teste | Max. prepad |
-|---|---|---|---|---|---|
-| **1/N** | 0,45 | 5,6 % | 13,0 % | 0,58 | −11,4 % |
-| **Minimálny rozptyl** | 1,30 | 7,3 % | 10,1 % | 0,83 | −6,7 % |
-| **Max Sharpe** | 1,77 | 4,4 % | 12,6 % | 0,48 | −13,1 % |
+## Rebalansovanie: ako budeme obchodovať {.math .charts}
 
-: {tbl-colwidths="[31,17,12,12,13,15]"}
-
-<details class="code-drawer"><summary>Kód: posuvné okno</summary>
-
-::: {.drawer-what}
-Každý mesiac nové váhy len z minulého roka, potom mesiac naživo s poplatkami; Sharpe na dátach odhadu a bootstrapový interval rozdielu Sharpeovho pomeru (čísla na snímke).
+:::::: {.mtab .sl .auto data-name="9 sektorov a IB01" data-card="Rebalansovanie sektorov S&P 500"}
+::: {#w-sprebal .widget}
 :::
-
-::: {.code-tab .gen data-name="Príprava"}
-```{.python}
-from scipy.optimize import minimize
-import numpy as np
-import pandas as pd
-
-
-def markowitz(mu, S, r_min):
-    """min w' S w  s.t.  mu' w >= r_min, sum w = 1, w >= 0"""
-    n = len(mu)
-    ohr = [{"type": "eq",   "fun": lambda w: w.sum() - 1},
-           {"type": "ineq", "fun": lambda w: mu @ w - r_min}]
-    res = minimize(lambda w: w @ S @ w, np.ones(n) / n,
-                   bounds=[(0, 1)] * n, constraints=ohr, method="SLSQP")
-    return res.x
-
-
-def max_sharpe(mu, S, rf=0.02):
-    """max (mu'w - rf) / sqrt(w'Sw) ako QP: min y'Sy  s.t. (mu - rf)'y = 1, y >= 0; w = y / sum y"""
-    n = len(mu)
-    ohr = [{"type": "eq", "fun": lambda y: (mu - rf) @ y - 1}]
-    res = minimize(lambda y: y @ S @ y, np.ones(n), bounds=[(0, None)] * n,
-                   constraints=ohr, method="SLSQP")
-    return res.x / res.x.sum()
-
-
-rng = np.random.default_rng(7)
-r = rng.normal(0.0004, 0.015, 500)
-kor = np.array([[1.0, 0.3, 0.2, 0.1], [0.3, 1.0, 0.4, 0.2],
-                [0.2, 0.4, 1.0, 0.3], [0.1, 0.2, 0.3, 1.0]])
-mu_d = np.array([0.0002, 0.0004, 0.0005, 0.0003])
-vol_d = np.array([0.008, 0.012, 0.018, 0.010])
-R = rng.multivariate_normal(mu_d, kor * np.outer(vol_d, vol_d), size=756)   # 3 roky
-R = pd.DataFrame(R, columns=["A", "B", "C", "D"])
-```
-:::
-
-::: {.code-tab data-name="backtest"}
-```{.python}
-import numpy as np
-
-
-import pandas as pd
-
-
-def backtest(R, strategia, okno=252, krok=21, naklad=0.001, cesta_von=False):
-    """Každých `krok` dní nové váhy len z posledných `okno` dní (žiadny pohľad do budúcnosti)."""
-    R = np.asarray(R)
-    n = R.shape[1]
-    w = np.ones(n) / n
-    hodnota, cesta = 1.0, []
-    for t0 in range(okno, len(R), krok):
-        hist = R[t0 - okno:t0]
-        w_new = strategia(hist.mean(0) * 252, np.cov(hist, rowvar=False) * 252)
-        hodnota *= 1 - naklad * np.abs(w_new - w).sum()            # poplatok za obrat
-        w = w_new
-        for r_den in R[t0:t0 + krok]:
-            hodnota *= 1 + r_den @ w
-            w = w * (1 + r_den) / (1 + r_den @ w)                  # váhy sa posunú s cenami
-            cesta.append(hodnota)
-    cesta = pd.Series(cesta)
-    if cesta_von:
-        return cesta                                               # hodnota portfólia po dňoch
-    vyn = cesta.pct_change().dropna()
-    return {"výnos p.a.": cesta.iloc[-1] ** (252 / len(cesta)) - 1,
-            "volatilita": vyn.std() * np.sqrt(252),
-            "Sharpe": vyn.mean() / vyn.std() * np.sqrt(252),
-            "max. prepad": (cesta / cesta.cummax() - 1).min()}
-```
-:::
-
-::: {.code-tab data-name="Krok"}
-```{.python}
-strategie = {
-    "1/N":        lambda mu, S: np.ones(len(mu)) / len(mu),
-    "min. rozptyl": lambda mu, S: markowitz(mu, S, mu.min()),
-    "max Sharpe": lambda mu, S: max_sharpe(mu, S, rf=0.0),       # r_f = 0 ako pri hodnotení
-}
-print(pd.DataFrame({k: backtest(R, f) for k, f in strategie.items()}).round(3))
-```
-:::
-
-::: {.code-tab data-name="sharpe_na_odhade"}
-```{.python}
-def sharpe_na_odhade(R, strategia, okno=252, krok=21):
-    """priemerný Sharpe váh na tých istých dňoch, z ktorých sa odhadli (učenie)"""
-    R = np.asarray(R)
-    s = []
-    for t0 in range(okno, len(R), krok):
-        hist = R[t0 - okno:t0]
-        rp = hist @ strategia(hist.mean(0) * 252, np.cov(hist, rowvar=False) * 252)
-        s.append(rp.mean() / rp.std() * np.sqrt(252))
-    return np.mean(s)
-```
-:::
-
-::: {.code-tab data-name="Krok 2"}
-```{.python}
-print({k: round(sharpe_na_odhade(R, f), 2) for k, f in strategie.items()})
-```
-:::
-
-::: {.code-tab data-name="sharpe a bootstrap_rozdiel"}
-```{.python}
-def sharpe(r):
-    return r.mean() / r.std() * np.sqrt(252)
-
-
-def bootstrap_rozdiel(ra, rb, n=5000, blok=21, seed=0):
-    """95 % interval rozdielu Sharpeových pomerov; ťahajú sa celé bloky dní (zachová závislosť v čase)"""
-    rng = np.random.default_rng(seed)
-    T = len(ra)
-    zaciatky = rng.integers(0, T - blok, size=(n, T // blok))
-    idx = (zaciatky[..., None] + np.arange(blok)).reshape(n, -1)
-    rozdiely = [sharpe(ra[i]) - sharpe(rb[i]) for i in idx]
-    return np.percentile(rozdiely, [2.5, 97.5])
-```
-:::
-
-::: {.code-tab data-name="Výpočet"}
-```{.python}
-# denné výnosy stratégií z backtestu (rovnaké dni, s poplatkami)
-r_mv = backtest(R, strategie["min. rozptyl"], cesta_von=True).pct_change().dropna().to_numpy()
-r_1n = backtest(R, strategie["1/N"], cesta_von=True).pct_change().dropna().to_numpy()
-print(f"Sharpe min. rozptyl {sharpe(r_mv):.2f}, 1/N {sharpe(r_1n):.2f}; "
-      f"95 % interval rozdielu {np.round(bootstrap_rozdiel(r_mv, r_1n), 2)}")
-```
-:::
-
-</details>
-
-## Matematika: portfólio v čase {.math}
-
-:::: {.mtab .two data-name="Porovnanie metód"}
-::: {.mathcard}
-$$
-V_t = V_{t-1}\,(1 + w_{t-1}^\top r_t)\,\bigl(1 - c\textstyle\sum_i |\Delta w_{t,i}|\bigr)
-$$
-
-nové váhy každých 21 dní z posledného 1 alebo 3 rokov, $c = 0{,}1\,\%$
-:::
-
-::: {.mathcard}
-$$
-\text{obrat} = \sum_i |\Delta w_i|, \qquad N_{\text{ef}} = \frac{1}{\sum_i w_i^2}, \qquad \text{Sharpe} = \frac{\mu_p}{\sigma_p}
-$$
-
-miery v tabuľke ($r_f = 0$)
-:::
-
-::: {.example}
-**Príklad**
-
-Obrat 3,8-krát ročne pri náklade 0,1 % stojí 0,38 p. b. výnosu ročne.
-:::
-::::
-
-:::: {.mtab data-name="Rebalansovanie"}
-::: {.mathcard}
-$$
-w_i' = \frac{w_i(1+r_i)}{1+r_p}
-$$
-
-drift váh
-:::
-
-::: {.mathcard}
-$$
-\text{náklad} = c\sum_i|w_i^* - w_i'|
-$$
-
-obchod do cieľa $w^*$
-:::
-
-::: {.mathcard}
-$$
-\max_i |w_i' - w_i^*| > h
-$$
-
-pravidlo hranice; štvrťročné pravidlo obchoduje na konci štvrťroka
-:::
-
-::: {.example}
-**Príklad**
-
-Cieľ 60/40, A +20 %, B −10 %: 72 / 108 = 66,7 %. Predať A za 7,2, kúpiť B za 7,2 → 64,8 / 43,2.
-:::
-::::
-
-:::: {.mtab data-name="Metodiky S&P 500"}
-::: {.mathcard}
-$$
-w_{(k)} = \frac{9-k}{36}
-$$
-
-momentum: $k$ je poradie sektora podľa výnosu za rok bez posledného mesiaca
-:::
-
-::: {.mathcard}
-$$
-\text{akcie} = \min\Bigl(1, \frac{12\,\%}{\sigma_{60}}\Bigr)
-$$
-
-cielená volatilita, zvyšok IB01
-:::
-
-::: {.mathcard}
-$$
-w_i = \tfrac19 \text{, ak } P_i > \text{SMA}_{200}
-$$
-
-trend, inak IB01
-:::
-
-::: {.example}
-**Príklad**
-
-Stav 70 000 / 30 000, cieľ 60/40: predať a kúpiť 10 000, obrat 20 000, náklad 20 €.
-:::
-::::
-
-## Porovnanie metód na 18 akciách
-
-::: {.tags}
-[KOP]{.tag .opt title="Konvexné programovanie, ÚMV/KOP/10 (ADUIb, povinne voliteľný)"}
-:::
-
-::: {#w-pfcmp .widget}
-:::
-
-<details class="code-drawer"><summary>Kód: metódy na 18 akciách</summary>
-
-::: {.drawer-what}
-Posuvné okno (3 roky) pre všetky metódy na skutočných dátach 18 akcií; vráti tabuľku mier ako v grafe, krivky a váhy v čase nie.
-:::
-
-::: {.code-tab .gen data-name="Príprava"}
-```{.python}
-from datetime import datetime, timezone
-import json
-import pandas as pd
-import urllib.request
-
-
-def soucasna(toky, r):
-    """súčasná hodnota tokov v rokoch 1, 2, …"""
-    return sum(c / (1 + r) ** t for t, c in enumerate(toky, 1))
-
-
-def ocen_dvojfazovy(d=1.0, g1=0.08, g=0.03, r=0.10, roky=5):
-    toky = [d * (1 + g1) ** t for t in range(1, roky + 1)]
-    return soucasna(toky, r) + toky[-1] * (1 + g) / (r - g) / (1 + r) ** roky
-
-
-def ocen_epv(eps=2.0, r=0.10):
-    return eps / r
-
-
-def ocen_ev_ebitda(ebitda=200, nasobok=9, dlh=300, akcie=50):
-    return (ebitda * nasobok - dlh) / akcie
-
-
-def ocen_gordon(d=1.0, g=0.05, r=0.10):
-    return d * (1 + g) / (r - g)
-
-
-def ocen_pb(b=12, nasobok=2.5):
-    return b * nasobok
-
-
-def ocen_pe(eps=2.0, nasobok=17):
-    return eps * nasobok
-
-
-def ocen_ps(trzby=20, nasobok=1.5):
-    return trzby * nasobok
-
-
-def ocen_rezidualny(b=12, roe=0.17, r=0.10, vyplata=0.5, roky=15):
-    """účtovná hodnota + súčasná hodnota zisku nad požadovaným výnosom; účtovná hodnota rastie o nevyplatený zisk"""
-    return b + sum((roe - r) * b * (1 + roe * (1 - vyplata)) ** (t - 1) / (1 + r) ** t for t in range(1, round(roky) + 1))
-
-
-METODY = {"P/E": (ocen_pe, {"eps": 2.0, "nasobok": 17}, {"eps": 0.1, "nasobok": 3}),
-          "EV/EBITDA": (ocen_ev_ebitda, {"ebitda": 200, "nasobok": 9}, {"ebitda": 10, "nasobok": 1.5}),
-          "P/B": (ocen_pb, {"b": 12, "nasobok": 2.5}, {"b": 0.5, "nasobok": 0.5}),
-          "P/S": (ocen_ps, {"trzby": 20, "nasobok": 1.5}, {"trzby": 1, "nasobok": 0.3}),
-          "Gordon": (ocen_gordon, {"d": 1.0, "g": 0.05, "r": 0.10}, {"g": 0.005, "r": 0.01}),
-          "dvojfázový": (ocen_dvojfazovy, {"d": 1.0, "g1": 0.08, "g": 0.03, "r": 0.10}, {"g1": 0.02, "g": 0.005, "r": 0.01}),
-          "reziduálny zisk": (ocen_rezidualny, {"b": 12, "roe": 0.17, "r": 0.10, "roky": 15}, {"roe": 0.02, "r": 0.01, "roky": 3}),
-          "EPV": (ocen_epv, {"eps": 2.0, "r": 0.10}, {"eps": 0.1, "r": 0.01})}
-
-
-def stiahni(ticker, start="2006-01-01", end="2026-10-31"):
-    """Denné ceny z Yahoo Finance (chart API), upravené o splity a dividendy."""
-    p1, p2 = (int(datetime.fromisoformat(d).replace(tzinfo=timezone.utc).timestamp()) for d in (start, end))
-    url = (f"https://query1.finance.yahoo.com/v8/finance/chart/{ticker}"
-           f"?period1={p1}&period2={p2}&interval=1d&events=split%2Cdiv")
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-    r = json.load(urllib.request.urlopen(req, timeout=60))["chart"]["result"][0]
-    q, adj = r["indicators"]["quote"][0], r["indicators"]["adjclose"][0]["adjclose"]
-    df = pd.DataFrame({"open": q["open"], "high": q["high"], "low": q["low"], "close": q["close"], "adj": adj},
-                      index=pd.to_datetime(r["timestamp"], unit="s").normalize()).dropna()
-    k = df["adj"] / df["close"]                    # faktor dividend (splity sú už v cenách)
-    return pd.DataFrame({"open": df["open"] * k, "high": df["high"] * k,
-                         "low": df["low"] * k, "close": df["adj"]})
-```
-:::
-
-::: {.code-tab data-name="porovnaj_metody"}
-```{.python}
-import numpy as np
-
-
-import pandas as pd
-
-
-def porovnaj_metody(R, okno=756, krok=21, naklad=0.001, od="2008"):
-    """každých 21 dní nové váhy len z posledných `okno` dní; medzi tým sa váhy posúvajú s cenami"""
-    X, start = R.to_numpy(), max(okno, R.index.get_loc(R.loc[od:].index[0]))
-    vysl = {}
-    for meno, metoda in METODY.items():
-        w, rs, obrat, pocet = np.zeros(X.shape[1]), [], 0.0, 0
-        for t in range(start, len(X)):
-            poplatok = 0.0
-            if (t - start) % krok == 0:
-                hist = X[t - okno:t]
-                nw = metoda(hist.mean(0) * 252, np.cov(hist, rowvar=False) * 252)
-                if pocet:
-                    obrat += np.abs(nw - w).sum()
-                poplatok, w, pocet = naklad * np.abs(nw - w).sum(), nw, pocet + 1
-            r = X[t] @ w
-            rs.append((1 - poplatok) * (1 + r) - 1)
-            w = w * (1 + X[t]) / (1 + r)
-        rs = np.array(rs)
-        eq = np.cumprod(1 + rs)
-        vysl[meno] = {"výnos p.a.": eq[-1] ** (252 / len(rs)) - 1, "volatilita": rs.std(ddof=1) * np.sqrt(252),
-                      "Sharpe": rs.mean() / rs.std(ddof=1) * np.sqrt(252),
-                      "max. prepad": (eq / np.maximum.accumulate(np.r_[1, eq])[1:] - 1).min(),
-                      "obrat za rok": obrat / max(1, pocet - 1) * 12}
-    return pd.DataFrame(vysl).T
-```
-:::
-
-::: {.code-tab data-name="Výpočet"}
-```{.python}
-TICKERY = ["AAPL", "MSFT", "AMZN", "GOOGL", "JPM", "XOM", "JNJ", "PG", "KO",
-           "WMT", "INTC", "CSCO", "PFE", "IBM", "DIS", "MCD", "CAT", "HD"]
-R = pd.DataFrame({t: stiahni(t)["close"] for t in TICKERY}).pct_change().dropna()   # stiahni zo slajdu Vlastnosti výnosov
-print(porovnaj_metody(R).round(3))
-```
-:::
-
-</details>
-
-## Rebalansovanie: drift a obchod
-
-::: {#w-rebal .widget}
-:::
-
-<details class="code-drawer"><summary>Kód: rebalansovanie</summary>
-
-::: {.drawer-what}
-Tri pravidlá pre dve akcie s cieľom 60/40 na rovnakých dátach: konečná hodnota, obrat za rok, počet obchodných dní a náklady (tabuľka v grafe).
-:::
-
-::: {.code-tab .gen data-name="Príprava"}
-```{.python}
-from datetime import datetime, timezone
-import json
-import pandas as pd
-import urllib.request
-
-
-def stiahni(ticker, start="2006-01-01", end="2026-10-31"):
-    """Denné ceny z Yahoo Finance (chart API), upravené o splity a dividendy."""
-    p1, p2 = (int(datetime.fromisoformat(d).replace(tzinfo=timezone.utc).timestamp()) for d in (start, end))
-    url = (f"https://query1.finance.yahoo.com/v8/finance/chart/{ticker}"
-           f"?period1={p1}&period2={p2}&interval=1d&events=split%2Cdiv")
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-    r = json.load(urllib.request.urlopen(req, timeout=60))["chart"]["result"][0]
-    q = r["indicators"]["quote"][0]
-    adj = r["indicators"].get("adjclose", [{"adjclose": q["close"]}])[0]["adjclose"]   # kryptomeny a komodity nemajú dividendy
-    df = pd.DataFrame({"open": q["open"], "high": q["high"], "low": q["low"], "close": q["close"], "adj": adj},
-                      index=pd.to_datetime(r["timestamp"], unit="s").normalize()).dropna()
-    k = df["adj"] / df["close"]                    # faktor dividend (splity sú už v cenách)
-    return pd.DataFrame({"open": df["open"] * k, "high": df["high"] * k,
-                         "low": df["low"] * k, "close": df["adj"]})
-```
-:::
-
-::: {.code-tab data-name="rebalansuj"}
-```{.python}
-import numpy as np
-
-
-import pandas as pd
-
-
-def rebalansuj(ceny, pravidlo, ciel=0.6, hranica=0.10, naklad=0.001, start=10_000):
-    """ceny: dva stĺpce A, B (upravené o dividendy); váhy sa kontrolujú a obchodujú pri dennej zatváracej cene"""
-    G = (ceny / ceny.shift()).to_numpy()
-    q = ceny.index.quarter
-    v, w = start * (1 - naklad), ciel                    # počiatočný nákup stojí všetky varianty rovnako
-    naklady, obrat, obchody, hodnoty = start * naklad, 0.0, 0, [v]
-    for i in range(1, len(G)):
-        g = w * G[i, 0] + (1 - w) * G[i, 1]
-        v, w = v * g, w * G[i, 0] / g
-        koniec_q = i + 1 < len(G) and q[i] != q[i + 1]
-        if (pravidlo == "štvrťročne" and koniec_q) or (pravidlo == "hranica" and abs(w - ciel) > hranica):
-            o = 2 * abs(w - ciel)                        # nákup aj predaj, podiel z portfólia
-            obrat, obchody, naklady = obrat + o, obchody + 1, naklady + naklad * o * v
-            v, w = v * (1 - naklad * o), ciel
-        hodnoty.append(v)
-    h = pd.Series(hodnoty)
-    return {"koniec": v, "obrat za rok": obrat / ((len(G) - 1) / 252), "obchodné dni": obchody, "náklady": naklady,
-            "váha A": w, "volatilita": h.pct_change().std() * np.sqrt(252), "prepad": (h / h.cummax() - 1).min()}
-```
-:::
-
-::: {.code-tab data-name="Výpočet"}
-```{.python}
-a, b = 6000 * 1.5, 4000
-print(f"váha A {a / (a + b):.1%}, predať z A {a - 0.6 * (a + b):.0f} €")
-ceny = pd.DataFrame({t: stiahni(t)["close"] for t in ["MSFT", "KO"]}).dropna().loc["2009":]
-print(pd.DataFrame({p: rebalansuj(ceny, p) for p in ["štvrťročne", "hranica", "kúp a drž"]}).T.round(3))
-```
-:::
-
-</details>
+::::::
 
 ## S&P 500: metodiky váh {.math .charts}
 
@@ -5887,35 +4990,10 @@ print(pd.DataFrame({m: simuluj(ceny, "2000-01-01", "2026-12-31", m) for m in MET
 </details>
 ::::::
 
-## Siete na váhy: ako fungujú
-
-::: {.tags}
-[UNS1]{.tag .inf title="Úvod do neurónových sietí, ÚINF/UNS1/15 (ADUIb, povinný)"}
-:::
-
-$$
-w = \text{softmax}\bigl(s(f_\theta(x_1)),\dots,s_{\text{IB01}}\bigr), \qquad \max_\theta\ \tfrac1T\textstyle\sum_t \ln(1 + w_t^\top y_t) - c\,\tfrac1T\sum_t \lVert w_t - w_{t-4}\rVert_1
-$$
-
-| Kodér $f_\theta$ | Výpočet | Šírka |
-|---|---|---|
-| **MLP** | $h = \tanh(W_2\tanh(W_1 x + b_1) + b_2)$ | 16, 16 |
-| **CNN** | $h_t = \text{ReLU}\bigl(\sum_k w_k x_{t+k}\bigr)$, max-pool, priemer cez čas | 16 filtrov |
-| **TCN** | $h_t = \text{ReLU}\bigl(\sum_k w_k x_{t - dk}\bigr)$, rozostupy $d = 1, 2, 4, 8$ | 16 filtrov |
-| **LSTM** | $c_t = f_t\odot c_{t-1} + i_t\odot\tilde c_t$, $\;h_t = o_t\odot\tanh c_t$ | 16 |
-| **GRU** | $h_t = (1-z_t)\odot h_{t-1} + z_t\odot\tilde h_t$ | 16 |
-| **Transformer** | $\text{softmax}\bigl(QK^\top/\sqrt{d}\bigr)V$, 2 hlavy | 16 |
-
-: {tbl-colwidths="[18,64,18]"}
-
 ## Siete na váhy: výsledky od roku 2000
 
 ::: {.tags}
 [UNS1]{.tag .inf title="Úvod do neurónových sietí, ÚINF/UNS1/15 (ADUIb, povinný)"} [USU]{.tag .inf title="Úvod do strojového učenia, ÚINF/USU/19 (ADUIb, povinný)"}
-:::
-
-::: {.expline}
-`<button type="button" class="exp-btn" data-exp="w-art">Karta experimentu</button>`{=html}
 :::
 
 ::: {#w-art .widget}
@@ -6187,9 +5265,9 @@ def nauc(d, Koder, vstup, rok, seed, epochy, validuj=False):
     return siet, norma, krivka
 
 
-def vyber_epochy(d, Koder, vstup):
-    """priemer validácie 1960–69, 70–79, 80–89 a 90–99, vyhladený cez susedné epochy"""
-    v = np.mean([nauc(d, Koder, vstup, r, s, 25, True)[2] for r in (1959, 1969, 1979, 1989) for s in range(2)], 0)
+def vyber_epochy(d, Koder, vstup, strop=25):
+    """priemer validácie 1960–69, 70–79, 80–89 a 90–99, vyhladený cez susedné epochy; LSTM a GRU so stropom 60"""
+    v = np.mean([nauc(d, Koder, vstup, r, s, strop, True)[2] for r in (1959, 1969, 1979, 1989) for s in range(2)], 0)
     return int(np.convolve(np.r_[v[0], v, v[-1]], np.ones(3) / 3, "valid").argmax()) + 1
 ```
 :::
@@ -6197,9 +5275,9 @@ def vyber_epochy(d, Koder, vstup):
 ::: {.code-tab data-name="Test 2000+"}
 ```{.python}
 # počty epoch vybrané funkciou vyber_epochy (len dáta pred rokom 2000)
-EPOCHY = {("MLP", "výnosy"): 17, ("CNN", "výnosy"): 17, ("TCN", "výnosy"): 11, ("LSTM", "výnosy"): 24, ("GRU", "výnosy"): 25,
-          ("Transformer", "výnosy"): 9, ("MLP", "články"): 6, ("CNN", "články"): 9, ("TCN", "články"): 7, ("LSTM", "články"): 18,
-          ("GRU", "články"): 18, ("Transformer", "články"): 4}
+EPOCHY = {("MLP", "výnosy"): 17, ("CNN", "výnosy"): 17, ("TCN", "výnosy"): 11, ("LSTM", "výnosy"): 35, ("GRU", "výnosy"): 44,
+          ("Transformer", "výnosy"): 9, ("MLP", "články"): 6, ("CNN", "články"): 9, ("TCN", "články"): 7, ("LSTM", "články"): 56,
+          ("GRU", "články"): 33, ("Transformer", "články"): 4}
 SIETE = {"MLP": MLP, "CNN": CNN, "TCN": TCN, "LSTM": LSTM, "GRU": GRU, "Transformer": Transformer}
 VSTUPY = {"výnosy": vstup_vynosy, "články": vstup_clanky}
 
@@ -6370,10 +5448,10 @@ h = 0, K = 12: najnižšia krivka za rok −0,3 → IB01. Variant s trendom: trh
 :::
 ::::
 
-## P/E: pravidlá a siete {.math .charts}
+## P/E: pravidlá {.math .charts}
 
 ::: {.tags}
-[USU]{.tag .inf title="Úvod do strojového učenia, ÚINF/USU/19 (ADUIb, povinný)"} [UNS1]{.tag .inf title="Úvod do neurónových sietí, ÚINF/UNS1/15 (ADUIb, povinný)"}
+[USU]{.tag .inf title="Úvod do strojového učenia, ÚINF/USU/19 (ADUIb, povinný)"}
 :::
 
 :::::: {.mtab .sl .auto data-name="Lacných 20 %, drahých 20 %" data-card="P/E: kúp lacných 20 %, predaj drahých 20 %"}
@@ -6736,7 +5814,7 @@ if __name__ == "__main__":
 </details>
 ::::::
 
-:::::: {.mtab .sl .auto data-name="Natrénované hranice a sieť" data-card="P/E: natrénované hranice a sieť"}
+:::::: {.mtab .sl .auto data-name="Natrénované hranice" data-card="P/E: natrénované hranice"}
 ::: {.expline}
 `<button type="button" class="exp-btn" data-exp="w-eptr">Karta experimentu</button>`{=html}
 :::
@@ -7806,6 +6884,32 @@ medián a priemer bez vkladov
 :::
 ::::
 
+:::: {.mtab .two data-name="Ťažké chvosty"}
+::: {.mathcard}
+$$
+f_\nu(x) \propto \Bigl(1 + \frac{x^2}{\nu}\Bigr)^{-\frac{\nu+1}{2}}
+$$
+
+hustota Studentovho rozdelenia; $\nu$ stupne voľnosti
+:::
+
+::: {.mathcard}
+$$
+\operatorname{Var} = \frac{\nu}{\nu-2}\ (\nu > 2), \qquad \text{nadbytočná špicatosť} = \frac{6}{\nu-4}\ (\nu > 4)
+$$
+
+menej stupňov voľnosti, ťažší chvost
+:::
+
+::: {.example}
+**Príklad**
+
+Normálne rozdelenie: pohyb nad 4σ raz za asi 63 rokov obchodovania (P = 0,006 %).
+
+ν = 5 → nadbytočná špicatosť 6.
+:::
+::::
+
 :::::: {.mtab .sl .auto data-name="Scenáre čo ak" data-card="Scenáre „čo ak“"}
 ::: {.tags}
 [MSW]{.tag .sim title="Matematický softvér, ÚMV/MSW/10 (ADUIb, povinný)"}
@@ -8023,6 +7127,58 @@ chyba rozdelenia; $X$, $Y$ dve nezávislé simulácie, $y$ skutočnosť, menej j
 10 rokov, 81 okien: dno v pásme 98 % → 79 okien vnútri, 2 mimo.
 :::
 ::::
+
+## Ťažké chvosty: normálne vs. t {.math .charts}
+
+:::::: {.mtab .sl .auto data-name="Ťažké chvosty" data-card="Ťažké chvosty"}
+::: {.tags}
+[TPP]{.tag .stat title="Teória pravdepodobnosti, ÚMV/TPP/19 (ADUIb, povinný)"} [ADA]{.tag .stat title="Analýza dát, ÚMV/ADA/19 (ADUIb, povinný)"} [UAD]{.tag .stat title="Úvod do analýzy dát, ÚMV/UAD/10 (ADUIb, povinný)"}
+:::
+
+::: {#w-tails .widget}
+:::
+
+<details class="code-drawer"><summary>Kód: normálne vs. t</summary>
+
+::: {.drawer-what}
+Porovná podiel pohybov nad 3σ pri normálnom a Studentovom rozdelení (3 stupne voľnosti) s rovnakou volatilitou a odhadne stupne voľnosti z výnosov akcie C.
+:::
+
+::: {.code-tab .gen data-name="Príprava"}
+```{.python}
+import numpy as np
+import pandas as pd
+rng = np.random.default_rng(7)
+r = rng.normal(0.0004, 0.015, 500)
+kor = np.array([[1.0, 0.3, 0.2, 0.1], [0.3, 1.0, 0.4, 0.2],
+                [0.2, 0.4, 1.0, 0.3], [0.1, 0.2, 0.3, 1.0]])
+mu_d = np.array([0.0002, 0.0004, 0.0005, 0.0003])
+vol_d = np.array([0.008, 0.012, 0.018, 0.010])
+R = rng.multivariate_normal(mu_d, kor * np.outer(vol_d, vol_d), size=756)   # 3 roky
+R = pd.DataFrame(R, columns=["A", "B", "C", "D"])
+```
+:::
+
+::: {.code-tab data-name="Kód"}
+```{.python}
+import numpy as np
+from scipy import stats
+r_c = R["C"].to_numpy()          # pri skutočných akciách vyjde špicatosť výrazne nad 0
+print("šikmosť:", stats.skew(r_c).round(3), " nadbytočná špicatosť:", stats.kurtosis(r_c).round(3))
+# porovnanie: normálne vs. Studentovo t s rovnakou volatilitou
+n, s = 100_000, 0.01
+normal = rng.normal(0, s, n)
+df_t = 3
+student = stats.t.rvs(df_t, size=n, random_state=1) * s / np.sqrt(df_t / (df_t - 2))
+for meno, x in [("normálne", normal), ("t (3 st. v.)", student)]:
+    print(f"{meno:12s} špicatosť {stats.kurtosis(x):6.2f}  P(|r| > 3σ) = {np.mean(np.abs(x) > 3 * s):.4f}")
+# odhad stupňov voľnosti t-rozdelenia z dát
+df_hat, loc, scale = stats.t.fit(r_c)
+```
+:::
+
+</details>
+::::::
 
 ## Monte Carlo: simulácia
 

@@ -1,0 +1,45 @@
+:::::: {.mtab .sl .auto data-name="Kĺzavé priemery" data-card="Kĺzavé priemery: pravidlo oproti kúp a drž"}
+::: {.tags}
+[STMG]{.tag .ext title="Štatistické metódy v geografii, ÚGE/STMG/21 (iný program: geografické bakalárske programy, povinný)"}
+:::
+
+::: {#w-ma .widget}
+:::
+
+<details class="code-drawer"><summary>Kód: kĺzavé priemery</summary>
+
+::: {.drawer-what}
+Pravidlo „priemer 10 dní nad 50 dňami“ so signálom až na ďalší deň a poplatkom 0,1 % na syntetickej cene; graf má iné dĺžky, skutočné ceny a je bez poplatku.
+:::
+
+::: {.code-tab .gen data-name="Príprava"}
+```{.python}
+import numpy as np
+import pandas as pd
+rng = np.random.default_rng(7)
+r = rng.normal(0.0004, 0.015, 500)
+prices = pd.Series(100 * np.exp(np.cumsum(r)), name="cena")
+```
+:::
+
+::: {.code-tab data-name="Kód"}
+```{.python}
+import pandas as pd
+rychly, pomaly = 10, 50
+df = pd.DataFrame({"cena": prices})
+df["f"] = df["cena"].rolling(rychly).mean()
+df["s"] = df["cena"].rolling(pomaly).mean()
+df["drzim"] = (df["f"] > df["s"]).astype(int).shift(1).fillna(0)   # signál až na druhý deň
+df["vynos"] = df["cena"].pct_change().fillna(0)
+naklad = 0                                                       # graf je bez poplatkov; skúste 0.001
+obchody = df["drzim"].diff().abs().fillna(0)
+ib01_model = 1.043 ** (1 / 252) - 1                               # IB01: predpoklad 4,3 % ročne
+df["strategia"] = (1 + df["drzim"] * df["vynos"] + (1 - df["drzim"]) * ib01_model - 2 * naklad * obchody).cumprod()
+df["kup_a_drz"] = (1 + df["vynos"]).cumprod()
+print(df[["kup_a_drz", "strategia"]].iloc[-1].round(3))
+```
+:::
+
+</details>
+::::::
+

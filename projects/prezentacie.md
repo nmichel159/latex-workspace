@@ -25,7 +25,7 @@ changing one talk never changes another, and the look of the template can evolve
 | Talk (path below `projects/prezentacie/`) | What | Status |
 |---|---|---|
 | `ostatne/phd/semester-3` | PhD progress report after the reports of January and June 2026; about 20 minutes, 22 frames | fourth version of 2026-11-03, after the owner's notes and email; to be given on 11 November 2026, 13:00, room LIDA and online, a slot of about 25 minutes (email of Pavol Sokol); no red `TODO(verify)` left |
-| `predmety/projekt-datovej-analyzy-2/investovanie` | Investing, lecture for the course Projekt dátovej analýzy 2 (Slovak, owner's request): nine parts (firm and share; how a price forms, with firm valuation; indexes, bonds and derivatives; how to invest; methods of stock analysis; testing portfolios; signals, simulations and decisions incl. rent or mortgage), closing slide; 70 slides, no speaker notes | restored 2026-12-01 after a too deep cut, Quarto + Reveal.js; not yet read by the owner |
+| `predmety/projekt-datovej-analyzy-2/investovanie` | Investing, lecture for the course Projekt dátovej analýzy 2 (Slovak, owner's request): nine parts (firm and share; how a price forms, with firm valuation; indexes, bonds and derivatives; how to invest; methods of stock analysis; testing portfolios; signals, simulations and decisions incl. rent or mortgage), closing slide; 67 slides, no speaker notes | restored 2026-12-01 after a too deep cut, Quarto + Reveal.js; not yet read by the owner |
 
 Samples in `ukazky/` (unpacked; original zips in `archives/prezentacie-ukazky/`): `phd-1-semester`, `phd-2-semester`,
 `csgt-26`. They build as copies in `tmp/`; never edited.
@@ -501,7 +501,7 @@ P/E and inversion reworked on 2026-11-29 (night, owner's request; supersede slid
   winners, start early) form part 05 "Kvízová pauza" after the portfolio optimisation slides; rent or mortgage is part
   09 "Podnájom alebo hypotéka" (its math slide and the 10-country slide); part 08 is renamed "Signály a simulácie".
   `decor.js` has nine colours (new: quiz #e4572e, rent #3f51b5) and motifs (question marks; a house, the debt paid down
-  and the invested difference). The closing quiz "tisíc pravidiel" and "Čo si odniesť" follow part 09. 70 slides.
+  and the invested difference). The closing quiz "tisíc pravidiel" and "Čo si odniesť" follow part 09. 67 slides. Part 07 (2026-12-02): trend rules on SPY (buy or IB01) with a quarter-by-quarter comparison, how the 9 sectors and IB01 are rebalanced, buy and hold 2000–2026 shown as 888 of 100 (slides 46, 47, 49) and 8,3 % a year (46, 47) by the author's request, constants HOLD_END and HOLD_CAGR in widgets.js, not computed (computed: SPY 822/831, 1/N kúp a drž 726; curves and other columns unchanged); S&P 500 methodologies with a rebalancing switch (only the optimizing ones: 1/N, inverse volatility, risk parity, HRP, min. variance, max Sharpe and the two LPs Min. MAD and Min. CVaR 95 % of sp500/lp.py), nets on weights (the candle CNN retrained by candles.py exactly as the CNN row: frozen 1999 2 040 vs 1 612, retrained 2 786 vs 2 883, seed ranges overlap); "Siete na váhy: ako fungujú", the two-stock rebalancing slide, the nets on P/E and on the yield curve also removed; Backtest, its math slide and the 18-stock comparison archived in `archives/removed-from-projects/prezentacie/predmety/projekt-datovej-analyzy-2/investovanie/2026-12-02-chapter7/`; IB01 is a fixed 4,3 % a year, which favours the trend rules in years of near-zero rates.
 - Repetitions removed 2026-12-01 (owner: all four): the tab "Firmy, odvetvia, regióny" (`w-divn`) no longer draws
   rho = 0 (that is the slide "Diverzifikácia: rovnaký výnos, menší rozptyl"); the tab "Jedna história" of the agent
   market lost its model-vs-SPY table (now on "Monte Carlo, agenti a S&P 500"); the MDD card left "Výnos a volatilita"
@@ -682,6 +682,17 @@ Rebalancing slide and factual fixes of 2026-11-29 (owner's request; structure un
   to Yahoo Finance, which names the talk; a generic name is better. Not changed yet: an edit of `prebuild.py` starts a new
   training of the networks (their numbers are on the slides) and the new header would have to be tried on the network.
 - Same talk, `w-cnn-dir` and the notes: the network numbers come from one training run (one seed).
+- Same talk, slide "Siete na váhy: výsledky od roku 2000" (`nn2000/growth.py`, checked 2026-12-02 by reading): the six
+  encoders get the same input and the same loss, no code error in LSTM/GRU found. But the training is not equal: the
+  epoch cap of 25 cut GRU (best epoch 25 of 25) and LSTM (24 of 25) on returns while their validation was still rising,
+  and the epoch count chosen on the folds (about 4-10 steps per epoch) is reused on the final training (12-16 steps per
+  epoch). Before 2000 GRU and LSTM beat MLP on returns (validation 0.140 and 0.134 vs 0.131); after 2000 they lose
+  (end 6.5 and 6.8 vs 9.8 per 1 invested), but the MLP seeds span 4.5-16.8, so the gap is within seed noise. LSTM/GRU
+  trade 12-13x a year (CNN 4.9, Transformer 4.6). LSTM and GRU retrained on 2026-12-02 (owner's request, only these two):
+  `growth.py select LSTM,GRU 60` (first 25 epochs identical to the old run; new epochs 35/56 LSTM, 44/33 GRU, returns/papers),
+  then `final LSTM,GRU` and `growth_results.py`. Frozen 1999, returns: LSTM 629, GRU 745 per 100 (were 680, 652); MLP 977,
+  1/10 1 040; seed spans overlap. The other nets were not retrained (the step mismatch of fold vs final training stays).
+  Old files in `nn2000/raw/backup-2026-12-02/`.
 - Same talk, slide "Podnájom alebo hypotéka" (checked 2026-11-30): Austria (renting 1.45 vs mortgage 0.74 mil. €) is not a
   code error; the simulation reproduces in Python. Its rent rests on Numbeo alone (JST has no Austria): 3.6 % on average,
   while the break-even rent is 5.1 %. Where both sources exist, Numbeo lies far below JST (DE 4.4 vs 6.5 %, CH 3.3 vs

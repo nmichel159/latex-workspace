@@ -228,15 +228,15 @@ def nauc(d, Koder, vstup, rok, seed, epochy, validuj=False):
     return siet, norma, krivka
 
 
-def vyber_epochy(d, Koder, vstup):
-    """priemer validácie 1960–69, 70–79, 80–89 a 90–99, vyhladený cez susedné epochy"""
-    v = np.mean([nauc(d, Koder, vstup, r, s, 25, True)[2] for r in (1959, 1969, 1979, 1989) for s in range(2)], 0)
+def vyber_epochy(d, Koder, vstup, strop=25):
+    """priemer validácie 1960–69, 70–79, 80–89 a 90–99, vyhladený cez susedné epochy; LSTM a GRU so stropom 60"""
+    v = np.mean([nauc(d, Koder, vstup, r, s, strop, True)[2] for r in (1959, 1969, 1979, 1989) for s in range(2)], 0)
     return int(np.convolve(np.r_[v[0], v, v[-1]], np.ones(3) / 3, "valid").argmax()) + 1
 #%% Test 2000+
 # počty epoch vybrané funkciou vyber_epochy (len dáta pred rokom 2000)
-EPOCHY = {("MLP", "výnosy"): 17, ("CNN", "výnosy"): 17, ("TCN", "výnosy"): 11, ("LSTM", "výnosy"): 24, ("GRU", "výnosy"): 25,
-          ("Transformer", "výnosy"): 9, ("MLP", "články"): 6, ("CNN", "články"): 9, ("TCN", "články"): 7, ("LSTM", "články"): 18,
-          ("GRU", "články"): 18, ("Transformer", "články"): 4}
+EPOCHY = {("MLP", "výnosy"): 17, ("CNN", "výnosy"): 17, ("TCN", "výnosy"): 11, ("LSTM", "výnosy"): 35, ("GRU", "výnosy"): 44,
+          ("Transformer", "výnosy"): 9, ("MLP", "články"): 6, ("CNN", "články"): 9, ("TCN", "články"): 7, ("LSTM", "články"): 56,
+          ("GRU", "články"): 33, ("Transformer", "články"): 4}
 SIETE = {"MLP": MLP, "CNN": CNN, "TCN": TCN, "LSTM": LSTM, "GRU": GRU, "Transformer": Transformer}
 VSTUPY = {"výnosy": vstup_vynosy, "články": vstup_clanky}
 

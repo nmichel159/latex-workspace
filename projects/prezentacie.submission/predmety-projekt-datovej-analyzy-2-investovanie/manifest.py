@@ -11,10 +11,10 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 N = ["nets.py", "pe.py", "articles.py"]
 RAW = ["ff_ind10_daily.zip", "ff_factors_daily.zip", "shiller.csv", "fred_GS10.csv", "fred_TB3MS.csv"]
-DATA = {"data-articles.js": (["growth.py", "growth_results.py", "growth.json", *N], [*RAW, "growth.pt"]),
+DATA = {"data-articles.js": (["growth.py", "candles.py", "growth_results.py", "growth.json", *N], [*RAW, "growth.pt"]),
         "data-ep.js": (["ep.py", *N], [*RAW, "Portfolios_Formed_on_E-P.zip"]),
         "data-inv.js": (["inv.py", *N], [*RAW, "fred_BAA.csv", "fred_AAA.csv", "fred_USREC.csv"]),
-        "data-sp500.js": (["../sp500/fetch.py", "../sp500/nn.py", "../sp500/weights.js", "../sp500/nn.json"], [])}
+        "data-sp500.js": (["../sp500/fetch.py", "../sp500/nn.py", "../sp500/lp.py", "../sp500/weights.js", "../sp500/nn.json", "../sp500/lp.json"], [])}
 VERSION = "2026-11-29 IB01 4,3 %"
 
 
