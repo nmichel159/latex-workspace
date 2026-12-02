@@ -779,12 +779,57 @@ $shadow: 0 6px 22px rgba(0, 40, 80, 0.10), 0 1px 3px rgba(0, 40, 80, 0.08);
 .reveal .money > div.need p.ex { background: #fff0f4; }
 .reveal .money > div p.ex strong { color: #c4003b; }
 .reveal .money > div p.who { margin: 0; font-size: 18px; color: $muted; }
+/* cards with hidden content: the titles stay, the rest is blurred until the eye button above the cards is clicked */
+.reveal .peek { position: relative; margin-top: 60px; }
+.reveal .peek > div > p { transition: filter 0.4s ease, opacity 0.4s ease; }
+.reveal .peek.hid > div > p { filter: blur(9px); opacity: 0.35; user-select: none; pointer-events: none; }
+.reveal .peek > .eye {
+  position: absolute; top: -52px; right: 0; display: inline-flex; align-items: center; gap: 8px;
+  height: 44px; padding: 0 20px 0 14px; border: 1.5px solid var(--acc, #{$blue}); border-radius: 999px;
+  background: #fff; color: var(--acc, #{$blue}); font-family: inherit; font-size: 19px; font-weight: 600; line-height: 1; letter-spacing: 0.02em; cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 32, 57, 0.10); transition: background 0.2s, color 0.2s, box-shadow 0.2s, transform 0.2s;
+}
+.reveal .peek > .eye:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(0, 32, 57, 0.16); }
+.reveal .peek > .eye svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.reveal .peek > .eye .slash { display: none; }
+.reveal .peek.hid > .eye { background: var(--acc, #{$blue}); color: #fff; }
+.reveal .peek.hid > .eye .slash { display: none; }
+.reveal .peek:not(.hid) > .eye .slash { display: inline; }
+
+/* ---------- statements of the model firm: lines stay, numbers hide behind the eye ---------- */
+.reveal .stmts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.reveal .stmts > div { padding: 14px 20px 14px; border-radius: 12px; background: #ffffff; box-shadow: $shadow; border-top: 5px solid $blue; font-size: 20px; line-height: 1.25; color: #3a4a5c; }
+.reveal .stmts > div b { display: block; font-size: 27px; color: $blue-dark; }
+.reveal .stmts .per { display: block; margin-bottom: 8px; font-size: 15px; color: $muted; }
+.reveal .stmts p.ln { display: flex; justify-content: space-between; gap: 10px; margin: 0; padding: 4px 0; border-bottom: 1px solid #edf1f6; }
+.reveal .stmts p.ln.s { font-weight: 600; color: $blue-dark; }
+.reveal .stmts p.ln.sub span { padding-left: 1em; }
+.reveal .stmts p.ln.t { border-top: 2px solid $blue-dark; border-bottom: 0; }
+.reveal .stmts p.ln.t em { color: #c4003b; }
+.reveal .stmts em { font-style: normal; font-variant-numeric: tabular-nums; transition: filter 0.4s ease, opacity 0.4s ease; }
+.reveal .peek.stmts.hid > div > p { filter: none; opacity: 1; user-select: auto; pointer-events: auto; }
+.reveal .peek.stmts.hid em { filter: blur(7px); opacity: 0.35; user-select: none; }
+
+/* ---------- ratios and multiples: name stays, formula and example hide behind the eye ---------- */
+.reveal .ratios { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 18px; }
+.reveal .ratios > div { padding: 11px 18px 10px; border-radius: 12px; background: #ffffff; box-shadow: $shadow; border-top: 5px solid $blue; font-size: 18px; line-height: 1.25; color: #3a4a5c; }
+.reveal .ratios.mult > div { border-top-color: $red; }
+.reveal .ratios > div b { display: block; font-size: 25px; color: $blue-dark; margin-bottom: 6px; }
+.reveal .ratios > div p { margin: 0 0 7px; }
+.reveal .ratios p.f { min-height: 58px; display: flex; align-items: center; justify-content: center; font-size: 19px; color: $blue-dark; }
+.reveal .ratios .fr { display: inline-flex; flex-direction: column; text-align: center; }
+.reveal .ratios .fr i { font-style: normal; padding: 1px 10px; }
+.reveal .ratios .fr i:first-child { border-bottom: 2px solid currentColor; }
+.reveal .ratios p.ex { padding: 6px 12px; border-radius: 8px; background: $blue-light; color: $blue-dark; }
+.reveal .ratios.mult p.ex { background: #fff0f4; }
+.reveal .ratios p.ex strong { color: #c4003b; }
+.reveal .ratios p.who { margin: 0; font-size: 15px; color: $muted; }
 
 /* the cards of the robust weights leave room for the code button at the bottom right */
 .reveal #w-al-nomu .kpis { margin-right: 200px; }
 
 /* ---------- path of a firm to the stock exchange: five steps shown one by one ---------- */
-.reveal .ipo-path { display: grid; grid-template-columns: repeat(5, 1fr); gap: 30px; margin: 50px 0 0; font-size: 0.72em; }
+.reveal .ipo-path { display: grid; grid-template-columns: repeat(5, 1fr); gap: 30px; margin: 18px 0 0; font-size: 0.66em; }
 .reveal .ipo-step {
   position: relative; background: #ffffff; border-radius: 14px; box-shadow: $shadow;
   padding: 0.7em 0.6em 0.6em; text-align: center; border-top: 5px solid var(--acc, #{$blue});
@@ -799,12 +844,18 @@ $shadow: 0 6px 22px rgba(0, 40, 80, 0.10), 0 1px 3px rgba(0, 40, 80, 0.08);
 .reveal .ipo-step b { font-size: 1.15em; color: $blue-dark; }
 .reveal .ipo-step p { margin: 0.35em 0; line-height: 1.25; }
 .reveal .ipo-step .who { min-height: 2.6em; color: #4a5563; }
-.reveal .ipo-step svg { display: block; margin: 0.6em auto; width: 130px; height: 130px; }
-.reveal .ipo-step .give span, .reveal .ipo-step .get span {
+.reveal .ipo-step svg { display: block; margin: 0.4em auto; width: 120px; height: 120px; }
+.reveal .ipo-step .own { list-style: none; margin: 0.2em 0 0.4em; padding: 0; min-height: 6.9em; text-align: left; }
+.reveal .ipo-step .own li { display: flex; align-items: center; gap: 0.4em; line-height: 1.3; }
+.reveal .ipo-step .own li::before { content: ""; width: 0.8em; height: 0.8em; border-radius: 3px; background: var(--c); flex: none; }
+.reveal .ipo-step .own li b { margin-left: auto; font-size: 1em; color: var(--c); }
+.reveal .ipo-step .deal, .reveal .ipo-step .val, .reveal .ipo-step .fw { border-top: 1px solid #e3e8ef; padding-top: 0.3em; }
+.reveal .ipo-step .deal { min-height: 3.4em; }
+.reveal .ipo-step .deal span, .reveal .ipo-step .val span, .reveal .ipo-step .fw span {
   display: block; font-size: 0.75em; text-transform: uppercase; letter-spacing: 0.06em; color: #8a94a3;
 }
-.reveal .ipo-step .get { font-weight: 600; color: $red; }
-.reveal .ipo-step .firm0 { font-weight: 700; color: $blue-dark; }
+.reveal .ipo-step .val { font-weight: 700; color: $blue-dark; }
+.reveal .ipo-step .fw { font-weight: 600; color: #005596; }
 
 /* ---------- look of the deck (decor.js): part colours, motifs, part map, quiz slides ---------- */
 .reveal .slide-background .motif {

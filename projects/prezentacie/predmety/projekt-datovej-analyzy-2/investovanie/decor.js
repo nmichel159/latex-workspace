@@ -122,6 +122,21 @@
     }
   };
 
+  // ---------- cards with hidden content: one eye button shows or hides what is under the titles of all cards ----------
+  const EYE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.5 12S5.5 4.5 12 4.5 22.5 12 22.5 12 18.5 19.5 12 19.5 1.5 12 1.5 12Z"/><circle cx="12" cy="12" r="3.2"/><path class="slash" d="M3 3l18 18"/></svg>';
+  const peekCards = () => {
+    for (const grid of document.querySelectorAll(".reveal .peek")) {
+      if (grid.querySelector(":scope > .eye")) continue;
+      grid.classList.add("hid");
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "eye"; b.innerHTML = EYE;
+      const set = () => { const h = grid.classList.contains("hid"); b.querySelector("span").textContent = h ? "Odhaliť" : "Skryť"; b.setAttribute("aria-pressed", String(!h)); };
+      b.insertAdjacentHTML("beforeend", "<span></span>");
+      b.addEventListener("click", e => { e.stopPropagation(); grid.classList.toggle("hid"); set(); });
+      set(); grid.prepend(b);
+    }
+  };
+
   // ---------- part map in the footer ----------
   let map;
   const buildMap = () => {
@@ -196,7 +211,7 @@
   const animate = root => { if (calm || !root) return; setTimeout(() => { charts(root); countUp(root); }, 120); };
 
   const init = () => {
-    assign(); motifs(); mathSlides(); quizSlides(); buildMap();
+    assign(); motifs(); mathSlides(); quizSlides(); peekCards(); buildMap();
     updateMap(Reveal.getCurrentSlide()); animate(Reveal.getCurrentSlide());
     Reveal.on("slidechanged", e => { updateMap(e.currentSlide); animate(e.currentSlide); });
     Reveal.on("fragmentshown", e => animate(e.fragment));

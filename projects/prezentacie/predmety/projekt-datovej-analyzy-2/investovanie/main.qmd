@@ -105,7 +105,9 @@ for trieda, vynos in {"hotovosť": 0.0, "vklad": 0.02, "dlhopisy": 0.035, "akcie
 ## Ako firma príde na burzu {.math .charts}
 
 :::::: {.mtab .sl .auto data-name="Cesta na burzu"}
-<div class="ipo-path"><div class="ipo-step"><span class="n">1</span><b>Nápad</b><p class="who">zakladatelia</p><svg viewBox="0 0 74 74" width="74" height="74" aria-hidden="true"><circle cx="37.0" cy="37.0" r="35.0" fill="#005596"/></svg><p class="give"><span>dáva</span>nápad, práca, úspory</p><p class="get"><span>dostane</span>celá firma</p></div><div class="ipo-step fragment"><span class="n">2</span><b>Startup</b><p class="who">anjelskí investori: skúsení podnikatelia</p><svg viewBox="0 0 74 74" width="74" height="74" aria-hidden="true"><path d="M37.0,37.0 L37.0,2.0 A35.0,35.0 0 1 1 3.7,26.2 Z" fill="#005596" stroke="#fff" stroke-width="1.5"/><path d="M37.0,37.0 L3.7,26.2 A35.0,35.0 0 0 1 37.0,2.0 Z" fill="#c4003b" stroke="#fff" stroke-width="1.5"/></svg><p class="give"><span>dáva</span>peniaze, rady, kontakty</p><p class="get"><span>dostane</span>akcie = časť firmy</p></div><div class="ipo-step fragment"><span class="n">3</span><b>Rast</b><p class="who">fondy rizikového kapitálu (VC)</p><svg viewBox="0 0 74 74" width="74" height="74" aria-hidden="true"><path d="M37.0,37.0 L37.0,2.0 A35.0,35.0 0 1 1 26.2,70.3 Z" fill="#005596" stroke="#fff" stroke-width="1.5"/><path d="M37.0,37.0 L26.2,70.3 A35.0,35.0 0 0 1 3.7,47.8 Z" fill="#c4003b" stroke="#fff" stroke-width="1.5"/><path d="M37.0,37.0 L3.7,47.8 A35.0,35.0 0 0 1 37.0,2.0 Z" fill="#e8a33d" stroke="#fff" stroke-width="1.5"/></svg><p class="give"><span>dáva</span>milióny €</p><p class="get"><span>dostane</span>akcie = časť firmy</p></div><div class="ipo-step fragment"><span class="n">4</span><b>IPO</b><p class="who">verejnosť cez investičnú banku</p><svg viewBox="0 0 74 74" width="74" height="74" aria-hidden="true"><path d="M37.0,37.0 L37.0,2.0 A35.0,35.0 0 0 1 47.8,70.3 Z" fill="#005596" stroke="#fff" stroke-width="1.5"/><path d="M37.0,37.0 L47.8,70.3 A35.0,35.0 0 0 1 22.1,68.7 Z" fill="#c4003b" stroke="#fff" stroke-width="1.5"/><path d="M37.0,37.0 L22.1,68.7 A35.0,35.0 0 0 1 5.3,22.1 Z" fill="#e8a33d" stroke="#fff" stroke-width="1.5"/><path d="M37.0,37.0 L5.3,22.1 A35.0,35.0 0 0 1 37.0,2.0 Z" fill="#9aa5b3" stroke="#fff" stroke-width="1.5"/></svg><p class="give"><span>dáva</span>peniaze firme za nové akcie, predávajúcim za staré</p><p class="get"><span>dostane</span>akcie</p></div><div class="ipo-step fragment last"><span class="n">5</span><b>Burza</b><p class="who">investori medzi sebou</p><svg viewBox="0 0 74 74" width="74" height="74" aria-hidden="true"><path d="M37.0,37.0 L37.0,2.0 A35.0,35.0 0 0 1 47.8,70.3 Z" fill="#005596" stroke="#fff" stroke-width="1.5"/><path d="M37.0,37.0 L47.8,70.3 A35.0,35.0 0 0 1 22.1,68.7 Z" fill="#c4003b" stroke="#fff" stroke-width="1.5"/><path d="M37.0,37.0 L22.1,68.7 A35.0,35.0 0 0 1 5.3,22.1 Z" fill="#e8a33d" stroke="#fff" stroke-width="1.5"/><path d="M37.0,37.0 L5.3,22.1 A35.0,35.0 0 0 1 37.0,2.0 Z" fill="#9aa5b3" stroke="#fff" stroke-width="1.5"/></svg><p class="give"><span>dáva</span>peniaze predávajúcemu</p><p class="get"><span>dostane</span>akcie od predávajúceho</p><p class="firm0">firma: 0 €</p></div></div>
+<p class="money-lead">Modelová firma: kto ju vlastní a koľko má hodnotu po každom kroku.</p>
+
+<div class="ipo-path"><div class="ipo-step"><span class="n">1</span><b>Nápad</b><p class="who">zakladatelia</p><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="#005596"/></svg><ul class="own"><li style="--c:#005596">zakladatelia<b>100 %</b></li></ul><p class="deal"><span>vklad</span>nápad, práca a 100 tis. € úspor</p><p class="val"><span>hodnota firmy</span>100 tis. €</p><p class="fw"><span>podiel zakladateľov</span>100 tis. €</p></div><div class="ipo-step fragment"><span class="n">2</span><b>Startup</b><p class="who">prví investori: skúsení podnikatelia</p><svg viewBox="0 0 120 120" aria-hidden="true"><path d="M60,60 L60.0,4.0 A56,56 0 1 1 6.7,42.7 Z" fill="#005596" stroke="#fff" stroke-width="1.5"/><path d="M60,60 L6.7,42.7 A56,56 0 0 1 60.0,4.0 Z" fill="#c4003b" stroke="#fff" stroke-width="1.5"/></svg><ul class="own"><li style="--c:#005596">zakladatelia<b>80 %</b></li><li style="--c:#c4003b">prví investori<b>20 %</b></li></ul><p class="deal"><span>vklad</span>0,5 mil. € za 20 % (nové akcie)</p><p class="val"><span>hodnota firmy</span>2,5 mil. €</p><p class="fw"><span>podiel zakladateľov</span>2 mil. €</p></div><div class="ipo-step fragment"><span class="n">3</span><b>Rast</b><p class="who">fondy rizikového kapitálu (VC)</p><svg viewBox="0 0 120 120" aria-hidden="true"><path d="M60,60 L60.0,4.0 A56,56 0 1 1 27.1,105.3 Z" fill="#005596" stroke="#fff" stroke-width="1.5"/><path d="M60,60 L27.1,105.3 A56,56 0 0 1 4.0,60.0 Z" fill="#c4003b" stroke="#fff" stroke-width="1.5"/><path d="M60,60 L4.0,60.0 A56,56 0 0 1 60.0,4.0 Z" fill="#e8a33d" stroke="#fff" stroke-width="1.5"/></svg><ul class="own"><li style="--c:#005596">zakladatelia<b>60 %</b></li><li style="--c:#c4003b">prví investori<b>15 %</b></li><li style="--c:#e8a33d">VC<b>25 %</b></li></ul><p class="deal"><span>vklad</span>10 mil. € za 25 % (nové akcie)</p><p class="val"><span>hodnota firmy</span>40 mil. €</p><p class="fw"><span>podiel zakladateľov</span>24 mil. €</p></div><div class="ipo-step fragment"><span class="n">4</span><b>IPO</b><p class="who">verejnosť cez investičnú banku</p><svg viewBox="0 0 120 120" aria-hidden="true"><path d="M60,60 L60.0,4.0 A56,56 0 0 1 67.0,115.6 Z" fill="#005596" stroke="#fff" stroke-width="1.5"/><path d="M60,60 L67.0,115.6 A56,56 0 0 1 27.1,105.3 Z" fill="#c4003b" stroke="#fff" stroke-width="1.5"/><path d="M60,60 L27.1,105.3 A56,56 0 0 1 6.7,42.7 Z" fill="#e8a33d" stroke="#fff" stroke-width="1.5"/><path d="M60,60 L6.7,42.7 A56,56 0 0 1 60.0,4.0 Z" fill="#7d8a9c" stroke="#fff" stroke-width="1.5"/></svg><ul class="own"><li style="--c:#005596">zakladatelia<b>48 %</b></li><li style="--c:#c4003b">prví investori<b>12 %</b></li><li style="--c:#e8a33d">VC<b>20 %</b></li><li style="--c:#7d8a9c">verejnosť<b>20 %</b></li></ul><p class="deal"><span>vklad</span>100 mil. € za 20 % (nové akcie)</p><p class="val"><span>hodnota firmy</span>500 mil. €</p><p class="fw"><span>podiel zakladateľov</span>240 mil. €</p></div><div class="ipo-step fragment last"><span class="n">5</span><b>Burza</b><p class="who">investori medzi sebou</p><svg viewBox="0 0 120 120" aria-hidden="true"><path d="M60,60 L60.0,4.0 A56,56 0 0 1 67.0,115.6 Z" fill="#005596" stroke="#fff" stroke-width="1.5"/><path d="M60,60 L67.0,115.6 A56,56 0 0 1 27.1,105.3 Z" fill="#c4003b" stroke="#fff" stroke-width="1.5"/><path d="M60,60 L27.1,105.3 A56,56 0 0 1 60.0,4.0 Z" fill="#7d8a9c" stroke="#fff" stroke-width="1.5"/></svg><ul class="own"><li style="--c:#005596">zakladatelia<b>48 %</b></li><li style="--c:#c4003b">prví investori<b>12 %</b></li><li style="--c:#7d8a9c">verejnosť<b>40 %</b></li></ul><p class="deal"><span>obchod</span>VC predá 20 %, firma dostane 0 €</p><p class="val"><span>hodnota firmy</span>podľa ceny na burze</p><p class="fw"><span>podiel zakladateľov</span>48 % firmy</p></div></div>
 ::::::
 
 ## Akcia = podiel na firme
@@ -192,10 +194,8 @@ print(f"na podiel pripadá zisk {podiel * zisk_firmy / 1e3:.0f} tis. €")
 
 ## Čo firma robí s peniazmi {.math}
 
-<p class="money-lead">Modelová firma: zisk 100 mil. € ročne, 50 mil. akcií, cena akcie 40 € (hodnota firmy 2 mld. €).</p>
-
 :::: {.mtab data-name="Keď zarába"}
-<div class="money">
+<div class="money peek">
 <div><b>Dividenda</b>
 <p>Zisk sa vyplatí akcionárom v hotovosti.</p>
 <p class="ex">100 mil. € / 50 mil. akcií = <strong>2 € na akciu</strong>. V deň, od ktorého kupujúci už nemá nárok na dividendu, cena akcie klesne zhruba o 2 €.</p>
@@ -212,19 +212,19 @@ print(f"na podiel pripadá zisk {podiel * zisk_firmy / 1e3:.0f} tis. €")
 ::::
 
 :::: {.mtab data-name="Keď potrebuje peniaze"}
-<div class="money">
+<div class="money peek">
 <div class="need"><b>Nové akcie</b>
-<p>Firma vydá a predá nové akcie; peniaze nevracia.</p>
-<p class="ex">5 mil. nových akcií po 40 € = 200 mil. €. Akcií je 55 mil.: podiel starého akcionára klesne na 50 / 55 = <strong>90,9 % (riedenie)</strong>.</p>
-<p class="who">Žiadny úrok, ale zisk sa delí medzi viac akcií.</p></div>
+<p>Firma vydá nové akcie a predá ich investorom. Peniaze nikdy nevracia.</p>
+<p class="ex">5 mil. nových akcií po 40 € = <strong>200 mil. €</strong>. Akcií je 55 mil. namiesto 50 mil.: kto mal 1 % firmy, má teraz 0,91 % (riedenie).</p>
+<p class="who">Nič sa nespláca, ale zisk sa delí medzi viac akcií.</p></div>
 <div class="need"><b>Úver alebo dlhopisy</b>
-<p>Firma si požičia od banky alebo vydá dlhopisy; platí úrok a dlh vráti.</p>
-<p class="ex">200 mil. € s úrokom 5 % → úrok <strong>10 mil. € ročne</strong>; zisk pre akcionárov 90 mil. €, počet akcií sa nemení.</p>
-<p class="who">Bez riedenia, ale úrok sa platí aj v zlom roku: rastie riziko.</p></div>
-<div class="need"><b>Konvertibilné dlhopisy</b>
-<p>Pôžička, ktorú môže veriteľ neskôr vymeniť za akcie za vopred danú cenu.</p>
-<p class="ex">Nižší úrok než bežný dlhopis; ak cena akcie stúpne nad dohodnutú cenu, veriteľ dostane akcie.</p>
-<p class="who">Riedenie prichádza neskôr a len pri úspechu firmy.</p></div>
+<p>Firma si požičia od banky alebo od investorov (dlhopisy). Platí úrok a na konci dlh vráti.</p>
+<p class="ex">200 mil. € s úrokom 5 % → úrok <strong>10 mil. € ročne</strong>. Zo zisku 100 mil. € ostane akcionárom 90 mil. €; počet akcií sa nemení.</p>
+<p class="who">Podiel akcionárov ostáva celý, ale úrok sa platí aj v zlom roku.</p></div>
+<div class="need"><b>Predaj majetku</b>
+<p>Firma predá budovu, pozemok alebo časť podnikania, ktorú nepotrebuje.</p>
+<p class="ex">Budova sa predá za <strong>200 mil. €</strong> a firma si ju prenajme späť za 12 mil. € ročne.</p>
+<p class="who">Bez dlhu aj bez nových akcií, ale majetok je preč a namiesto neho sa platí nájom.</p></div>
 </div>
 ::::
 
@@ -412,34 +412,78 @@ Bez výplat neexistuje cena, pri ktorej by sa kúpa oplatila kvôli príjmu: ch�
 :::
 ::::
 
-## Matematika: ocenenie firmy {.math}
+## Matematika: výkazy a násobky {.math}
 
-:::::: {.mtab .sl data-name="Výkazy" data-card="Fundamentálna analýza: výkazy, kvalita a dlh"}
-| Výkaz | Kľúčové položky |
-|---|---|
-| **Výsledovka** | tržby, náklady, EBITDA, EBIT, čistý zisk, EPS |
-| **Súvaha** | aktíva = vlastný kapitál + záväzky |
-| **Cash flow** | prevádzkový CF, investície CapEx |
+:::::: {.mtab data-name="Výkazy"}
+<div class="stmts peek">
+<div><b>Výsledovka</b><span class="per">za rok, mil. €</span>
+<p class="ln"><span>Tržby</span><em>1 000</em></p>
+<p class="ln"><span>− prevádzkové náklady</span><em>800</em></p>
+<p class="ln s"><span>= EBITDA</span><em>200</em></p>
+<p class="ln"><span>− odpisy</span><em>65</em></p>
+<p class="ln s"><span>= EBIT</span><em>135</em></p>
+<p class="ln"><span>− úroky</span><em>10</em></p>
+<p class="ln"><span>− daň</span><em>25</em></p>
+<p class="ln s t"><span>= čistý zisk</span><em>100</em></p>
+<p class="ln"><span>EPS = zisk / 50 mil. akcií</span><em>2 €</em></p></div>
+<div><b>Súvaha</b><span class="per">k 31. 12., mil. €</span>
+<p class="ln s"><span>Aktíva</span><em>1 500</em></p>
+<p class="ln sub"><span>hotovosť</span><em>50</em></p>
+<p class="ln sub"><span>zásoby a pohľadávky</span><em>370</em></p>
+<p class="ln sub"><span>budovy a stroje</span><em>1 080</em></p>
+<p class="ln s"><span>Pasíva</span><em>1 500</em></p>
+<p class="ln sub"><span>vlastný kapitál</span><em>800</em></p>
+<p class="ln sub"><span>dlh</span><em>200</em></p>
+<p class="ln sub"><span>ostatné záväzky</span><em>500</em></p></div>
+<div><b>Cash flow</b><span class="per">za rok, mil. €</span>
+<p class="ln"><span>Čistý zisk</span><em>100</em></p>
+<p class="ln"><span>+ odpisy</span><em>65</em></p>
+<p class="ln"><span>− rast zásob a pohľadávok</span><em>5</em></p>
+<p class="ln s"><span>= prevádzkový CF</span><em>160</em></p>
+<p class="ln"><span>− CapEx</span><em>60</em></p>
+<p class="ln s t"><span>= FCF</span><em>100</em></p></div>
+</div>
+::::::
 
-$$
-\text{FCF} = \text{prevádzkový CF} - \text{CapEx}, \qquad \text{marža} = \frac{\text{zisk}}{\text{tržby}}, \qquad \text{úrokové krytie} = \frac{\text{EBIT}}{\text{úroky}}
-$$
-
-$$
-\text{ROE} = \frac{\text{zisk}}{\text{vlastný kapitál}} = \underbrace{\frac{\text{zisk}}{\text{tržby}}}_{\text{marža}} \cdot \underbrace{\frac{\text{tržby}}{\text{aktíva}}}_{\text{obrat aktív}} \cdot \underbrace{\frac{\text{aktíva}}{\text{vlastný kapitál}}}_{\text{páka}}
-$$
+:::::: {.mtab .sl data-name="Ukazovatele" data-card="Fundamentálna analýza: výkazy, kvalita a dlh"}
+<div class="ratios peek">
+<div><b>Čistá marža</b>
+<p class="f"><span class="fr"><i>čistý zisk</i><i>tržby</i></span></p>
+<p class="ex">100 / 1 000 = <strong>10 %</strong></p>
+<p class="who">Koľko z 1 € tržieb ostane ako zisk.</p></div>
+<div><b>ROE</b>
+<p class="f"><span class="fr"><i>čistý zisk</i><i>vlastný kapitál</i></span></p>
+<p class="ex">100 / 800 = <strong>12,5 %</strong> = 10 % · 0,67 · 1,875 (marža · obrat aktív · páka)</p>
+<p class="who">Zisk na 1 € peňazí akcionárov.</p></div>
+<div><b>ROA</b>
+<p class="f"><span class="fr"><i>čistý zisk</i><i>aktíva</i></span></p>
+<p class="ex">100 / 1 500 = <strong>6,7 %</strong></p>
+<p class="who">Zisk na 1 € celého majetku.</p></div>
+<div><b>D/E</b>
+<p class="f"><span class="fr"><i>dlh</i><i>vlastný kapitál</i></span></p>
+<p class="ex">200 / 800 = <strong>0,25</strong></p>
+<p class="who">Dlh na 1 € peňazí akcionárov.</p></div>
+<div><b>Úrokové krytie</b>
+<p class="f"><span class="fr"><i>EBIT</i><i>úroky</i></span></p>
+<p class="ex">135 / 10 = <strong>13,5-krát</strong></p>
+<p class="who">Koľkokrát prevádzkový zisk pokryje úroky.</p></div>
+<div><b>FCF / zisk</b>
+<p class="f"><span class="fr"><i>prevádzkový CF − CapEx</i><i>čistý zisk</i></span></p>
+<p class="ex">100 / 100 = <strong>1,0</strong></p>
+<p class="who">Pod 1: časť zisku nie je v hotovosti.</p></div>
+</div>
 
 <details class="code-drawer"><summary>Kód: ukazovatele z výkazov</summary>
 
 ::: {.drawer-what}
-Rast, marža, voľný peňažný tok, zadlženie a úrokové krytie z troch výkazov vymyslenej firmy.
+Rast, marža, voľný peňažný tok, zadlženie a úrokové krytie z troch výkazov modelovej firmy zo snímky.
 :::
 
 ::: {.code-tab data-name="Kód"}
 ```{.python}
-vysledovka = {"tržby": 1200.0, "tržby vlani": 1100.0, "EBIT": 180.0, "úroky": 30.0, "čistý zisk": 120.0}     # mil. €
-suvaha = {"aktíva": 1500.0, "vlastný kapitál": 700.0, "dlh": 500.0, "obežné aktíva": 420.0, "krátkodobé záväzky": 280.0}
-cash_flow = {"prevádzkový": 190.0, "CapEx": 80.0}
+vysledovka = {"tržby": 1000.0, "tržby vlani": 920.0, "EBIT": 135.0, "úroky": 10.0, "čistý zisk": 100.0}     # mil. €
+suvaha = {"aktíva": 1500.0, "vlastný kapitál": 800.0, "dlh": 200.0, "obežné aktíva": 420.0, "krátkodobé záväzky": 280.0}
+cash_flow = {"prevádzkový": 160.0, "CapEx": 60.0}
 ukazovatele = {
     "rast tržieb": vysledovka["tržby"] / vysledovka["tržby vlani"] - 1,
     "čistá marža": vysledovka["čistý zisk"] / vysledovka["tržby"],
@@ -459,32 +503,45 @@ for k, v in ukazovatele.items():
 </details>
 ::::::
 
-
 :::::: {.mtab .sl data-name="Násobky" data-card="Násobky: ukazovatele ocenenia"}
-| Ukazovateľ | Vzorec | Čo hovorí |
-|---|---|---|
-| **P/E** | cena / zisk na akciu | koľko platím za 1 € ročného zisku |
-| **P/B** | cena / účtovná hodnota na akciu | cena voči majetku v súvahe |
-| **P/S** | kapitalizácia / tržby | použiteľné aj pri strate |
-| **EV/EBITDA** | (kapitalizácia + čistý dlh) / EBITDA | porovná firmy s rôznym zadlžením |
-| **Dividendový výnos** | dividenda / cena | hotovosť, ktorú dostanem ročne |
-
-$$
-\text{P/E} = \frac{P}{\text{EPS}}, \qquad \text{EPS} = \frac{\text{čistý zisk}}{\text{počet akcií}}, \qquad
-\text{P/B} = \frac{P}{\text{vlastný kapitál} / \text{počet akcií}}
-$$
+<div class="ratios mult peek">
+<div><b>Kapitalizácia</b>
+<p class="f">cena akcie · počet akcií</p>
+<p class="ex">40 € · 50 mil. = <strong>2 000 mil. €</strong></p>
+<p class="who">Cena celej firmy na burze.</p></div>
+<div><b>P/E</b>
+<p class="f"><span class="fr"><i>cena akcie</i><i>EPS</i></span></p>
+<p class="ex">40 / 2 = <strong>20</strong></p>
+<p class="who">Koľko eur stojí 1 € ročného zisku.</p></div>
+<div><b>P/B</b>
+<p class="f"><span class="fr"><i>kapitalizácia</i><i>vlastný kapitál</i></span></p>
+<p class="ex">2 000 / 800 = <strong>2,5</strong></p>
+<p class="who">Cena oproti majetku v súvahe.</p></div>
+<div><b>P/S</b>
+<p class="f"><span class="fr"><i>kapitalizácia</i><i>tržby</i></span></p>
+<p class="ex">2 000 / 1 000 = <strong>2</strong></p>
+<p class="who">Dá sa použiť aj pri strate.</p></div>
+<div><b>EV/EBITDA</b>
+<p class="f"><span class="fr"><i>kapitalizácia + dlh − hotovosť</i><i>EBITDA</i></span></p>
+<p class="ex">2 150 / 200 = <strong>10,8</strong></p>
+<p class="who">Cena firmy aj s dlhom oproti prevádzkovému zisku.</p></div>
+<div><b>Dividendový výnos</b>
+<p class="f"><span class="fr"><i>dividenda na akciu</i><i>cena akcie</i></span></p>
+<p class="ex">2 / 40 = <strong>5 %</strong></p>
+<p class="who">Hotovosť za rok na 1 € v akcii.</p></div>
+</div>
 
 <details class="code-drawer"><summary>Kód: násobky firmy</summary>
 
 ::: {.drawer-what}
-Spočíta P/E, P/B, P/S, EV/EBITDA, ROE, D/E a dividendový výnos vymyslenej firmy z jej výkazov a ceny.
+Spočíta P/E, P/B, P/S, EV/EBITDA, ROE, D/E a dividendový výnos modelovej firmy zo snímky.
 :::
 
 ::: {.code-tab data-name="Kód"}
 ```{.python}
 import pandas as pd
-firma = {"cena": 50.0, "akcie_mil": 200, "cisty_zisk": 400.0, "vlastny_kapital": 2500.0,
-         "trzby": 3000.0, "ebitda": 700.0, "dlh": 900.0, "hotovost": 300.0, "dividenda": 1.2}
+firma = {"cena": 40.0, "akcie_mil": 50, "cisty_zisk": 100.0, "vlastny_kapital": 800.0,
+         "trzby": 1000.0, "ebitda": 200.0, "dlh": 200.0, "hotovost": 50.0, "dividenda": 2.0}
 kap = firma["cena"] * firma["akcie_mil"]            # trhová kapitalizácia (mil.)
 eps = firma["cisty_zisk"] / firma["akcie_mil"]
 ev = kap + firma["dlh"] - firma["hotovost"]
@@ -503,6 +560,8 @@ print(pd.Series(ukazovatele).round(3))
 
 </details>
 ::::::
+
+## Matematika: ocenenie firmy {.math}
 
 :::::: {.mtab .sl data-name="DCF" data-card="DCF: hodnota z budúcich peňažných tokov"}
 ::: {.tags}
