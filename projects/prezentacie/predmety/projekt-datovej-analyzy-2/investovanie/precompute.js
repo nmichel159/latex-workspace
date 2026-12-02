@@ -1,4 +1,4 @@
-// Precomputes the heavy data of the interactive slides with Node: calibration grid, portfolio cloud and, when the
+// Precomputes the heavy data of the interactive slides with Node: portfolio cloud and, when the
 // price data is given, the scan of all trading rules over all stocks and periods.
 // Usage: node precompute.js <output.json> [data-cache.json]. The build injects the JSON as window.WIDGET_CACHE.
 "use strict";
@@ -9,7 +9,6 @@ const core = require("./widgets.js");
 const [out, dataPath] = process.argv.slice(2);
 if (!out) throw new Error("usage: node precompute.js <output.json> [data-cache.json]");
 const t0 = Date.now();
-const msm = core.msmGrid();
 const t1 = Date.now();
 const build = core.encodeBuild(core.buildData());
 const t2 = Date.now();
@@ -20,5 +19,5 @@ if (dataPath && fs.existsSync(dataPath)) {
     scan = core.scanAll(data.all); pf = core.pfScan(data.all); pfWin = core.pfWindows(data.all); }
 }
 const t3 = Date.now();
-fs.writeFileSync(out, JSON.stringify({msm, build, scan, pf, pfWin}));
-console.log(`precompute: calibration grid ${t1 - t0} ms, portfolios ${t2 - t1} ms, rule scan and portfolios ${t3 - t2} ms -> ${out}`);
+fs.writeFileSync(out, JSON.stringify({build, scan, pf, pfWin}));
+console.log(`precompute: portfolios ${t2 - t1} ms, rule scan and portfolios ${t3 - t2} ms -> ${out}`);

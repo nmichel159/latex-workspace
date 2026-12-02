@@ -109,7 +109,7 @@ $shadow: 0 6px 22px rgba(0, 40, 80, 0.10), 0 1px 3px rgba(0, 40, 80, 0.08);
 #title-slide p.date { color: rgba(255, 255, 255, 0.75); }
 
 /* ---------- cards, boxes, stats ---------- */
-.reveal .box, .reveal .warn {
+.reveal .box {
   background: #ffffff;
   border-radius: 12px;
   box-shadow: $shadow;
@@ -118,12 +118,11 @@ $shadow: 0 6px 22px rgba(0, 40, 80, 0.10), 0 1px 3px rgba(0, 40, 80, 0.08);
   position: relative;
   overflow: hidden;
 }
-.reveal .box::before, .reveal .warn::before {
+.reveal .box::before {
   content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 6px;
 }
 .reveal .box::before { background: $blue; }
-.reveal .warn::before { background: $red; }
-.reveal .box ul, .reveal .warn ul { margin-top: 0; margin-bottom: 0; }
+.reveal .box ul { margin-top: 0; margin-bottom: 0; }
 
 .reveal .columns { gap: 1.2em; display: flex; }
 .reveal .columns > .column {
@@ -144,7 +143,6 @@ $shadow: 0 6px 22px rgba(0, 40, 80, 0.10), 0 1px 3px rgba(0, 40, 80, 0.08);
 .reveal .stat b { color: $blue; font-weight: 700; }
 
 .reveal .key { color: $red; font-weight: 600; }
-.reveal .muted { color: $muted; font-size: 0.78em; }
 
 /* ---------- tables ---------- */
 .reveal table {
@@ -413,7 +411,6 @@ $shadow: 0 6px 22px rgba(0, 40, 80, 0.10), 0 1px 3px rgba(0, 40, 80, 0.08);
   list-style: none; margin: 0; background: #ffffff; border-radius: 10px; box-shadow: $shadow;
   padding: 0.3em 0.75em 0.34em; font-size: 0.7em; line-height: 1.3; border-left: 5px solid $blue;
 }
-.reveal .method.tight li { font-size: 0.62em; }
 .reveal .method li > strong:first-child { color: $blue; }
 .reveal .method li:last-child { border-left-color: $red; }
 .reveal .method li:last-child > strong:first-child { color: $red; }
@@ -432,12 +429,9 @@ $shadow: 0 6px 22px rgba(0, 40, 80, 0.10), 0 1px 3px rgba(0, 40, 80, 0.08);
 /* map of methods: compact table */
 .reveal .map table { font-size: 0.56em; width: 100%; }
 .reveal .map table td, .reveal .map table th { padding: 0.22em 0.6em !important; }
-.reveal .box.small, .reveal .warn.small { font-size: 0.72em; padding: 0.4em 1em 0.4em 1.2em; margin: 0.4em 0; }
-.reveal .warn.small { font-size: 0.86em; }
-.reveal .compact { font-size: 0.86em; }
+.reveal .box.small { font-size: 0.72em; padding: 0.4em 1em 0.4em 1.2em; margin: 0.4em 0; }
 .reveal .after::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: #1f9e74; }
 .reveal .after p { margin: 0; }
-.reveal .after .yes { color: #157a55; font-weight: 700; }
 .reveal .after .no { color: $red; font-weight: 700; margin-left: 0.3em; }
 
 /* the running footer would lie under the takeaway of a demo slide */
@@ -461,8 +455,6 @@ $shadow: 0 6px 22px rgba(0, 40, 80, 0.10), 0 1px 3px rgba(0, 40, 80, 0.08);
   font-size: 0.62em; font-weight: 600; vertical-align: 0.15em; background: $blue-light; color: $blue-dark;
 }
 .reveal .kind.fund { background: #fde7ee; color: #c4003b; }
-.reveal .cards3 > .column { font-size: 0.78em; }
-.reveal .cards3 > .column ul { margin-top: 0.3em; }
 .reveal .src p { margin: 0; }
 .reveal .story {
   background: #ffffff; border-radius: 14px; box-shadow: $shadow;
@@ -473,14 +465,6 @@ $shadow: 0 6px 22px rgba(0, 40, 80, 0.10), 0 1px 3px rgba(0, 40, 80, 0.08);
 .reveal .ask { color: $blue-dark; font-weight: 600; }
 .reveal .ask::before { content: "? "; color: $red; font-weight: 700; }
 
-/* ---------- side card next to a chart ---------- */
-.reveal .sidecard {
-  background: #ffffff; border-radius: 12px; box-shadow: $shadow;
-  padding: 0.5em 0.8em; font-size: 0.62em; min-width: 15em;
-}
-.reveal .sidecard .kv { display: flex; justify-content: space-between; gap: 1em; padding: 0.18em 0; border-bottom: 1px solid #eef2f7; }
-.reveal .sidecard .kv span { color: $muted; }
-.reveal .sidecard .kv b { color: $blue-dark; }
 
 .reveal .wins { font-size: 0.55em; color: $muted; margin-top: 0.2em; display: flex; flex-wrap: wrap; column-gap: 0.9em; padding-right: 11em; }
 .reveal .wins span { white-space: nowrap; }
@@ -565,7 +549,7 @@ $shadow: 0 6px 22px rgba(0, 40, 80, 0.10), 0 1px 3px rgba(0, 40, 80, 0.08);
 .reveal details.code-drawer .code-copy-button > .bi { display: none; }
 .reveal details.code-drawer .code-tab.gen pre { background: #fffdf5; }
 /* the text at the bottom of a slide keeps clear of the code button */
-.reveal .slides section:has(> details.code-drawer) > .src, .reveal .slides section:has(> details.code-drawer) > .muted:last-of-type { margin-right: var(--drawer-w, 280px); }
+.reveal .slides section:has(> details.code-drawer) > .src { margin-right: var(--drawer-w, 280px); }
 /* drop-down list of the curves of a chart */
 .reveal .pick { position: relative; }
 .reveal .pick-btn { position: absolute; top: 4px; right: 12px; z-index: 12; font: 600 12.5px "Fira Sans", "Segoe UI", sans-serif; padding: 2px 9px; border: 1px solid #c9d6e6; border-radius: 7px; background: #f4f8fc; color: $blue-dark; cursor: pointer; }
@@ -615,8 +599,6 @@ $shadow: 0 6px 22px rgba(0, 40, 80, 0.10), 0 1px 3px rgba(0, 40, 80, 0.08);
 .reveal .algo-card.exp dt { font-weight: 700; color: $blue; }
 .reveal .algo-card.exp dd { margin: 0; }
 
-.reveal .llm pre { max-height: 470px !important; overflow: auto !important; font-size: 15px !important; line-height: 1.35; }
-.reveal .llm pre code { max-height: none !important; white-space: pre-wrap !important; overflow-wrap: anywhere; overflow: visible !important; }
 
 .reveal .repro-bar { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
 .reveal .repro-bar select { flex: 1; min-width: 0; font: 16px "Fira Sans", sans-serif; padding: 4px 8px; border: 1px solid #c9d6e6; border-radius: 8px; }
@@ -718,7 +700,6 @@ $shadow: 0 6px 22px rgba(0, 40, 80, 0.10), 0 1px 3px rgba(0, 40, 80, 0.08);
 .reveal section.math .tabbar .tabq { flex: none; float: none; align-self: center; margin: 0 4px; }
 .reveal section.math .tabbar .tabq[hidden] { display: none; }
 .reveal section.charts .tabbar { margin-bottom: 8px; }
-.reveal .slides section.math .mtab.sl .cards3 { margin-top: 30px; }
 .reveal .charts #w-abmt table td, .reveal .charts #w-abmt table th { padding: 9px 8px !important; font-size: 18px; white-space: nowrap; }
 .reveal .slides section.math .mtab[data-name="Agenti: dlhý odhad"] .mathcard { margin-bottom: 6px; }
 
@@ -763,8 +744,6 @@ $shadow: 0 6px 22px rgba(0, 40, 80, 0.10), 0 1px 3px rgba(0, 40, 80, 0.08);
 .reveal .facts > div b { display: block; margin-bottom: 4px; font-size: 42px; line-height: 1.1; color: $blue-dark; }
 .reveal .facts > div.bad b { color: #c4003b; }
 .reveal .facts > div span { display: block; margin-top: 8px; font-size: 15px; color: $muted; }
-.reveal .takeaway-plain { padding: 9px 16px; border-radius: 10px; background: $blue-light; color: $blue-dark; font-size: 22px; line-height: 1.3; }
-.reveal .takeaway-plain b { color: $red; }
 
 /* ---------- five index cards in one row ---------- */
 .reveal .cards5 > .column { font-size: 0.6em; padding: 14px 14px 12px !important; }
@@ -826,9 +805,6 @@ $shadow: 0 6px 22px rgba(0, 40, 80, 0.10), 0 1px 3px rgba(0, 40, 80, 0.08);
 }
 .reveal .ipo-step .get { font-weight: 600; color: $red; }
 .reveal .ipo-step .firm0 { font-weight: 700; color: $blue-dark; }
-.reveal .ipo-legend { margin-top: 40px; font-size: 0.6em; color: #4a5563; text-align: center; }
-.reveal .ipo-legend span { margin-left: 1.2em; }
-.reveal .ipo-legend i { display: inline-block; width: 0.9em; height: 0.9em; border-radius: 3px; margin-right: 0.35em; vertical-align: -0.1em; }
 
 /* ---------- look of the deck (decor.js): part colours, motifs, part map, quiz slides ---------- */
 .reveal .slide-background .motif {

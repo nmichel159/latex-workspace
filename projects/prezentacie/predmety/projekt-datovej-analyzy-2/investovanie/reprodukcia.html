@@ -7015,7 +7015,7 @@ if __name__ == "__main__":
     main()
 =====KONIEC=====
 =====SUBOR: projects/prezentacie/predmety/projekt-datovej-analyzy-2/investovanie/precompute.js=====
-// Precomputes the heavy data of the interactive slides with Node: calibration grid, portfolio cloud and, when the
+// Precomputes the heavy data of the interactive slides with Node: portfolio cloud and, when the
 // price data is given, the scan of all trading rules over all stocks and periods.
 // Usage: node precompute.js &lt;output.json&gt; [data-cache.json]. The build injects the JSON as window.WIDGET_CACHE.
 "use strict";
@@ -7026,7 +7026,6 @@ const core = require("./widgets.js");
 const [out, dataPath] = process.argv.slice(2);
 if (!out) throw new Error("usage: node precompute.js &lt;output.json&gt; [data-cache.json]");
 const t0 = Date.now();
-const msm = core.msmGrid();
 const t1 = Date.now();
 const build = core.encodeBuild(core.buildData());
 const t2 = Date.now();
@@ -7037,8 +7036,8 @@ if (dataPath &amp;&amp; fs.existsSync(dataPath)) {
     scan = core.scanAll(data.all); pf = core.pfScan(data.all); pfWin = core.pfWindows(data.all); }
 }
 const t3 = Date.now();
-fs.writeFileSync(out, JSON.stringify({msm, build, scan, pf, pfWin}));
-console.log(`precompute: calibration grid ${t1 - t0} ms, portfolios ${t2 - t1} ms, rule scan and portfolios ${t3 - t2} ms -&gt; ${out}`);
+fs.writeFileSync(out, JSON.stringify({build, scan, pf, pfWin}));
+console.log(`precompute: portfolios ${t2 - t1} ms, rule scan and portfolios ${t3 - t2} ms -&gt; ${out}`);
 =====KONIEC=====
 =====SUBOR: projects/prezentacie/predmety/projekt-datovej-analyzy-2/investovanie/manifest.js=====
 window.MANIFEST = {
@@ -7121,10 +7120,6 @@ window.MANIFEST = {
   const SLIDE = {
     "Do čoho sa dá": ["Trieda aktív hovorí, čo vlastním a odkiaľ príde výnos: z úroku, zo zisku firmy, alebo len zo zmeny ceny.", "(1 + reálny výnos) = (1 + nominálny výnos) / (1 + inflácia)", ["Kliknutím na názov v tabuľke sa otvorí popis triedy s príkladom.", "Triedy s tokom peňazí (úrok, nájom, zisk) sa dajú oceniť z budúcich príjmov.", "Triedy bez toku (zlato, meny, krypto) závisia len od budúcej ceny."], "Nominálny výnos 7 %, inflácia 3 % → reálny výnos 1,07 / 1,03 − 1 = 3,9 %."],
     "Akcia = podiel": ["Akcia je kúsok firmy. Majiteľ má nárok na časť zisku a na zvyšok majetku po zaplatení dlhov.", "kapitalizácia = cena · počet akcií", ["Podiel = moje akcie / všetky akcie.", "Výnos = zmena ceny a dividenda, delené cenou na začiatku.", "Gordonov vzorec: súčet všetkých budúcich dividend, ktoré rastú stále o g a diskontujú sa sadzbou r (platí pre r &gt; g)."], "10 mil. akcií po 25 € → 250 mil. €; 100 000 akcií = 1 %.\nD₁ = 1,50 €, r = 8 %, g = 3 % → P₀ = 1,5 / 0,05 = 30 €."],
-    "Príbeh firmy: prví": ["Investor vloží peniaze do firmy a dostane novo vytvorené akcie. Zakladateľ svoje akcie nepredáva.", "podiel investora = I / (V + I)", ["Dohodne sa hodnota firmy pred vkladom (pre-money V).", "Cena akcie = V / počet doterajších akcií.", "Nové akcie = vklad / cena. Hodnota po vklade (post-money) = V + I."], "V = 4 mil. €, 1 mil. akcií → cena 4 €. Vklad 1 mil. € → 250 000 nových akcií, podiel 250 / 1 250 = 20 %."],
-    "Príbeh firmy: riedenie": ["Pri každom kole pribudnú akcie, takže percento starých majiteľov klesne. Hodnota ich podielu však môže rásť.", "pₖ = pₖ₋₁ · N / (N + m)", ["V každom kole vznikne m nových akcií.", "Podiel zakladateľov sa vynásobí N / (N + m).", "Hodnota podielu = počet akcií · cena v kole."], "Dve kolá, v každom 20 % nových akcií → 1 / 1,2² = 69,4 %.\nCena v každom kole dvojnásobná → hodnota akcií zakladateľov je 4-násobná."],
-    "Príbeh firmy: IPO": ["IPO je prvý verejný predaj akcií. Peniaze za nové akcie dostane firma, za existujúce ich majitelia.", "firma: cena · nové akcie,   majitelia: cena · predané existujúce akcie", ["Firma a banka napíšu prospekt pre regulátora.", "Banka zbiera záujem investorov a podľa neho určí cenu.", "Akcie sa pridelia a začne obchodovanie na burze."], "Cena 20 €, 3 mil. nových a 2 mil. existujúcich akcií → firma 60 mil. €, predávajúci 40 mil. € (pred poplatkami banky)."],
-    "Príbeh firmy: burza": ["Burza páruje pokyny. Trhový pokyn berie ponuky od najlacnejšej, kým nie je vybavený.", "spread = ask − bid", ["Ask = najnižšia cena, za ktorú niekto predáva. Bid = najvyššia, za ktorú niekto kupuje.", "Veľký trhový nákup zoberie viac cenových hladín, priemerná cena je horšia.", "Limitný pokyn má strop ceny, zvyšok čaká v knihe."], "Predaj: 300 ks za 100,02, 500 ks za 100,05, 400 ks za 100,10.\nTrhový nákup 900 ks: (300 · 100,02 + 500 · 100,05 + 100 · 100,10) / 900 = 100,046 €."],
     "Výnos a volatilita": ["Výnos hovorí, o koľko sa zmenila hodnota, volatilita, ako veľmi výnosy kolíšu okolo priemeru.", "σ ročná = σ denná · √252,   Sharpe = (výnos − r_f) / σ", ["Z cien sa spočítajú denné výnosy.", "Volatilita = ich smerodajná odchýlka. Na rok sa násobí √252, lebo sčítavajú sa rozptyly nezávislých dní.", "Max. prepad = najväčší pokles od predošlého vrcholu."], "Ceny 100 → 110 → 99: výnosy +10 % a −10 %, spolu −1 %, prepad −10 %.\nDenná σ = 1 % → ročná 15,9 %. Výnos 10 %, r_f = 4,3 %, σ = 15 % → Sharpe 0,38."],
     "Volatilita pri pravidelnom": ["Kto kupuje každý mesiac za rovnakú sumu, dostane pri nízkej cene viac akcií. Skutočná cena akcie sa porovná s priamkou a s hladkou krivkou, ktoré majú rovnaký začiatok a koniec.", "priemerná cena = T · c / Σ (c / Pₜ)  ≤  priemer cien", ["Každý mesiac sa kúpi c / Pₜ akcií.", "Na konci sa všetky akcie ocenia rovnakou cenou.", "Priamka leží nad hladkou krivkou, kupuje drahšie a vyjde najhoršie. Skutočná cesta vyhrá, keď cena dlho stojí nízko."], "Mesačne 100 €: ceny 100, 150, 200 → 2,17 akcie, 433 €.\nCeny 100, 60, 200 → 3,17 akcie, 633 €."],
     "DCA v kríze": ["Kto vloží všetko na vrchole pred krízou, čaká roky na návrat. Kto kupuje každý mesiac, kúpi počas prepadu veľa akcií lacno.", "výnos DCA = akcie · cena na konci / vložené − 1", ["Nákup začína na vrchole v marci 2000.", "Každý mesiac sa kúpi za 100 $; porovnáva sa so sumou vloženou naraz na začiatku.", "Posúvaním konca sa dá nájsť obdobie, keď vklad naraz stojí na nule."], "S&amp;P 500 3/2000 až 12/2010: naraz +1 %, mesačne +22 %.\nXLK do 12/2015: naraz −15 %, mesačne +105 %."],
@@ -7132,17 +7127,11 @@ window.MANIFEST = {
     "Prečo nie trading": ["Väčšinu výnosu akcií prinesie pár veľmi dobrých dní. Prichádzajú uprostred kríz, hneď po najhorších dňoch, keď sa najviac ľudí bojí.", "hodnota = 10 000 · Π (1 + rₜ) cez dni v trhu", ["Denné výnosy sa zoradia od najlepšieho.", "n najlepších dní sa nahradí nulou (peniaze mimo trhu).", "Porovná sa hodnota na konci s kúp a drž."], "Dva dni: +10 % a −10 % → 0,99. Bez dňa +10 % zostane 0,90."],
     "Pár víťazov": ["Väčšina akcií za celý život neprekoná ani štátne pokladničné poukážky. Zisk trhu vytvorí pár mimoriadnych firiem, ktoré sa vopred nedajú spoľahlivo vybrať.", "čistý zisk trhu ≈ zisk najlepších 4 % akcií", ["Bessembinder zrátal celoživotný výnos každej americkej akcie od roku 1926.", "J.P. Morgan sledoval akcie indexu Russell 3000 od roku 1980.", "Index drží všetky firmy, teda aj budúcich víťazov."], "1 092 z takmer 26 000 akcií vytvorilo 35 bil. $ nad poukážkami; 90 firiem viac ako polovicu."],
     "Beta: citlivosť": ["Beta hovorí, o koľko sa v priemere pohne akcia, keď sa trh pohne o 1 %. Zvyšok pohybu je špecifické riziko firmy.", "β = cov(rᵢ, rₘ) / var(rₘ)", ["Z mesačných cien akcie a S&amp;P 500 sa spočítajú výnosy.", "Regresia rᵢ = α + β · rₘ dá sklon β a posun α.", "R² je podiel rozptylu akcie, ktorý vysvetlí trh; diverzifikácia odstráni len zvyšok."], "β = 1,2: trh −10 % → akcia v priemere −12 %.\nβ = 0,5: trh +10 % → akcia v priemere +5 %."],
-    "Akciový index a ETF": ["Index je pravidlo, ETF fond, ktorý ho napodobňuje. Náklad TER sa strháva každý rok, preto sa jeho vplyv násobí.", "V = V₀ · ((1 + r)(1 − TER))ᵀ", ["Fyzická replikácia: fond drží akcie indexu. Syntetická: výnos dodá protistrana cez swap.", "Distribučný fond dividendy vypláca, akumulačný (Acc) ich reinvestuje.", "TER sa neplatí zvlášť, je už v cene fondu."], "10 000 €, 7 % ročne, 30 rokov: bez nákladu 76 123 €, TER 0,07 % 74 540 €, TER 1,5 % 48 373 €."],
-    "S&amp;P 500, STOXX": ["Tri rôzne pravidlá výberu a váženia akcií.", "wᵢ = voľne obchodovateľná hodnota firmy / súčet", ["Voľne obchodovateľná hodnota: cena · akcie, ktoré nie sú trvalo v rukách štátu či zakladateľov.", "Strop váhy: prebytok sa rozdelí medzi ostatné firmy.", "Dividendový index vyberá firmy podľa dividend, nie podľa veľkosti."], "Firma za 100 mld., 30 % drží štát → do indexu sa počíta 70 mld.\nFirmy 70, 20 a 10 mld. → váhy 70 %, 20 %, 10 %."],
     "Tri spôsoby": ["Tie isté firmy, iné váhy: podľa veľkosti, rovnako, alebo podľa dividendového výnosu.", "efektívny počet = 1 / Σ wᵢ²", ["Kapitalizačné váhy sa samy menia s cenami, netreba obchodovať.", "Rovnaké váhy treba pravidelne obnovovať.", "Efektívny počet hovorí, koľkým rovnako veľkým firmám portfólio zodpovedá."], "Váhy 50 %, 30 %, 20 % → 1 / (0,25 + 0,09 + 0,04) = 2,6 firmy namiesto 3."],
-    "Dlhopisy a": ["Dlhopis je pôžička: pravidelné kupóny a na konci istina. Keď úrokové sadzby stúpnu, jeho cena klesne.", "P = Σ C / (1 + y)ᵗ + N / (1 + y)ᵀ", ["Každá platba sa diskontuje výnosom do splatnosti y.", "Durácia D: o koľko % klesne cena, keď y stúpne o 1 p. b. Rastie so splatnosťou.", "Krátke dlhopisy (do 1 roka, IB01) majú duráciu pod 1, preto sa ich cena takmer nehýbe.", "Výnosová krivka: výnosy štátnych dlhopisov podľa splatnosti. Inverzia: krátke nesú viac než dlhé."], "Istina 100, kupón 4 %, 10 rokov: y = 4 % → 100; y = 5 % → 92,28; y = 3 % → 108,53.\nTen istý dlhopis na 1 rok: y = 5 % → 104 / 1,05 = 99,05."],
     "Deriváty: základ": ["Derivát sa neoceňuje odhadom budúcej ceny, ale tým, že sa dá napodobniť nákupom aktíva a pôžičkou.", "F = S · e^(rT)", ["Kúpim aktívum za požičané peniaze: v čase T dlhujem S · e^(rT). Forward musí stáť rovnako, inak by existoval zisk bez rizika.", "Put–call parita: call mínus put má rovnakú výplatu ako akcia mínus K v hotovosti.", "Kliknutím na riadok tabuľky sa otvorí popis derivátu."], "S = 100, r = 4,3 %, pol roka → F = 102,17.\nSuma 105 · e^(−0,0215) = 102,77 → C − P = 100 − 102,77 = −2,77."],
     "Deriváty: opcie": ["Opcia je právo, nie povinnosť. Kupujúci môže stratiť najviac prémiu, predávajúci oveľa viac.", "C = S·Φ(d₁) − K·e^(−rT)·Φ(d₂),   d₁ = (ln(S/K) + (r + σ²/2)T) / (σ√T),   d₂ = d₁ − σ√T", ["Φ je distribučná funkcia normálneho rozdelenia, Φ(d₂) pravdepodobnosť uplatnenia v rizikovo neutrálnom modeli.", "Delta Φ(d₁): o koľko sa zmení cena callu pri zmene akcie o 1.", "Vyššia σ alebo dlhší čas zdražia call aj put (bez dividend pri calle)."], "S = 100, K = 105, pol roka, σ = 30 %, r = 4,3 % → call 7,25, put 10,02.\nPri splatnosti 120 → zisk kupujúceho callu 15 − 7,25 = 7,75."],
     "Páka": ["Časť investície je za požičané peniaze. Výnos aj strata sa násobia, úrok sa platí vždy.", "r_p = L·r − (L − 1)·r_f", ["Páka L = investovaná suma / vlastné peniaze.", "Pri dennom vyrovnávaní sa rast znižuje o ½L²σ²: väčšia páka po istej hranici rast zníži.", "Kellyho páka L* maximalizuje dlhodobý rast."], "L = 2, úrok 4,3 %: akcia +10 % → +15,7 %; akcia −10 % → −24,3 %.\nμ = 8 %, r_f = 4,3 %, σ = 18 % → L* = 0,037 / 0,0324 = 1,14.\nL = 5 (bez úroku): pokles o 20 % vynuluje vklad."],
-    "Meny a kryptomeny": ["Mena nesie úrok svojej krajiny a pohyb kurzu. Kryptomena nenesie nič, výnos je len zmena ceny.", "r = (1 + i) · S₁/S₀ − 1", ["S je cena cudzej meny v eurách.", "Nezaistený výnos závisí od kurzu; zaistenie forwardom ho nahradí rozdielom úrokov.", "Vyššia volatilita pri rovnakom μ znižuje medián: rast mediánu je μ − σ²/2."], "Úrok 5 %, mena oslabí o 5 % → 1,05 · 0,95 − 1 = −0,25 %.\nμ = 10 %: σ = 10 % → medián rastie o 9,5 % ročne, σ = 70 % → −14,5 %."],
     "Fundamentálna": ["Tri výkazy hovoria, koľko firma zarobila, čo vlastní a dlhuje, a kam tiekli peniaze.", "ROE = marža · obrat aktív · páka", ["Zisk nie je hotovosť: obsahuje odpisy a nezaplatené faktúry, preto sa sleduje aj cash flow.", "FCF = peniaze, ktoré ostanú po investíciách.", "DuPont rozklad hovorí, či je ROE z marže, z rýchleho obratu, alebo z dlhu."], "Tržby 1 000, zisk 80, aktíva 1 000, vlastný kapitál 400 → 8 % · 1 · 2,5 = ROE 20 %.\nPrevádzkový CF 150, CapEx 60 → FCF 90."],
-    "Dlh a návratnosť": ["Dlh zvyšuje ROE, keď majetok zarába viac než úrok, a znižuje ho, keď menej.", "ROE = (EBIT − i·D)(1 − τ) / (A − D)", ["EBIT: zisk pred úrokmi a daňou.", "Zaplatí sa úrok i·D, zvyšok sa zdaní a vydelí vlastným kapitálom A − D.", "Pri strate sa daň neplatí.", "Úrokové krytie pod 1: zisk nestačí na úroky."], "A = 1 000, D = 400, i = 5 %, τ = 20 %: EBIT 120 → 80 / 600 = 13,3 % (bez dlhu 9,6 %).\nEBIT 20 → 0 % (bez dlhu 1,6 %), krytie 1."],
-    "Oceňovanie: tri": ["Hodnota akcie sa odhaduje z porovnania s podobnými firmami, alebo z budúcich peňazí.", "hodnota = budúce peniaze / (1 + sadzba)ᵗ", ["Násobky: rýchle, ale preberajú aj chybu trhu.", "DCF: z voľného cash flow, citlivé na WACC a g.", "Gordon: len pre firmy so stabilnou dividendou."], "EPS 2 €, medián P/E skupiny 16 → 32 €.\nDividenda 1 € o rok, r = 8 %, g = 2 % → 1 / 0,06 = 16,67 €."],
     "Násobky": ["Násobok hovorí, koľko trh platí za jednotku zisku, majetku, tržieb alebo EBITDA.", "násobok = cena / ukazovateľ", ["Porovnáva sa len s firmami z rovnakého odvetvia.", "EV = kapitalizácia + čistý dlh: cena celej firmy aj s dlhom.", "Kliknutím na riadok sa otvorí popis ukazovateľa."], "Cena 40 €, 50 mil. akcií, EPS 2 €, účtovná hodnota 16 € → P/E 20, P/B 2,5.\nKapitalizácia 2 000, čistý dlh 300, EBITDA 200 → EV/EBITDA 11,5."],
     "DCF: hodnota": ["Hodnota firmy je súčet budúcich voľných peňazí prepočítaných na dnešok.", "EV = Σ FCFₜ / (1 + WACC)ᵗ + TV / (1 + WACC)ᵀ", ["Predpoveď FCF na niekoľko rokov.", "Diskontovanie sadzbou WACC.", "Terminálna hodnota TV: všetky roky potom, s večným rastom g &lt; WACC.", "Od EV sa odpočíta čistý dlh a vydelí sa počtom akcií."], "FCF 100 a 110, WACC 10 %, g = 2 %: TV = 110 · 1,02 / 0,08 = 1 402,5.\nEV = 90,9 + 90,9 + 1 159,1 = 1 340,9. Dlh 300, 50 akcií → 20,82 na akciu."],
     "DCF: kalkulačka": ["Hodnota akcie je súčet budúcich voľných peňazí firmy prepočítaných na dnešok. Vstupy sú neisté, preto je výsledkom interval.", "hodnota = (Σ FCFₜ / (1 + WACC)ᵗ + TV / (1 + WACC)⁵ − dlh) / počet akcií", ["Vľavo: koľko k hodnote prispie každý rok, všetko po 5. roku a dlh.", "Vpravo: 4 000 simulácií vstupov (FCF ± 5, rast ± 2 p. b., WACC ± 1 p. b., g ± 0,5 p. b.). Modré je 90 % interval, zelená čiara stredný odhad, červená cena na burze.", "Dole: hodnota pri inom WACC a večnom raste. Zelená: nad cenou na burze, červená: pod ňou.", "Neistotu vstupov aj cenu na burze možno zmeniť posuvníkom."], "FCF 90 mil. €, rast 6 %, WACC 9 %, g 2 %, dlh 300, 50 mil. akcií → 25,1 €.\nWACC o 1 p. b. nižší → 30,4 €, o 1 p. b. vyšší → 21,1 €."],
@@ -7224,10 +7213,6 @@ window.MANIFEST = {
       ["Výsledovka", "Čo firma zarobila za obdobie.", "zisk = tržby − náklady − odpisy − úroky − daň", ["EBITDA: pred odpismi, úrokmi a daňou. EBIT: po odpisoch.", "EPS = čistý zisk / počet akcií."], "Tržby 1 000, náklady 800 → EBITDA 200; odpisy 50 → EBIT 150; úroky 50, daň 20 → zisk 80."],
       ["Súvaha", "Čo firma vlastní a komu to patrí, k jednému dňu.", "aktíva = vlastný kapitál + záväzky", ["Obežné aktíva: hotovosť, zásoby, pohľadávky. Dlhodobé: budovy, stroje.", "Čistý dlh = úročený dlh − hotovosť."], "Aktíva 1 000, záväzky 600 → vlastný kapitál 400. Dlh 400, hotovosť 100 → čistý dlh 300."],
       ["Cash flow", "Skutočný pohyb peňazí.", "FCF = prevádzkový CF − CapEx", ["Prevádzkový CF: zisk + odpisy − rast zásob a pohľadávok.", "CapEx: nákup budov a strojov."], "Zisk 80 + odpisy 50 + zmena prac. kapitálu 20 = 150; CapEx 60 → FCF 90."]],
-    "Oceňovanie: tri": [
-      ["Otázka", "Každý prístup odpovedá na inú otázku.", "relatívna hodnota  ×  vnútorná hodnota", ["Násobky: cena oproti iným firmám.", "DCF a dividendy: cena oproti budúcim peniazom."], "Celé odvetvie predražené o 30 % → násobky dajú o 30 % viac, DCF nie."],
-      ["Dáta", "Čo treba zohnať.", "násobky &lt; dividendový model &lt; DCF (počet predpokladov)", ["Násobky: výkazy firmy a 5 až 10 porovnateľných firiem.", "DCF: predpoveď tržieb, marží, investícií a WACC."], "WACC: 70 % vlastný kapitál po 9 %, 30 % dlh po 5 % s daňou 20 % → 0,7·9 + 0,3·5·0,8 = 7,5 %."],
-      ["Princíp", "Ako sa z dát stane cena.", "P = násobok · ukazovateľ   alebo   Σ tok / (1 + r)ᵗ", ["Medián skupiny je odolný voči jednej výnimočnej firme.", "Terminálna hodnota tvorí v DCF zvyčajne väčšinu."], "P/E skupiny 14, 16, 17, 19, 25 → medián 17 (priemer 18,2); EPS 2 € → 34 €."]],
     "Násobky": [
       ["P/E", "Koľko rokov dnešného zisku stojí akcia.", "P/E = cena / EPS", ["Trailing: zisk posledných 4 štvrťrokov. Forward: očakávaný.", "Pri strate nemá zmysel."], "40 € / 2 € = 20; opačne E/P = 5 %."],
       ["P/B", "Cena oproti účtovnému majetku.", "P/B = cena / (vlastný kapitál / počet akcií)", ["Vhodné pre banky a poisťovne.", "Nevidí značku či softvér, ktoré v súvahe nie sú."], "40 € / 16 € = 2,5."],
@@ -7621,7 +7606,7 @@ window.MANIFEST = {
   const blue = "rgb(0,85,150)", red = "rgb(250,0,75)", green = "#1f9e74";
 
   // ---------- helpers ----------
-  // ---- core start ---- (pure computations; the build precomputes msmGrid and buildData with Node)
+  // ---- core start ---- (pure computations; the build precomputes buildData with Node)
   function mulberry32(a) {
     return function () {
       a |= 0; a = a + 0x6D2B79F5 | 0;
@@ -7702,34 +7687,7 @@ window.MANIFEST = {
     }
     return num / Math.sqrt(da * db);
   }
-  function abmRun(n, aN, chi, aP, seed) {
-    const phi = 0.18, sF = 0.79, sC = 1.91, a0 = -0.15, beta = 2, mu = 0.01;
-    const r = mulberry32(seed), p = new Float64Array(n + 1), nf = new Float64Array(n + 1).fill(0.5);
-    for (let t = 1; t &lt; n; t++) {
-      const a = a0 + aN * (2 * nf[t] - 1) + aP * p[t] * p[t];
-      nf[t + 1] = 1 / (1 + Math.exp(-beta * a));
-      const dF = phi * (0 - p[t]) + sF * randn(r);
-      const dC = chi * (p[t] - p[t - 1]) + sC * randn(r);
-      p[t + 1] = p[t] + mu * (nf[t + 1] * dF + (1 - nf[t + 1]) * dC);
-    }
-    return {p, nf};
-  }
-  function abmMoments(p) {
-    const r = Array.from({length: p.length - 1}, (_, i) =&gt; p[i + 1] - p[i]);
-    const ab = r.map(Math.abs);
-    return [d3.deviation(r), exKurt(r), corrLag(r, 1), d3.mean(d3.range(1, 11), k =&gt; corrLag(ab, k))];
-  }
   // calibration grid: weights W and mean simulated moments for every (alpha_n, chi) cell
-  function msmGrid() {
-    const ms = d3.range(10, 22).map(s =&gt; abmMoments(abmRun(2500, 1.3, 2.35, 12, s).p));
-    const W = d3.range(4).map(k =&gt; 1 / d3.variance(ms, m =&gt; m[k]));
-    const cells = [];
-    for (const a of d3.range(0.5, 2.51, 0.25)) for (const c of d3.range(1.5, 3.01, 0.25)) {
-      const sims = [1, 2, 3].map(s =&gt; abmMoments(abmRun(2500, a, c, 12, s).p));
-      cells.push({an: a, chi: c, m: d3.range(4).map(k =&gt; d3.mean(sims, x =&gt; x[k]))});
-    }
-    return {W, cells};
-  }
   function buildData() {
     const r = mulberry32(7), T = 750, n = 4;
     const muD = [0.0002, 0.0004, 0.0005, 0.0003], vol = [0.008, 0.012, 0.018, 0.010];
@@ -8095,8 +8053,7 @@ window.MANIFEST = {
   // ---- core end ----
   // results precomputed by the build (window.WIDGET_CACHE); computed here only if missing
   const cache = (typeof window !== "undefined" &amp;&amp; window.WIDGET_CACHE) || {};
-  let msmData = null, build = null;
-  const getMsm = () =&gt; msmData || (msmData = cache.msm || msmGrid());
+  let build = null;
   const getBuild = () =&gt; build || (build = cache.build ? decodeBuild(cache.build) : buildData());
 
   // real prices injected by the build (window.DATA_CACHE); without them the slides fall back to synthetic data
@@ -8114,7 +8071,6 @@ window.MANIFEST = {
     return out;
   }
   const win = (a, i, w) =&gt; i + 1 &lt; w ? null : a.slice(i - w + 1, i + 1);
-  const madScale = v =&gt; { const m = d3.median(v); return 1.4826 * d3.median(v, x =&gt; Math.abs(x - m)); };
   function ema(a, w) {
     const k = 2 / (w + 1), out = new Array(a.length);
     a.forEach((v, i) =&gt; { out[i] = i === 0 ? v : k * v + (1 - k) * out[i - 1]; });
@@ -8124,18 +8080,6 @@ window.MANIFEST = {
     if (typ === "EMA") return ema(a, w).map((v, i) =&gt; i + 1 &lt; w ? NaN : v);
     const f = typ === "kĺzavý medián" ? d3.median : d3.mean;
     return a.map((_, i) =&gt; { const x = win(a, i, w); return x ? f(x) : NaN; });
-  }
-  function candles(rows, o = {}) {
-    const col = d =&gt; d.c &gt;= d.o ? green : red;
-    return plot({
-      width: o.width || 700, height: o.height || 300, grid: true, marginLeft: 50,
-      x: {label: o.xlabel || null, ticks: o.ticks || 6, tickFormat: o.tickFormat}, y: {label: o.ylabel || "Cena (USD)", type: "log"},
-      marks: [
-        ...(o.marks || []),
-        Plot.ruleX(rows, {x: "k", y1: "l", y2: "h", stroke: col}),
-        Plot.ruleX(rows, {x: "k", y1: "o", y2: "c", stroke: col, strokeWidth: o.body || 9})
-      ]
-    });
   }
   const range = (ext, step, value, label) =&gt; Inputs.range(ext, {step, value, label});
   // Slovak numbers: decimal comma, thin space between thousands
@@ -8152,7 +8096,7 @@ window.MANIFEST = {
   const dateLabel = d =&gt; d.getUTCDate() !== 1 ? `${d.getUTCDate()}. ${d.getUTCMonth() + 1}. ${d.getUTCFullYear()}`
     : d.getUTCMonth() === 0 ? String(d.getUTCFullYear()) : `${d.getUTCMonth() + 1}/${d.getUTCFullYear()}`;
   // size of the charts of every widget: height factor (fitted to the slide by tmp/rebal/fit2.py) and width factor
-  const FIT = {"w-cnn-vz": [1, 1], "w-cmp3": [1, 1], "w-rw": [1, 1], "w-al-mark": [1, 1.1], "w-al-minv": [1, 1.1], "w-al-shrp": [1, 1.1], "w-al-aver": [1, 1.1], "w-al-shrk": [1, 1.1], "w-al-mad": [1, 1.1], "w-al-cvar": [1, 1.1], "w-al-nomu": [1, 1.1], "w-lp": [0.8, 1.1], "w-indep": [1.05, 1.1], "w-sd": [1.0, 1.1], "w-book": [1.0, 1.1], "w-cmd": [1.0, 1.1], "w-early": [0.78, 1.1], "w-random": [0.86, 1.1], "w-missed": [1.05, 1.1], "w-timing": [1.05, 1.1], "w-dca": [1.22, 1.1], "w-dcax": [1.25, 1.1], "w-beta": [1.5, 1.1], "w-cap": [1.68, 1.145], "w-ter": [2.3, 1.1], "w-index": [1.48, 1.145], "w-bond": [1.75, 1.1], "w-option": [1.22, 1.1], "w-lev": [1.36, 1.1], "w-fxc": [1.57, 1.1], "w-roe": [1.41, 1.1], "w-real": [1.32, 1.1], "w-tails": [1.12, 1.145], "w-fit": [1.28, 1.1], "w-ma": [1.32, 1.1], "w-strat": [1.06, 1.093], "w-scan": [1.2, 1.1], "w-xsmom": [1.44, 1.1], "w-cnn-train": [1.75, 1.123], "w-cnn-pat": [1.43, 1.397], "w-cnn-dir": [1.52, 1.259], "w-risk": [1.66, 1.1], "w-order": [1.62, 1.1], "w-hrp": [1.23, 1.114], "w-pca": [1.28, 1.1], "w-divn": [1.37, 1.1], "w-mix": [1.24, 1.1], "w-front": [1.27, 1.136], "w-build": [1.75, 1.1], "w-pfcmp": [1.35, 1.093], "w-rebal": [2.25, 1.013], "w-sphow": [0.84, 1.1], "w-spcmp": [0.9, 1.1], "w-art": [0.93, 1.1], "w-ep": [1.03, 1.072], "w-eptr": [0.76, 1.036], "w-inv": [0.96, 1.093], "w-invr": [0.9, 1.061], "w-mc": [1.45, 1.093], "w-abm": [1.02, 1.093], "w-abmf": [1.27, 1.1], "w-dcf": [0.89, 1.093], "w-valx": [1.01, 1.093], "w-val": [1.36, 1.093]};
+  const FIT = {"w-cnn-vz": [1, 1], "w-cmp3": [1, 1], "w-rw": [1, 1], "w-al-mark": [1, 1.1], "w-al-minv": [1, 1.1], "w-al-shrp": [1, 1.1], "w-al-aver": [1, 1.1], "w-al-shrk": [1, 1.1], "w-al-mad": [1, 1.1], "w-al-cvar": [1, 1.1], "w-al-nomu": [1, 1.1], "w-lp": [0.8, 1.1], "w-indep": [1.05, 1.1], "w-sd": [1.0, 1.1], "w-book": [1.0, 1.1], "w-early": [0.78, 1.1], "w-random": [0.86, 1.1], "w-missed": [1.05, 1.1], "w-timing": [1.05, 1.1], "w-dca": [1.22, 1.1], "w-dcax": [1.25, 1.1], "w-beta": [1.5, 1.1], "w-index": [1.48, 1.145], "w-option": [1.22, 1.1], "w-lev": [1.36, 1.1], "w-real": [1.32, 1.1], "w-tails": [1.12, 1.145], "w-fit": [1.28, 1.1], "w-ma": [1.32, 1.1], "w-strat": [1.06, 1.093], "w-scan": [1.2, 1.1], "w-xsmom": [1.44, 1.1], "w-cnn-train": [1.75, 1.123], "w-cnn-pat": [1.43, 1.397], "w-cnn-dir": [1.52, 1.259], "w-risk": [1.66, 1.1], "w-order": [1.62, 1.1], "w-hrp": [1.23, 1.114], "w-pca": [1.28, 1.1], "w-divn": [1.37, 1.1], "w-mix": [1.24, 1.1], "w-front": [1.27, 1.136], "w-build": [1.75, 1.1], "w-pfcmp": [1.35, 1.093], "w-rebal": [2.25, 1.013], "w-sphow": [0.84, 1.1], "w-spcmp": [0.9, 1.1], "w-art": [0.93, 1.1], "w-ep": [1.03, 1.072], "w-eptr": [0.76, 1.036], "w-inv": [0.96, 1.093], "w-invr": [0.9, 1.061], "w-mc": [1.45, 1.093], "w-abm": [1.02, 1.093], "w-abmf": [1.27, 1.1], "w-dcf": [0.89, 1.093], "w-valx": [1.01, 1.093], "w-val": [1.36, 1.093]};
   let CUR = "";
   function plot(o) {
     if (CUR !== "w-rent") { o.width = Math.round(o.width * (FIT[CUR]?.[1] ?? 1.1)); o.height = Math.round(o.height * (FIT[CUR]?.[0] ?? 1)); }
@@ -8244,29 +8188,6 @@ window.MANIFEST = {
   const widgets = {};
 
   // ---------- options payoff ----------
-  widgets["w-opt"] = () =&gt; mount("w-opt", {
-    type: Inputs.select(["kúpená call", "kúpená put", "predaná call", "predaná put"], {label: "Pozícia"}),
-    K: range([50, 150], 1, 100, "Strike K"),
-    prem: range([0, 20], 0.5, 5, "Prémia")
-  }, ({type, K, prem}) =&gt; {
-    const data = d3.range(0, 201, 1).map(S =&gt; {
-      const call = Math.max(S - K, 0), put = Math.max(K - S, 0);
-      const v = type === "kúpená call" ? call - prem : type === "kúpená put" ? put - prem
-              : type === "predaná call" ? prem - call : prem - put;
-      return {S, v};
-    });
-    return plot({
-      width: 1100, height: 360, grid: true,
-      x: {label: "Cena podkladu pri splatnosti S"}, y: {label: "Zisk / strata"},
-      marks: [
-        Plot.ruleY([0]),
-        Plot.ruleX([K], {stroke: "#999", strokeDasharray: "4,4"}),
-        Plot.areaY(data, {x: "S", y: d =&gt; Math.max(d.v, 0), fill: blue, fillOpacity: 0.15}),
-        Plot.areaY(data, {x: "S", y: d =&gt; Math.min(d.v, 0), fill: red, fillOpacity: 0.15}),
-        Plot.line(data, {x: "S", y: "v", stroke: blue, strokeWidth: 3})
-      ]
-    });
-  });
 
   // ---------- fat tails ----------
   widgets["w-tails"] = () =&gt; mount("w-tails", {
@@ -8554,26 +8475,6 @@ window.MANIFEST = {
   });
 
   // ---------- bitcoin, gold and the S&amp;P 500 from the first bitcoin price in the data: growth and drawdowns ----------
-  widgets["w-cmd"] = () =&gt; mount("w-cmd", {
-    view: Inputs.radio(["Rast 100 $", "Prepad od maxima"], {label: "Zobraziť", value: "Rast 100 $"})
-  }, ({view}) =&gt; {
-    if (!window.CMD || !window.SP500) return html`&lt;span class="stat"&gt;dáta nie sú v tomto súbore&lt;/span&gt;`;
-    const start = window.CMD.BTC.d[0], S = window.SP500, i0 = S.d.findIndex(x =&gt; x &gt;= start);
-    const sets = [["Bitcoin", window.CMD.BTC.d, window.CMD.BTC.c, 365, "#e09a00"], ["Zlato", window.CMD.GOLD.d.filter(x =&gt; x &gt;= start), window.CMD.GOLD.c.slice(window.CMD.GOLD.d.findIndex(x =&gt; x &gt;= start)), 252, "#9a7b00"], ["S&amp;P 500", S.d.slice(i0), S.c.SPY.slice(i0), 252, blue]];
-    const st = sets.map(([k, d, c, per, col]) =&gt; {
-      let top = 0, dd = 0; const rows = c.map((v, i) =&gt; { top = Math.max(top, v); dd = Math.min(dd, v / top - 1); return {x: new Date(d[i]), g: 100 * v / c[0], dd: 100 * (v / top - 1), k}; });
-      const r = d3.range(1, c.length).map(i =&gt; Math.log(c[i] / c[i - 1])), yrs = (new Date(d.at(-1)) - new Date(d[0])) / 3.156e10;
-      return {k, col, rows, pa: Math.pow(c.at(-1) / c[0], 1 / yrs) - 1, vol: d3.deviation(r) * Math.sqrt(per), dd};
-    });
-    const pct = v =&gt; sk.format(".0f")(100 * v) + " %", g = view === "Rast 100 $";
-    return [
-      plot({width: 1100, height: 245, grid: true, x: {label: null, type: "utc"}, y: g ? {label: "Hodnota 100 $ (log)", type: "log"} : {label: "Prepad od maxima (%)"},
-        color: {legend: true, domain: st.map(q =&gt; q.k), range: st.map(q =&gt; q.col)},
-        marks: [Plot.line(st.flatMap(q =&gt; q.rows), {x: "x", y: g ? "g" : "dd", stroke: "k", strokeWidth: 1.8}), ...(g ? [] : [Plot.ruleY([0])])]}),
-      kpis(st.map(q =&gt; ({l: q.k, v: `${pct(q.pa)} ročne`, s: `volatilita ${pct(q.vol)} · najhorší prepad ${pct(q.dd)}`, c: q.col}))),
-      takeaway("Bitcoin ani zlato neplatia zisk ani úrok: ", html`&lt;b&gt;ich cenu drží len to, koľko ľudí ich chce mať&lt;/b&gt;`, ", preto pri zmene nálady padajú o desiatky percent.")
-    ];
-  });
 
   // ---------- N independent stocks with the same mean and variance: the mean of an equal-weight portfolio stays, its volatility falls as σ/√N ----------
   // ---------- quiz: which chart is the real S&amp;P 500? the other three use the same daily changes in a random order ----------
@@ -8738,39 +8639,6 @@ window.MANIFEST = {
   });
 
   // ---------- variance bands ----------
-  widgets["w-bands"] = () =&gt; mount("w-bands", {
-    ...srcInput(),
-    rok: range([2007, 2026], 1, 2020, "Rok (skutočné)"),
-    stred: wide(Inputs.select(["kĺzavý priemer ± k·σ", "kĺzavý medián ± k·MAD"], {label: "Pásmo"}), "auto"),
-    win: range([5, 60], 1, 20, "Okno w"),
-    k: range([0.5, 3], 0.25, 2, "Násobok k"),
-    seed: range([1, 60], 1, 5, "Seed (syntetické)")
-  }, ({src, rok, stred, win: w, k, seed}) =&gt; {
-    const real = DATA &amp;&amp; src === REAL;
-    const all = real ? DATA.px.c : priceSeries(seed, 300, 0.0003, 0.018).map(d =&gt; d.p);
-    const idx = real ? realBars(rok, rok).map(b =&gt; b.i) : d3.range(all.length);
-    const med = stred.startsWith("kĺzavý medián");
-    const out = [];
-    for (const i of idx) {
-      const x = win(all, i, w);
-      if (!x) continue;
-      const m = med ? d3.median(x) : d3.mean(x), s = med ? madScale(x) : d3.deviation(x);
-      out.push({x: real ? new Date(DATA.px.d[i]) : i, p: all[i], m, lo: m - k * s, hi: m + k * s});
-    }
-    const outside = out.filter(d =&gt; d.p &gt; d.hi || d.p &lt; d.lo);
-    return [
-      plot({
-        width: 1150, height: 300, grid: true, x: {label: real ? "Dátum" : "Deň"}, y: {label: real ? "Cena (USD, upravená)" : "Cena (modelová)"},
-        marks: [
-          Plot.areaY(out, {x: "x", y1: "lo", y2: "hi", fill: blue, fillOpacity: 0.12}),
-          Plot.line(out, {x: "x", y: "m", stroke: blue, strokeWidth: 2}),
-          Plot.line(out, {x: "x", y: "p", stroke: "#333", strokeWidth: 1.2}),
-          Plot.dot(outside, {x: "x", y: "p", fill: red, r: 3})
-        ]
-      }),
-      html`&lt;div&gt;${stat("Dní mimo pásma:", `${outside.length} z ${out.length}`)}&lt;span class="stat"&gt;medián a MAD sú odolné voči jednotlivým skokom&lt;/span&gt;&lt;/div&gt;`
-    ];
-  }, ({src}) =&gt; DATA &amp;&amp; src === REAL ? [true, `Skutočné dáta: ${REAL}, Yahoo Finance`] : [false, "Modelové dáta: syntetická cena"]);
 
   // ---------- moving averages ----------
   widgets["w-ma"] = () =&gt; mount("w-ma", {
@@ -8852,7 +8720,6 @@ window.MANIFEST = {
   }
   // ---------- valuation calculators: one model firm (per share in €, totals in mil. €), fair value as an interval ----------
   // inputs: [key, label, low, high, step, value, uncertainty ±]; parts: pieces of the estimate, they add up to the value; axes of the sensitivity map
-  const pvSum = (f, r, n) =&gt; d3.sum(d3.range(1, n + 1), t =&gt; f(t) / (1 + r) ** t);
   const VM = {
     dcf: {n: "DCF", unit: "€", in: [["fcf", "FCF (mil. €)", 10, 300, 5, 90, 5], ["gr", "Rast 5 rokov (%)", -5, 20, 1, 6, 2], ["w", "WACC (%)", 5, 15, 0.5, 9, 1], ["g", "Večný rast (%)", 0, 4, 0.5, 2, 0.5], ["debt", "Dlh (mil. €)", -300, 1500, 50, 300, 0], ["sh", "Akcie (mil.)", 10, 300, 10, 50, 0]], ax: ["w", "g"],
       parts: p =&gt; { const r = p.w / 100, f = t =&gt; p.fcf * (1 + p.gr / 100) ** t, tv = f(5) * (1 + p.g / 100) / (r - p.g / 100) / (1 + r) ** 5; return [...d3.range(1, 6).map(t =&gt; [`${t}. rok`, f(t) / (1 + r) ** t / p.sh]), ["po 5. roku", tv / p.sh], ["dlh", -p.debt / p.sh]]; }},
@@ -9080,12 +8947,6 @@ window.MANIFEST = {
     return [html`&lt;table class="pftab"&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Roky (okná)&lt;/th&gt;&lt;th&gt;Metóda&lt;/th&gt;&lt;th&gt;Rast p. a.: odhad&lt;/th&gt;&lt;th&gt;skutočný&lt;/th&gt;&lt;th&gt;v pásme&lt;/th&gt;&lt;th&gt;Dno: odhad&lt;/th&gt;&lt;th&gt;skutočné&lt;/th&gt;&lt;th&gt;v pásme&lt;/th&gt;&lt;th&gt;Pod vrcholom: odhad&lt;/th&gt;&lt;th&gt;skutočne&lt;/th&gt;&lt;th&gt;v pásme&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;${[1, 5, 10, 30].flatMap(y =&gt; M.map(([m, k]) =&gt; { const t = D[k][y], a = t["rast"], b = t["dno"], c = t["pod vrcholom"]; return html`&lt;tr&gt;&lt;td&gt;${k === "MC" ? `${y} r. (${t.n})` : ""}&lt;/td&gt;&lt;td&gt;${m}&lt;/td&gt;&lt;td&gt;${n1(a.odhad)} %&lt;/td&gt;&lt;td&gt;${n1(a.priemer)} %&lt;/td&gt;&lt;td&gt;&lt;b&gt;${p0(a.v90)}&lt;/b&gt;&lt;/td&gt;&lt;td&gt;${n1(b.odhad)} %&lt;/td&gt;&lt;td&gt;${n1(b.priemer)} %&lt;/td&gt;&lt;td&gt;&lt;b&gt;${p0(b.v90)}&lt;/b&gt;&lt;/td&gt;&lt;td&gt;${n1(c.odhad)} r.&lt;/td&gt;&lt;td&gt;${n1(c.priemer)} r.&lt;/td&gt;&lt;td&gt;&lt;b&gt;${p0(c.v90)}&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;`; }))}&lt;/tbody&gt;&lt;/table&gt;`,
       html`&lt;div&gt;${stat("Mierka pohybov s:", String(D.choice[0]))}${stat("Návrat k trendu ρ:", D.choice[1] + " ročne")}${stat("Rast z:", w)}&lt;/div&gt;`];
   });
-  widgets["w-bond"] = () =&gt; mount("w-bond", {C: range([0, 10], 0.5, 4, "Kupón (%)"), T: range([1, 30], 1, 10, "Splatnosť (roky)"), y: range([0, 10], 0.1, 5, "Výnos y (%)")}, ({C, T, y}) =&gt; {
-    const price = (n, z) =&gt; { let s = 0, q = 0; for (let t = 1; t &lt;= n; t++) { const v = (C + (t === n ? 100 : 0)) / Math.pow(1 + z / 100, t); s += v; q += t * v; } return [s, q / s]; };
-    const L = [...new Set([1, T, 30])], col = {1: green, 30: "#6b4fb3", [T]: red}, [P, D] = price(T, y), up = price(T, y + 1)[0] / P - 1;
-    return [plot({width: 1150, height: 235, grid: true, x: {label: "Výnos do splatnosti y (%)"}, y: {label: "Cena (istina 100)"}, color: {legend: true, domain: L.map(n =&gt; `${n} r.`), range: L.map(n =&gt; col[n])}, marks: [Plot.line(L.flatMap(n =&gt; d3.range(0, 10.01, 0.2).map(z =&gt; ({z, p: price(n, z)[0], n: `${n} r.`}))), {x: "z", y: "p", stroke: "n", strokeWidth: 2.2}), Plot.ruleY([100], {stroke: "#999", strokeDasharray: "4,3"}), Plot.dot([{z: y, p: P}], {x: "z", y: "p", fill: red, r: 6})]}),
-      html`&lt;div&gt;${stat("Cena:", P.toFixed(2))}${stat("Durácia:", D.toFixed(2) + " r.")}${stat("Pri y + 1 p. b. presne:", (100 * up).toFixed(2) + " %")}${stat("odhad z durácie:", (-D / (1 + y / 100)).toFixed(2) + " %")}&lt;/div&gt;`];
-  });
 
   // rent or mortgage: both households spend the same at the end of every month; the one that pays less invests the difference in the S&amp;P 500 (dividends included)
   const RN = typeof window !== "undefined" ? window.RENT : null;
@@ -9228,33 +9089,6 @@ window.MANIFEST = {
                 Plot.dot(yrs, {x: "rok", y: "net", fill: () =&gt; "presnosť siete", r: 8})]
       }),
       html`&lt;div&gt;${stat("Presnosť siete:", (100 * CNN.smer.presnost).toFixed(1) + " %")}${stat("Podiel rastov v teste:", (100 * CNN.smer.vzdy_rast).toFixed(1) + " %")}${stat("AUC:", CNN.smer.auc.toFixed(3))}&lt;/div&gt;`
-    ];
-  });
-  widgets["w-cnn-day"] = () =&gt; mount("w-cnn-day", {
-    filt: wide(Inputs.select(["všetky dni", "pravidlo: doji", "pravidlo: kladivo", "pravidlo: býčie pohltenie", "pravidlo: medvedie pohltenie", "sieť vidí vzor"], {label: "Zobraziť"}), "auto"),
-    pos: range([0, 100], 1, 50, "Poloha (%)")
-  }, ({filt, pos}) =&gt; {
-    if (!CNN) return html`&lt;span class="stat"&gt;výsledky siete nie sú v tomto súbore&lt;/span&gt;`;
-    const D = CNN.den, V = CNN.vzory;
-    let list = d3.range(D.i.length);
-    if (filt.startsWith("pravidlo:")) { const k = V.indexOf(filt.slice(10)); list = list.filter(j =&gt; D.pravidlo[j] === k); }
-    if (filt === "sieť vidí vzor") list = list.filter(j =&gt; d3.maxIndex(D.pv[j]) &gt; 0);
-    if (!list.length) return html`&lt;span class="stat"&gt;žiadny deň&lt;/span&gt;`;
-    const j = list[Math.min(list.length - 1, Math.round(pos / 100 * (list.length - 1)))], t = D.i[j];
-    const px = DATA.px, rows = d3.range(t - 19, Math.min(t + 6, px.d.length)).map((i, k) =&gt;
-      ({k, o: px.o[i], h: px.h[i], l: px.l[i], c: px.c[i], fut: i &gt; t}));
-    const top = d3.sort(V.map((v, q) =&gt; ({v, p: D.pv[j][q]})), d =&gt; -d.p).slice(0, 2);
-    return [
-      html`&lt;div class="row"&gt;${candles(rows, {width: 760, height: 300, xlabel: "posledných 20 dní (bez šedej zóny) + 5 dní po rozhodnutí",
-        marks: [Plot.rect([{a: 19.5, b: rows.length - 0.5}], {x1: "a", x2: "b", fill: "#e9edf2"})]})}
-      &lt;div class="sidecard"&gt;
-        &lt;div class="kv"&gt;&lt;span&gt;Deň&lt;/span&gt;&lt;b&gt;${px.d[t]}&lt;/b&gt;&lt;/div&gt;
-        &lt;div class="kv"&gt;&lt;span&gt;Pravidlo&lt;/span&gt;&lt;b&gt;${V[D.pravidlo[j]]}&lt;/b&gt;&lt;/div&gt;
-        ${top.map(d =&gt; html`&lt;div class="kv"&gt;&lt;span&gt;Sieť: ${d.v}&lt;/span&gt;&lt;b&gt;${(100 * d.p).toFixed(0)} %&lt;/b&gt;&lt;/div&gt;`)}
-        &lt;div class="kv"&gt;&lt;span&gt;Sieť: P(rast o 5 dní)&lt;/span&gt;&lt;b&gt;${(100 * D.pr[j]).toFixed(0)} %&lt;/b&gt;&lt;/div&gt;
-        &lt;div class="kv"&gt;&lt;span&gt;Skutočnosť&lt;/span&gt;&lt;b&gt;${D.buduci[j] &lt; 0 ? "–" : D.buduci[j] ? "rast" : "pokles"}&lt;/b&gt;&lt;/div&gt;
-        &lt;div class="kv"&gt;&lt;span&gt;Dní v zozname&lt;/span&gt;&lt;b&gt;${list.length}&lt;/b&gt;&lt;/div&gt;
-      &lt;/div&gt;&lt;/div&gt;`
     ];
   });
 
@@ -9410,29 +9244,6 @@ window.MANIFEST = {
     ];
   });
 
-  widgets["w-resample"] = () =&gt; mount("w-resample", {
-    per: Inputs.select(PFW ? Object.keys(PFW) : [], {label: "Obdobie", value: "2020–2026"})
-  }, ({per}) =&gt; {
-    if (!PFW) return html`&lt;span class="stat"&gt;dáta nie sú v tomto súbore&lt;/span&gt;`;
-    const W = PFW[per], names = W.names, S = W.samples;
-    const mean = names.map((_, i) =&gt; d3.mean(S, x =&gt; x[i]));
-    const ordIdx = d3.sort(d3.range(names.length), i =&gt; -mean[i]), at = new Map(ordIdx.map((i, k) =&gt; [i, k]));
-    const r = mulberry32(3);
-    const dots = S.flatMap(x =&gt; x.map((v, i) =&gt; ({k: at.get(i) + (r() - 0.5) * 0.5, v})));
-    const orig = names.map((n, i) =&gt; ({k: at.get(i), v: W.w["Max Sharpe"][i]})), avg = names.map((n, i) =&gt; ({k: at.get(i), v: mean[i]}));
-    const nBig = d3.mean(S, x =&gt; x.filter(v =&gt; v &gt; 0.05).length);
-    return [
-      plot({
-        width: 1150, height: 225, grid: true, y: {label: "Váha (podiel)", domain: [0, 1]},
-        x: {label: "Akcia", domain: [-0.6, names.length - 0.4], ticks: d3.range(names.length), tickFormat: k =&gt; names[ordIdx[k]]},
-        color: {legend: true, domain: ["60 prevzorkovaní", "max Sharpe z pôvodných dát", "priemer prevzorkovaní"], range: ["#9aa5b4", red, "#111"]},
-        marks: [Plot.dot(dots, {x: "k", y: "v", r: 2, fill: () =&gt; "60 prevzorkovaní", fillOpacity: 0.5}),
-                Plot.ruleY(avg, {x1: d =&gt; d.k - 0.3, x2: d =&gt; d.k + 0.3, y: "v", stroke: () =&gt; "priemer prevzorkovaní", strokeWidth: 3}),
-                Plot.dot(orig, {x: "k", y: "v", fill: () =&gt; "max Sharpe z pôvodných dát", r: 5})]
-      }),
-      html`&lt;div&gt;${stat("Akcií s váhou nad 5 % v jednom prevzorkovaní:", sk.format(".1f")(nBig))}${stat("v priemere prevzorkovaní:", mean.filter(v =&gt; v &gt; 0.05).length)}&lt;span class="stat"&gt;priemer = prevzorkované (robustnejšie) portfólio&lt;/span&gt;&lt;/div&gt;`
-    ];
-  });
 
   // ---------- rebalancing of two stocks to 60/40: quarterly, at a threshold, never ----------
   // weights are checked at the daily close and traded at that close; cost of a trade = cost × sum |Δw|, as in pfBacktest
@@ -9864,20 +9675,9 @@ window.MANIFEST = {
     bar.append(sel, one, cp, dl); host.replaceChildren(bar, pre); show();
   };
 
-  // ---------- other ways to invest: currencies and crypto, options, leverage (models with chosen parameters) ----------
+  // ---------- other ways to invest: options and leverage (models with chosen parameters) ----------
   const normCdf = x =&gt; { const t = 1 / (1 + 0.2316419 * Math.abs(x)), d = Math.exp(-x * x / 2) / Math.sqrt(2 * Math.PI), p = d * t * (0.31938153 + t * (-0.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429)))); return x &gt;= 0 ? 1 - p : p; };
-  const gbm = (seed, n, mu, s) =&gt; { const r = mulberry32(seed), v = [100]; for (let i = 1; i &lt;= n; i++) v.push(v[i - 1] * Math.exp((mu - s * s / 2) / 252 + s / Math.sqrt(252) * randn(r))); return v; };
   const worst = v =&gt; { let p = 0, m = 0; for (const x of v) { p = Math.max(p, x); m = Math.min(m, x / p - 1); } return m; };
-  widgets["w-fxc"] = () =&gt; mount("w-fxc", {
-    mu: range([-5, 20], 1, 8, "Oč. výnos μ (%)"), a: range([2, 20], 1, 8, "σ meny (%)"), b: range([20, 120], 5, 70, "σ krypto (%)"), seed: range([1, 200], 1, 3, "Seed")
-  }, ({mu, a, b, seed}) =&gt; {
-    const K = [["Mena", a, blue], ["Kryptomena", b, "#e09c00"]], P = K.map(([k, s], q) =&gt; ({k, s, v: gbm(1000 * q + seed, 1260, mu / 100, s / 100)})), names = K.map(x =&gt; x[0]), col = K.map(x =&gt; x[2]);
-    const line = pickPlot("w-fxc", names, col, on =&gt; ({width: 760, height: 250, grid: true, x: {label: "Roky"}, y: {label: "Hodnota 100 vložených (log)", type: "log"}, color: {domain: names, range: col, legend: true},
-      marks: [Plot.line(P.filter(p =&gt; on(p.k)).flatMap(p =&gt; p.v.filter((_, i) =&gt; i % 5 === 0).map((y, i) =&gt; ({x: i / 50.4, y, k: p.k}))), {x: "x", y: "y", stroke: "k", strokeWidth: 1.8})]}));
-    const g = s =&gt; 100 * (mu / 100 - s * s / 20000), xs = d3.range(0, 121, 2);
-    const cur = plot({width: 380, height: 250, grid: true, x: {label: "Volatilita σ (%)"}, y: {label: "Rast mediánu μ − σ²/2 (% p. a.)"}, marks: [Plot.ruleY([0]), Plot.line(xs.map(s =&gt; ({s, g: g(s)})), {x: "s", y: "g", stroke: "#555"}), Plot.dot(K, {x: q =&gt; q[1], y: q =&gt; g(q[1]), fill: q =&gt; q[2], r: 7})]});
-    return html`&lt;div class="row"&gt;${line}${cur}&lt;/div&gt;&lt;div&gt;${P.map(p =&gt; stat(`${p.k}: koniec`, `${p.v.at(-1).toFixed(0)}, max. prepad ${(100 * worst(p.v)).toFixed(0)} %`))}&lt;/div&gt;`;
-  });
   widgets["w-option"] = () =&gt; mount("w-option", {
     typ: wide(Inputs.select(["kúpa call", "kúpa put", "predaj call", "predaj put"], {label: "Pozícia"}), "auto"), K: range([60, 140], 5, 105, "Strike K"), s: range([5, 80], 5, 30, "σ (%)"), T: range([0.1, 2], 0.1, 0.5, "Čas T (roky)")
   }, ({typ, K, s, T}) =&gt; {
@@ -9919,17 +9719,7 @@ window.MANIFEST = {
     return [plot({width: 1150, height: 270, grid: true, x: {label: "Počet akcií N", type: "log"}, y: {label: "Volatilita portfólia (%)", zero: true}, color: {legend: true, domain: K.map(q =&gt; `ρ = ${q}`), range: K.map((q, i) =&gt; q === rho ? red : col[i % 3])}, marks: [Plot.line(rows, {x: "n", y: "y", stroke: "k", strokeWidth: 2}), Plot.ruleY([s * Math.sqrt(rho)], {stroke: red, strokeDasharray: "4,3"}), Plot.dot([{n: N, y: f(N, rho)}], {x: "n", y: "y", fill: red, r: 6})]}),
       html`&lt;div&gt;${stat("σ portfólia:", f(N, rho).toFixed(1) + " %")}${stat("Dolná hranica σ√ρ:", (s * Math.sqrt(rho)).toFixed(1) + " %")}${stat("Odstránené riziko:", (100 - 100 * f(N, rho) / s).toFixed(0) + " %")}&lt;/div&gt;`];
   });
-  widgets["w-ter"] = () =&gt; mount("w-ter", {r: range([0, 12], 0.5, 7, "Výnos (% p. a.)"), a: range([0, 1], 0.01, 0.07, "TER A (%)"), b: range([0, 3], 0.05, 1.5, "TER B (%)"), T: range([5, 40], 1, 30, "Roky")}, ({r, a, b, T}) =&gt; {
-    const f = (c, t) =&gt; 100 * Math.pow((1 + r / 100) * (1 - c / 100), t), K = [["bez nákladu", 0, "#9aa5b3"], [`TER ${a} %`, a, blue], [`TER ${b} %`, b, red]];
-    return [plot({width: 1150, height: 150, grid: true, x: {label: "Roky"}, y: {label: "Hodnota 100"}, color: {legend: true, domain: K.map(k =&gt; k[0]), range: K.map(k =&gt; k[2])}, marks: [Plot.line(K.flatMap(([k, c]) =&gt; d3.range(0, T + 1).map(t =&gt; ({t, y: f(c, t), k}))), {x: "t", y: "y", stroke: "k", strokeWidth: 2})]}),
-      html`&lt;div&gt;${K.slice(1).map(([k, c]) =&gt; stat(`${k}:`, `${f(c, T).toFixed(0)} (−${(100 - 100 * f(c, T) / f(0, T)).toFixed(0)} %)`))}&lt;/div&gt;`];
-  });
 
-  widgets["w-roe"] = () =&gt; mount("w-roe", {g: range([20, 250], 5, 120, "EBIT dobrý rok"), b: range([-50, 120], 5, 20, "EBIT zlý rok"), i: range([1, 12], 0.5, 5, "Úrok i (%)"), d: range([0, 90], 1, 40, "Podiel dlhu (%)")}, ({g, b, i, d}) =&gt; {
-    const roe = (e, q) =&gt; { const D = 10 * q, x = e - i / 100 * D; return 100 * (x &gt; 0 ? 0.8 * x : x) / (1000 - D); }, K = [["dobrý rok", g, green], ["zlý rok", b, red]];
-    return [plot({width: 1150, height: 270, grid: true, x: {label: "Podiel dlhu na financovaní (%)"}, y: {label: "ROE (%)"}, color: {legend: true, domain: K.map(q =&gt; q[0]), range: K.map(q =&gt; q[2])}, marks: [Plot.ruleY([0]), Plot.ruleX([d], {strokeDasharray: "4,3"}), Plot.line(K.flatMap(([k, e]) =&gt; d3.range(0, 91).map(q =&gt; ({q, y: roe(e, q), k}))), {x: "q", y: "y", stroke: "k", strokeWidth: 2.2, clip: true}), Plot.dot(K, {x: () =&gt; d, y: q =&gt; roe(q[1], d), fill: q =&gt; q[2], r: 6})]}),
-      html`&lt;div&gt;${K.map(([k, e]) =&gt; stat(`ROE ${k}:`, roe(e, d).toFixed(1) + " %"))}${stat("D/E:", (d / (100 - d)).toFixed(2))}${K.map(([k, e]) =&gt; stat(`Krytie ${k}:`, d ? (e / (i / 100 * 10 * d)).toFixed(2) + "×" : "–"))}&lt;/div&gt;`];
-  });
   widgets["w-pfcmp"] = () =&gt; mount("w-pfcmp", {
     look: Inputs.select(PF ? Object.keys(PF) : [], {label: "Okno odhadu", value: "3 roky"}),
     m: wide(Inputs.select(Object.keys(PF_COLORS), {label: "Váhy v čase", value: "HRP"}), "auto")
@@ -10007,32 +9797,6 @@ window.MANIFEST = {
   });
 
   // ---------- calibration by simulated moments ----------
-  widgets["w-msm"] = () =&gt; mount("w-msm", {
-    an: range([0.5, 2.5], 0.25, 1.25, "Skutočná stádovitosť"),
-    chi: range([1.5, 3], 0.25, 2.25, "Skutočná sila trendu"),
-    seed: range([1, 60], 1, 9, "Seed dát")
-  }, ({an, chi, seed}) =&gt; {
-    const {W, cells: grid} = getMsm();
-    const mData = abmMoments(abmRun(2500, an, chi, 12, 1000 + seed).p);
-    const cells = grid.map(g =&gt; ({an: g.an, chi: g.chi, J: d3.sum(d3.range(4), k =&gt; W[k] * (g.m[k] - mData[k]) ** 2)}));
-    const best = cells.reduce((a, b) =&gt; b.J &lt; a.J ? b : a);
-    return [
-      plot({
-        width: 900, height: 210, padding: 0.04, style: {fontSize: "13px"},
-        marginLeft: 80,
-        x: {label: "Sila trendu χ", type: "band", tickFormat: sk.format(".2f")},
-        y: {label: "Stádovitosť α_n", type: "band", tickFormat: sk.format(".2f"), reverse: true},
-        color: {type: "log", scheme: "Blues", reverse: true, legend: true, ticks: 4, label: "J(θ), nižšie = lepšie",
-                tickFormat: d =&gt; [1, 2, 3, 5, 7].includes(+(d / 10 ** Math.floor(Math.log10(d) + 1e-9)).toPrecision(3)) ? sk.format("~g")(d) : ""},
-        marks: [
-          Plot.cell(cells, {x: "chi", y: "an", fill: "J"}),
-          Plot.cell([best], {x: "chi", y: "an", stroke: red, strokeWidth: 4, fill: "none"}),
-          Plot.cell([{an, chi}], {x: "chi", y: "an", stroke: "#111", strokeWidth: 2, strokeDasharray: "4,3", fill: "none"})
-        ]
-      }),
-      html`&lt;div&gt;${stat("Odhad:", `α_n = ${best.an.toFixed(2)}, χ = ${best.chi.toFixed(2)}`)}${stat("Skutočnosť (čiarkovane):", `α_n = ${an.toFixed(2)}, χ = ${chi.toFixed(2)}`)}&lt;/div&gt;`
-    ];
-  });
 
   // ---------- build a portfolio: four assets, search over random portfolios; goal, horizon, loss tolerance, cap ----------
   widgets["w-build"] = () =&gt; mount("w-build", {
@@ -10093,39 +9857,6 @@ window.MANIFEST = {
   });
 
   // ---------- story of a model company: dilution of ownership over financing rounds ----------
-  const CAP_HOLDERS = ["Zakladatelia", "Anjel", "Fond (VC)", "IPO investori"];
-  function capTable(newPct, growth, founders = 1e6, price0 = 0.10) {
-    const stages = ["Založenie", "Anjel", "Fond (VC)", "IPO"], hold = {Zakladatelia: founders}, out = [];
-    stages.forEach((st, k) =&gt; {
-      if (k &gt; 0) hold[CAP_HOLDERS[k]] = d3.sum(Object.values(hold)) * newPct[k - 1] / 100;
-      const tot = d3.sum(Object.values(hold)), price = price0 * growth ** k;
-      out.push({stage: st, shares: {...hold}, total: tot, price, foundersValue: founders * price, firmValue: tot * price});
-    });
-    return out;
-  }
-  widgets["w-cap"] = () =&gt; mount("w-cap", {
-    a1: range([0, 100], 5, 25, "Anjel: nové akcie (%)"),
-    a2: range([0, 150], 5, 50, "Fond (VC): nové akcie (%)"),
-    a3: range([0, 100], 5, 20, "IPO: nové akcie (%)"),
-    g: range([0.5, 8], 0.5, 4, "Cena akcie v kole ×")
-  }, ({a1, a2, a3, g}) =&gt; {
-    const T = capTable([a1, a2, a3], g);
-    const rows = T.flatMap(s =&gt; Object.entries(s.shares).map(([h, n]) =&gt; ({stage: s.stage, h, p: 100 * n / s.total})));
-    const eur = v =&gt; sk.format(",.0f")(v) + " €", pct = v =&gt; sk.format(".0f")(v) + " %";
-    const last = T.at(-1);
-    return [
-      plot({
-        width: 1100, height: 190, marginLeft: 100, x: {label: "Podiel na firme (%)", domain: [0, 100]},
-        y: {label: "Kolo", domain: T.map(s =&gt; s.stage)},
-        color: {legend: true, domain: CAP_HOLDERS, range: [blue, "#e09a00", "#6a4fb3", red]},
-        marks: [
-          Plot.barX(rows, Plot.stackX({y: "stage", x: "p", fill: "h", order: CAP_HOLDERS})),
-          Plot.text(rows, Plot.stackX({y: "stage", x: "p", z: "h", order: CAP_HOLDERS, text: d =&gt; d.p &gt;= 7 ? pct(d.p) : "", fill: "white", fontSize: 14}))
-        ]
-      }),
-      html`&lt;div&gt;${stat("Podiel zakladateľov:", `100 % → ${pct(100 * last.shares.Zakladatelia / last.total)}`)}${stat("Hodnota ich akcií:", `${eur(T[0].foundersValue)} → ${eur(last.foundersValue)}`)}${stat("Hodnota firmy pri IPO:", eur(last.firmValue))}&lt;/div&gt;`
-    ];
-  });
 
   // ---------- index weighting on a model market of 30 invented firms ----------
   const SECTORS = ["Technológie", "Zdravotníctvo", "Financie", "Spotrebné tovary", "Energetika"];
@@ -10243,7 +9974,7 @@ window.MANIFEST = {
 
   // Light widgets at once; the heavy ones only when their slide is first shown.
   function start() {
-    const lazy = new Set(["w-cmp3", "w-msm", "w-build", "w-sphow", "w-spcmp", "w-spnn"]);
+    const lazy = new Set(["w-cmp3", "w-build", "w-sphow", "w-spcmp", "w-spnn"]);
     for (const [id, make] of Object.entries(widgets)) {
       if (lazy.has(id)) continue;
       try { make(); } catch (e) { console.error(id, e); }
@@ -10277,7 +10008,7 @@ window.MANIFEST = {
     setTimeout(tryLazy, 500);
   }
   if (typeof module !== "undefined" &amp;&amp; module.exports) {    // Node: export the core for the precompute
-    module.exports = {msmGrid, buildData, encodeBuild, scanAll, STRATS, ib01Returns, backtest, perf, pfScan, pfWindows, PF_METHODS, meanCov, rebalance, SPM, SPN, NN, SP_SOURCES, spTarget, spRun, spTimes, spIndex, spWindows};
+    module.exports = {buildData, encodeBuild, scanAll, STRATS, ib01Returns, backtest, perf, pfScan, pfWindows, PF_METHODS, meanCov, rebalance, SPM, SPN, NN, SP_SOURCES, spTarget, spRun, spTimes, spIndex, spWindows};
     return;
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);

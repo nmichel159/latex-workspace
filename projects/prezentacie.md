@@ -551,6 +551,16 @@ P/E and inversion reworked on 2026-11-29 (night, owner's request; supersede slid
   `data-cnnsv.js`; `w-art` adds the row "Sviečková CNN (ETF)" (cut at 30 Sep 2026 like the other rows: 899, 8.6 % p.a.,
   S&P 500 831, 1/10 1 040). Earlier tries (in the session scratchpad only): 20-day images with log growth, 1985-1997
   proxies: median 320; up/down CNN on sectors 2020-2026: 175.
+- Unused code removed 2026-12-01 (owner: "vyhoď nepotrebné kódy"): 11 widgets on no slide (w-bands, w-bond, w-cap,
+  w-cmd, w-cnn-day, w-fxc, w-msm, w-opt, w-resample, w-roe, w-ter) and the helpers only they called (msmGrid, abmRun,
+  abmMoments, getMsm, madScale, pvSum, candles, gbm, capTable, CAP_HOLDERS); widgets.js 2 670 -> 2 416 lines;
+  precompute.js no longer builds the calibration grid; 11 card entries of removed slides (cards.js); 23 lines of CSS for
+  classes nothing uses (warn, muted, tight, compact, yes, cards3, sidecard, kv, llm, takeaway-plain, ipo-legend);
+  data-cmd.js and prezentacie.submission/.../crypto/fetch.py. Originals in
+  `archives/removed-from-projects/prezentacie/predmety/projekt-datovej-analyzy-2/investovanie/2026-12-01-unused-code/`
+  (removed-code.js holds every cut statement). Checked: all 61 widgets draw on every slide, no console error.
+  Code in the deck: 79 drawers on 44 slides, 239 code tabs (194 own, 45 generated "Príprava"), 2 485 lines of own
+  Python (3 681 with the preparation tabs), blank lines and comments not counted.
 - Tab "Lineárne programovanie" first on "Matematika: optimalizácia portfólia" (owner): max mu'w on the simplex with a cap c
   per stock, `w-lp` (sliders mu A-D, cap): without a cap 100 % in the best stock, with a cap greedy fill; drawer with scipy
   linprog checked (cap 100 % -> C only; 50 % -> B, C; 30 % -> 10/30/30/30).
