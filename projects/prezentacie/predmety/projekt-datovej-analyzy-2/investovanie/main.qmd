@@ -119,8 +119,8 @@ for trieda, vynos in {"hotovosť": 0.0, "vklad": 0.02, "dlhopisy": 0.035, "akcie
 <div class="share-rights">
 <p class="share-rh">Výhody akcie</p>
 <div><b>Hlas</b>rozhodovanie o tom, čo sa bude diať s firmou</div>
-<div><b>Dividenda</b>pasívny príjem: podiel zo zisku</div>
-<div><b>Zvyšok majetku</b>po splatení dlhov</div>
+<div><b>Dividenda</b>pasívny príjem: podiel zo zisku, ak ho firma vyplatí</div>
+<div><b>Zvyšok majetku</b>pri zániku firmy, po splatení dlhov</div>
 </div>
 </div>
 
@@ -198,7 +198,7 @@ print(f"na podiel pripadá zisk {podiel * zisk_firmy / 1e3:.0f} tis. €")
 <div class="money">
 <div><b>Dividenda</b>
 <p>Zisk sa vyplatí akcionárom v hotovosti.</p>
-<p class="ex">100 mil. € / 50 mil. akcií = <strong>2 € na akciu</strong>. V deň, keď nárok na dividendu prejde na kupujúceho, cena akcie klesne zhruba o 2 €.</p>
+<p class="ex">100 mil. € / 50 mil. akcií = <strong>2 € na akciu</strong>. V deň, od ktorého kupujúci už nemá nárok na dividendu, cena akcie klesne zhruba o 2 €.</p>
 <p class="who">Akcionár dostane peniaze hneď a rozhodne sa sám, čo s nimi.</p></div>
 <div><b>Spätný odkup akcií</b>
 <p>Firma za zisk kúpi vlastné akcie na burze a zruší ich.</p>
@@ -219,7 +219,7 @@ print(f"na podiel pripadá zisk {podiel * zisk_firmy / 1e3:.0f} tis. €")
 <p class="who">Žiadny úrok, ale zisk sa delí medzi viac akcií.</p></div>
 <div class="need"><b>Úver alebo dlhopisy</b>
 <p>Firma si požičia od banky alebo vydá dlhopisy; platí úrok a dlh vráti.</p>
-<p class="ex">200 mil. € na 5 % → úrok <strong>10 mil. € ročne</strong>; zisk pre akcionárov 90 mil. €, počet akcií sa nemení.</p>
+<p class="ex">200 mil. € s úrokom 5 % → úrok <strong>10 mil. € ročne</strong>; zisk pre akcionárov 90 mil. €, počet akcií sa nemení.</p>
 <p class="who">Bez riedenia, ale úrok sa platí aj v zlom roku: rastie riziko.</p></div>
 <div class="need"><b>Konvertibilné dlhopisy</b>
 <p>Pôžička, ktorú môže veriteľ neskôr vymeniť za akcie za vopred danú cenu.</p>
@@ -276,7 +276,7 @@ $$
 P_{\text{nová}} = p_k, \quad k = \min\Bigl\{k : \textstyle\sum_{j \le k} q_j \ge q\Bigr\}
 $$
 
-nová cena je cena posledného obchodu: čím väčší nákup, tým vyššia úroveň knihy
+nová cena je cena posledného obchodu: čím väčší nákup, tým drahšie ponuky z knihy vyčerpá
 :::
 
 ::: {.example}
@@ -408,7 +408,7 @@ $\varepsilon$ pružnosť dopytu a ponuky; bitcoin má pevnú ponuku, najviac 21 
 
 Dopyt +20 %, $\varepsilon_D = 1$: pevná ponuka ($\varepsilon_S = 0$) → cena +20 %; ponuka, ktorá sa prispôsobí ($\varepsilon_S = 1$) → +10 %.
 
-Bez výplaty nie je cena, pri ktorej by kupujúci prišli kvôli výnosu: chýba kotva.
+Bez výplat neexistuje cena, pri ktorej by sa kúpa oplatila kvôli príjmu: chýba kotva.
 :::
 ::::
 
@@ -586,7 +586,7 @@ $$
 B_t = B_{t-1}\bigl(1+\text{ROE}\,(1-v)\bigr)
 $$
 
-účtovná hodnota rastie o nevyplatený zisk; $v$ vyplatený podiel
+účtovná hodnota rastie o nevyplatený zisk; $v$ je vyplatený podiel zisku
 :::
 
 ::: {.mathcard}
@@ -885,7 +885,7 @@ print("medián metód:", round(sorted(x[0] for x in vysledky.values())[len(vysle
 
 ## Indexy a ETF
 
-<p class="money-lead">Index je pravidlo, ktoré firmy a s akou váhou sa rátajú; ETF je fond, ktorý index kopíruje a kupuje sa na burze ako akcia.</p>
+<p class="money-lead">Index je pravidlo, ktoré určuje, ktoré firmy sa doň rátajú a s akou váhou; ETF je fond, ktorý index kopíruje a kupuje sa na burze ako akcia.</p>
 
 :::: {.columns .cards5}
 ::: {.column width="19%"}
@@ -1113,7 +1113,7 @@ $$
 \Pi = V - \Delta\,S,\quad \Delta = \frac{\partial V}{\partial S} \;\Rightarrow\; d\Pi = r\,\Pi\,dt
 $$
 
-opcia a $\Delta$ predaných akcií: náhodný pohyb ceny sa vyruší, takže portfólio musí zarábať ako bezriziková sadzba $r$
+opcia a $\Delta$ predaných akcií: náhodný pohyb ceny sa vyruší, takže portfólio musí rásť bezrizikovou sadzbou $r$
 :::
 
 ::: {.mathcard}
@@ -1135,7 +1135,7 @@ riešenie rovnice; $\Phi$ distribučná funkcia $N(0,1)$, $\sigma$ volatilita ak
 ::: {.example}
 **Príklad**
 
-S = 100, K = 105, pol roka, σ = 30 %, r = 4,3 % → call 7,25 €, put 10,02 €. Cena nezávisí od očakávaného rastu akcie, len od σ, r, T a K.
+S = 100, K = 105, pol roka, σ = 30 %, r = 4,3 % → call 7,25 €, put 10,02 €. Cena nezávisí od očakávaného rastu akcie, len od S, K, σ, r a T.
 
 F. Black a M. Scholes (1973), R. C. Merton (1973); Nobelova pamätná cena za ekonómiu 1997 pre Mertona a Scholesa „za novú metódu určenia hodnoty derivátov“ (Black zomrel v roku 1995).
 :::
@@ -1155,7 +1155,7 @@ $$
 g(L) \approx r_f + L(\mu - r_f) - \tfrac12 L^2\sigma^2
 $$
 
-dlhodobý rast pri dennom vyrovnávaní
+dlhodobý rast pri dennom vyrovnávaní páky
 :::
 
 ::: {.mathcard}
@@ -1163,7 +1163,7 @@ $$
 L^* = \frac{\mu - r_f}{\sigma^2}
 $$
 
-Kellyho páka: najvyšší rast
+Kellyho páka: páka s najvyšším dlhodobým rastom
 :::
 
 ::: {.example}
@@ -2102,13 +2102,13 @@ $$
 \text{Sharpe} = \frac{\mu_p - r_f}{\sigma_p}
 $$
 
-najvyšší v dotyku priamky z bodu $(0, r_f)$
+najvyšší v bode, kde sa priamka z bodu $(0, r_f)$ dotýka hranice
 :::
 
 ::: {.example}
 **Príklad**
 
-σ_A = 20 %, σ_B = 30 %, ρ = 0 → w_A = 0,09 / 0,13 = 69 %, σ = 16,6 % (menej než obe).
+σ_A = 20 %, σ_B = 30 %, ρ = 0 → w_A = 0,09 / 0,13 = 69 %, σ = 16,6 % (menej než každá z akcií).
 :::
 ::::
 
@@ -3251,7 +3251,7 @@ for meno, akcie in strategie(ceny).items():
 
 ## Prečo nie trading: zmeškané najlepšie dni
 
-<p class="quiz-lead">10 000 $ v S&P 500 s dividendami od januára 2000 do októbra 2026, 6 748 obchodných dní. Koľko zostane, keď vynecháte niekoľko najlepších dní?</p>
+<p class="quiz-lead">10 000 $ v S&P 500 s dividendami od januára 2000 do októbra 2026, 6 748 obchodných dní. Koľko zostane, keď budete mimo trhu práve v niekoľko najlepších dní?</p>
 
 <div class="quiz">
 <div><i>1</i>Všetky dni<span>kúp a drž</span></div>
@@ -3324,16 +3324,16 @@ print(f"{blizko} z 10 najlepších dní do 14 dní od niektorého z 20 najhorš�
 ## Pár víťazov, veľa porazených: prečo index
 
 <div class="facts">
-<div class="fragment"><b>58 %</b>akcií malo za celý život výnos nižší ako 1-mesačné pokladničné poukážky<span>USA 1926–2016 · Bessembinder</span></div>
+<div class="fragment"><b>58 %</b>akcií malo za celý život výnos nižší ako jednomesačné pokladničné poukážky<span>USA 1926–2016 · Bessembinder</span></div>
 <div class="fragment"><b>4,3 %<i>1 092 z takmer 26 000</i></b>akcií vytvorilo celý čistý zisk trhu, 35 bil. $ nad poukážkami<span>USA 1926–2016 · Bessembinder</span></div>
 <div class="fragment"><b>90 firiem</b>vytvorilo viac ako polovicu z týchto 35 bil. $<span>USA 1926–2016 · Bessembinder</span></div>
 <div class="fragment"><b>7,5 roka</b>je medián doby, počas ktorej je akcia na burze<span>USA 1926–2016 · Bessembinder</span></div>
-<div class="bad fragment"><b>40 %</b>akcií trvalo stratilo 70 % a viac zo svojho vrcholu a nezotavilo sa<span>Russell 3000 od 1980 · J.P. Morgan</span></div>
+<div class="bad fragment"><b>40 %</b>akcií kleslo o 70 % a viac pod svoj vrchol a už sa nezotavilo<span>Russell 3000 od 1980 · J.P. Morgan</span></div>
 <div class="bad fragment"><b>40 %</b>akcií malo za celý život záporný výnos, dve tretiny boli horšie ako index<span>Russell 3000 od 1980 · J.P. Morgan</span></div>
-<div class="fragment"><b>15–20 rokov</b>priemerný pobyt firmy v S&P 500 v 20. rokoch (prognóza); koncom 70. rokov 30–35 rokov<span>Innosight 2021</span></div>
+<div class="fragment"><b>15–20 rokov</b>priemerný pobyt firmy v S&P 500 v rokoch 2020–2029 (prognóza); koncom 70. rokov 30–35 rokov<span>Innosight 2021</span></div>
 <div class="fragment"><b>Altria<i>1 $ → 2,65 mil. $</i></b>akcia s najvyšším celkovým výnosom od roku 1925 (Philip Morris)<span>29 078 akcií USA 1925–2023 · Bessembinder 2024</span></div>
 <div class="fragment"><b>Monster<i>≈ 197 800 %; Nvidia ≈ 136 300 %</i></b>akcia s najvyšším výnosom od roku 2000<span>1. 1. 2000 – február 2026 · Motley Fool</span></div>
-<div class="ath fragment"><b>15 dní<i>medián 3 dni</i></b>priemerne medzi dvoma maximami<span>S&P 500 (SPY s dividendami) 1998–2026</span></div>
+<div class="ath fragment"><b>15 dní<i>medián 3 dni</i></b>priemerne medzi dvoma historickými maximami<span>S&P 500 (SPY s dividendami) 1998–2026</span></div>
 <div class="ath bad fragment"><b>6,6 roka<i>24. 3. 2000 → 26. 10. 2006</i></b>najdlhšie čakanie na nové maximum<span>S&P 500 (SPY s dividendami) 1998–2026</span></div>
 <div class="ath fragment"><b>79 %<i>ľubovoľný deň: 78 %</i></b>nákupov na maxime bolo o rok v pluse<span>S&P 500 (SPY s dividendami) 1998–2026</span></div>
 </div>
@@ -3393,11 +3393,11 @@ print(f"o rok v pluse: po maxime {(o_rok[na_maxime] > 0).mean():.0%}, každý de
 [FMT]{.tag .ext title="Finančná matematika, ÚMV/FMT/10 (iný program: ekonomická a finančná matematika (EFMb), povinný)"}
 :::
 
-<p class="quiz-lead">Anna investuje 100 € mesačne od 20 do 30 rokov a potom už nič. Boris investuje 100 € mesačne od 30 do 65 rokov. Kto bude mať v 65 viac, ak obaja zarábajú 7 % ročne?</p>
+<p class="quiz-lead">Anna vkladá 100 € mesačne vo veku 20 až 30 rokov, potom už nič. Boris vkladá 100 € mesačne vo veku 30 až 65 rokov. Peniaze oboch rastú o 7 % ročne. Kto bude mať v 65 rokoch viac?</p>
 
 <div class="quiz">
-<div><i>A</i>Anna<span>10 rokov, vloží 12 000 €</span></div>
-<div><i>B</i>Boris<span>35 rokov, vloží 42 000 €</span></div>
+<div><i>A</i>Anna<span>vkladá 10 rokov, spolu 12 000 €</span></div>
+<div><i>B</i>Boris<span>vkladá 35 rokov, spolu 42 000 €</span></div>
 </div>
 
 ::: {.fragment}
@@ -3408,7 +3408,7 @@ print(f"o rok v pluse: po maxime {(o_rok[na_maxime] > 0).mean():.0%}, každý de
 <details class="code-drawer"><summary>Kód: Anna a Boris</summary>
 
 ::: {.drawer-what}
-Hodnota mesačných vkladov 100 € v 65 rokoch pri stálom ročnom výnose: vklady od 20 do 30 rokov oproti vkladom od 30 do 65 rokov.
+Hodnota mesačných vkladov 100 € v 65 rokoch pri stálom ročnom výnose: vklady vo veku 20 až 30 rokov oproti vkladom vo veku 30 až 65 rokov.
 :::
 
 ::: {.code-tab data-name="hodnota_v_65"}
@@ -3706,7 +3706,7 @@ $$
 
 
 ::: {.more}
-- Počet sklonov $\binom n2$; bod zlomu $1 - 1/\sqrt2 \approx 29\,\%$.
+- Počet sklonov $\binom n2$; bod zlomu $1 - 1/\sqrt2 \approx 29\,\%$: toľko bodov môže byť chybných, kým sa odhad pokazí.
 :::
 
 <details class="code-drawer"><summary>Kód: Theil–Sen</summary>
@@ -3983,7 +3983,7 @@ print(porovnaj(t, y))
 
 
 ::: {.more}
-$\text{RSI} = 100 - \dfrac{100}{1 + \bar U / \bar D}$, kde $\bar U$, $\bar D$ sú kĺzavé priemery denných rastov a poklesov za 14 dní. Signál na konci dňa, obchod v ďalší deň, poplatok 0,1 % z každého obchodu; mimo akcie **IB01**.
+$\text{RSI} = 100 - \dfrac{100}{1 + \bar U / \bar D}$, kde $\bar U$, $\bar D$ sú kĺzavé priemery denných rastov a poklesov za 14 dní. Signál na konci dňa, obchod v ďalší deň, poplatok 0,1 % z každého obchodu; keď pravidlo nedrží akciu, peniaze sú v **IB01**.
 :::
 
 <details class="code-drawer"><summary>Kód: pravidlá a backtest</summary>
@@ -4759,7 +4759,7 @@ $$
 y_t = \begin{cases} 1 & P_{t+5} > P_t \\ 0 & \text{inak} \end{cases}
 $$
 
-cieľ: rast ceny o 5 obchodných dní
+cieľ: rast ceny za 5 obchodných dní
 :::
 
 ::: {.mathcard}
@@ -4773,9 +4773,9 @@ $$
 ::: {.example}
 **Príklad**
 
-Skóre rastov 0,6 a 0,4, poklesov 0,5 a 0,3: z 4 dvojíc sú 3 správne → AUC 0,75.
+Skóre rastov 0,6 a 0,4, poklesov 0,5 a 0,3: zo 4 dvojíc sú 3 správne → AUC 0,75.
 
-Test: presnosť 51,3 %, vždy rast 54,8 %, AUC 0,503.
+Test: presnosť 51,3 %, tip „vždy rast“ 54,8 %, AUC 0,503.
 :::
 ::::
 
@@ -5088,7 +5088,7 @@ $$
 V_t = V_{t-1}\,(1 + w_{t-1}^\top r_t)\,\bigl(1 - c\,\textstyle\sum_i |\Delta w_{t,i}|\bigr), \qquad w_{t,i}^{\text{drift}} = \frac{w_{t-1,i}(1+r_{t,i})}{1 + w_{t-1}^\top r_t}, \qquad c = 0{,}1\,\%
 $$
 
-| Stratégia (syntetické akcie A–D, 2 roky testu) | Sharpe na dátach odhadu | Výnos p.a. | Volatilita | Sharpe v teste | Max. prepad |
+| Stratégia (syntetické akcie A–D, 2 roky testu) | Sharpe na dátach odhadu | Výnos p. a. | Volatilita | Sharpe v teste | Max. prepad |
 |---|---|---|---|---|---|
 | **1/N** | 0,45 | 5,6 % | 13,0 % | 0,58 | −11,4 % |
 | **Minimálny rozptyl** | 1,30 | 7,3 % | 10,1 % | 0,83 | −6,7 % |
@@ -5099,7 +5099,7 @@ $$
 <details class="code-drawer"><summary>Kód: posuvné okno</summary>
 
 ::: {.drawer-what}
-Každý mesiac nové váhy len z minulého roka, potom mesiac naživo s poplatkami; Sharpe na dátach odhadu a bootstrap intervalu rozdielu Sharpe (čísla na snímke).
+Každý mesiac nové váhy len z minulého roka, potom mesiac naživo s poplatkami; Sharpe na dátach odhadu a bootstrapový interval rozdielu Sharpeovho pomeru (čísla na snímke).
 :::
 
 ::: {.code-tab .gen data-name="Príprava"}
@@ -5255,7 +5255,7 @@ miery v tabuľke ($r_f = 0$)
 ::: {.example}
 **Príklad**
 
-Obrat 3,8-krát ročne pri náklade 0,1 % → 0,38 p. b. výnosu ročne.
+Obrat 3,8-krát ročne pri náklade 0,1 % stojí 0,38 p. b. výnosu ročne.
 :::
 ::::
 
@@ -5297,7 +5297,7 @@ $$
 w_{(k)} = \frac{9-k}{36}
 $$
 
-momentum: $k$ je poradie sektora podľa výnosu za rok bez mesiaca
+momentum: $k$ je poradie sektora podľa výnosu za rok bez posledného mesiaca
 :::
 
 ::: {.mathcard}
@@ -6248,7 +6248,7 @@ $$
 (x, y, b)^* = \arg\max_{x,y,b}\ \frac1T\sum_{t \le 1999}\ln\bigl(1 + R_t(x,y,b)\bigr)
 $$
 
-najlacnejších $x$ %, predať $y$ %, váha lacných $b$; rast po nákladoch
+kúpiť najlacnejších $x$ %, predať najdrahších $y$ %, váha lacných $b$; cieľ: rast po nákladoch
 :::
 
 ::: {.mathcard}
@@ -6288,7 +6288,7 @@ $$
 \text{AUC} = P(\hat p_{\text{udalosť}} > \hat p_{\text{iné}})
 $$
 
-zelená v tabuľke: nad 95 % náhodných posunov
+zelená v tabuľke: AUC lepšie než 95 % náhodných posunov
 :::
 
 ::: {.example}
@@ -7764,7 +7764,7 @@ medián a priemer bez vkladov
 ::: {.example}
 **Príklad**
 
-μ = 7 %, σ = 15 %, 10 rokov, vklad 1 €: medián e^0,5875 = 1,80, priemer e^0,7 = 2,01, 5. percentil 0,82.
+μ = 7 %, σ = 15 %, 10 rokov, jednorazový vklad 1 €: medián e^0,5875 = 1,80, priemer e^0,7 = 2,01, 5. percentil 0,82.
 :::
 ::::
 
@@ -7871,7 +7871,7 @@ Cena **vzniká** z rozhodnutí 100 agentov. $x_t = \ln(\text{cena}/\text{hodnota
 <details class="code-drawer"><summary>Kód: agenti</summary>
 
 ::: {.drawer-what}
-Trh so 100 agentmi: prepínanie stratégií, strach, nervozita, hospodárske fázy a cena; momenty na porovnanie s SPY.
+Trh so 100 agentmi: prepínanie stratégií, strach, nervozita, hospodárske fázy a cena; momenty na porovnanie so SPY.
 :::
 
 ::: {.code-tab data-name="Nastavenie"}
@@ -8554,10 +8554,10 @@ for a, b, meno in ((0, rez, "minulosť"), (rez, len(r), "test")):
 
 <div class="takeaways">
 <div><i>1</i><b>Cenu robí ponuka a dopyt</b>Každý obchod páruje kupujúceho s predávajúcim; veľký nákup alebo zlá správa posunie cenu bez ohľadu na hodnotu.<span>Cena = ponuka a dopyt · Kniha pokynov</span></div>
-<div><i>2</i><b>Kotva sú budúce peniaze</b>Akcie a dlhopisy majú zisky a kupóny; bitcoin a zlato len dopyt.<span>Hodnota s tokom peňazí a bez neho</span></div>
+<div><i>2</i><b>Kotvou sú budúce peniaze</b>Akcie a dlhopisy majú zisky a kupóny; bitcoin a zlato len dopyt.<span>Hodnota s tokom peňazí a bez neho</span></div>
 <div><i>3</i><b>Čas v trhu, nie načasovanie</b>Najlepšie dni prichádzajú hneď po najhorších; rozhoduje, ako dlho peniaze rastú.<span>Zmeškané najlepšie dni · Začať skôr</span></div>
 <div><i>4</i><b>Široký index</b>Väčšinu zisku vytvorí pár firiem, ktoré sa vopred nedajú vybrať.<span>Pár víťazov · Indexy a ETF</span></div>
-<div><i>5</i><b>Riziko nie je len volatilita</b>Pozrieť prepad a čas na zotavenie; rozložiť riziko medzi firmy a odvetvia.<span>Riziko · Diverzifikácia</span></div>
+<div><i>5</i><b>Riziko nie je len volatilita</b>Sledovať aj prepad a čas zotavenia; rozložiť riziko medzi firmy a odvetvia.<span>Riziko · Diverzifikácia</span></div>
 <div><i>6</i><b>Nedôverovať peknému backtestu</b>Z mnohých pokusov jeden vždy vyjde; overiť na dátach, ktoré pri výbere neboli.<span>Pravidlá obchodovania · Tisíc pravidiel</span></div>
 </div>
 

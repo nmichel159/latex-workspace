@@ -685,7 +685,7 @@
         width: 570, height: 235, grid: true, marginLeft: 52, x: {label: "Deň"}, y: {label: "Prepad od maxima (%)", tickFormat: v => sk.format(".0f")(100 * v)}, color: {...col, legend: true},
         marks: [Plot.line(rows, {x: "t", y: "d", stroke: "k", strokeWidth: 2}), Plot.ruleY([0])]
       })}</div>`,
-      html`<div>${stat("Volatilita p.a.:", `${pct(A.sd)} a ${pct(B.sd)}`)}${stat("Koniec:", `${sk.format(".0f")(A.end)} a ${sk.format(".0f")(B.end)}`)}${stat("Max. prepad:", `${pct(A.dd)} a ${pct(B.dd)}`)}${stat("Na dohnanie:", `${up(A.dd)} a ${up(B.dd)}`)}</div>`
+      html`<div>${stat("Volatilita p. a.:", `${pct(A.sd)} a ${pct(B.sd)}`)}${stat("Koniec:", `${sk.format(".0f")(A.end)} a ${sk.format(".0f")(B.end)}`)}${stat("Max. prepad:", `${pct(A.dd)} a ${pct(B.dd)}`)}${stat("Na dohnanie:", `${up(A.dd)} a ${up(B.dd)}`)}</div>`
     ];
   });
 
@@ -715,8 +715,8 @@
       })}</div>`,
       kpis([{l: "Vložené", v: usd(T * c), s: `100 $ mesačne, ${T} mesiacov`, c: "#9aa5b3"},
             ...names.map((k, i) => ({l: k[0].toUpperCase() + k.slice(1), v: usd(R[k].end), s: `priem. cena ${usd(R[k].avg)} · ${pct(R[k].end / (T * c) - 1)}`, c: col.range[i], best: R[k].end === d3.max(names, q => R[q].end)}))]),
-      takeaway(`Cena ${t} bola pod hladkou krivkou ${sk.format(".0f")(100 * below)} % mesiacov, preto skutočná cesta `, html`<b>${R[names[0]].end > R[names[2]].end ? "porazila" : "prehrala s"}</b>`,
-               ` krivkou. Od roku ${od} porazila skutočná cesta krivku v ${wins} z ${all.length} akcií.`)
+      takeaway(`Cena ${t} bola pod hladkou krivkou ${sk.format(".0f")(100 * below)} % mesiacov, preto skutočná cesta `, html`<b>${R[names[0]].end > R[names[2]].end ? "porazila hladkú krivku" : "prehrala s hladkou krivkou"}</b>`,
+               `. Od roku ${od} porazila skutočná cesta hladkú krivku pri ${wins} z ${all.length} akcií.`)
     ];
   });
 
@@ -762,7 +762,7 @@
       plot({width: 1100, height: 190, marginLeft: 190, marginRight: 70, x: {label: "Hodnota na konci ($)", grid: true, zero: true}, y: {label: null, domain: R.map(r => r.l)},
         marks: [Plot.barX(R, {x: "end", y: "l", fill: r => r.col}), Plot.text(R, {x: "end", y: "l", text: r => usd(r.end), dx: 8, textAnchor: "start", fontSize: 14, fontWeight: 700})]}),
       kpis(R.map(r => ({l: r.l, v: usd(r.end), s: `výnos ${pct(r.end / (n * v) - 1)}${r.end === best ? "" : ` · o ${sk.format(".1f")(100 * (1 - r.end / best))} % menej`}`, c: r.col, best: r.end === best}))),
-      takeaway(`Vložené ${usd(n * v)} za ${n} mesiacov. Aj kto by každý mesiac trafil najdrahší deň, má len o ${sk.format(".1f")(100 * (1 - worst / best))} % menej než neomylný jasnovidec: `, html`<b>dôležité je investovať pravidelne, nie trafiť deň</b>`, ".")
+      takeaway(`Vložené ${usd(n * v)} za ${n} mesiacov. Aj ten, kto by každý mesiac trafil najdrahší deň, by mal len o ${sk.format(".1f")(100 * (1 - worst / best))} % menej než neomylný jasnovidec: `, html`<b>dôležité je investovať pravidelne, nie trafiť deň</b>`, ".")
     ];
   });
 
@@ -794,8 +794,8 @@
     return [
       plot({width: 1100, height: 215, grid: true, marginLeft: 64, x: {label: "Vek"}, y: {label: "Hodnota (€)"}, color: {legend: true, domain: ["Anna: 20 až 30 rokov", "Boris: 30 až 65 rokov"], range: [red, blue]},
         marks: [Plot.ruleX([30], {stroke: "#9aa5b3", strokeDasharray: "4,3"}), Plot.line(rows, {x: "age", y: "v", stroke: "k", strokeWidth: 2.5})]}),
-      kpis([{l: "Anna vložila", v: eur(A.put), s: "10 rokov po 100 €", c: red}, {l: "Anna má v 65", v: eur(A.end), s: `${sk.format(".1f")(A.end / A.put)}-násobok vkladu`, c: red, best: win},
-            {l: "Boris vložil", v: eur(B.put), s: "35 rokov po 100 €", c: blue}, {l: "Boris má v 65", v: eur(B.end), s: `${sk.format(".1f")(B.end / B.put)}-násobok vkladu`, c: blue, best: !win}]),
+      kpis([{l: "Anna vložila", v: eur(A.put), s: "10 rokov po 100 €", c: red}, {l: "Anna má v 65 rokoch", v: eur(A.end), s: `${sk.format(".1f")(A.end / A.put)}-násobok vkladu`, c: red, best: win},
+            {l: "Boris vložil", v: eur(B.put), s: "35 rokov po 100 €", c: blue}, {l: "Boris má v 65 rokoch", v: eur(B.end), s: `${sk.format(".1f")(B.end / B.put)}-násobok vkladu`, c: blue, best: !win}]),
       takeaway(win ? "Anna vložila 3,5-krát menej a má viac: " : "Pri tomto výnose Boris dobehne Annu, ale vložil 3,5-krát viac: ", html`<b>rozhoduje, ako dlho peniaze rastú</b>`, ". Výnos je predpoklad, nie predpoveď.")
     ];
   });
@@ -977,7 +977,7 @@
   });
   widgets["w-al-minv"] = () => mount("w-al-minv", {m: range([0, 2], 0.1, 1, "Násobok korelácií")}, ({m}) => {
     const S = adCov(m), w = adBest(AD_G1, w => adVar(w, S));
-    return adView(w, [], ["Bez ohľadu na výnos: ", html`<b>najviac dostane najpokojnejšia akcia A</b>`, "; čím vyššie korelácie, tým menej pomáha mať ich viac."]);
+    return adView(w, [], ["Bez ohľadu na výnos: ", html`<b>najviac dostane najpokojnejšia akcia A</b>`, "; čím vyššie korelácie, tým menej pomáha rozložiť peniaze medzi viac akcií."]);
   });
   widgets["w-al-shrp"] = () => mount("w-al-shrp", {rf: range([0, 8], 0.25, 2, "Bezriziková sadzba r_f (%)")}, ({rf}) => {
     const S = adCov(), w = adBest(AD_G1, w => -(adRet(w) - rf) / Math.sqrt(adVar(w, S)));
@@ -1412,7 +1412,7 @@
                 Plot.ruleY([1.96 / Math.sqrt(T), -1.96 / Math.sqrt(T)], {stroke: red, strokeDasharray: "4,3"}), Plot.ruleY([0])]
       })}</div>`,
       html`<div>
-        ${stat("Výnos p.a.:", pct(Math.pow(c.at(-1) / c[0], 1 / years) - 1))}${stat("Volatilita p.a.:", pct(s * Math.sqrt(252)))}
+        ${stat("Výnos p. a.:", pct(Math.pow(c.at(-1) / c[0], 1 / years) - 1))}${stat("Volatilita p. a.:", pct(s * Math.sqrt(252)))}
         ${stat("Špicatosť:", exKurt(r).toFixed(1))}${stat("Najhorší deň:", `${day(iMin)}, ${pct(Math.exp(r[iMin]) - 1)}`)}
         ${stat("Najlepší deň:", `${day(iMax)}, ${pct(Math.exp(r[iMax]) - 1)}`)}${stat("Max. prepad:", `${pct(dd)} (${bars[ddAt].x.toISOString().slice(0, 7)})`)}
       </div>`
@@ -1498,7 +1498,7 @@
   const METRICS = {
     "Sharpe: pravidlo − kúp a drž": v => v.s[2] - v.b[2],
     "Max. prepad: o koľko menší (p. b.)": v => 100 * (v.s[3] - v.b[3]),
-    "Výnos p.a.: pravidlo − kúp a drž (p. b.)": v => 100 * (v.s[0] - v.b[0])
+    "Výnos p. a.: pravidlo − kúp a drž (p. b.)": v => 100 * (v.s[0] - v.b[0])
   };
   widgets["w-scan"] = () => mount("w-scan", {
     per: Inputs.select(SCAN ? Object.keys(SCAN) : [], {label: "Obdobie"}),
@@ -1604,7 +1604,7 @@
         marks: [Plot.line(on("1/N všetkých 18") ? rows : [], {x: "x", y: "w", stroke: () => "1/N všetkých 18"}),
                 Plot.line(on(`${k} najlepších (momentum)`) ? rows : [], {x: "x", y: "m", stroke: () => `${k} najlepších (momentum)`, strokeWidth: 2})]
       })),
-      html`<div>${stat("Výnos p.a.:", `${pct(pm.cagr)} vs ${pct(pw.cagr)}`)}${stat("Sharpe:", `${pm.sharpe.toFixed(2)} vs ${pw.sharpe.toFixed(2)}`)}${stat("Max. prepad:", `${pct(pm.mdd)} vs ${pct(pw.mdd)}`)}${stat("Najčastejšie vybrané:", top)}</div>`
+      html`<div>${stat("Výnos p. a.:", `${pct(pm.cagr)} vs ${pct(pw.cagr)}`)}${stat("Sharpe:", `${pm.sharpe.toFixed(2)} vs ${pw.sharpe.toFixed(2)}`)}${stat("Max. prepad:", `${pct(pm.mdd)} vs ${pct(pw.mdd)}`)}${stat("Najčastejšie vybrané:", top)}</div>`
     ];
   });
 
