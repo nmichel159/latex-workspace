@@ -414,63 +414,36 @@ Bez výplat neexistuje cena, pri ktorej by sa kúpa oplatila kvôli príjmu: ch�
 
 ## Matematika: výkazy a násobky {.math}
 
-:::::: {.mtab data-name="Výkazy"}
-<div class="stmts peek">
-<div><b>Výsledovka</b><span class="per">za rok, mil. €</span>
-<p class="ln"><span>Tržby</span><em>1 000</em></p>
-<p class="ln"><span>− prevádzkové náklady</span><em>800</em></p>
-<p class="ln s"><span>= EBITDA</span><em>200</em></p>
-<p class="ln"><span>− odpisy</span><em>65</em></p>
-<p class="ln s"><span>= EBIT</span><em>135</em></p>
-<p class="ln"><span>− úroky</span><em>10</em></p>
-<p class="ln"><span>− daň</span><em>25</em></p>
-<p class="ln s t"><span>= čistý zisk</span><em>100</em></p>
-<p class="ln"><span>EPS = zisk / 50 mil. akcií</span><em>2 €</em></p></div>
-<div><b>Súvaha</b><span class="per">k 31. 12., mil. €</span>
-<p class="ln s"><span>Aktíva</span><em>1 500</em></p>
-<p class="ln sub"><span>hotovosť</span><em>50</em></p>
-<p class="ln sub"><span>zásoby a pohľadávky</span><em>370</em></p>
-<p class="ln sub"><span>budovy a stroje</span><em>1 080</em></p>
-<p class="ln s"><span>Pasíva</span><em>1 500</em></p>
-<p class="ln sub"><span>vlastný kapitál</span><em>800</em></p>
-<p class="ln sub"><span>dlh</span><em>200</em></p>
-<p class="ln sub"><span>ostatné záväzky</span><em>500</em></p></div>
-<div><b>Cash flow</b><span class="per">za rok, mil. €</span>
-<p class="ln"><span>Čistý zisk</span><em>100</em></p>
-<p class="ln"><span>+ odpisy</span><em>65</em></p>
-<p class="ln"><span>− rast zásob a pohľadávok</span><em>5</em></p>
-<p class="ln s"><span>= prevádzkový CF</span><em>160</em></p>
-<p class="ln"><span>− CapEx</span><em>60</em></p>
-<p class="ln s t"><span>= FCF</span><em>100</em></p></div>
-</div>
-::::::
-
 :::::: {.mtab .sl data-name="Ukazovatele" data-card="Fundamentálna analýza: výkazy, kvalita a dlh"}
-<div class="ratios peek">
+<div class="ratios four peek">
 <div><b>Čistá marža</b>
 <p class="f"><span class="fr"><i>čistý zisk</i><i>tržby</i></span></p>
 <p class="ex">100 / 1 000 = <strong>10 %</strong></p>
-<p class="who">Koľko z 1 € tržieb ostane ako zisk.</p></div>
+<p class="who">Z 1 € tržieb ostane 10 centov zisku po všetkých nákladoch.</p></div>
 <div><b>ROE</b>
 <p class="f"><span class="fr"><i>čistý zisk</i><i>vlastný kapitál</i></span></p>
 <p class="ex">100 / 800 = <strong>12,5 %</strong> = 10 % · 0,67 · 1,875 (marža · obrat aktív · páka)</p>
-<p class="who">Zisk na 1 € peňazí akcionárov.</p></div>
+<p class="who">Na 1 € peňazí akcionárov (majetok mínus dlhy) zarobí firma 12,5 centa.</p></div>
 <div><b>ROA</b>
 <p class="f"><span class="fr"><i>čistý zisk</i><i>aktíva</i></span></p>
 <p class="ex">100 / 1 500 = <strong>6,7 %</strong></p>
-<p class="who">Zisk na 1 € celého majetku.</p></div>
+<p class="who">Na 1 € celého majetku (budovy, stroje, hotovosť) zarobí firma 6,7 centa.</p></div>
 <div><b>D/E</b>
 <p class="f"><span class="fr"><i>dlh</i><i>vlastný kapitál</i></span></p>
 <p class="ex">200 / 800 = <strong>0,25</strong></p>
-<p class="who">Dlh na 1 € peňazí akcionárov.</p></div>
+<p class="who">Na 1 € akcionárov má firma 25 centov dlhu; viac dlhu znamená väčšie riziko.</p></div>
 <div><b>Úrokové krytie</b>
 <p class="f"><span class="fr"><i>EBIT</i><i>úroky</i></span></p>
 <p class="ex">135 / 10 = <strong>13,5-krát</strong></p>
-<p class="who">Koľkokrát prevádzkový zisk pokryje úroky.</p></div>
-<div><b>FCF / zisk</b>
-<p class="f"><span class="fr"><i>prevádzkový CF − CapEx</i><i>čistý zisk</i></span></p>
-<p class="ex">100 / 100 = <strong>1,0</strong></p>
-<p class="who">Pod 1: časť zisku nie je v hotovosti.</p></div>
+<p class="who">Zisk pred úrokmi a daňou pokryje úroky 13,5-krát; blízko 1 je to nebezpečné.</p></div>
+<div><b>Dividendový výnos</b>
+<p class="f"><span class="fr"><i>dividenda na akciu</i><i>cena akcie</i></span></p>
+<p class="ex">2 / 40 = <strong>5 %</strong></p>
+<p class="who">Za 1 € v akcii príde 5 centov ročne v hotovosti.</p></div>
+<div><b>Výplatný pomer</b>
+<p class="f"><span class="fr"><i>dividenda na akciu</i><i>EPS</i></span></p>
+<p class="ex">2 / 2 = <strong>100 %</strong></p>
+<p class="who">Celý zisk ide akcionárom; na rast vo firme neostane nič.</p></div>
 </div>
 
 <details class="code-drawer"><summary>Kód: ukazovatele z výkazov</summary>
@@ -505,48 +478,50 @@ for k, v in ukazovatele.items():
 
 :::::: {.mtab .sl data-name="Násobky" data-card="Násobky: ukazovatele ocenenia"}
 <div class="ratios mult peek">
-<div><b>Kapitalizácia</b>
-<p class="f">cena akcie · počet akcií</p>
-<p class="ex">40 € · 50 mil. = <strong>2 000 mil. €</strong></p>
-<p class="who">Cena celej firmy na burze.</p></div>
 <div><b>P/E</b>
 <p class="f"><span class="fr"><i>cena akcie</i><i>EPS</i></span></p>
 <p class="ex">40 / 2 = <strong>20</strong></p>
-<p class="who">Koľko eur stojí 1 € ročného zisku.</p></div>
+<p class="who">Za 1 € ročného zisku sa platí 20 €; vysoké P/E znamená, že trh čaká rast.</p></div>
+<div><b>Forward P/E</b>
+<p class="f"><span class="fr"><i>cena akcie</i><i>očakávaný EPS o rok</i></span></p>
+<p class="ex">zisk +10 %: 40 / 2,2 = <strong>18,2</strong></p>
+<p class="who">To isté ako P/E, ale so ziskom, ktorý sa čaká o rok.</p></div>
+<div><b>PEG</b>
+<p class="f"><span class="fr"><i>P/E</i><i>rast zisku v %</i></span></p>
+<p class="ex">20 / 10 = <strong>2</strong></p>
+<p class="who">P/E očistené o rast: nižšie PEG znamená lacnejší rast.</p></div>
 <div><b>P/B</b>
-<p class="f"><span class="fr"><i>kapitalizácia</i><i>vlastný kapitál</i></span></p>
-<p class="ex">2 000 / 800 = <strong>2,5</strong></p>
-<p class="who">Cena oproti majetku v súvahe.</p></div>
+<p class="f"><span class="fr"><i>cena akcie</i><i>vlastný kapitál na akciu</i></span></p>
+<p class="ex">40 / 16 = <strong>2,5</strong></p>
+<p class="who">Trh platí 2,5-krát viac než účtovný majetok, lebo cení aj značku a zákazníkov.</p></div>
 <div><b>P/S</b>
-<p class="f"><span class="fr"><i>kapitalizácia</i><i>tržby</i></span></p>
-<p class="ex">2 000 / 1 000 = <strong>2</strong></p>
-<p class="who">Dá sa použiť aj pri strate.</p></div>
+<p class="f"><span class="fr"><i>cena akcie</i><i>tržby na akciu</i></span></p>
+<p class="ex">40 / 20 = <strong>2</strong></p>
+<p class="who">Za 1 € tržieb sa platí 2 €; dá sa použiť aj pri firme so stratou.</p></div>
 <div><b>EV/EBITDA</b>
-<p class="f"><span class="fr"><i>kapitalizácia + dlh − hotovosť</i><i>EBITDA</i></span></p>
-<p class="ex">2 150 / 200 = <strong>10,8</strong></p>
-<p class="who">Cena firmy aj s dlhom oproti prevádzkovému zisku.</p></div>
-<div><b>Dividendový výnos</b>
-<p class="f"><span class="fr"><i>dividenda na akciu</i><i>cena akcie</i></span></p>
-<p class="ex">2 / 40 = <strong>5 %</strong></p>
-<p class="who">Hotovosť za rok na 1 € v akcii.</p></div>
+<p class="f"><span class="fr"><i>hodnota akcií + dlh − hotovosť</i><i>EBITDA</i></span></p>
+<p class="ex">(2 000 + 200 − 50) / 200 = <strong>10,8</strong></p>
+<p class="who">Cena celej firmy aj s dlhom oproti zisku pred úrokmi, daňou a odpismi.</p></div>
 </div>
 
 <details class="code-drawer"><summary>Kód: násobky firmy</summary>
 
 ::: {.drawer-what}
-Spočíta P/E, P/B, P/S, EV/EBITDA, ROE, D/E a dividendový výnos modelovej firmy zo snímky.
+Spočíta P/E, forward P/E, PEG, P/B, P/S, EV/EBITDA, ROE, D/E a dividendový výnos modelovej firmy zo snímky.
 :::
 
 ::: {.code-tab data-name="Kód"}
 ```{.python}
 import pandas as pd
 firma = {"cena": 40.0, "akcie_mil": 50, "cisty_zisk": 100.0, "vlastny_kapital": 800.0,
-         "trzby": 1000.0, "ebitda": 200.0, "dlh": 200.0, "hotovost": 50.0, "dividenda": 2.0}
+         "trzby": 1000.0, "ebitda": 200.0, "dlh": 200.0, "hotovost": 50.0, "dividenda": 2.0, "rast_zisku": 0.10}
 kap = firma["cena"] * firma["akcie_mil"]            # trhová kapitalizácia (mil.)
 eps = firma["cisty_zisk"] / firma["akcie_mil"]
 ev = kap + firma["dlh"] - firma["hotovost"]
 ukazovatele = {
     "P/E": firma["cena"] / eps,
+    "forward P/E": firma["cena"] / (eps * (1 + firma["rast_zisku"])),
+    "PEG": firma["cena"] / eps / (100 * firma["rast_zisku"]),
     "P/B": kap / firma["vlastny_kapital"],
     "P/S": kap / firma["trzby"],
     "EV/EBITDA": ev / firma["ebitda"],
@@ -693,7 +668,7 @@ P/E 17 ± 3, EPS 2 ± 0,1 → hodnota 34 €, interval asi 29,8 až 38,2 €.
 
 :::::: {.mtab .sl .auto data-name="DCF" data-card="DCF: kalkulačka"}
 ::: {.tags}
-[FMT]{.tag .ext title="Finančná matematika, ÚMV/FMT/10 (iný program: ekonomická a finančná matematika (EFMb), povinný)"} [MSW]{.tag .sim title="Matematický softvér, ÚMV/MSW/10 (ADUIb, povinný)"}
+[FMT]{.tag .ext title="Finančná matematika, ÚMV/FMT/10 (iný program: ekonomická a finančná matematika (EFMb), povinný)"} [MSW]{.tag .sim title="Matematický softvér, ÚMV/MSW/10 (ADUIb, povinný)"} [MST]{.tag .stat title="Matematická štatistika, ÚMV/MST/19 (ADUIb, povinný)"}
 :::
 
 ::: {#w-dcf .widget}
@@ -746,6 +721,10 @@ for w in (0.08, 0.09, 0.10):
 ::::::
 
 :::::: {.mtab .sl .auto data-name="Ostatné metódy" data-card="Ostatné metódy: kalkulačky"}
+::: {.tags}
+[MST]{.tag .stat title="Matematická štatistika, ÚMV/MST/19 (ADUIb, povinný)"}
+:::
+
 ::: {#w-valx .widget}
 :::
 
@@ -837,7 +816,7 @@ for meno, (f, vstupy_m, neistota_m) in METODY.items():
 
 :::::: {.mtab .sl .auto data-name="Všetky metódy" data-card="Ocenenie všetkými metódami"}
 ::: {.tags}
-[FMT]{.tag .ext title="Finančná matematika, ÚMV/FMT/10 (iný program: ekonomická a finančná matematika (EFMb), povinný)"}
+[FMT]{.tag .ext title="Finančná matematika, ÚMV/FMT/10 (iný program: ekonomická a finančná matematika (EFMb), povinný)"} [MST]{.tag .stat title="Matematická štatistika, ÚMV/MST/19 (ADUIb, povinný)"}
 :::
 
 ::: {#w-val .widget}
